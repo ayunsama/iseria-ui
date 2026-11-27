@@ -5825,8 +5825,8 @@ var TRT_TECH = {
                 'tab-knowledge': '世界',
                 'tab-party': '同伴',
                 'tab-advanced': '主角.资产与能力',
-                'tab-skilltree': '主角.基础状态.职业信息',
-                'tab-alloc': '主角.基础状态.职业信息',
+                'tab-growth': '主角.基础状态.职业信息',
+                
                 'tab-family': '家族',
                 'tab-industry': '产业',
                 'tab-territory': '领地'
@@ -8247,7 +8247,7 @@ var TRT_TECH = {
             <div><div class="jrpg-box"><div class="jrpg-box-title">基础属性</div><div class="jrpg-stats-grid"><div class="jrpg-stat-item"><span>力量</span><span id="val-str">10</span></div><div class="jrpg-stat-item"><span>敏捷</span><span id="val-dex">10</span></div><div class="jrpg-stat-item"><span>体质</span><span id="val-con">10</span></div><div class="jrpg-stat-item"><span>智力</span><span id="val-int">10</span></div><div class="jrpg-stat-item"><span>感知</span><span id="val-wis">10</span></div><div class="jrpg-stat-item"><span>魅力</span><span id="val-cha">10</span></div></div><div class="jrpg-level-row" id="level-info-row"></div></div></div>
             <div><div class="jrpg-box"><div class="jrpg-box-title">职业信息</div><div class="jrpg-list" id="list-classes"><div class="jrpg-list-empty">暂无职业</div></div></div></div>
         </div>
-        <div class="jrpg-tabs"><button class="jrpg-tab-btn active" data-tab="tab-basic">状态</button><button class="jrpg-tab-btn" data-tab="tab-assets">能力</button><button class="jrpg-tab-btn" data-tab="tab-quests">任务</button><button class="jrpg-tab-btn" data-tab="tab-knowledge">见闻</button><button class="jrpg-tab-btn" data-tab="tab-party">同伴</button><button class="jrpg-tab-btn" data-tab="tab-advanced">超凡</button><button class="jrpg-tab-btn" data-tab="tab-skilltree">技能树</button><button class="jrpg-tab-btn" data-tab="tab-alloc">升级分配</button><button class="jrpg-tab-btn" data-tab="tab-track">🧺 追踪记录</button><button class="jrpg-tab-btn" data-tab="tab-family">👪 家族</button><button class="jrpg-tab-btn" data-tab="tab-industry">🏪 产业</button><button class="jrpg-tab-btn" data-tab="tab-territory">🏰 领地</button></div>
+        <div class="jrpg-tabs"><button class="jrpg-tab-btn active" data-tab="tab-basic">状态</button><button class="jrpg-tab-btn" data-tab="tab-assets">能力</button><button class="jrpg-tab-btn" data-tab="tab-quests">任务</button><button class="jrpg-tab-btn" data-tab="tab-knowledge">见闻</button><button class="jrpg-tab-btn" data-tab="tab-party">同伴</button><button class="jrpg-tab-btn" data-tab="tab-advanced">超凡</button><button class="jrpg-tab-btn" data-tab="tab-growth">🌱 成长</button><button class="jrpg-tab-btn" data-tab="tab-track">🧺 追踪记录</button><button class="jrpg-tab-btn" data-tab="tab-family">👪 家族</button><button class="jrpg-tab-btn" data-tab="tab-industry">🏪 产业</button><button class="jrpg-tab-btn" data-tab="tab-territory">🏰 领地</button></div>
 
         <div id="tab-basic" class="jrpg-tab-content active"><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">自身状态 <button class="edit-add-btn" data-add-path="主角.基础状态.自身状态" title="修改模式下新增状态">➕ 新增</button></div><div class="jrpg-list" id="list-status"><div class="jrpg-list-empty">无异常状态</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">🙏 信仰</div><div class="jrpg-list" id="list-faith"><div class="jrpg-list-empty">未信仰神明</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">种族</div><div class="jrpg-list" id="list-race"><div class="jrpg-list-empty">—</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">魔力回路</div><div class="jrpg-list" id="list-circuit"><div class="jrpg-list-empty">—</div></div></div></div></div></div>
         <div id="tab-assets" class="jrpg-tab-content"><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">装备栏</div><div id="list-equipment"><div class="jrpg-list-empty">加载中…</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">🎒 物品栏 <button class="edit-add-btn" data-add-path="主角.资产与能力.物品栏" title="修改模式下新增物品">➕ 新增</button></div><div class="jrpg-list" id="list-inventory" style="max-height: 350px;"><div class="jrpg-list-empty">空无一物</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">⬆️ 技能升级</div><div style="margin-top:4px;"><button class="jrpg-btn-sm jrpg-skill-up-btn" id="skill-upgrade-toggle" style="background:#e67e22;color:#fff;border:2px solid #e67e22;border-radius:4px;padding:4px 12px;font-size:12px;">技能升级：关</button></div><div id="skill-upgrade-bar" style="display:none;margin-top:6px;"></div></div><div class="jrpg-box"><div class="jrpg-box-title">⚔️ 角色技能</div><div class="jrpg-list" id="list-skills"><div class="jrpg-list-empty">未掌握技能</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✦ 魔法栏</div><div class="jrpg-list" id="list-magic"><div class="jrpg-list-empty">未掌握魔法</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✧ 神术栏</div><div class="jrpg-list" id="list-divine"><div class="jrpg-list-empty">未信仰神明</div></div></div></div></div></div>
@@ -8281,7 +8281,13 @@ var TRT_TECH = {
             </div><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">🌟 加护</div><div class="jrpg-list" id="list-blessings"><div class="jrpg-list-empty">无加护</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">👑 权能</div><div class="jrpg-list" id="list-authorities"><div class="jrpg-list-empty">无权能</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">🔥 奥义</div><div class="jrpg-list" id="list-ultimates"><div class="jrpg-list-empty">无奥义</div></div></div></div></div></div>
 
         <!-- 技能树：读取职业信息 + dbSkills（内置数据，不进上下文/AI 不可见），自动生成 1-20 级技能树 -->
-        <div id="tab-skilltree" class="jrpg-tab-content">
+        <div id="tab-growth" class="jrpg-tab-content">
+            <div class="jrpg-box">
+                <div class="jrpg-box-title">升级分配 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（选择角色 → 分配属性点/职业等级/学习技能 → 确认，或让 AI 自动分配）</span></div>
+                <div id="alloc-inner"><div class="jrpg-list-empty">加载中…</div></div>
+            </div>
+            
+
             <div class="jrpg-box"><div class="jrpg-box-title">职业技能树</div><div id="list-skilltree"><div class="jrpg-list-empty">暂无职业</div></div></div>
             <!-- 变体技能（角色创建/融合生成的定制树，$customSkillTrees）：并入技能树页签，默认折叠省地方 -->
             <div class="jrpg-box">
@@ -8297,6 +8303,12 @@ var TRT_TECH = {
             <div class="jrpg-box">
                 <div class="jrpg-box-title">🧩 技能融合 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（勾选低级技能 → AI 融合为中级技能 → 扣除职业技能点并写入技能栏）</span></div>
                 <div id="skill-fusion"><div class="jrpg-list-empty">加载中…</div></div>
+            </div>
+        
+<!-- 同伴专属技能树：根据同伴角色信息+职业，AI 生成专属技能树并替换，技能带等级、逐级解锁 -->
+            <div class="jrpg-box">
+                <div class="jrpg-box-title">🤝 同伴专属技能树 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（读取同伴角色信息与职业，AI 生成专属技能树并替换，技能带等级、逐条按等级学习）</span></div>
+                <div id="companion-skilltree"><div class="jrpg-list-empty">加载中…</div></div>
             </div>
         </div>
 
@@ -8320,18 +8332,7 @@ var TRT_TECH = {
             </div>
         </div>
 
-        <!-- 升级分配：玩家在状态栏内给主角/同伴分配属性点·职业等级·技能点学习技能，确认后注入提示词；也可让 AI 自动分配 -->
-        <div id="tab-alloc" class="jrpg-tab-content">
-            <div class="jrpg-box">
-                <div class="jrpg-box-title">升级分配 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（选择角色 → 分配属性点/职业等级/学习技能 → 确认，或让 AI 自动分配）</span></div>
-                <div id="alloc-inner"><div class="jrpg-list-empty">加载中…</div></div>
-            </div>
-            <!-- 同伴专属技能树：根据同伴角色信息+职业，AI 生成专属技能树并替换，技能带等级、逐级解锁 -->
-            <div class="jrpg-box">
-                <div class="jrpg-box-title">🤝 同伴专属技能树 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（读取同伴角色信息与职业，AI 生成专属技能树并替换，技能带等级、逐条按等级学习）</span></div>
-                <div id="companion-skilltree"><div class="jrpg-list-empty">加载中…</div></div>
-            </div>
-        </div>
+
 
         <div id='tab-territory' class='jrpg-tab-content'>
             <div class='jrpg-box'>

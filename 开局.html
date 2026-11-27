@@ -11261,7 +11261,97 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                           }
                       }
                       
-                                            // 英灵（签订契约写入）：stat_data.英灵 供状态栏/三合一面板/英灵技按钮读取，
+                                                                  // 预设初始伙伴（勾选 npc-card）：此前只写入开场白文本、不写变量，导致 AI 事后猜写经常出错。
+                      // 这里按 npcDetails 结构化写入 stat.同伴（映射标准职业），与变量结构脚本·同伴 Schema 对齐。
+                      (function writePresetCompanions() {
+                          var _cards = document.querySelectorAll('.jrpg-npc-card');
+                          var _jobs = ['狂战团武士','圣殿骑士','圣光法师','死灵法师','元素法师','精灵术士','魔导技师','荒径猎手','战团武士','狂战士','魔剑士','符文师','塑能师','邪术师','召唤师','德鲁伊','魔兽使','药剂师','不死人','神官','祭司','战士','骑士','猎人','斥候','魔王'];
+                          function mapJob(identity, abilities) {
+                              var text = String(identity || '') + ' ' + (abilities || []).join(' ');
+                              var sorted = _jobs.slice().sort(function(a,b){ return b.length - a.length; });
+                              for (var i = 0; i < sorted.length; i++) { if (text.indexOf(sorted[i]) !== -1) return sorted[i]; }
+                              if (/魔女|法师|魔法|术式|贤者/.test(text)) return '元素法师';
+                              if (/主祭|教会|神职/.test(text)) return '祭司';
+                              if (/突击|佣兵|守卫|巡卫|勇者/.test(text)) return '战士';
+                              if (/狂战/.test(text)) return '狂战士';
+                              if (/狙击|神射|射击|弓/.test(text)) return '猎人';
+                              if (/炼金/.test(text)) return '药剂师';
+                              return '无职业';
+                          }
+                          function normRank(r) {
+                              var s = String(r || '');
+                              if (s.indexOf('神话') !== -1) return '神话';
+                              if (s.indexOf('传说') !== -1) return '传说';
+                              if (s.indexOf('史诗') !== -1) return '史诗';
+                              if (s.indexOf('超凡') !== -1) return '超凡';
+                              if (s.indexOf('精英') !== -1) return '精英';
+                              return '普通';
+                          }
+                          _cards.forEach(function(card) {
+                              var cb = card.querySelector('.npc-checkbox');
+                              if (!cb || !cb.checked) return;
+                              var d = npcDetails[cb.getAttribute('data-npc-id')];
+                              if (!d || !d.name) return;
+                              if (stat.同伴[d.name]) return;
+                              var hp = String(d.hp || '').match(/(\d+)\s*\/\s*(\d+)/);
+                              var hpCur = hp ? parseInt(hp[1], 10) : 20;
+                              var hpMax = hp ? parseInt(hp[2], 10) : 20;
+                              var def = parseInt(String(d.defense || '').replace(/[^\d]/g, ''), 10) || 10;
+                              var lv = Math.max(1, parseInt(d.level, 10) || 1);
+                              var ageN = parseInt(String(d.age || '').replace(/[^\d]/g, ''), 10) || 0;
+                              var job = mapJob(d.identity, d.abilities);
+                              var pers = d.personality || {};
+                              var persText = [pers.base, pers.main].filter(Boolean).join('；');
+                              var skills = {};
+                              (d.abilities || []).forEach(function(ab) {
+                                  var nm = String(ab).split(/[:：]/)[0].replace(/（[^）]*）/g, '').trim();
+                                  if (nm) skills[nm] = { 描述: String(ab), 等级: 1 };
+                              });
+                              stat.同伴[d.name] = {
+                                  好感度: (typeof d.favor === 'number' ? d.favor : 50),
+                                  心里话: '',
+                                  战斗方式: '',
+                                  出生年月日: '',
+                                  年龄: ageN,
+                                  外貌: d.appearance || '',
+                                  性格: persText,
+                                  背景故事: d.background || '',
+                                  所属势力: d.faction || '',
+                                  种族: d.race || '',
+                                  身份: d.identity || '',
+                                  当前位置: '',
+                                  等阶: normRank(d.rank),
+                                  基础属性: {
+                                      力量: (d.attrs && d.attrs.力量) || 10,
+                                      敏捷: (d.attrs && d.attrs.敏捷) || 10,
+                                      体质: (d.attrs && d.attrs.体质) || 10,
+                                      智力: (d.attrs && d.attrs.智力) || 10,
+                                      感知: (d.attrs && d.attrs.感知) || 10,
+                                      魅力: (d.attrs && d.attrs.魅力) || 10,
+                                      未分配点数: 0
+                                  },
+                                  基础状态: {
+                                      HP: { 当前: hpCur, 最大: hpMax },
+                                      MP: { 当前: 10, 最大: 10 },
+                                      SP: { 当前: 10, 最大: 10 },
+                                      自身状态: {},
+                                      经验值: { 当前: 0, 升级所需: 100 },
+                                      职业信息: {},
+                                      冒险者等级: 'F',
+                                      总等级: lv,
+                                      待分配职业等级: 0
+                                  },
+                                  防御值: def,
+                                  技能: skills,
+                                  物品栏: {},
+                                  权能: {},
+                                  奥义: {}
+                              };
+                              stat.同伴[d.name].基础状态.职业信息[job] = { 等级: lv, 技能点: 0, grantedLv: -1, grantedSp: -1 };
+                          });
+                      })();
+
+                      // 英灵（签订契约写入）：stat_data.英灵 供状态栏/三合一面板/英灵技按钮读取，
                       // 不再依赖 AI 事后从开场白文本自觉写入
                       stat.英灵 = stat.英灵 || {};
                       stat.英灵.残响之力 = 0;
