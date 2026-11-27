@@ -18,23 +18,23 @@
         .jrpg-status-wrapper::before, .jrpg-status-wrapper::after { content:''; position:absolute; width:9px; height:9px; background:#8b6b4a; border-radius:50%; }
         .jrpg-status-wrapper::before { top:5px; left:5px; box-shadow: calc(100% - 16px) 0 #8b6b4a; }
         .jrpg-status-wrapper::after { bottom:5px; left:5px; box-shadow: calc(100% - 16px) 0 #8b6b4a; }
-        .jrpg-global-edit-btn { position:absolute; top:12px; right:12px; background:#8e44ad; color:#fff; border:2px solid #6b2e6b; border-radius:4px; padding:4px 8px; font-size:11px; font-weight:bold; cursor:pointer; z-index:10; transition:all .2s; }
-        .jrpg-global-edit-btn:hover { background:#9b59b6; }
+        .jrpg-global-edit-btn { position:absolute; top:12px; right:12px; background:#8a6a2f; color:#fff; border:2px solid #6e5320; border-radius:4px; padding:4px 8px; font-size:11px; font-weight:bold; cursor:pointer; z-index:10; transition:all .2s; }
+        .jrpg-global-edit-btn:hover { background:#a8823e; }
         .jrpg-world-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px 12px; border-bottom:2px solid #8b6b4a; padding-bottom:10px; margin-bottom:14px; font-size:12px; font-style:italic; color:#6b4e31; padding-right:220px; }
         .jrpg-world-bar span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .tension-calm{color:#27ae60}.tension-undercurrent{color:#8b6b4a}.tension-turmoil{color:#d35400}.tension-crisis{color:#c0392b}.tension-final{color:#8e44ad;font-weight:bold}
+        .tension-calm{color:#4a6b45}.tension-undercurrent{color:#8b6b4a}.tension-turmoil{color:#9a6f2a}.tension-crisis{color:#8a3a32}.tension-final{color:#8a6a2f;font-weight:bold}
         .jrpg-profile-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:rgba(255,250,240,.6); border:1px solid #d2b48c; padding:10px 15px; border-radius:4px; margin-bottom:0; }
         .jrpg-profile-info { font-size:14px; }
-        .jrpg-profile-name { font-size:19px; font-weight:bold; color:#6b2e2e; }
+        .jrpg-profile-name { font-size:19px; font-weight:bold; color:#5a3a24; }
         .jrpg-profile-sub { font-size:12px; color:#8b6b4a; margin-top:4px; }
         .jrpg-profile-money { text-align:right; font-size:14px; display:flex; align-items:center; gap:5px; cursor:pointer; transition:transform .2s; }
         .jrpg-profile-money:hover { transform:scale(1.05); }
-        .jrpg-upgrade-banner { background:linear-gradient(90deg,rgba(243,156,18,.15),rgba(243,156,18,.05)); border:1px solid #f39c12; border-top:none; border-radius:0 0 4px 4px; padding:6px 15px; font-size:11px; color:#d35400; font-weight:bold; display:none; animation:jrpgPulse 2s ease-in-out infinite; }
+        .jrpg-upgrade-banner { background:linear-gradient(90deg,rgba(243,156,18,.15),rgba(243,156,18,.05)); border:1px solid #b08a3e; border-top:none; border-radius:0 0 4px 4px; padding:6px 15px; font-size:11px; color:#9a6f2a; font-weight:bold; display:none; animation:jrpgPulse 2s ease-in-out infinite; }
         @keyframes jrpgPulse { 0%,100%{opacity:1} 50%{opacity:.7} }
         .jrpg-upgrade-spacer { margin-bottom:14px; }
         .jrpg-tabs { display:flex; gap:4px; margin-bottom:0; border-bottom:2px solid #8b6b4a; flex-wrap:wrap; }
         .jrpg-tab-btn { background:#d4c4b7; border:2px solid #8b6b4a; border-bottom:none; padding:7px 14px; border-radius:6px 6px 0 0; cursor:pointer; font-family:inherit; font-size:13px; font-weight:bold; color:#4a3623; transition:background .2s; }
-        .jrpg-tab-btn.active { background:#f4ebd8; color:#6b2e2e; margin-bottom:-2px; padding-bottom:9px; }
+        .jrpg-tab-btn.active { background:#f4ebd8; color:#5a3a24; margin-bottom:-2px; padding-bottom:9px; }
         .jrpg-tab-btn:hover:not(.active) { background:#e6d5b8; }
         .jrpg-tab-content { display:none; padding-top:15px; }
         .jrpg-tab-content.active { display:block; animation:jrpgFadeIn .3s; }
@@ -46,77 +46,77 @@
         @media(max-width:520px){ .jrpg-top-grid{ grid-template-columns:1fr; } }
         .jrpg-box { background:rgba(255,250,240,.45); border:1px solid #d2b48c; border-radius:4px; padding:12px; margin-bottom:15px; }
         .jrpg-box:last-child { margin-bottom:0; }
-        .jrpg-box-title { color:#6b2e2e; font-size:14px; font-weight:bold; margin-bottom:10px; border-bottom:1px dashed #d2b48c; padding-bottom:5px; }
+        .jrpg-box-title { color:#5a3a24; font-size:14px; font-weight:bold; margin-bottom:10px; border-bottom:1px dashed #d2b48c; padding-bottom:5px; }
         .jrpg-bar-container{ margin-bottom:8px; } .jrpg-bar-container:last-child{ margin-bottom:0; }
         .jrpg-bar-label{ display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px; font-weight:bold; }
         .jrpg-bar-bg{ background:#d4c4b7; height:13px; border-radius:7px; border:1px solid #8b6b4a; overflow:hidden; }
-        .jrpg-hp-fill{ background:linear-gradient(90deg,#c0392b,#e74c3c); height:100%; border-radius:7px; transition:width .4s; }
-        .jrpg-mp-fill{ background:linear-gradient(90deg,#2980b9,#3498db); height:100%; border-radius:7px; transition:width .4s; }
-        .jrpg-sp-fill{ background:linear-gradient(90deg,#d35400,#e67e22); height:100%; border-radius:7px; transition:width .4s; }
-        .jrpg-exp-fill{ background:linear-gradient(90deg,#27ae60,#2ecc71); height:100%; border-radius:7px; transition:width .4s; }
+        .jrpg-hp-fill{ background:linear-gradient(90deg,#8a3a32,#8a3a32); height:100%; border-radius:7px; transition:width .4s; }
+        .jrpg-mp-fill{ background:linear-gradient(90deg,#45607f,#5a7796); height:100%; border-radius:7px; transition:width .4s; }
+        .jrpg-sp-fill{ background:linear-gradient(90deg,#9a6f2a,#a8792f); height:100%; border-radius:7px; transition:width .4s; }
+        .jrpg-exp-fill{ background:linear-gradient(90deg,#4a6b45,#5b8253); height:100%; border-radius:7px; transition:width .4s; }
         .jrpg-stats-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
         .jrpg-stat-item{ background:rgba(255,250,240,.6); border:1px dashed #d2b48c; border-radius:3px; padding:5px 8px; display:flex; justify-content:space-between; align-items:center; font-size:12px; }
-        .jrpg-stat-val{ font-weight:bold; color:#8e44ad; }
+        .jrpg-stat-val{ font-weight:bold; color:#8a6a2f; }
         .jrpg-stat-mod{ font-size:10px; color:#6b4e31; margin-left:2px; }
         .jrpg-level-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px dashed #d2b48c; font-size:11px; color:#6b4e31; }
         .jrpg-level-row span{ background:rgba(255,250,240,.6); border:1px dashed #d2b48c; border-radius:3px; padding:3px 8px; }
-        .jrpg-level-row .has-points{ color:#d35400; border-color:#d35400; font-weight:bold; cursor:pointer; }
+        .jrpg-level-row .has-points{ color:#9a6f2a; border-color:#9a6f2a; font-weight:bold; cursor:pointer; }
         .jrpg-list{ max-height:250px; overflow-y:auto; padding-right:4px; }
         .jrpg-list::-webkit-scrollbar{ width:4px; } .jrpg-list::-webkit-scrollbar-track{ background:transparent; } .jrpg-list::-webkit-scrollbar-thumb{ background:#8b6b4a; border-radius:2px; }
         .jrpg-list-item{ border-bottom:1px dotted #d2b48c; padding:8px 0; font-size:12px; }
         .jrpg-list-item:last-child{ border-bottom:none; }
         .jrpg-item-header{ display:flex; justify-content:space-between; align-items:center; font-weight:bold; color:#4a3623; margin-bottom:4px; }
-        .jrpg-item-desc{ color:#7f8c8d; font-size:11px; font-style:italic; line-height:1.4; }
-        .jrpg-list-empty{ text-align:center; color:#bbb; font-size:12px; padding:12px 0; font-style:italic; }
+        .jrpg-item-desc{ color:#6d5c44; font-size:11px; font-style:italic; line-height:1.4; }
+        .jrpg-list-empty{ text-align:center; color:#c0b096; font-size:12px; padding:12px 0; font-style:italic; }
         /* ===== 角色关系连线图（辐射·思维导图风格） ===== */
                 /* ===== 角色关系图（文档式思维导图：主角为根 + 分层缩进） ===== */
         .jrpg-relmap-doc{ margin:4px 0; }
-        .jrpg-relmap-root{ display:inline-block; font-size:12px; font-weight:700; color:#6b2e2e; padding:3px 10px; background:#fdf8f0; border:1px solid #c8b090; border-radius:4px; margin-bottom:6px; }
+        .jrpg-relmap-root{ display:inline-block; font-size:12px; font-weight:700; color:#5a3a24; padding:3px 10px; background:#fdf8f0; border:1px solid #c8b090; border-radius:4px; margin-bottom:6px; }
         .jrpg-relmap-branch{ border-left:2px solid #c8b090; margin-left:16px; padding-left:14px; }
         .jrpg-relmap-group{ font-size:11px; font-weight:bold; color:#8b6b4a; margin:6px 0 3px; }
         .jrpg-relmap-doc-item{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:5px 10px; border:1px solid #e2d5c0; border-radius:8px; margin:3px 0; background:#fffdf5; cursor:pointer; font-size:11px; transition:background .2s ease, box-shadow .2s ease; }
         .jrpg-relmap-doc-item:hover{ background:rgba(230,213,184,.4); box-shadow:0 2px 6px rgba(60,40,10,.2); }
-        .jrpg-relmap-doc-item .dn{ font-weight:bold; color:#6b2e2e; }
+        .jrpg-relmap-doc-item .dn{ font-weight:bold; color:#5a3a24; }
         .jrpg-relmap-doc-item .did{ color:#6b4e31; font-size:10px; }
         .jrpg-relmap-doc-item .dfav{ font-weight:bold; font-size:10px; }
         .jrpg-relmap-doc-item .drel{ color:#4a3623; flex:1 1 100%; font-size:10px; margin-left:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
         .jrpg-relmap-tip{ position:fixed; z-index:999; background:linear-gradient(180deg,#fff9ec,#f3e6cd); border:2px solid #8b6b4a; border-radius:12px; padding:12px 16px; box-shadow:0 6px 20px rgba(60,40,10,.45); font-size:12px; color:#3d2b12; max-width:290px; display:none; line-height:1.5; max-height:calc(100vh - 20px); overflow-y:auto; }
-        .jrpg-relmap-tip .tt{ font-size:14px; font-weight:bold; color:#6b2e2e; margin-bottom:4px; border-bottom:1px dashed #c8b090; padding-bottom:4px; }
+        .jrpg-relmap-tip .tt{ font-size:14px; font-weight:bold; color:#5a3a24; margin-bottom:4px; border-bottom:1px dashed #c8b090; padding-bottom:4px; }
         .jrpg-relmap-tip .ttl{ font-weight:bold; color:#8b6b4a; margin-top:6px; }
         .jrpg-relmap-tip .tl{ margin:2px 0; padding-left:4px; }
         .jrpg-relmap-tip .tl span{ color:#a07830; font-weight:bold; margin-right:4px; }
         .jrpg-relmap-tip .row{ margin:2px 0; }        /* ===== 全局修改器·修改模式（数值点击编辑 / 条目垃圾桶删除） ===== */
-        .edit-mode .jrpg-edit-val{ border-bottom:1px dashed #2980b9; cursor:pointer; border-radius:2px; }
+        .edit-mode .jrpg-edit-val{ border-bottom:1px dashed #45607f; cursor:pointer; border-radius:2px; }
         .edit-mode .jrpg-edit-val:hover{ background:rgba(41,128,185,.12); }
         .jrpg-del-tag{ display:none; }
-        .edit-mode .jrpg-del-tag{ display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-left:5px; border:none; background:#e74c3c; color:#fff; border-radius:50%; font-size:10px; cursor:pointer; line-height:1; padding:0; vertical-align:middle; }
-        .edit-mode .jrpg-del-tag:hover{ background:#c0392b; transform:scale(1.15); }
-        .edit-add-btn{ display:none; align-items:center; gap:2px; margin-left:6px; padding:1px 8px; font-size:10px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; }
+        .edit-mode .jrpg-del-tag{ display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-left:5px; border:none; background:#8a3a32; color:#fff; border-radius:50%; font-size:10px; cursor:pointer; line-height:1; padding:0; vertical-align:middle; }
+        .edit-mode .jrpg-del-tag:hover{ background:#8a3a32; transform:scale(1.15); }
+        .edit-add-btn{ display:none; align-items:center; gap:2px; margin-left:6px; padding:1px 8px; font-size:10px; background:#4a6b45; color:#fff; border:none; border-radius:8px; cursor:pointer; }
         .edit-mode .edit-add-btn{ display:inline-flex; }
         .edit-add-btn:hover{ background:#1e8a4a; }
-        .jrpg-edit-input{ background:#fff; border:1px solid #2980b9; border-radius:3px; padding:1px 4px; font-size:12px; width:80px; }
+        .jrpg-edit-input{ background:#fff; border:1px solid #45607f; border-radius:3px; padding:1px 4px; font-size:12px; width:80px; }
         /* ===== 升级加点：有未分配属性/职业点时在对应行显示 +，点后出现单个确认分配一次写回 ===== */
         #quick-add-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; margin-top:8px; }
         #quick-add-bar:empty{ display:none; }
-        .qa-confirm{ padding:4px 16px; border:2px solid #1e8449; background:linear-gradient(180deg,#2ecc71,#27ae60); color:#fff; border-radius:999px; font-weight:900; font-size:12px; cursor:pointer; font-family:inherit; box-shadow:0 1px 3px rgba(0,0,0,.18); }
+        .qa-confirm{ padding:4px 16px; border:2px solid #3a5536; background:linear-gradient(180deg,#5b8253,#4a6b45); color:#fff; border-radius:999px; font-weight:900; font-size:12px; cursor:pointer; font-family:inherit; box-shadow:0 1px 3px rgba(0,0,0,.18); }
         .qa-confirm:hover{ filter:brightness(1.08); transform:translateY(-1px); }
-        .qa-plus{ display:inline-flex; align-items:center; justify-content:center; margin-left:6px; padding:0 8px; min-width:20px; border:1px solid #27ae60; background:linear-gradient(180deg,#eafaf1,#c9f0d5); color:#145a32; border-radius:999px; font-weight:900; font-size:14px; line-height:1.6; cursor:pointer; vertical-align:middle; font-family:inherit; box-shadow:0 1px 0 rgba(0,0,0,.06); transition:all .15s; }
-        .qa-plus:hover{ background:#27ae60; color:#fff; transform:translateY(-1px); box-shadow:0 2px 6px rgba(39,174,96,.35); }
+        .qa-plus{ display:inline-flex; align-items:center; justify-content:center; margin-left:6px; padding:0 8px; min-width:20px; border:1px solid #4a6b45; background:linear-gradient(180deg,#eafaf1,#c9f0d5); color:#145a32; border-radius:999px; font-weight:900; font-size:14px; line-height:1.6; cursor:pointer; vertical-align:middle; font-family:inherit; box-shadow:0 1px 0 rgba(0,0,0,.06); transition:all .15s; }
+        .qa-plus:hover{ background:#4a6b45; color:#fff; transform:translateY(-1px); box-shadow:0 2px 6px rgba(39,174,96,.35); }
         .qa-plus.on{ background:linear-gradient(180deg,#f9e79f,#f1c40f); border-color:#d39e00; color:#6b4e00; }
-        .qa-pend{ display:inline-block; margin-left:3px; color:#d35400; font-weight:bold; font-size:12px; }
-        .qa-minus{ display:inline-flex; align-items:center; justify-content:center; margin-left:3px; padding:0 8px; min-width:20px; border:1px solid #e74c3c; background:linear-gradient(180deg,#fdecea,#f5b7b1); color:#922b21; border-radius:999px; font-weight:900; font-size:14px; line-height:1.6; cursor:pointer; vertical-align:middle; font-family:inherit; box-shadow:0 1px 0 rgba(0,0,0,.05); transition:all .15s; }
-        .qa-minus:hover{ background:#e74c3c; color:#fff; }
+        .qa-pend{ display:inline-block; margin-left:3px; color:#9a6f2a; font-weight:bold; font-size:12px; }
+        .qa-minus{ display:inline-flex; align-items:center; justify-content:center; margin-left:3px; padding:0 8px; min-width:20px; border:1px solid #8a3a32; background:linear-gradient(180deg,#fdecea,#f5b7b1); color:#922b21; border-radius:999px; font-weight:900; font-size:14px; line-height:1.6; cursor:pointer; vertical-align:middle; font-family:inherit; box-shadow:0 1px 0 rgba(0,0,0,.05); transition:all .15s; }
+        .qa-minus:hover{ background:#8a3a32; color:#fff; }
         .qa-btn-sm{ padding:3px 12px; border:1px solid #8b6b4a; background:linear-gradient(180deg,#fdf8f0,#e6d5b8); color:#4a3623; border-radius:999px; font-weight:700; font-size:11px; cursor:pointer; font-family:inherit; }
         .qa-btn-sm:hover{ filter:brightness(1.08); }
         /* 保留计数项外层虚线框；仅去掉「数字」自身的那个小虚线框（外层标签框保留） */
         .jrpg-level-row > span > span.jrpg-edit-val{ border:none !important; background:none !important; padding:0 !important; margin:0 !important; }
-        .jrpg-race-name{ font-size:15px; font-weight:bold; color:#6b2e2e; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+        .jrpg-race-name{ font-size:15px; font-weight:bold; color:#5a3a24; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
         .jrpg-race-brief{ padding:6px 8px; background:rgba(255,250,240,.5); border-left:3px solid #8b6b4a; border-radius:0 3px 3px 0; font-size:11px; color:#4a3623; line-height:1.6; white-space:pre-wrap; }
-        .rank-普通{color:#7f8c8d}.rank-精良{color:#27ae60}.rank-稀有{color:#2980b9}.rank-史诗{color:#8e44ad;text-shadow:0 0 2px rgba(142,68,173,.3)}.rank-传说{color:#f39c12;text-shadow:0 0 3px rgba(243,156,18,.4)}.rank-神话{color:#e74c3c;text-shadow:0 0 4px rgba(231,76,60,.5)}.rank-唯一{color:#c0392b;font-weight:900;text-decoration:underline}
+        .rank-普通{color:#6d5c44}.rank-精良{color:#4a6b45}.rank-稀有{color:#45607f}.rank-史诗{color:#8a6a2f;text-shadow:0 0 2px rgba(142,68,173,.3)}.rank-传说{color:#b08a3e;text-shadow:0 0 3px rgba(243,156,18,.4)}.rank-神话{color:#8a3a32;text-shadow:0 0 4px rgba(231,76,60,.5)}.rank-唯一{color:#8a3a32;font-weight:900;text-decoration:underline}
         .jrpg-quest-status{ display:inline-block; padding:1px 6px; border-radius:3px; font-size:10px; font-weight:bold; color:#fff; }
-        .jrpg-quest-status.ongoing{background:#2980b9}.jrpg-quest-status.completed{background:#27ae60}.jrpg-quest-status.failed{background:#c0392b}
+        .jrpg-quest-status.ongoing{background:#45607f}.jrpg-quest-status.completed{background:#4a6b45}.jrpg-quest-status.failed{background:#8a3a32}
         .jrpg-quest-rank{ display:inline-block; padding:1px 5px; border-radius:3px; font-size:10px; font-weight:bold; border:1px solid; }
-        .jrpg-quest-rank.rank-normal{color:#7f8c8d;border-color:#7f8c8d}.jrpg-quest-rank.rank-danger{color:#d35400;border-color:#d35400}.jrpg-quest-rank.rank-elite{color:#8e44ad;border-color:#8e44ad}
+        .jrpg-quest-rank.rank-normal{color:#6d5c44;border-color:#6d5c44}.jrpg-quest-rank.rank-danger{color:#9a6f2a;border-color:#9a6f2a}.jrpg-quest-rank.rank-elite{color:#8a6a2f;border-color:#8a6a2f}
         .jrpg-quest-meta{ display:flex; flex-wrap:wrap; gap:6px; font-size:10px; color:#6b4e31; margin:4px 0; }
         .jrpg-quest-content{ color:#4a3623; font-size:11px; line-height:1.4; margin-top:4px; padding:4px 6px; background:rgba(255,250,240,.5); border-left:2px solid #d2b48c; border-radius:0 3px 3px 0; }
         .jrpg-item-card{ background:rgba(255,250,240,.6); border:1px solid #d2b48c; border-radius:4px; margin-bottom:6px; overflow:hidden; }
@@ -131,17 +131,17 @@
         .jrpg-item-detail.open{ display:block; }
         .jrpg-item-detail-row{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:6px; }
         .jrpg-item-detail-row span{ background:rgba(210,180,140,.2); padding:2px 6px; border-radius:3px; font-size:10px; }
-        .jrpg-item-detail-desc{ margin-top:6px; font-style:italic; color:#7f8c8d; }
+        .jrpg-item-detail-desc{ margin-top:6px; font-style:italic; color:#6d5c44; }
         .jrpg-item-detail-subtitle{ margin-top:6px; font-weight:bold; font-size:10px; }
         .jrpg-item-detail-bullet{ font-size:10px; margin-left:8px; }
-        .jrpg-spirit-card{ background:linear-gradient(135deg,rgba(142,68,173,.08),rgba(255,250,240,.5)); border:1px solid #8e44ad; border-radius:6px; padding:12px; }
+        .jrpg-spirit-card{ background:linear-gradient(135deg,rgba(142,68,173,.08),rgba(255,250,240,.5)); border:1px solid #8a6a2f; border-radius:6px; padding:12px; }
         .jrpg-spirit-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-        .jrpg-spirit-name{ font-size:15px; font-weight:bold; color:#6b2e6b; }
+        .jrpg-spirit-name{ font-size:15px; font-weight:bold; color:#6e5320; }
         .jrpg-spirit-status{ font-size:11px; padding:2px 8px; border-radius:10px; font-weight:bold; }
-        .jrpg-spirit-status.awake{ background:rgba(39,174,96,.15); color:#27ae60; border:1px solid #27ae60; }
-        .jrpg-spirit-status.sleeping{ background:rgba(127,140,141,.15); color:#7f8c8d; border:1px solid #7f8c8d; }
-        .jrpg-resonance-bar-bg{ background:#d4c4b7; height:14px; border-radius:7px; border:1px solid #8e44ad; overflow:hidden; position:relative; }
-        .jrpg-resonance-fill{ background:linear-gradient(90deg,#8e44ad,#c39bd3); height:100%; border-radius:7px; transition:width .4s; }
+        .jrpg-spirit-status.awake{ background:rgba(39,174,96,.15); color:#4a6b45; border:1px solid #4a6b45; }
+        .jrpg-spirit-status.sleeping{ background:rgba(127,140,141,.15); color:#6d5c44; border:1px solid #6d5c44; }
+        .jrpg-resonance-bar-bg{ background:#d4c4b7; height:14px; border-radius:7px; border:1px solid #8a6a2f; overflow:hidden; position:relative; }
+        .jrpg-resonance-fill{ background:linear-gradient(90deg,#8a6a2f,#c39bd3); height:100%; border-radius:7px; transition:width .4s; }
         .jrpg-resonance-text{ position:absolute; top:0;left:0;right:0;bottom:0; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:bold; color:#4a3623; }
         .jrpg-comp-card{ background:rgba(255,250,240,.5); border:1px solid #b8a080; border-radius:6px; padding:12px; margin-bottom:12px; cursor:pointer; transition:transform 0.2s, box-shadow 0.2s; }
         .jrpg-comp-card:hover{ transform:translateY(-2px); box-shadow:0 4px 12px rgba(139,107,74,.2); background:rgba(255,250,240,.8); }
@@ -153,12 +153,12 @@
         .jrpg-comp-name{ font-size:15px; font-weight:bold; color:#2c3e50; }
         .jrpg-comp-meta{ font-size:10px; color:#6b4e31; }
         .jrpg-comp-tier{ display:inline-block; padding:1px 6px; border-radius:3px; font-size:10px; font-weight:bold; border:1px solid; margin-left:6px; }
-        .jrpg-comp-tier.tier-normal{color:#7f8c8d;border-color:#7f8c8d}.jrpg-comp-tier.tier-transcend{color:#2980b9;border-color:#2980b9}.jrpg-comp-tier.tier-elite{color:#8e44ad;border-color:#8e44ad}.jrpg-comp-tier.tier-epic{color:#d35400;border-color:#d35400}.jrpg-comp-tier.tier-legend{color:#f39c12;border-color:#f39c12}.jrpg-comp-tier.tier-mythic{color:#c0392b;border-color:#c0392b}
+        .jrpg-comp-tier.tier-normal{color:#6d5c44;border-color:#6d5c44}.jrpg-comp-tier.tier-transcend{color:#45607f;border-color:#45607f}.jrpg-comp-tier.tier-elite{color:#8a6a2f;border-color:#8a6a2f}.jrpg-comp-tier.tier-epic{color:#9a6f2a;border-color:#9a6f2a}.jrpg-comp-tier.tier-legend{color:#b08a3e;border-color:#b08a3e}.jrpg-comp-tier.tier-mythic{color:#8a3a32;border-color:#8a3a32}
         /* 召唤物 */
         .jrpg-summon-card{ background:rgba(245,235,250,.6); border:1px solid #b88ad0; box-shadow:0 1px 6px rgba(142,68,173,.15); }
         .jrpg-summon-card .jrpg-comp-header-wrapper{ border-bottom-color:#d8b8e8; }
         .jrpg-summon-avatar{ width:64px; height:64px; border-radius:8px; border:2px solid #b88ad0; object-fit:cover; flex-shrink:0; background-color:#ead8f0; overflow:hidden; }
-        .jrpg-summon-badge{ display:inline-block; padding:1px 6px; border-radius:3px; font-size:10px; font-weight:bold; border:1px solid #8e44ad; color:#8e44ad; background:rgba(142,68,173,.08); margin-left:6px; }
+        .jrpg-summon-badge{ display:inline-block; padding:1px 6px; border-radius:3px; font-size:10px; font-weight:bold; border:1px solid #8a6a2f; color:#8a6a2f; background:rgba(142,68,173,.08); margin-left:6px; }
         .jrpg-summon-meta{ display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:#7d3c98; margin-bottom:6px; }
         .jrpg-comp-profile-toggle{ display:inline-block; margin-top:8px; font-size:11px; font-weight:bold; color:#6b4e31; cursor:pointer; }
         .jrpg-comp-profile-toggle .arrow{ display:inline-block; transition:transform .3s; font-size:9px; margin-right:3px; }
@@ -181,7 +181,7 @@
         .jrpg-npc-bar{ height:4px; border-radius:2px; background:#e6d5b8; margin:4px 0; overflow:hidden; }
         .jrpg-npc-bar-fill{ height:100%; border-radius:2px; transition:width .4s; }
         .jrpg-comp-thought{ font-size:11px; font-style:italic; color:#8b6b4a; padding:4px 8px; border-left:2px solid #d2b48c; margin-top:6px; }
-        .jrpg-comp-click-hint{ text-align:center; font-size:10px; color:#8e44ad; margin-top:8px; font-weight:bold; opacity:0.7; }
+        .jrpg-comp-click-hint{ text-align:center; font-size:10px; color:#8a6a2f; margin-top:8px; font-weight:bold; opacity:0.7; }
         .jrpg-modal-overlay{ position:fixed; top:0;left:0;right:0;bottom:0; background:rgba(0,0,0,.6); z-index:9999; display:none; justify-content:center; align-items:center; backdrop-filter:blur(2px); }
         .jrpg-modal-content{ background:#fdf8f0; width:90%; max-width:800px; height:85vh; border:4px solid #8b6b4a; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.5); display:flex; flex-direction:column; font-family:"Georgia","Times New Roman","Microsoft YaHei",serif; }
         .jrpg-modal-header{ background:#8b6b4a; color:#fff; padding:12px 15px; font-size:16px; font-weight:bold; display:flex; justify-content:space-between; align-items:center; border-radius:3px 3px 0 0; }
@@ -190,36 +190,36 @@
         .jrpg-modal-footer{ padding:12px 15px; border-top:2px solid #8b6b4a; background:#fdf8f0; display:flex; justify-content:flex-end; gap:10px; border-radius:0 0 3px 3px; }
         .jrpg-btn{ padding:6px 15px; border:2px solid #8b6b4a; border-radius:4px; font-weight:bold; cursor:pointer; background:#e6d5b8; color:#4a3623; transition:all .2s; font-family:inherit; }
         .jrpg-btn:hover{ background:#d4c4b7; }
-        .jrpg-btn.primary{ background:#27ae60; border-color:#1e8449; color:#fff; }
-        .jrpg-btn.primary:hover{ background:#2ecc71; }
+        .jrpg-btn.primary{ background:#4a6b45; border-color:#3a5536; color:#fff; }
+        .jrpg-btn.primary:hover{ background:#5b8253; }
         .vt-ul{ list-style:none; padding-left:20px; margin:5px 0; border-left:1px dashed #d2b48c; }
         .vt-li{ margin:4px 0; }
         .vt-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
         .vt-key{ font-weight:bold; color:#2c3e50; font-size:13px; }
-        .vt-folder{ cursor:pointer; color:#8e44ad; user-select:none; }
+        .vt-folder{ cursor:pointer; color:#8a6a2f; user-select:none; }
         .vt-folder:hover{ text-decoration:underline; }
         .vt-input{ background:#fff; border:1px solid #b8a080; border-radius:3px; padding:3px 6px; font-size:12px; color:#333; flex:1; min-width:100px; max-width:300px; }
-        .vt-input:focus{ outline:none; border-color:#8e44ad; }
-        .vt-btn-del{ background:#e74c3c; color:#fff; border:none; border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer; }
-        .vt-btn-add{ background:#2ecc71; color:#fff; border:none; border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer; }
-        .vt-type-badge{ font-size:9px; color:#7f8c8d; background:#e0e0e0; padding:1px 4px; border-radius:3px; }
+        .vt-input:focus{ outline:none; border-color:#8a6a2f; }
+        .vt-btn-del{ background:#8a3a32; color:#fff; border:none; border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer; }
+        .vt-btn-add{ background:#5b8253; color:#fff; border:none; border-radius:3px; padding:2px 6px; font-size:10px; cursor:pointer; }
+        .vt-type-badge{ font-size:9px; color:#6d5c44; background:#e0e0e0; padding:1px 4px; border-radius:3px; }
         /* 全局修改器·快捷分区导航 */
         .vt-nav-btn{ padding:3px 10px; border:1px solid #b8a080; background:#e6d5b8; color:#4a3623; border-radius:4px; font-size:11px; cursor:pointer; font-family:inherit; transition:all .2s; }
         .vt-nav-btn:hover{ background:#d4c4b7; }
-        .vt-nav-btn.active{ background:#8e44ad; border-color:#6b2e6b; color:#fff; }
+        .vt-nav-btn.active{ background:#8a6a2f; border-color:#6e5320; color:#fff; }
         /* 变体技能学习按钮 */
         .jrpg-btn-sm{ font-family:inherit; font-weight:bold; cursor:pointer; }
-        .jrpg-vs-learn{ background:#2980b9; color:#fff; border:2px solid #2980b9; border-radius:4px; padding:2px 10px; font-size:11px; }
-        .jrpg-vs-learn:hover{ background:#3498db; }
+        .jrpg-vs-learn{ background:#45607f; color:#fff; border:2px solid #45607f; border-radius:4px; padding:2px 10px; font-size:11px; }
+        .jrpg-vs-learn:hover{ background:#5a7796; }
         /* ===== 装备栏 ===== */
         .jrpg-equip-slot{ display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid #d2b48c; border-radius:4px; margin-bottom:6px; background:rgba(255,250,240,.55); }
         .jrpg-equip-slot:last-child{ margin-bottom:0; }
-        .jrpg-equip-slot .slot-name{ width:60px; font-weight:bold; color:#6b2e2e; font-size:12px; flex-shrink:0; }
+        .jrpg-equip-slot .slot-name{ width:60px; font-weight:bold; color:#5a3a24; font-size:12px; flex-shrink:0; }
         .jrpg-equip-slot .slot-item{ flex:1; min-width:0; font-size:11px; color:#4a3623; }
-        .jrpg-equip-btn{ background:#8e44ad; color:#fff; border:2px solid #8e44ad; border-radius:4px; padding:3px 10px; font-size:11px; font-family:inherit; font-weight:bold; cursor:pointer; transition:all .2s; }
-        .jrpg-equip-btn:hover{ background:#9b59b6; }
-        .jrpg-unequip-btn{ background:#c0392b; color:#fff; border:2px solid #c0392b; border-radius:4px; padding:3px 10px; font-size:11px; font-family:inherit; font-weight:bold; cursor:pointer; transition:all .2s; }
-        .jrpg-unequip-btn:hover{ background:#e74c3c; }
+        .jrpg-equip-btn{ background:#8a6a2f; color:#fff; border:2px solid #8a6a2f; border-radius:4px; padding:3px 10px; font-size:11px; font-family:inherit; font-weight:bold; cursor:pointer; transition:all .2s; }
+        .jrpg-equip-btn:hover{ background:#a8823e; }
+        .jrpg-unequip-btn{ background:#8a3a32; color:#fff; border:2px solid #8a3a32; border-radius:4px; padding:3px 10px; font-size:11px; font-family:inherit; font-weight:bold; cursor:pointer; transition:all .2s; }
+        .jrpg-unequip-btn:hover{ background:#8a3a32; }
         /* ===== 同伴装备按钮（椭圆形·更醒目·可交互） ===== */
         .jrpg-comp-equip-btn{
             display:inline-flex; align-items:center; gap:4px;
@@ -278,44 +278,44 @@
         .alloc-target-btn.active{ background:#8b6b4a; border-color:#6b4e31; color:#fff; }
         .alloc-res{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:6px; margin-bottom:10px; }
         .alloc-res-item{ background:rgba(255,250,240,.6); border:1px dashed #d2b48c; border-radius:3px; padding:5px 8px; font-size:11px; color:#4a3623; }
-        .alloc-res-item b{ color:#d35400; font-size:13px; }
-        .alloc-sec-title{ font-size:12px; font-weight:bold; color:#6b2e2e; margin:12px 0 6px; border-bottom:1px dashed #d2b48c; padding-bottom:4px; }
+        .alloc-res-item b{ color:#9a6f2a; font-size:13px; }
+        .alloc-sec-title{ font-size:12px; font-weight:bold; color:#5a3a24; margin:12px 0 6px; border-bottom:1px dashed #d2b48c; padding-bottom:4px; }
         .alloc-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dotted #e6d5b8; font-size:12px; }
         .alloc-row:last-child{ border-bottom:none; }
         .alloc-row .alloc-name{ font-weight:bold; color:#4a3623; }
         .alloc-stepper{ display:flex; align-items:center; gap:6px; }
-        .alloc-step-btn{ width:24px; height:24px; border-radius:4px; border:1px solid #8b6b4a; background:#f4ebd8; color:#6b2e2e; font-weight:bold; font-size:14px; cursor:pointer; line-height:1; font-family:inherit; }
+        .alloc-step-btn{ width:24px; height:24px; border-radius:4px; border:1px solid #8b6b4a; background:#f4ebd8; color:#5a3a24; font-weight:bold; font-size:14px; cursor:pointer; line-height:1; font-family:inherit; }
         .alloc-step-btn:disabled{ opacity:.35; cursor:not-allowed; }
-        .alloc-step-btn.minus:hover:not(:disabled){ background:#e74c3c; color:#fff; }
-        .alloc-step-btn.plus:hover:not(:disabled){ background:#27ae60; color:#fff; }
-        .alloc-step-val{ min-width:52px; text-align:center; font-weight:bold; color:#8e44ad; }
-        .alloc-diff{ font-size:10px; color:#27ae60; font-weight:bold; }
-        .alloc-diff.neg{ color:#e74c3c; }
+        .alloc-step-btn.minus:hover:not(:disabled){ background:#8a3a32; color:#fff; }
+        .alloc-step-btn.plus:hover:not(:disabled){ background:#4a6b45; color:#fff; }
+        .alloc-step-val{ min-width:52px; text-align:center; font-weight:bold; color:#8a6a2f; }
+        .alloc-diff{ font-size:10px; color:#4a6b45; font-weight:bold; }
+        .alloc-diff.neg{ color:#8a3a32; }
         .alloc-skill-item{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dotted #e6d5b8; font-size:11px; }
         .alloc-skill-item .sk-name{ font-weight:bold; color:#4a3623; }
         .alloc-skill-item .sk-meta{ font-size:10px; color:#8b6b4a; margin-top:1px; }
-        .alloc-skill-badge{ display:inline-block; background:#8e44ad; color:#fff; border-radius:3px; padding:0 5px; font-size:9px; font-weight:bold; margin-left:4px; vertical-align:1px; }
-        .alloc-add-skill{ background:#2980b9; color:#fff; border:2px solid #2980b9; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:bold; cursor:pointer; font-family:inherit; flex-shrink:0; }
-        .alloc-add-skill:hover{ background:#3498db; }
-        .alloc-add-skill:disabled{ background:#bbb; border-color:#bbb; cursor:not-allowed; }
-        .alloc-draft{ background:rgba(142,68,173,.06); border:1px dashed #8e44ad; border-radius:4px; padding:8px 10px; margin-top:10px; font-size:11px; }
+        .alloc-skill-badge{ display:inline-block; background:#8a6a2f; color:#fff; border-radius:3px; padding:0 5px; font-size:9px; font-weight:bold; margin-left:4px; vertical-align:1px; }
+        .alloc-add-skill{ background:#45607f; color:#fff; border:2px solid #45607f; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:bold; cursor:pointer; font-family:inherit; flex-shrink:0; }
+        .alloc-add-skill:hover{ background:#5a7796; }
+        .alloc-add-skill:disabled{ background:#c0b096; border-color:#c0b096; cursor:not-allowed; }
+        .alloc-draft{ background:rgba(142,68,173,.06); border:1px dashed #8a6a2f; border-radius:4px; padding:8px 10px; margin-top:10px; font-size:11px; }
         .alloc-draft-item{ display:flex; justify-content:space-between; align-items:center; padding:3px 0; border-bottom:1px dotted #d2b48c; }
         .alloc-draft-item:last-child{ border-bottom:none; }
-        .alloc-rm{ background:#e74c3c; color:#fff; border:none; border-radius:3px; padding:1px 7px; font-size:10px; cursor:pointer; }
+        .alloc-rm{ background:#8a3a32; color:#fff; border:none; border-radius:3px; padding:1px 7px; font-size:10px; cursor:pointer; }
         .alloc-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
         .alloc-btn{ padding:6px 14px; border:2px solid #8b6b4a; border-radius:4px; font-weight:bold; cursor:pointer; font-family:inherit; font-size:12px; }
         .alloc-btn:hover{ background:#d4c4b7; }
-        .alloc-btn.confirm{ background:#27ae60; border-color:#1e8449; color:#fff; }
-        .alloc-btn.confirm:hover{ background:#2ecc71; }
-        .alloc-btn.notice{ background:#8e44ad; border-color:#6b2e6b; color:#fff; }
-        .alloc-btn.notice:hover{ background:#9b59b6; }
+        .alloc-btn.confirm{ background:#4a6b45; border-color:#3a5536; color:#fff; }
+        .alloc-btn.confirm:hover{ background:#5b8253; }
+        .alloc-btn.notice{ background:#8a6a2f; border-color:#6e5320; color:#fff; }
+        .alloc-btn.notice:hover{ background:#a8823e; }
         .alloc-btn.reset{ background:#e6d5b8; color:#4a3623; }
         .alloc-hint{ font-size:10px; color:#8b6b4a; margin-top:8px; line-height:1.6; }
-        .alloc-empty{ text-align:center; color:#bbb; font-size:12px; padding:12px 0; font-style:italic; }
+        .alloc-empty{ text-align:center; color:#c0b096; font-size:12px; padding:12px 0; font-style:italic; }
         .alloc-mode-row{ display:flex; align-items:center; gap:6px; font-size:11px; color:#6b4e31; margin-bottom:10px; flex-wrap:wrap; }
         .alloc-mode-btn{ padding:3px 10px; border:1px solid #b8a080; background:#e6d5b8; color:#4a3623; border-radius:4px; font-size:11px; cursor:pointer; font-family:inherit; }
         .alloc-mode-btn:hover{ background:#d4c4b7; }
-        .alloc-mode-btn.active{ background:#8e44ad; border-color:#6b2e6b; color:#fff; }
+        .alloc-mode-btn.active{ background:#8a6a2f; border-color:#6e5320; color:#fff; }
         /* ===== 领地建设·中世纪卷轴主题 ===== */
         #territory-inner{ position:relative; }
         .trt-wrap{ position:relative; }
@@ -426,16 +426,16 @@
         .trt-theme-royal .trt-bbonus b{ color:#e0a45a; }
         .trt-bcost{ font-size:10px; opacity:.85; margin-bottom:6px; }
         .trt-bcost .trt-cost-item{ display:inline-block; margin-right:6px; }
-        .trt-bcost .trt-cost-item.no{ color:#c0392b; }
+        .trt-bcost .trt-cost-item.no{ color:#8a3a32; }
         .trt-bbtns{ display:flex; gap:5px; flex-wrap:wrap; }
         .trt-btn{ font-family:inherit; font-size:11px; padding:3px 10px; border-radius:3px; cursor:pointer; border:1px solid; }
-        .trt-btn-build{ background:#8e44ad; color:#fff; border-color:#6b2e6b; }
-        .trt-btn-build:hover{ background:#9b59b6; }
+        .trt-btn-build{ background:#8a6a2f; color:#fff; border-color:#6e5320; }
+        .trt-btn-build:hover{ background:#a8823e; }
         .trt-btn-upgrade{ background:#d4a030; color:#3d2a08; border-color:#a07820; }
         .trt-btn-upgrade:hover{ background:#e8b840; }
-        .trt-btn-inject{ background:#2980b9; color:#fff; border-color:#1a5276; }
-        .trt-btn-inject:hover{ background:#3498db; }
-        .trt-btn-slotdel{ background:transparent; border:none; color:#c0392b; cursor:pointer; margin-left:auto; font-size:11px; padding:0 3px; border-radius:3px; }
+        .trt-btn-inject{ background:#45607f; color:#fff; border-color:#1a5276; }
+        .trt-btn-inject:hover{ background:#5a7796; }
+        .trt-btn-slotdel{ background:transparent; border:none; color:#8a3a32; cursor:pointer; margin-left:auto; font-size:11px; padding:0 3px; border-radius:3px; }
         .trt-btn-slotdel:hover{ background:rgba(192,57,43,.15); }
         .trt-btn-done{ background:#d0e4d0; color:#1f5a2a; border-color:#4a8a5a; cursor:default; }
         .trt-btn-disabled{ background:#ccc; color:#888; border-color:#aaa; cursor:not-allowed; }
@@ -472,7 +472,7 @@
         .trt-tcard .tc-desc{ font-size:10px; opacity:.75; line-height:1.5; margin-top:3px; }
         .trt-techbar{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:10px 0 6px; }
         .trt-points{ font-size:12px; font-weight:800; }
-        .trt-points b{ color:#8e44ad; font-size:14px; }
+        .trt-points b{ color:#8a6a2f; font-size:14px; }
         .trt-promote{ background:linear-gradient(180deg,#f6c945,#e0a61f); color:#3d1d00; border-color:#7a5200; font-weight:900; padding:5px 14px; }
         .trt-promote:hover{ background:linear-gradient(180deg,#ffd95e,#eeb42e); }
         .trt-iera-btn{ background:rgba(255,250,240,.7); color:#4a3623; border:1px solid #b8a080; font-size:11px; padding:2px 9px; border-radius:12px; cursor:pointer; }
@@ -482,7 +482,125 @@
         .trt-theme-royal .trt-iera-btn.cur{ background:linear-gradient(180deg,#8a6d1f,#5c4712); color:#fff2c8; border-color:#caa63d; }
         .trt-theme-stone .trt-iera-btn{ background:rgba(40,52,40,.45); color:#cdd8c8; border-color:rgba(150,170,140,.35); }
         .trt-theme-stone .trt-iera-btn.cur{ background:#5c6b52; color:#eef2e4; border-color:#2f3b2a; }
-    </style>
+    
+/* ═══════════════════════════════════════════════════════════════
+   统一主题层 v2 · 羊皮纸金墨（覆盖在前述样式之后）
+   统一：字级 / 间距 / 卡片 / 页签 / 按钮 / 进度条 / 徽章
+   仅视觉收敛，不改布局结构与交互逻辑
+   ═══════════════════════════════════════════════════════════════ */
+.jrpg-status-wrapper{
+  --ink:#2f2418; --ink-2:#5a4a35; --ink-3:#6d5c44;
+  --paper:#f3ead6; --paper-2:#fbf5e6;
+  --line:#d9c8a6; --line-2:#c4ae86;
+  --gold:#a8792f; --gold-d:#8a6a2f; --gold-l:#c9a86a; --gold-soft:rgba(168,121,47,.12);
+  --red:#8a3a32; --green:#4a6b45; --blue:#45607f;
+  --r:6px; --r-lg:10px;
+  font-family:"Noto Serif SC","Songti SC","STSong","华文中宋","Microsoft YaHei",serif !important;
+  font-size:13px !important; line-height:1.65 !important; color:var(--ink) !important;
+  background:#f3ead6 !important;
+  background-image:
+    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(255,250,235,.85), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(139,107,74,.045) 27px 28px) !important;
+  border:1px solid var(--line-2) !important;
+  border-radius:var(--r-lg) !important;
+  box-shadow:0 8px 26px rgba(48,32,12,.16), inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 40px rgba(139,107,74,.10) !important;
+  padding:18px 20px 20px !important;
+}
+/* 四角装饰收敛为双线细金框 */
+.jrpg-status-wrapper::before,
+.jrpg-status-wrapper::after{
+  content:'' !important; position:absolute; inset:6px !important; width:auto !important; height:auto !important;
+  background:none !important; border-radius:0 !important; box-shadow:none !important;
+  border:1px solid rgba(168,121,47,.30) !important; pointer-events:none;
+}
+.jrpg-status-wrapper::after{ inset:9px !important; border-color:rgba(168,121,47,.14) !important; }
+
+/* 页签：底边细线 + 金色下划线激活 */
+.jrpg-tabs{ gap:2px !important; border-bottom:1px solid var(--line-2) !important; margin-bottom:14px !important; }
+.jrpg-tab-btn{
+  background:transparent !important; border:none !important; border-bottom:2px solid transparent !important;
+  border-radius:0 !important; padding:8px 12px 7px !important;
+  font-size:13px !important; font-weight:600 !important; color:var(--ink-2) !important;
+  letter-spacing:.03em; transition:color .18s, border-color .18s, background .18s;
+}
+.jrpg-tab-btn:hover:not(.active){ background:rgba(168,121,47,.09) !important; color:var(--gold) !important; }
+.jrpg-tab-btn.active{
+  background:linear-gradient(180deg, rgba(168,121,47,.12), rgba(168,121,47,0)) !important;
+  border-bottom-color:var(--gold) !important; color:var(--ink) !important;
+  margin-bottom:0 !important; padding-bottom:7px !important; font-weight:800 !important;
+}
+
+/* 卡片 */
+.jrpg-box{
+  background:linear-gradient(180deg,#fbf5e6,#f7eeda) !important;
+  border:1px solid var(--line) !important; border-radius:var(--r) !important;
+  box-shadow:0 1px 2px rgba(60,40,10,.05) !important;
+  padding:11px 13px !important; margin-bottom:12px !important;
+}
+.jrpg-box-title{
+  display:flex !important; align-items:center !important; gap:7px !important;
+  color:var(--ink) !important; font-size:13px !important; font-weight:800 !important;
+  letter-spacing:.04em; border-bottom:1px solid var(--line) !important;
+  padding-bottom:7px !important; margin-bottom:9px !important;
+}
+.jrpg-box-title::before{
+  content:''; width:3px; height:13px; border-radius:2px;
+  background:linear-gradient(180deg,var(--gold-l),var(--gold)); flex:0 0 auto;
+}
+.jrpg-grid-2col{ gap:12px !important; }
+
+/* 列表与条目 */
+.jrpg-list{ max-height:280px; padding-right:6px; scrollbar-width:thin; scrollbar-color:var(--line-2) transparent; }
+.jrpg-list-item{ padding:9px 0 !important; border-bottom:1px solid rgba(196,174,134,.45) !important; font-size:12.5px !important; }
+.jrpg-list-item:last-child{ border-bottom:none !important; }
+.jrpg-item-header{ color:var(--ink) !important; font-size:12.5px !important; }
+.jrpg-item-desc{ color:var(--ink-3) !important; font-size:11.5px !important; font-style:normal !important; line-height:1.55 !important; }
+.jrpg-list-empty{ color:var(--ink-3) !important; font-size:12px !important; font-style:normal !important; padding:6px 0; }
+
+/* 属性格 */
+.jrpg-stats-grid{ gap:7px !important; }
+.jrpg-stat-item{ background:rgba(255,252,243,.72) !important; border:1px solid var(--line) !important; border-radius:var(--r) !important; padding:6px 9px !important; font-size:12px !important; }
+.jrpg-stat-item b, .jrpg-stat-val{ color:var(--gold-d) !important; font-variant-numeric:tabular-nums; }
+
+/* 进度条 */
+.jrpg-bar-container{ margin-bottom:9px !important; }
+.jrpg-bar-label{ font-size:11.5px !important; color:var(--ink-2) !important; margin-bottom:3px !important; }
+.jrpg-bar-bg{ height:11px !important; border:1px solid var(--line-2) !important; border-radius:999px !important; background:#e9dcc2 !important; }
+.jrpg-hp-fill{ background:linear-gradient(90deg,#6f2c26,#8a3a32) !important; }
+.jrpg-mp-fill{ background:linear-gradient(90deg,#39506b,#45607f) !important; }
+.jrpg-sp-fill{ background:linear-gradient(90deg,#3a5536,#4a6b45) !important; }
+
+/* 按钮统一 */
+.jrpg-btn, .jrpg-btn-sm, .alloc-btn, .alloc-add-skill, .alloc-step-btn, .jrpg-del-tag, .jrpg-attr-lock-btn{
+  border-radius:var(--r) !important; font-family:inherit !important;
+  transition:filter .15s, background .15s, transform .1s;
+}
+.jrpg-btn-sm{ padding:4px 11px !important; font-size:11.5px !important; }
+.jrpg-btn-sm:hover{ filter:brightness(1.06); }
+.jrpg-btn-sm:active, .alloc-btn:active{ transform:translateY(1px); }
+.jrpg-del-tag{ background:transparent !important; border:1px solid rgba(138,58,50,.4) !important; color:var(--red) !important; border-radius:4px !important; }
+.jrpg-del-tag:hover{ background:rgba(138,58,50,.10) !important; }
+
+/* 徽章 */
+.jrpg-item-lock-badge, .jrpg-comp-tier, .alloc-skill-badge{
+  display:inline-flex; align-items:center; border-radius:999px !important;
+  font-size:10px !important; font-weight:700 !important; letter-spacing:.03em; padding:1px 7px !important;
+}
+
+/* 同伴卡 */
+.jrpg-comp-card{ background:linear-gradient(180deg,#fbf5e6,#f6ecd6) !important; border:1px solid var(--line) !important; border-radius:var(--r) !important; box-shadow:0 1px 2px rgba(60,40,10,.05) !important; }
+.jrpg-comp-name{ color:var(--ink) !important; }
+.jrpg-comp-meta{ color:var(--ink-3) !important; font-size:11px !important; }
+
+.jrpg-edit-val{ font-variant-numeric:tabular-nums; }
+
+@media (max-width:520px){
+  .jrpg-status-wrapper{ padding:12px 12px 14px !important; }
+  .jrpg-tab-btn{ padding:7px 9px !important; font-size:12.5px !important; }
+  .jrpg-box{ padding:9px 10px !important; }
+  .jrpg-item-desc{ font-size:11px !important; }
+}
+</style>
     <script type="module">
         /* ================= 头像配置字典（内置默认） ================= */
         const AVATAR_MAP = {
@@ -616,11 +734,11 @@
         function relmapFavColor(fav) {
             fav = _.clamp(parseInt(fav, 10) || 0, -100, 100);
             if (fav <= -70) return '#7a1010';   // 血海深仇
-            if (fav <= -30) return '#c0392b';   // 仇视/敌意
-            if (fav < 0) return '#d35400';      // 厌恶/警惕
-            if (fav < 10) return '#7f8c8d';     // 陌生
+            if (fav <= -30) return '#8a3a32';   // 仇视/敌意
+            if (fav < 0) return '#9a6f2a';      // 厌恶/警惕
+            if (fav < 10) return '#6d5c44';     // 陌生
             if (fav < 30) return '#5a6472';     // 熟识
-            if (fav < 50) return '#27ae60';     // 友好
+            if (fav < 50) return '#4a6b45';     // 友好
             if (fav < 70) return '#1f8a4c';     // 亲近
             if (fav < 90) return '#b8860b';     // 信赖
             return '#e74c8c';                   // 生死之交/挚爱
@@ -701,7 +819,7 @@
             return {
                 type: type,
                 icon: type === '增益' ? '✨' : (type === '减益' ? '⚠️' : '▪️'),
-                color: type === '增益' ? '#27ae60' : (type === '减益' ? '#c0392b' : '#7f8c8d'),
+                color: type === '增益' ? '#4a6b45' : (type === '减益' ? '#8a3a32' : '#6d5c44'),
                 label: type === '增益' ? '增益' : (type === '减益' ? '减益' : '中性')
             };
         }
@@ -715,7 +833,7 @@
             var heroName = _.get(all, 'stat_data.主角.基础信息.姓名', '') || '主角';
             var catOrder = ['家人', '盟友', '熟识', '陌生人', '初识', '仇敌'];
             var catIcon = { '家人': '👨‍👩‍👧', '盟友': '🤝', '熟识': '🙂', '陌生人': '👤', '初识': '❓️', '仇敌': '⚔️' };
-            var catColor = { '家人': '#c0392b', '盟友': '#27ae60', '熟识': '#5a6472', '陌生人': '#7f8c8d', '初识': '#a08a6a', '仇敌': '#8e1f1f' };
+            var catColor = { '家人': '#8a3a32', '盟友': '#4a6b45', '熟识': '#5a6472', '陌生人': '#6d5c44', '初识': '#a08a6a', '仇敌': '#8e1f1f' };
             var cats = {};
             catOrder.forEach(function (c) { cats[c] = { items: [] }; });
             names.forEach(function (nm) {
@@ -743,7 +861,7 @@
                         '<span class="dn">' + escapeAttr(it.name) + '</span>' +
                         '<button class="jrpg-del-tag" data-del-path="主要NPC.' + it.name + '" title="删除该NPC">🗑</button>' +
                         (v.身份 ? '<span class="did">' + escapeAttr(v.身份) + '</span>' : '') +
-                        (v.当前位置 ? '<span class="dloc" style="font-size:10px;color:#2980b9;margin-left:4px;">📍 ' + escapeAttr(v.当前位置) + '</span>' : '') +
+                        (v.当前位置 ? '<span class="dloc" style="font-size:10px;color:#45607f;margin-left:4px;">📍 ' + escapeAttr(v.当前位置) + '</span>' : '') +
                         '<span class="dfav" style="color:' + relmapFavColor(it.fav) + ';">♥ ' + it.fav + '</span>' +
                         (v.关系描述 ? '<span class="drel">' + escapeAttr(v.关系描述) + '</span>' : '') +
                         '</div>';
@@ -779,9 +897,9 @@
 
             var wordEntries = Object.entries(extraWords).filter(function(e) { return e[1] !== ''; });
             if (wordEntries.length > 0) {
-                html += '<div class="jrpg-item-detail-subtitle" style="color:#8e44ad;">附加词条</div>';
+                html += '<div class="jrpg-item-detail-subtitle" style="color:#8a6a2f;">附加词条</div>';
                 wordEntries.forEach(function(e) {
-                    html += '<div class="jrpg-item-detail-bullet" style="color:#6b2e6b;">• <strong>' + e[0] + '</strong>: ' + e[1] + '</div>';
+                    html += '<div class="jrpg-item-detail-bullet" style="color:#6e5320;">• <strong>' + e[0] + '</strong>: ' + e[1] + '</div>';
                 });
             }
             return html;
@@ -802,7 +920,7 @@
 
                 html += '<div class="jrpg-item-card">';
                 html += '<div class="jrpg-item-summary">';
-                html += '<div class="jrpg-item-summary-name"><span class="rank-' + rank + '">[' + rank + ']</span> ' + name + (isEquip ? ' <span style="font-size:10px;color:#8e44ad;">[' + slot + ']</span>' : '') + '<button class="jrpg-del-tag" data-del-path="主角.资产与能力.物品栏.' + name.replace(/"/g, '&quot;') + '" title="删除该物品">🗑</button></div>';
+                html += '<div class="jrpg-item-summary-name"><span class="rank-' + rank + '">[' + rank + ']</span> ' + name + (isEquip ? ' <span style="font-size:10px;color:#8a6a2f;">[' + slot + ']</span>' : '') + '<button class="jrpg-del-tag" data-del-path="主角.资产与能力.物品栏.' + name.replace(/"/g, '&quot;') + '" title="删除该物品">🗑</button></div>';
                 html += '<div class="jrpg-item-summary-right">×' + qty + ' <span class="jrpg-item-summary-arrow">▶</span></div>';
                 html += '</div>';
                 html += '<div class="jrpg-item-detail">';
@@ -833,7 +951,7 @@
                 var isLocked = iv._锁定 === true;
                 html += '<div class="jrpg-item-card" style="margin-bottom:4px;">';
                 html += '<div class="jrpg-item-summary" style="padding:5px 8px;">';
-                html += '<div class="jrpg-item-summary-name" style="font-size:11px;"><span class="rank-' + rank + '">[' + rank + ']</span> ' + iname + (isEquip ? ' <span style="font-size:10px;color:#8e44ad;">[' + slot + ']</span>' : '') + (isLocked ? ' <span class="jrpg-item-lock-badge">🔒 锁定</span>' : '') + '</div>';
+                html += '<div class="jrpg-item-summary-name" style="font-size:11px;"><span class="rank-' + rank + '">[' + rank + ']</span> ' + iname + (isEquip ? ' <span style="font-size:10px;color:#8a6a2f;">[' + slot + ']</span>' : '') + (isLocked ? ' <span class="jrpg-item-lock-badge">🔒 锁定</span>' : '') + '</div>';
                 html += '<div class="jrpg-item-summary-right" style="font-size:10px;">×' + qty + ' <span class="jrpg-item-summary-arrow">▶</span></div>';
                 html += '</div>';
                 html += '<div class="jrpg-item-detail" style="padding:0 8px 8px;">';
@@ -874,7 +992,7 @@
             if (!c) return;
 
             var fav = _.clamp(c.好感度 || 0, 0, 100);
-            var favColor = fav > 80 ? '#e74c3c' : (fav > 50 ? '#27ae60' : (fav > 25 ? '#f39c12' : '#7f8c8d'));
+            var favColor = fav > 80 ? '#8a3a32' : (fav > 50 ? '#4a6b45' : (fav > 25 ? '#b08a3e' : '#6d5c44'));
             var avatarUrl = getAvatarUrl(compName);
             var cTier = displayTier(c.等阶, _.get(c, '基础状态.总等级', 0));
 
@@ -887,7 +1005,7 @@
             html += '<img src="' + avatarUrl + '" style="width:100px; height:100px; border-radius:8px; border:3px solid #b8a080; object-fit:cover; background-color:#e6d5b8; flex-shrink:0;">';
             html += '<div style="flex:1; display:flex; flex-direction:column; justify-content:center;">';
             html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">';
-            html += '<div><span style="font-size:22px; font-weight:bold; color:#6b2e2e;">' + compName + '</span><span class="jrpg-comp-tier ' + getCompTierClass(cTier) + '" style="margin-left:10px; font-size:12px; padding:2px 8px;">' + cTier + '</span></div>';
+            html += '<div><span style="font-size:22px; font-weight:bold; color:#5a3a24;">' + compName + '</span><span class="jrpg-comp-tier ' + getCompTierClass(cTier) + '" style="margin-left:10px; font-size:12px; padding:2px 8px;">' + cTier + '</span></div>';
             html += '<div style="display:flex; justify-content:flex-end; margin-top:4px;"><button class="jrpg-comp-full-lock-btn' + (c._全锁定 ? ' locked' : '') + '" data-comp="' + escapeAttr(compName) + '" title="' + (c._全锁定 ? '已一键锁定：点击解除全锁（属性+物品栏恢复可写）' : '一键锁定：属性+物品栏只读，拒绝 AI 删除/修改') + '">' + (c._全锁定 ? '🔒 解除全锁' : '🔐 一键全锁') + '</button></div>';
             html += '<div style="display:flex; align-items:center; gap:6px; font-size:14px;"><span style="color:' + favColor + ';">❤</span><div class="jrpg-npc-bar" style="width:80px; margin:0;"><div class="jrpg-npc-bar-fill" style="width:' + fav + '%;background:' + favColor + ';"></div></div><span class="jrpg-edit-val" data-path="同伴.' + compName + '.好感度" style="font-weight:bold; color:' + favColor + ';">' + fav + '</span></div>';
             html += '</div>';
@@ -911,13 +1029,13 @@
             var expCur = _.get(c, '基础状态.经验值.当前', 0), expMax = _.get(c, '基础状态.经验值.升级所需', 100);
 
             html += '<div class="jrpg-box" style="margin-bottom:15px;"><div class="jrpg-box-title">生命·魔力·体力</div>';
-            html += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#c0392b">❤ HP</span><span>' + hpCur + ' / ' + hpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-hp-fill" style="width:' + (hpMax > 0 ? Math.min((hpCur/hpMax)*100,100) : 0) + '%;"></div></div></div>';
-            html += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#2980b9">◆ MP</span><span>' + mpCur + ' / ' + mpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-mp-fill" style="width:' + (mpMax > 0 ? Math.min((mpCur/mpMax)*100,100) : 0) + '%;"></div></div></div>';
-            html += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#d35400">▲ SP</span><span>' + spCur + ' / ' + spMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-sp-fill" style="width:' + (spMax > 0 ? Math.min((spCur/spMax)*100,100) : 0) + '%;"></div></div></div>';
-            html += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#27ae60">★ EXP</span><span>' + expCur + ' / ' + expMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-exp-fill" style="width:' + (expMax > 0 ? Math.min((expCur/expMax)*100,100) : 0) + '%;"></div></div></div>';
+            html += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#8a3a32">❤ HP</span><span>' + hpCur + ' / ' + hpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-hp-fill" style="width:' + (hpMax > 0 ? Math.min((hpCur/hpMax)*100,100) : 0) + '%;"></div></div></div>';
+            html += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#45607f">◆ MP</span><span>' + mpCur + ' / ' + mpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-mp-fill" style="width:' + (mpMax > 0 ? Math.min((mpCur/mpMax)*100,100) : 0) + '%;"></div></div></div>';
+            html += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#9a6f2a">▲ SP</span><span>' + spCur + ' / ' + spMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-sp-fill" style="width:' + (spMax > 0 ? Math.min((spCur/spMax)*100,100) : 0) + '%;"></div></div></div>';
+            html += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#4a6b45">★ EXP</span><span>' + expCur + ' / ' + expMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-exp-fill" style="width:' + (expMax > 0 ? Math.min((expCur/expMax)*100,100) : 0) + '%;"></div></div></div>';
             html += '</div>';
 
-            html += '<div style="font-size:13px;margin-bottom:15px; padding:8px 12px; background:rgba(255,250,240,.6); border:1px solid #d2b48c; border-radius:4px;"><strong>🛡 防御值:</strong> <span class="jrpg-edit-val" data-path="同伴.' + compName + '.防御值" style="color:#2980b9; font-weight:bold;">' + (c.防御值 || 0) + '</span></div>';
+            html += '<div style="font-size:13px;margin-bottom:15px; padding:8px 12px; background:rgba(255,250,240,.6); border:1px solid #d2b48c; border-radius:4px;"><strong>🛡 防御值:</strong> <span class="jrpg-edit-val" data-path="同伴.' + compName + '.防御值" style="color:#45607f; font-weight:bold;">' + (c.防御值 || 0) + '</span></div>';
 
             // 基础属性
             var attrNames = ['力量','敏捷','体质','智力','感知','魅力'];
@@ -937,7 +1055,7 @@
             if (validStatuses.length > 0) {
                 html += '<div class="jrpg-box" style="margin-bottom:15px;"><div class="jrpg-box-title">状态</div><div class="jrpg-list">';
                 validStatuses.forEach(function(se){
-                    html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#c0392b;">⚠️ ' + se[0] + '</span></div><div class="jrpg-item-desc">' + (se[1].描述 || '') + '</div></div>';
+                    html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a3a32;">⚠️ ' + se[0] + '</span></div><div class="jrpg-item-desc">' + (se[1].描述 || '') + '</div></div>';
                 });
                 html += '</div></div>';
             }
@@ -985,7 +1103,7 @@
             if (Object.keys(authorities).length > 0) {
                 html += '<div class="jrpg-box" style="margin-bottom:15px;"><div class="jrpg-box-title">👑 权能</div><div class="jrpg-list">';
                 Object.entries(authorities).forEach(function(auEntry){
-                    html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8e44ad;">👑 ' + auEntry[0] + '</span></div><div class="jrpg-item-desc">' + (auEntry[1].描述 || '') + '</div></div>';
+                    html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a6a2f;">👑 ' + auEntry[0] + '</span></div><div class="jrpg-item-desc">' + (auEntry[1].描述 || '') + '</div></div>';
                 });
                 html += '</div></div>';
             }
@@ -994,7 +1112,7 @@
             if (Object.keys(ultimates).length > 0) {
                 html += '<div class="jrpg-box" style="margin-bottom:15px;"><div class="jrpg-box-title">🔥 奥义</div><div class="jrpg-list">';
                 Object.entries(ultimates).forEach(function(ulEntry){
-                    html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#c0392b;">🔥 ' + ulEntry[0] + '</span><button class="jrpg-del-tag" data-del-path="同伴.' + compName + '.奥义.' + ulEntry[0] + '" title="删除该奥义">🗑</button></div><div class="jrpg-item-desc">SP消耗: ' + (ulEntry[1].消耗SP || 0) + ' | MP消耗: ' + (ulEntry[1].消耗MP || 0) + ' | ' + (ulEntry[1].描述 || '') + '</div></div>';
+                    html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a3a32;">🔥 ' + ulEntry[0] + '</span><button class="jrpg-del-tag" data-del-path="同伴.' + compName + '.奥义.' + ulEntry[0] + '" title="删除该奥义">🗑</button></div><div class="jrpg-item-desc">SP消耗: ' + (ulEntry[1].消耗SP || 0) + ' | MP消耗: ' + (ulEntry[1].消耗MP || 0) + ' | ' + (ulEntry[1].描述 || '') + '</div></div>';
                 });
                 html += '</div></div>';
             }
@@ -1012,9 +1130,9 @@
                     html += '<span class="slot-item"><span class="rank-' + rank + '">[' + rank + ']</span> ' + escapeAttr(item.物品名);
                     html += renderEquipEffects(item);
                     html += '</span>';
-                    html += '<button class="jrpg-comp-unequip-btn" data-comp="' + escapeAttr(compName) + '" data-slot="' + slot + '" style="background:#c0392b;color:#fff;border:2px solid #c0392b;border-radius:4px;padding:2px 8px;font-size:10px;cursor:pointer;">卸下</button>';
+                    html += '<button class="jrpg-comp-unequip-btn" data-comp="' + escapeAttr(compName) + '" data-slot="' + slot + '" style="background:#8a3a32;color:#fff;border:2px solid #8a3a32;border-radius:4px;padding:2px 8px;font-size:10px;cursor:pointer;">卸下</button>';
                 } else {
-                    html += '<span class="slot-item" style="color:#bbb;font-style:italic;">— 空 —</span>';
+                    html += '<span class="slot-item" style="color:#c0b096;font-style:italic;">— 空 —</span>';
                 }
                 html += '</div>';
             });
@@ -1135,7 +1253,7 @@
 
             var money = _.get(all, 'stat_data.主角.资产与能力.货币', 0);
             $('.jrpg-profile-money').html(
-                '<span title="可通过全局修改器修改">💰 <strong style="color: #d35400;">' + formatCurrency(money) + '</strong></span>');
+                '<span title="可通过全局修改器修改">💰 <strong style="color: #9a6f2a;">' + formatCurrency(money) + '</strong></span>');
 
             /* ================= 主角基础状态 ================= */
             var hpCur = _.get(all, 'stat_data.主角.基础状态.HP.当前', 0);
@@ -1170,7 +1288,7 @@
                 });
             });
             var defHtml = '<span style="font-weight:bold;color:#16a085;">' + defTotal + '</span>';
-            if (defBonus > 0) defHtml += ' <span style="font-size:11px;color:#27ae60;">(装备+' + defBonus + ')</span>';
+            if (defBonus > 0) defHtml += ' <span style="font-size:11px;color:#4a6b45;">(装备+' + defBonus + ')</span>';
             $('#ctrl-def-display').html(defHtml);
 
             var attrs = ['力量', '敏捷', '体质', '智力', '感知', '魅力'];
@@ -1232,7 +1350,7 @@
 
             renderRecord($('#list-classes'), _.get(all, 'stat_data.主角.基础状态.职业信息', {}), function(k, v) {
                 var keyAttr = getJobKeyAttrs(k);
-                var attrText = keyAttr ? ' | 关键属性: <strong style="color:#d35400;">' + keyAttr + '</strong>' : '';
+                var attrText = keyAttr ? ' | 关键属性: <strong style="color:#9a6f2a;">' + keyAttr + '</strong>' : '';
                 // 全局修改器：职业等级 / 剩余技能点 可直接点击修改（等级改大后升级脚本自动补 HP/MP/SP/技能点与总等级）
                 return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span>⚔️ ' + k + '</span><span>Lv.<span class="jrpg-edit-val" data-path="主角.基础状态.职业信息.' + escapeAttr(k) + '.等级">' + (v.等级 || 1) + '</span></span></div><div class="jrpg-item-desc">剩余技能点: <span class="jrpg-edit-val" data-path="主角.基础状态.职业信息.' + escapeAttr(k) + '.技能点">' + (v.技能点 || 0) + '</span>' + attrText + '</div></div>';
             }, '暂无职业');
@@ -1245,19 +1363,19 @@
                 return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span>' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.角色技能.' + k + '" title="删除该技能">🗑</button><span>Lv.' + (v.等级 || 0) + skillUpgradeSuffix('角色技能', k, v.等级) + '</span></div><div class="jrpg-item-desc">' + (v.描述 || '') + '</div></div>';
             }, '未掌握技能');
             renderRecord($('#list-magic'), _.get(all, 'stat_data.主角.资产与能力.魔法栏', {}), function(k, v) {
-                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#2980b9;">✦ ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.魔法栏.' + k + '" title="删除该魔法">🗑</button><span>Lv.' + (v.等级 || 0) + skillUpgradeSuffix('魔法栏', k, v.等级) + '</span></div><div class="jrpg-item-desc">MP消耗: ' + (v.消耗MP || 0) + ' | ' + (v.描述 || '') + '</div></div>';
+                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#45607f;">✦ ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.魔法栏.' + k + '" title="删除该魔法">🗑</button><span>Lv.' + (v.等级 || 0) + skillUpgradeSuffix('魔法栏', k, v.等级) + '</span></div><div class="jrpg-item-desc">MP消耗: ' + (v.消耗MP || 0) + ' | ' + (v.描述 || '') + '</div></div>';
             }, '未掌握魔法');
             renderRecord($('#list-divine'), _.get(all, 'stat_data.主角.资产与能力.神术栏', {}), function(k, v) {
                 return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#f1c40f;">✧ ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.神术栏.' + k + '" title="删除该神术">🗑</button><span>Lv.' + (v.等级 || 0) + skillUpgradeSuffix('神术栏', k, v.等级) + '</span></div><div class="jrpg-item-desc">MP消耗: ' + (v.消耗MP || 0) + ' | ' + (v.描述 || '') + '</div></div>';
             }, '未信仰神明');
             renderRecord($('#list-blessings'), _.get(all, 'stat_data.主角.资产与能力.加护', {}), function(k, v) {
-                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#e67e22;">🌟 ' + k + '</span><span>Lv.' + (v.等级 || 0) + '</span></div><div class="jrpg-item-desc">' + (v.描述 || '') + '</div></div>';
+                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#a8792f;">🌟 ' + k + '</span><span>Lv.' + (v.等级 || 0) + '</span></div><div class="jrpg-item-desc">' + (v.描述 || '') + '</div></div>';
             }, '无加护');
             renderRecord($('#list-authorities'), _.get(all, 'stat_data.主角.资产与能力.权能', {}), function(k, v) {
-                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8e44ad;">👑 ' + k + '</span></div><div class="jrpg-item-desc">' + (v.描述 || '') + '</div></div>';
+                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a6a2f;">👑 ' + k + '</span></div><div class="jrpg-item-desc">' + (v.描述 || '') + '</div></div>';
             }, '无权能');
             renderRecord($('#list-ultimates'), _.get(all, 'stat_data.主角.资产与能力.奥义', {}), function(k, v) {
-                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#c0392b;">🔥 ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.奥义.' + k + '" title="删除该奥义">🗑</button></div><div class="jrpg-item-desc">SP消耗: ' + (v.消耗SP || 0) + ' | MP消耗: ' + (v.消耗MP || 0) + ' | ' + (v.描述 || '') + '</div></div>';
+                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a3a32;">🔥 ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.奥义.' + k + '" title="删除该奥义">🗑</button></div><div class="jrpg-item-desc">SP消耗: ' + (v.消耗SP || 0) + ' | MP消耗: ' + (v.消耗MP || 0) + ' | ' + (v.描述 || '') + '</div></div>';
             }, '无奥义');
 
             /* ================= 任务 ================= */
@@ -1298,7 +1416,7 @@
             function passiveBlockHtml(archive, bondTier, passives) {
                 if (!archive || !archive.被动) return '';
                 var unlockAt = [30, 60, 90];
-                var html = '<div style="font-size:11px; margin:8px 0 3px; color:#6b2e6b;">共鸣被动</div>';
+                var html = '<div style="font-size:11px; margin:8px 0 3px; color:#6e5320;">共鸣被动</div>';
                 for (var i = 0; i < archive.被动.length; i++) {
                     var p = archive.被动[i];
                     var idx = i + 1;
@@ -1307,11 +1425,11 @@
                     for (var k in passives) {
                         if (passives.hasOwnProperty(k) && (String(k).indexOf(p[0]) >= 0 || p[0].indexOf(String(k)) >= 0)) { active = true; break; }
                     }
-                    html += '<div style="font-size:10px; line-height:1.6; ' + (unlocked ? 'color:#1e8449;' : 'color:#b2a49a;') + '">' +
+                    html += '<div style="font-size:10px; line-height:1.6; ' + (unlocked ? 'color:#3a5536;' : 'color:#b2a49a;') + '">' +
                         (unlocked ? '●' : '○') + ' ' + p[0] + '：' + p[1] +
-                        (unlocked && active ? ' <span style="color:#27ae60; font-weight:bold;">✔ 生效中</span>' : '') +
-                        (unlocked && !active ? ' <span style="color:#7f8c8d;">（待AI写入生效）</span>' : '') +
-                        (!unlocked ? ' <span style="color:#7f8c8d;">（羁绊' + unlockAt[i] + '解锁）</span>' : '') +
+                        (unlocked && active ? ' <span style="color:#4a6b45; font-weight:bold;">✔ 生效中</span>' : '') +
+                        (unlocked && !active ? ' <span style="color:#6d5c44;">（待AI写入生效）</span>' : '') +
+                        (!unlocked ? ' <span style="color:#6d5c44;">（羁绊' + unlockAt[i] + '解锁）</span>' : '') +
                         '</div>';
                 }
                 return html;
@@ -1342,20 +1460,20 @@
                 var spiritHtml = '<div class="jrpg-spirit-card">' +
                     '<div class="jrpg-spirit-header"><span class="jrpg-spirit-name">' + spiritName + '</span><span class="jrpg-spirit-status ' + statusClass + '">' + spiritStatus + '</span></div>' +
                     /* 残响 */
-                    '<div style="font-size:11px; margin-bottom:4px; color:#6b2e6b;">残响之力' + (spiritPower >= 100 && spiritStatus === '苏醒' && skillCd <= 0 ? ' <span style="color:#27ae60; font-weight:bold;">⚡ 可释放英灵技</span>' : '') + '</div>' +
+                    '<div style="font-size:11px; margin-bottom:4px; color:#6e5320;">残响之力' + (spiritPower >= 100 && spiritStatus === '苏醒' && skillCd <= 0 ? ' <span style="color:#4a6b45; font-weight:bold;">⚡ 可释放英灵技</span>' : '') + '</div>' +
                     '<div class="jrpg-resonance-bar-bg"><div class="jrpg-resonance-fill" style="width:' + spiritPower + '%;"></div><div class="jrpg-resonance-text">' + spiritPower + '%</div></div>' +
                     /* 羁绊 */
-                    '<div style="display:flex; justify-content:space-between; font-size:11px; margin:8px 0 3px; color:#6b2e6b;"><span>羁绊值</span><span style="font-weight:bold; color:#1e8449;">' + spiritBond + ' <span style="color:#7f8c8d; font-weight:normal;">· ' + tierNames[bondTier] + '</span></span></div>' +
-                    '<div style="background:#d4c4b7; height:10px; border-radius:5px; border:1px solid #27ae60; overflow:hidden; position:relative;"><div style="background:linear-gradient(90deg,#27ae60,#82e0aa); height:100%; width:' + spiritBond + '%; border-radius:5px;"></div></div>' +
+                    '<div style="display:flex; justify-content:space-between; font-size:11px; margin:8px 0 3px; color:#6e5320;"><span>羁绊值</span><span style="font-weight:bold; color:#3a5536;">' + spiritBond + ' <span style="color:#6d5c44; font-weight:normal;">· ' + tierNames[bondTier] + '</span></span></div>' +
+                    '<div style="background:#d4c4b7; height:10px; border-radius:5px; border:1px solid #4a6b45; overflow:hidden; position:relative;"><div style="background:linear-gradient(90deg,#4a6b45,#82e0aa); height:100%; width:' + spiritBond + '%; border-radius:5px;"></div></div>' +
                     /* 被动 */
                     passiveBlockHtml(archive, bondTier, passives) +
                     /* 执念 */
-                    (obsText ? '<div style="font-size:11px; margin:8px 0 3px; color:#6b2e6b;">执念' + (obsDone ? ' <span style="color:#27ae60; font-weight:bold;">✔ 已完成</span>' : '') + '</div>' +
+                    (obsText ? '<div style="font-size:11px; margin:8px 0 3px; color:#6e5320;">执念' + (obsDone ? ' <span style="color:#4a6b45; font-weight:bold;">✔ 已完成</span>' : '') + '</div>' +
                         '<div style="font-size:10px; color:#4a3623; line-height:1.5; margin-bottom:4px;">「' + obsText + '」</div>' +
-                        '<div style="background:#d4c4b7; height:10px; border-radius:5px; border:1px solid #c0392b; overflow:hidden; position:relative;"><div style="background:linear-gradient(90deg,#c0392b,#e8a878); height:100%; width:' + obsProgress + '%; border-radius:5px;"></div><div style="position:absolute; top:0; left:0; right:0; bottom:0; text-align:center; font-size:9px; font-weight:bold; color:#4a3623; line-height:10px;">' + obsProgress + '%</div></div>' : '') +
+                        '<div style="background:#d4c4b7; height:10px; border-radius:5px; border:1px solid #8a3a32; overflow:hidden; position:relative;"><div style="background:linear-gradient(90deg,#8a3a32,#e8a878); height:100%; width:' + obsProgress + '%; border-radius:5px;"></div><div style="position:absolute; top:0; left:0; right:0; bottom:0; text-align:center; font-size:9px; font-weight:bold; color:#4a3623; line-height:10px;">' + obsProgress + '%</div></div>' : '') +
                     /* 英灵技 */
-                    (skillName ? '<div style="font-size:11px; margin:8px 0 3px; color:#6b2e6b;">英灵技 · ' + skillName + '</div>' +
-                        '<div style="font-size:10px; color:#7f8c8d;">' + (skillCd > 0 ? '⏳ 冷却中（剩余 ' + skillCd + '）' : '✓ 可用') + ' · 已释放 ' + skillUsed + ' 次</div>' : '') +
+                    (skillName ? '<div style="font-size:11px; margin:8px 0 3px; color:#6e5320;">英灵技 · ' + skillName + '</div>' +
+                        '<div style="font-size:10px; color:#6d5c44;">' + (skillCd > 0 ? '⏳ 冷却中（剩余 ' + skillCd + '）' : '✓ 可用') + ' · 已释放 ' + skillUsed + ' 次</div>' : '') +
                     '</div>';
                 $spiritContainer.html(spiritHtml);
             }
@@ -1372,7 +1490,7 @@
                     var c = entry[1];
                     var safeName = name.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_');
                     var fav = _.clamp(c.好感度 || 0, 0, 100);
-                    var favColor = fav > 80 ? '#e74c3c' : (fav > 50 ? '#27ae60' : (fav > 25 ? '#f39c12' : '#7f8c8d'));
+                    var favColor = fav > 80 ? '#8a3a32' : (fav > 50 ? '#4a6b45' : (fav > 25 ? '#b08a3e' : '#6d5c44'));
                     var avatarUrl = getAvatarUrl(name);
                     var cTier = displayTier(c.等阶, _.get(c, '基础状态.总等级', 0));
 
@@ -1389,9 +1507,9 @@
                     var mpCur = _.get(c, '基础状态.MP.当前', 0), mpMax = _.get(c, '基础状态.MP.最大', 0);
                     var spCur = _.get(c, '基础状态.SP.当前', 0), spMax = _.get(c, '基础状态.SP.最大', 0);
                     compHtml += '<div style="display:flex; gap:8px; font-size:10px; margin-top:4px;">';
-                    compHtml += '<span style="color:#c0392b">❤ ' + hpCur + '/' + hpMax + '</span>';
-                    compHtml += '<span style="color:#2980b9">◆ ' + mpCur + '/' + mpMax + '</span>';
-                    compHtml += '<span style="color:#d35400">▲ ' + spCur + '/' + spMax + '</span>';
+                    compHtml += '<span style="color:#8a3a32">❤ ' + hpCur + '/' + hpMax + '</span>';
+                    compHtml += '<span style="color:#45607f">◆ ' + mpCur + '/' + mpMax + '</span>';
+                    compHtml += '<span style="color:#9a6f2a">▲ ' + spCur + '/' + spMax + '</span>';
                     compHtml += '</div>';
 
                     // 好感度简显
@@ -1452,9 +1570,9 @@
                     var sSpCur = _.get(s, 'SP.当前', 0), sSpMax = _.get(s, 'SP.最大', 0);
 
                     sumHtml += '<div class="jrpg-box" style="margin-bottom:6px;"><div class="jrpg-box-title" style="font-size:12px;">生命·魔力·体力</div>';
-                    sumHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#c0392b">❤ HP</span><span>' + sHpCur + ' / ' + sHpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-hp-fill" style="width:' + (sHpMax > 0 ? Math.min((sHpCur/sHpMax)*100,100) : 0) + '%;"></div></div></div>';
-                    sumHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#2980b9">◆ MP</span><span>' + sMpCur + ' / ' + sMpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-mp-fill" style="width:' + (sMpMax > 0 ? Math.min((sMpCur/sMpMax)*100,100) : 0) + '%;"></div></div></div>';
-                    sumHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#d35400">▲ SP</span><span>' + sSpCur + ' / ' + sSpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-sp-fill" style="width:' + (sSpMax > 0 ? Math.min((sSpCur/sSpMax)*100,100) : 0) + '%;"></div></div></div>';
+                    sumHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#8a3a32">❤ HP</span><span>' + sHpCur + ' / ' + sHpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-hp-fill" style="width:' + (sHpMax > 0 ? Math.min((sHpCur/sHpMax)*100,100) : 0) + '%;"></div></div></div>';
+                    sumHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#45607f">◆ MP</span><span>' + sMpCur + ' / ' + sMpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-mp-fill" style="width:' + (sMpMax > 0 ? Math.min((sMpCur/sMpMax)*100,100) : 0) + '%;"></div></div></div>';
+                    sumHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#9a6f2a">▲ SP</span><span>' + sSpCur + ' / ' + sSpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-sp-fill" style="width:' + (sSpMax > 0 ? Math.min((sSpCur/sSpMax)*100,100) : 0) + '%;"></div></div></div>';
                     sumHtml += '</div>';
 
                     sumHtml += '<div style="font-size:11px;margin-bottom:6px;"><strong>🛡 防御值:</strong> ' + (s.防御值 || 0) + '</div>';
@@ -1499,7 +1617,7 @@
 
                     // 状态
                     if (safeStr(s.状态)) {
-                        sumHtml += '<div class="jrpg-box" style="margin-bottom:6px;"><div class="jrpg-box-title" style="font-size:12px;">状态</div><div class="jrpg-list"><div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#c0392b;">⚠️ ' + safeStr(s.状态) + '</span></div></div></div></div>';
+                        sumHtml += '<div class="jrpg-box" style="margin-bottom:6px;"><div class="jrpg-box-title" style="font-size:12px;">状态</div><div class="jrpg-list"><div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a3a32;">⚠️ ' + safeStr(s.状态) + '</span></div></div></div></div>';
                     }
 
                     sumHtml += '</div>'; // 战斗详情结束
@@ -1540,7 +1658,7 @@
 
                     // 羁绊
                     var cBond = _.clamp(c.羁绊 || 0, 0, 100);
-                    var cBondColor = cBond > 70 ? '#e74c3c' : (cBond > 40 ? '#27ae60' : '#7f8c8d');
+                    var cBondColor = cBond > 70 ? '#8a3a32' : (cBond > 40 ? '#4a6b45' : '#6d5c44');
                     ctrHtml += '<div style="display:flex; align-items:center; gap:6px; font-size:10px; margin:4px 0;">';
                     ctrHtml += '<span style="color:#2f6a3a;">🐾 羁绊</span>';
                     ctrHtml += '<div class="jrpg-npc-bar" style="flex:1; margin:0;"><div class="jrpg-npc-bar-fill" style="width:' + cBond + '%;background:' + cBondColor + ';"></div></div>';
@@ -1560,9 +1678,9 @@
                     var cSpCur = _.get(c, '基础状态.SP.当前', _.get(c, 'SP.当前', 0)), cSpMax = _.get(c, '基础状态.SP.最大', _.get(c, 'SP.最大', 0));
 
                     ctrHtml += '<div class="jrpg-box" style="margin-bottom:6px;"><div class="jrpg-box-title" style="font-size:12px;">生命·魔力·体力</div>';
-                    ctrHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#c0392b">❤ HP</span><span>' + cHpCur + ' / ' + cHpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-hp-fill" style="width:' + (cHpMax > 0 ? Math.min((cHpCur/cHpMax)*100,100) : 0) + '%;"></div></div></div>';
-                    ctrHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#2980b9">◆ MP</span><span>' + cMpCur + ' / ' + cMpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-mp-fill" style="width:' + (cMpMax > 0 ? Math.min((cMpCur/cMpMax)*100,100) : 0) + '%;"></div></div></div>';
-                    ctrHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#d35400">▲ SP</span><span>' + cSpCur + ' / ' + cSpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-sp-fill" style="width:' + (cSpMax > 0 ? Math.min((cSpCur/cSpMax)*100,100) : 0) + '%;"></div></div></div>';
+                    ctrHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#8a3a32">❤ HP</span><span>' + cHpCur + ' / ' + cHpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-hp-fill" style="width:' + (cHpMax > 0 ? Math.min((cHpCur/cHpMax)*100,100) : 0) + '%;"></div></div></div>';
+                    ctrHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#45607f">◆ MP</span><span>' + cMpCur + ' / ' + cMpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-mp-fill" style="width:' + (cMpMax > 0 ? Math.min((cMpCur/cMpMax)*100,100) : 0) + '%;"></div></div></div>';
+                    ctrHtml += '<div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#9a6f2a">▲ SP</span><span>' + cSpCur + ' / ' + cSpMax + '</span></div><div class="jrpg-bar-bg"><div class="jrpg-sp-fill" style="width:' + (cSpMax > 0 ? Math.min((cSpCur/cSpMax)*100,100) : 0) + '%;"></div></div></div>';
                     ctrHtml += '</div>';
 
                     ctrHtml += '<div style="font-size:11px;margin-bottom:6px;"><strong>🛡 防御值:</strong> ' + (c.防御值 || 0) + '</div>';
@@ -1618,7 +1736,7 @@
 
                     // 状态
                     if (safeStr(c.状态)) {
-                        ctrHtml += '<div class="jrpg-box" style="margin-bottom:6px;"><div class="jrpg-box-title" style="font-size:12px;">状态</div><div class="jrpg-list"><div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#c0392b;">⚠️ ' + safeStr(c.状态) + '</span></div></div></div></div>';
+                        ctrHtml += '<div class="jrpg-box" style="margin-bottom:6px;"><div class="jrpg-box-title" style="font-size:12px;">状态</div><div class="jrpg-list"><div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a3a32;">⚠️ ' + safeStr(c.状态) + '</span></div></div></div></div>';
                     }
 
                     ctrHtml += '</div>'; // 战斗详情结束
@@ -1632,23 +1750,23 @@
             if (worldOverview) {
                 $('#world-overview').text(worldOverview);
             } else {
-                $('#world-overview').text('暂无').css('color', '#bbb');
+                $('#world-overview').text('暂无').css('color', '#c0b096');
             }
 
             renderRecord($('#list-news'), _.get(all, 'stat_data.世界.世界见闻.动态新闻', {}), function(k, v) {
                 var importance = v.重要性 || '普通';
-                var impColors = { '极高': '#e74c3c', '高': '#d35400', '普通': '#6b4e31', '低': '#7f8c8d' };
+                var impColors = { '极高': '#8a3a32', '高': '#9a6f2a', '普通': '#6b4e31', '低': '#6d5c44' };
                 var impColor = impColors[importance] || '#6b4e31';
                 // 影响范围（与更新规则/紧张度脚本的地区划分一致：世界/大陆/区域/局部，未标注默认大陆）
                 var scope = v.影响范围 || '大陆';
-                var scopeColors = { '世界': '#8e44ad', '大陆': '#c0392b', '区域': '#2980b9', '局部': '#7f8c8d' };
+                var scopeColors = { '世界': '#8a6a2f', '大陆': '#8a3a32', '区域': '#45607f', '局部': '#6d5c44' };
                 var scopeColor = scopeColors[scope] || '#6b4e31';
                 var scopeTag = '<span style="color:' + scopeColor + ';font-weight:bold;">🗺 ' + scope + '</span>';
                 var isExpired = v.是否过期 === '是';
                 var opacityStyle = isExpired ? 'opacity:0.5;' : '';
                 var expiredTag = isExpired ? ' <span style="font-size:10px;color:#999;">[已过期]</span>' : '';
-                var location = v.相关地点 ? '<span style="color:#2980b9;">📍 ' + v.相关地点 + '</span>' : '';
-                var faction = v.相关势力 ? '<span style="color:#8e44ad;">🚩 ' + v.相关势力 + '</span>' : '';
+                var location = v.相关地点 ? '<span style="color:#45607f;">📍 ' + v.相关地点 + '</span>' : '';
+                var faction = v.相关势力 ? '<span style="color:#8a6a2f;">🚩 ' + v.相关势力 + '</span>' : '';
 
                 return '<div class="jrpg-list-item" style="' + opacityStyle + '">' +
                     '<div class="jrpg-item-header">' +
@@ -3201,12 +3319,12 @@ var TRT_TECH = {
             names.forEach(function (j) {
                 // 已有风格（$customSkillTrees 中的权威值）→ 预选；没有则默认「混合」
                 var savedStyle = _.get(stat, ['$customSkillTrees', j, '定制技能树', '风格'], '');
-                html += '<div class="jrpg-custom-row" data-job="' + escapeAttr(j) + '" style="padding:8px 10px;margin-bottom:8px;background:rgba(142,68,173,0.08);border:1px dashed #8e44ad;border-radius:4px;">';
+                html += '<div class="jrpg-custom-row" data-job="' + escapeAttr(j) + '" style="padding:8px 10px;margin-bottom:8px;background:rgba(142,68,173,0.08);border:1px dashed #8a6a2f;border-radius:4px;">';
                 html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">';
-                html += '<div>⚔️ <strong>' + escapeAttr(j) + '</strong> <span style="font-size:11px;color:#7f8c8d;">（' + jobs[j].join('、') + '）</span></div>';
+                html += '<div>⚔️ <strong>' + escapeAttr(j) + '</strong> <span style="font-size:11px;color:#6d5c44;">（' + jobs[j].join('、') + '）</span></div>';
                 html += '<div style="display:flex;gap:6px;flex-shrink:0;">';
-                html += '<button class="jrpg-btn-sm jrpg-custom-never" data-job="' + escapeAttr(j) + '" title="以后不再自动检测/提示该自创职业（可在变量中手动清除）" style="background:#7f8c8d;color:#fff;border:2px solid #7f8c8d;border-radius:4px;padding:5px 10px;font-size:12px;cursor:pointer;white-space:nowrap;">🚫 永不检测</button>';
-                html += '<button class="jrpg-btn-sm jrpg-custom-gen" data-job="' + escapeAttr(j) + '" style="background:#8e44ad;color:#fff;border:2px solid #8e44ad;border-radius:4px;padding:5px 12px;font-size:12px;cursor:pointer;white-space:nowrap;">🤖 生成定制技能树</button>';
+                html += '<button class="jrpg-btn-sm jrpg-custom-never" data-job="' + escapeAttr(j) + '" title="以后不再自动检测/提示该自创职业（可在变量中手动清除）" style="background:#6d5c44;color:#fff;border:2px solid #6d5c44;border-radius:4px;padding:5px 10px;font-size:12px;cursor:pointer;white-space:nowrap;">🚫 永不检测</button>';
+                html += '<button class="jrpg-btn-sm jrpg-custom-gen" data-job="' + escapeAttr(j) + '" style="background:#8a6a2f;color:#fff;border:2px solid #8a6a2f;border-radius:4px;padding:5px 12px;font-size:12px;cursor:pointer;white-space:nowrap;">🤖 生成定制技能树</button>';
                 html += '</div>';
                 html += '</div>';
                 html += '<div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">成长风格（决定 HP/MP/SP 成长与技能类型）：</div>';
@@ -3422,8 +3540,8 @@ var TRT_TECH = {
             var totalSp = 0;
             jobNames.forEach(function(job) { totalSp += parseInt(jobInfo[job].技能点 || 0, 10) || 0; });
             var html = '<div style="font-size:12px;color:#6b4e31;margin-bottom:8px;padding:6px 10px;background:rgba(139,107,74,0.1);border-radius:4px;line-height:1.6;">';
-            html += '📌 可用技能点：<strong style="color:#d35400;">' + totalSp + '</strong> 点';
-            html += '<div style="font-size:10px;color:#7f8c8d;margin-top:2px;">职业技能树（1-20级）。学习消耗「技能点」；未达职业等级或技能点不足时不可学。</div></div>';
+            html += '📌 可用技能点：<strong style="color:#9a6f2a;">' + totalSp + '</strong> 点';
+            html += '<div style="font-size:10px;color:#6d5c44;margin-top:2px;">职业技能树（1-20级）。学习消耗「技能点」；未达职业等级或技能点不足时不可学。</div></div>';
             jobNames.forEach(function(jobName) {
                 var jobLv = parseInt(jobInfo[jobName].等级 || 1, 10) || 1;
                 var jf = jobElemFilter(jobName);
@@ -3438,21 +3556,21 @@ var TRT_TECH = {
                 var skills = fuseSkills || customSkills || ((typeof dbSkills !== 'undefined' && dbSkills[jf.base]) || []);
                 // 元素流派过滤（如「元素法师（水）」只显示 水/无元素通用 技能；融合技能无元素则全通过）
                 var filtered = skills.filter(function(sk) { return jobSkillAllowed(jobName, sk); });
-                var elemBadge = (jf.elements && jf.elements.length) ? ' <span style="font-size:10px;color:#2980b9;font-weight:normal;">流派：' + escapeAttr(jf.elements.join('·')) + '</span>' : '';
-                var fuseBadge = isFuse ? ' <span style="font-size:10px;color:#8e44ad;font-weight:normal;">🔀 融合技能树</span>' : '';
-                var customBadge = isCustom ? ' <span style="font-size:10px;color:#8e44ad;font-weight:normal;">🎨 定制技能树</span>' : (isOfficialJob(jobName) ? '' : ' <span style="font-size:10px;color:#c0392b;font-weight:normal;">⚠️ 自创职业</span>');
+                var elemBadge = (jf.elements && jf.elements.length) ? ' <span style="font-size:10px;color:#45607f;font-weight:normal;">流派：' + escapeAttr(jf.elements.join('·')) + '</span>' : '';
+                var fuseBadge = isFuse ? ' <span style="font-size:10px;color:#8a6a2f;font-weight:normal;">🔀 融合技能树</span>' : '';
+                var customBadge = isCustom ? ' <span style="font-size:10px;color:#8a6a2f;font-weight:normal;">🎨 定制技能树</span>' : (isOfficialJob(jobName) ? '' : ' <span style="font-size:10px;color:#8a3a32;font-weight:normal;">⚠️ 自创职业</span>');
                 html += '<div class="jrpg-skilltree-job" data-job="' + escapeAttr(jobName) + '">';
-                html += '<div class="jrpg-skilltree-head" style="font-weight:bold;color:#6b2e2e;margin:10px 0 4px 0;border-bottom:2px solid #8b6b4a;background:rgba(139,107,74,0.08);padding:4px 8px;border-radius:4px;cursor:pointer;user-select:none;" title="点击折叠/展开">⚔️ ' + escapeAttr(jobName) + ' <span style="font-size:11px;color:#8b6b4a;font-weight:normal;">Lv.' + jobLv + ' · ' + filtered.length + ' 技能</span>' + fuseBadge + customBadge + elemBadge + ' <span class="jrpg-skilltree-arrow" style="float:right;color:#8b6b4a;">▾</span></div>';
+                html += '<div class="jrpg-skilltree-head" style="font-weight:bold;color:#5a3a24;margin:10px 0 4px 0;border-bottom:2px solid #8b6b4a;background:rgba(139,107,74,0.08);padding:4px 8px;border-radius:4px;cursor:pointer;user-select:none;" title="点击折叠/展开">⚔️ ' + escapeAttr(jobName) + ' <span style="font-size:11px;color:#8b6b4a;font-weight:normal;">Lv.' + jobLv + ' · ' + filtered.length + ' 技能</span>' + fuseBadge + customBadge + elemBadge + ' <span class="jrpg-skilltree-arrow" style="float:right;color:#8b6b4a;">▾</span></div>';
                 html += '<div class="jrpg-skilltree-body" style="max-height:320px;overflow-y:auto;">';
                 if (!filtered.length) {
                     if (!isOfficialJob(jobName)) {
                         // 自创职业且尚未生成定制技能树：提示并提供 AI 生成入口（已选「永不检测」则只提示不打扰）
                         var neverMap = _.get(all, 'stat_data.$flags.自创职业永不检测', {});
                         if (neverMap[jobName]) {
-                            html += '<div class="jrpg-list-empty" style="color:#7f8c8d;">🚫 自创职业「' + escapeAttr(jobName) + '」已选择「永不检测」，未生成定制技能树。如需生成，请点击右上角全局修改器清除 $flags.自创职业永不检测 中的该项。</div>';
+                            html += '<div class="jrpg-list-empty" style="color:#6d5c44;">🚫 自创职业「' + escapeAttr(jobName) + '」已选择「永不检测」，未生成定制技能树。如需生成，请点击右上角全局修改器清除 $flags.自创职业永不检测 中的该项。</div>';
                         } else {
-                            html += '<div class="jrpg-list-empty" style="color:#c0392b;">⚠️ 检测到自创职业「' + escapeAttr(jobName) + '」：不在官方职业技能树中。可点击下方按钮，用 AI（generateRaw）为其生成一套 1-20 级定制技能树。</div>';
-                            html += '<div style="margin-top:8px;"><button class="jrpg-btn-sm jrpg-csgen" data-job="' + escapeAttr(jobName) + '" style="background:#8e44ad;color:#fff;border:2px solid #8e44ad;border-radius:4px;padding:6px 14px;font-size:12px;cursor:pointer;">🤖 生成定制技能树（1-20级）</button></div>';
+                            html += '<div class="jrpg-list-empty" style="color:#8a3a32;">⚠️ 检测到自创职业「' + escapeAttr(jobName) + '」：不在官方职业技能树中。可点击下方按钮，用 AI（generateRaw）为其生成一套 1-20 级定制技能树。</div>';
+                            html += '<div style="margin-top:8px;"><button class="jrpg-btn-sm jrpg-csgen" data-job="' + escapeAttr(jobName) + '" style="background:#8a6a2f;color:#fff;border:2px solid #8a6a2f;border-radius:4px;padding:6px 14px;font-size:12px;cursor:pointer;">🤖 生成定制技能树（1-20级）</button></div>';
                         }
                     } else {
                         html += '<div class="jrpg-list-empty">' + (isFuse ? '该融合职业暂无技能数据' : '该职业暂无可用技能（受流派限制）') + '</div>';
@@ -3491,12 +3609,12 @@ var TRT_TECH = {
                     var bandId = 'lvband-' + bandIdBase + '-' + sec.band.min;
                     var open = (window.__isuriaFoldState && window.__isuriaFoldState['#' + bandId] !== undefined) ? window.__isuriaFoldState['#' + bandId] : sec.isCurrent;
                     html += '<div style="font-weight:bold;color:#5a4430;margin:8px 0 0;font-size:12px;background:rgba(139,107,74,0.1);border-radius:4px;padding:4px 8px;cursor:pointer;user-select:none;" data-fold-target="#' + bandId + '" title="点击折叠/展开">';
-                    html += '📚 ' + sec.band.name + ' <span style="font-size:10px;color:#8b6b4a;font-weight:normal;">Lv.' + sec.band.min + (sec.band.max <= 20 ? '-' + sec.band.max : '+') + ' · ' + sec.count + ' 技能' + (sec.learnedCount ? ' · 已学 ' + sec.learnedCount : '') + '</span>' + (sec.isCurrent ? ' <span style="font-size:10px;color:#27ae60;font-weight:normal;">📍当前</span>' : '');
+                    html += '📚 ' + sec.band.name + ' <span style="font-size:10px;color:#8b6b4a;font-weight:normal;">Lv.' + sec.band.min + (sec.band.max <= 20 ? '-' + sec.band.max : '+') + ' · ' + sec.count + ' 技能' + (sec.learnedCount ? ' · 已学 ' + sec.learnedCount : '') + '</span>' + (sec.isCurrent ? ' <span style="font-size:10px;color:#4a6b45;font-weight:normal;">📍当前</span>' : '');
                     html += '<span class="jrpg-fold-arrow" style="float:right;color:#8b6b4a;">' + (sec.isCurrent ? '▾' : '▸') + '</span></div>';
                     html += '<div id="' + bandId + '" style="display:' + (sec.isCurrent ? '' : 'none') + ';">';
                     sec.lvs.forEach(function(lv) {
                         var locked = jobLv < lv;
-                        html += '<div style="font-weight:bold;color:' + (locked ? '#aaa' : '#8b6b4a') + ';margin:8px 0 2px;font-size:12px;border-bottom:1px dashed #d2b48c;">Lv.' + lv + (locked ? ' <span style="color:#e74c3c;font-size:10px;font-weight:normal;">🔒 需' + escapeAttr(jobName) + ' ' + lv + '级</span>' : '') + '</div>';
+                        html += '<div style="font-weight:bold;color:' + (locked ? '#aaa' : '#8b6b4a') + ';margin:8px 0 2px;font-size:12px;border-bottom:1px dashed #d2b48c;">Lv.' + lv + (locked ? ' <span style="color:#8a3a32;font-size:10px;font-weight:normal;">🔒 需' + escapeAttr(jobName) + ' ' + lv + '级</span>' : '') + '</div>';
                         byLv[lv].forEach(function(sk) {
                             // 融合技能自带 type；普通技能用描述前缀推断
                             var type = (isFuse && sk.type) ? sk.type : skillTypeOf(sk, jobName);
@@ -3507,13 +3625,13 @@ var TRT_TECH = {
                             var cost = parseInt(sk.c, 10) || 1;
                             var spNotEnough = cost > totalSp;
                             html += '<div class="jrpg-list-item" style="' + (isLearned ? 'opacity:0.75;' : (locked || spNotEnough ? 'opacity:0.55;' : '')) + '">';
-                            html += '<div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(skillName) + '</strong> <span style="font-size:10px;color:#8e44ad;">[' + type + ']</span></span>';
-                            if (isLearned) html += '<span style="color:#27ae60;font-size:11px;font-weight:bold;">✅ 已学习</span>';
-                            else if (locked) html += '<span style="color:#e74c3c;font-size:11px;">🔒 需 ' + lv + '级</span>';
-                            else if (spNotEnough) html += '<button class="jrpg-btn-sm" disabled style="background:#bbb;color:#fff;border-color:#bbb;padding:2px 10px;font-size:11px;cursor:not-allowed;" title="需要 ' + cost + ' 点技能点，当前可用 ' + totalSp + ' 点">技能点不足</button>';
-                            else html += '<button class="jrpg-btn-sm ' + (isFuse ? 'jrpg-vs-learn' : 'jrpg-st-learn') + '" data-job="' + escapeAttr(jobName) + '" data-skill="' + escapeAttr(skillName) + '" data-type="' + type + '" style="background:#2980b9;color:#fff;border-color:#2980b9;padding:2px 10px;font-size:11px;">学习 (-' + cost + '点)</button>';
+                            html += '<div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(skillName) + '</strong> <span style="font-size:10px;color:#8a6a2f;">[' + type + ']</span></span>';
+                            if (isLearned) html += '<span style="color:#4a6b45;font-size:11px;font-weight:bold;">✅ 已学习</span>';
+                            else if (locked) html += '<span style="color:#8a3a32;font-size:11px;">🔒 需 ' + lv + '级</span>';
+                            else if (spNotEnough) html += '<button class="jrpg-btn-sm" disabled style="background:#c0b096;color:#fff;border-color:#c0b096;padding:2px 10px;font-size:11px;cursor:not-allowed;" title="需要 ' + cost + ' 点技能点，当前可用 ' + totalSp + ' 点">技能点不足</button>';
+                            else html += '<button class="jrpg-btn-sm ' + (isFuse ? 'jrpg-vs-learn' : 'jrpg-st-learn') + '" data-job="' + escapeAttr(jobName) + '" data-skill="' + escapeAttr(skillName) + '" data-type="' + type + '" style="background:#45607f;color:#fff;border-color:#45607f;padding:2px 10px;font-size:11px;">学习 (-' + cost + '点)</button>';
                             html += '</div>';
-                            html += '<div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + (isFuse && sk.lvl ? '　<span style="color:#e74c3c;">[需融合 Lv.' + sk.lvl + ']</span>' : '') + '</div>';
+                            html += '<div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + (isFuse && sk.lvl ? '　<span style="color:#8a3a32;">[需融合 Lv.' + sk.lvl + ']</span>' : '') + '</div>';
                             html += '</div>';
                         });
                     });
@@ -3620,8 +3738,8 @@ var TRT_TECH = {
             Object.keys(jobInfo).forEach(function(job) { totalSp += parseInt(jobInfo[job].技能点 || 0, 10) || 0; });
 
             var html = '<div style="font-size:12px;color:#6b4e31;margin-bottom:8px;padding:6px 10px;background:rgba(139,107,74,0.1);border-radius:4px;line-height:1.6;">';
-            html += '📌 可用技能点：<strong style="color:#d35400;">' + totalSp + '</strong> 点';
-            html += '<div style="font-size:10px;color:#7f8c8d;margin-top:2px;">学习消耗「技能点」；技能点不足时按钮会置灰不可点。</div></div>';
+            html += '📌 可用技能点：<strong style="color:#9a6f2a;">' + totalSp + '</strong> 点';
+            html += '<div style="font-size:10px;color:#6d5c44;margin-top:2px;">学习消耗「技能点」；技能点不足时按钮会置灰不可点。</div></div>';
 
             Object.keys(trees).forEach(function(jobName) {
                 var vMap = trees[jobName] || {};
@@ -3630,7 +3748,7 @@ var TRT_TECH = {
                     var skills = vData.skills || [];
                     if (!skills.length) return;
                     var fuseLv = parseInt(vData.level, 10) || 0;
-                    html += '<div style="font-weight:bold;color:#8e44ad;margin:10px 0 4px 0;border-bottom:2px solid #8e44ad;background:rgba(142,68,173,0.06);padding:4px 8px;border-radius:4px;">🎨 ' + escapeAttr(jobName) + ' · ' + escapeAttr(variantName) + (fuseLv ? ' <span style="font-size:10px;color:#8e44ad;">继承Lv.' + fuseLv + '</span>' : '') + '</div>';
+                    html += '<div style="font-weight:bold;color:#8a6a2f;margin:10px 0 4px 0;border-bottom:2px solid #8a6a2f;background:rgba(142,68,173,0.06);padding:4px 8px;border-radius:4px;">🎨 ' + escapeAttr(jobName) + ' · ' + escapeAttr(variantName) + (fuseLv ? ' <span style="font-size:10px;color:#8a6a2f;">继承Lv.' + fuseLv + '</span>' : '') + '</div>';
                     // 等级段模板折叠（与职业技能树同款）
                     var VBANDS = [
                         { min: 1, max: 4, name: '普通阶' },
@@ -3696,18 +3814,18 @@ var TRT_TECH = {
                                 var lvlLocked = fuseLv > 0 && sk.lvl && (parseInt(sk.lvl, 10) > fuseLv);
                                 var spNotEnough = cost > totalSp;
                                 html += '<div class="jrpg-list-item" style="' + (isLearned ? 'opacity:0.75;' : ((lvlLocked || spNotEnough) ? 'opacity:0.55;' : '')) + '">';
-                                html += '<div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(skillName) + '</strong> <span style="font-size:10px;color:#8e44ad;">[' + typeName + ']</span></span>';
+                                html += '<div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(skillName) + '</strong> <span style="font-size:10px;color:#8a6a2f;">[' + typeName + ']</span></span>';
                                 if (isLearned) {
-                                    html += '<span style="color:#27ae60;font-size:11px;font-weight:bold;">✅ 已学习</span>';
+                                    html += '<span style="color:#4a6b45;font-size:11px;font-weight:bold;">✅ 已学习</span>';
                                 } else if (lvlLocked) {
-                                    html += '<span style="color:#e74c3c;font-size:11px;font-weight:bold;">🔒 需融合 Lv.' + sk.lvl + '</span>';
+                                    html += '<span style="color:#8a3a32;font-size:11px;font-weight:bold;">🔒 需融合 Lv.' + sk.lvl + '</span>';
                                 } else if (spNotEnough) {
-                                    html += '<button class="jrpg-btn-sm" disabled style="background:#bbb;color:#fff;border-color:#bbb;padding:2px 10px;font-size:11px;cursor:not-allowed;" title="需要 ' + cost + ' 点技能点，当前可用 ' + totalSp + ' 点">技能点不足</button>';
+                                    html += '<button class="jrpg-btn-sm" disabled style="background:#c0b096;color:#fff;border-color:#c0b096;padding:2px 10px;font-size:11px;cursor:not-allowed;" title="需要 ' + cost + ' 点技能点，当前可用 ' + totalSp + ' 点">技能点不足</button>';
                                 } else {
-                                    html += '<button class="jrpg-btn-sm jrpg-vs-learn" data-job="' + escapeAttr(jobName) + '" data-skill="' + escapeAttr(skillName) + '" data-type="' + typeName + '" style="background:#2980b9;color:#fff;border-color:#2980b9;padding:2px 10px;font-size:11px;">学习 (-' + cost + '点)</button>';
+                                    html += '<button class="jrpg-btn-sm jrpg-vs-learn" data-job="' + escapeAttr(jobName) + '" data-skill="' + escapeAttr(skillName) + '" data-type="' + typeName + '" style="background:#45607f;color:#fff;border-color:#45607f;padding:2px 10px;font-size:11px;">学习 (-' + cost + '点)</button>';
                                 }
                                 html += '</div>';
-                                html += '<div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + (sk.lvl ? '　<span style="color:#e74c3c;">[需' + (fuseLv > 0 ? '融合' : escapeAttr(jobName)) + ' Lv.' + sk.lvl + ']</span>' : '') + '</div>';
+                                html += '<div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + (sk.lvl ? '　<span style="color:#8a3a32;">[需' + (fuseLv > 0 ? '融合' : escapeAttr(jobName)) + ' Lv.' + sk.lvl + ']</span>' : '') + '</div>';
                                 html += '</div>';
                             });
                         });
@@ -3808,7 +3926,7 @@ var TRT_TECH = {
             var c = comps[companionSkillTarget] || {};
 
             var html = '';
-            html += '<div style="font-size:11px;color:#7f8c8d;margin-bottom:8px;line-height:1.6;">选择一名同伴，读取其角色信息与职业，AI 生成专属技能树并替换原技能树；技能带等级，需该同伴职业等级达标后才能逐级学习。</div>';
+            html += '<div style="font-size:11px;color:#6d5c44;margin-bottom:8px;line-height:1.6;">选择一名同伴，读取其角色信息与职业，AI 生成专属技能树并替换原技能树；技能带等级，需该同伴职业等级达标后才能逐级学习。</div>';
             html += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
             html += '<div style="flex:1;min-width:130px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">目标同伴</div><select id="cs-target" style="width:100%;padding:5px;font-size:12px;background:#fff;border:1px solid #8b6b4a;border-radius:3px;color:#4a3623;">';
             compNames.forEach(function(n) {
@@ -3817,19 +3935,19 @@ var TRT_TECH = {
             });
             html += '</select></div>';
             html += '<div style="flex:1;min-width:110px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">技能数量（自定义填写）</div><input id="cs-count" type="number" min="3" max="40" value="10" style="width:100%;padding:5px;font-size:12px;background:#fff;border:1px solid #8b6b4a;border-radius:3px;color:#4a3623;"></div>';
-            html += '<div style="flex:1;min-width:170px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">生成方式</div><div style="font-size:11px;color:#7f8c8d;padding:5px 0;">🧠 generateRaw（屏蔽预设/上下文，只读同伴变量）</div></div>';
+            html += '<div style="flex:1;min-width:170px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">生成方式</div><div style="font-size:11px;color:#6d5c44;padding:5px 0;">🧠 generateRaw（屏蔽预设/上下文，只读同伴变量）</div></div>';
             html += '</div>';
             html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">';
-            html += '<button class="jrpg-btn-sm jrpg-cs-gen" style="width:auto;padding:6px 14px;font-size:12px;background:#8e44ad;color:#fff;border:2px solid #8e44ad;border-radius:4px;">🤖 生成专属技能树并替换</button>';
+            html += '<button class="jrpg-btn-sm jrpg-cs-gen" style="width:auto;padding:6px 14px;font-size:12px;background:#8a6a2f;color:#fff;border:2px solid #8a6a2f;border-radius:4px;">🤖 生成专属技能树并替换</button>';
             html += '</div>';
-            html += '<div id="cs-status" style="font-size:12px;color:#8e44ad;margin-top:8px;line-height:1.5;display:none;"></div>';
+            html += '<div id="cs-status" style="font-size:12px;color:#8a6a2f;margin-top:8px;line-height:1.5;display:none;"></div>';
 
             // 已有技能树展示 + 逐级学习
             var trees = _.get(stat, '$customSkillTrees', {});
             var tree = (trees[companionSkillTarget] && trees[companionSkillTarget]['专属技能树']) || null;
             var skills = (tree && tree.skills) || [];
             if (skills.length) {
-                html += '<div style="font-weight:bold;color:#8e44ad;margin:12px 0 4px 0;border-bottom:2px solid #8e44ad;background:rgba(142,68,173,0.06);padding:4px 8px;border-radius:4px;">🎨 ' + escapeAttr(companionSkillTarget) + ' 的专属技能树（' + skills.length + ' 技能，逐级解锁）</div>';
+                html += '<div style="font-weight:bold;color:#8a6a2f;margin:12px 0 4px 0;border-bottom:2px solid #8a6a2f;background:rgba(142,68,173,0.06);padding:4px 8px;border-radius:4px;">🎨 ' + escapeAttr(companionSkillTarget) + ' 的专属技能树（' + skills.length + ' 技能，逐级解锁）</div>';
                 var jobInfo = _.get(c, '基础状态.职业信息', {});
                 var totalSp = 0, maxJobLv = 1;
                 Object.keys(jobInfo).forEach(function(j) { totalSp += parseInt(jobInfo[j].技能点 || 0, 10) || 0; maxJobLv = Math.max(maxJobLv, parseInt(jobInfo[j].等级 || 1, 10) || 1); });
@@ -3849,11 +3967,11 @@ var TRT_TECH = {
                     var lvlLocked = lvl > maxJobLv;
                     var spNotEnough = cost > totalSp;
                     html += '<div class="jrpg-list-item" style="' + (isLearned ? 'opacity:0.75;' : ((lvlLocked || spNotEnough) ? 'opacity:0.55;' : '')) + '">';
-                    html += '<div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(skillName) + '</strong> <span style="font-size:10px;color:#8e44ad;">[' + typeName + '] · 需Lv.' + lvl + '</span></span>';
-                    if (isLearned) html += '<span style="color:#27ae60;font-size:11px;font-weight:bold;">✅ 已学习</span>';
-                    else if (lvlLocked) html += '<span style="color:#e74c3c;font-size:11px;font-weight:bold;">🔒 需职业 Lv.' + lvl + '</span>';
-                    else if (spNotEnough) html += '<button class="jrpg-btn-sm" disabled style="background:#bbb;color:#fff;border-color:#bbb;padding:2px 10px;font-size:11px;cursor:not-allowed;" title="需要 ' + cost + ' 点技能点，当前可用 ' + totalSp + ' 点">技能点不足</button>';
-                    else html += '<button class="jrpg-btn-sm jrpg-cs-learn" data-comp="' + escapeAttr(companionSkillTarget) + '" data-skill="' + escapeAttr(skillName) + '" data-type="' + typeName + '" style="background:#8e44ad;color:#fff;border-color:#8e44ad;padding:2px 10px;font-size:11px;">学习 (-' + cost + '点)</button>';
+                    html += '<div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(skillName) + '</strong> <span style="font-size:10px;color:#8a6a2f;">[' + typeName + '] · 需Lv.' + lvl + '</span></span>';
+                    if (isLearned) html += '<span style="color:#4a6b45;font-size:11px;font-weight:bold;">✅ 已学习</span>';
+                    else if (lvlLocked) html += '<span style="color:#8a3a32;font-size:11px;font-weight:bold;">🔒 需职业 Lv.' + lvl + '</span>';
+                    else if (spNotEnough) html += '<button class="jrpg-btn-sm" disabled style="background:#c0b096;color:#fff;border-color:#c0b096;padding:2px 10px;font-size:11px;cursor:not-allowed;" title="需要 ' + cost + ' 点技能点，当前可用 ' + totalSp + ' 点">技能点不足</button>';
+                    else html += '<button class="jrpg-btn-sm jrpg-cs-learn" data-comp="' + escapeAttr(companionSkillTarget) + '" data-skill="' + escapeAttr(skillName) + '" data-type="' + typeName + '" style="background:#8a6a2f;color:#fff;border-color:#8a6a2f;padding:2px 10px;font-size:11px;">学习 (-' + cost + '点)</button>';
                     html += '</div>';
                     html += '<div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + '</div>';
                     html += '</div>';
@@ -3873,7 +3991,7 @@ var TRT_TECH = {
             var c = _.get(all, ['stat_data', '同伴', companionName], null);
             if (!c) { if (window.toastr) toastr.error('未找到同伴「' + companionName + '」数据'); return; }
             if (typeof generateRaw !== 'function') {
-                $status.show().html('❌ 当前环境不支持 generateRaw（无法屏蔽预设生成）。').css('color', '#c0392b');
+                $status.show().html('❌ 当前环境不支持 generateRaw（无法屏蔽预设生成）。').css('color', '#8a3a32');
                 return;
             }
             // 只读取该同伴的角色信息 + 职业信息（不参考其它上下文）
@@ -3906,7 +4024,7 @@ var TRT_TECH = {
             promptText += '4. 请严格按照以下 JSON 格式输出技能数据（不要输出其他文字，只输出 JSON）：\n';
             promptText += '```json\n[\n  { "n": "技能名称", "t": "类型（技能/魔法/神术）", "c": "学习消耗（技能点数值，1~5）", "lvl": "所需职业等级（1~' + skillCap + '）", "d": "技能效果描述，体现该同伴特色，说明机制与数值" },\n  ...\n]\n```';
 
-            $status.show().html('🔄 正在为「' + escapeAttr(companionName) + '」生成专属技能树（generateRaw 屏蔽预设/上下文，只读同伴变量）…').css('color', '#8e44ad');
+            $status.show().html('🔄 正在为「' + escapeAttr(companionName) + '」生成专属技能树（generateRaw 屏蔽预设/上下文，只读同伴变量）…').css('color', '#8a6a2f');
             try {
                 // generateRaw + overrides 屏蔽预设与上下文：只发送上面构造的提示词
                 // 非 RP 生成标志：跳过紧张度脚本的【世界动态】注入
@@ -3927,7 +4045,7 @@ var TRT_TECH = {
                     }
                 });
                 } finally { window.__ISURIA_NON_RP__ = false; }
-                $status.html('✅ AI 响应完成，正在解析…').css('color', '#8e44ad');
+                $status.html('✅ AI 响应完成，正在解析…').css('color', '#8a6a2f');
                 var parsed = extractJsonArray(result);
                 if (!Array.isArray(parsed)) throw new Error('返回数据不是数组');
                 var validSkills = [];
@@ -3940,7 +4058,7 @@ var TRT_TECH = {
                     }
                 });
                 if (!validSkills.length) throw new Error('未解析出有效技能数据');
-                if (typeof Mvu === 'undefined') { $status.html('❌ MVU 框架未初始化').css('color', '#c0392b'); return; }
+                if (typeof Mvu === 'undefined') { $status.html('❌ MVU 框架未初始化').css('color', '#8a3a32'); return; }
                 var mvuData = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
                 var stat2 = mvuData.stat_data || (mvuData.stat_data = {});
                 var trees = _.get(stat2, '$customSkillTrees', {});
@@ -3957,7 +4075,7 @@ var TRT_TECH = {
                 populateCharacterData();
             } catch (err) {
                 console.error('同伴专属技能树生成失败:', err);
-                $status.html('❌ AI 生成失败：' + (err && err.message ? err.message : err)).css('color', '#c0392b');
+                $status.html('❌ AI 生成失败：' + (err && err.message ? err.message : err)).css('color', '#8a3a32');
             }
         }
 
@@ -4033,19 +4151,19 @@ var TRT_TECH = {
             var canFuse = jobNames.length >= 2;
 
             var html = '';
-            html += '<div style="font-size:11px;color:#7f8c8d;margin-bottom:8px;line-height:1.6;">检测到职业：' + jobDesc + '</div>';
-            if (!canFuse) html += '<div style="font-size:11px;color:#e74c3c;margin-bottom:8px;line-height:1.6;">⚠️ 当前只有 ' + jobNames.length + ' 个职业，融合需要<strong>至少两个不同职业</strong>（先用「升级分配」为角色增加新职业，或学习转职/兼职后再来）。</div>';
+            html += '<div style="font-size:11px;color:#6d5c44;margin-bottom:8px;line-height:1.6;">检测到职业：' + jobDesc + '</div>';
+            if (!canFuse) html += '<div style="font-size:11px;color:#8a3a32;margin-bottom:8px;line-height:1.6;">⚠️ 当前只有 ' + jobNames.length + ' 个职业，融合需要<strong>至少两个不同职业</strong>（先用「升级分配」为角色增加新职业，或学习转职/兼职后再来）。</div>';
             html += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
             html += '<div style="flex:1;min-width:130px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">主职业</div><select id="fuse-job-a" style="width:100%;padding:5px;font-size:12px;background:#fff;border:1px solid #8b6b4a;border-radius:3px;color:#4a3623;">' + opts + '</select></div>';
             html += '<div style="flex:1;min-width:130px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">副职业</div><select id="fuse-job-b" style="width:100%;padding:5px;font-size:12px;background:#fff;border:1px solid #8b6b4a;border-radius:3px;color:#4a3623;">' + opts + '</select></div>';
             html += '<div style="flex:1;min-width:150px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">融合职业名（可选）</div><input type="text" id="fuse-name" style="width:100%;padding:5px;font-size:12px;background:#fff;border:1px solid #8b6b4a;border-radius:3px;color:#4a3623;box-sizing:border-box;" placeholder="默认：职业A×职业B"></div>';
             html += '</div>';
-            html += '<div id="fuse-level-hint" style="font-size:11px;color:#8e44ad;margin:6px 0;"></div>';
+            html += '<div id="fuse-level-hint" style="font-size:11px;color:#8a6a2f;margin:6px 0;"></div>';
             html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">';
-            html += '<button class="jrpg-btn-sm jrpg-fuse-gen" style="width:auto;padding:6px 14px;font-size:12px;background:#2980b9;color:#fff;border:2px solid #2980b9;border-radius:4px;">🤖 AI 生成融合技能树</button>';
-            html += '<button class="jrpg-btn-sm jrpg-fuse-save" style="width:auto;padding:6px 14px;font-size:12px;background:#8e44ad;color:#fff;border:2px solid #8e44ad;border-radius:4px;" disabled>💾 保存到变量</button>';
+            html += '<button class="jrpg-btn-sm jrpg-fuse-gen" style="width:auto;padding:6px 14px;font-size:12px;background:#45607f;color:#fff;border:2px solid #45607f;border-radius:4px;">🤖 AI 生成融合技能树</button>';
+            html += '<button class="jrpg-btn-sm jrpg-fuse-save" style="width:auto;padding:6px 14px;font-size:12px;background:#8a6a2f;color:#fff;border:2px solid #8a6a2f;border-radius:4px;" disabled>💾 保存到变量</button>';
             html += '</div>';
-            html += '<div id="fuse-status" style="font-size:12px;color:#8e44ad;margin-top:8px;line-height:1.5;display:none;"></div>';
+            html += '<div id="fuse-status" style="font-size:12px;color:#8a6a2f;margin-top:8px;line-height:1.5;display:none;"></div>';
             html += '<div id="fuse-preview" style="margin-top:8px;"></div>';
             $container.html(html);
 
@@ -4079,7 +4197,7 @@ var TRT_TECH = {
             if (!a || !b) { if (window.toastr) toastr.error('请先选择主职业与副职业'); return; }
             if (a === b) { if (window.toastr) toastr.error('主职业与副职业不能相同！请选择两个<strong>不同</strong>职业进行融合。'); return; }
             if (typeof generate === 'undefined') {
-                $status.show().html('❌ 当前环境不支持 AI 生成（generate 不可用）。').css('color', '#c0392b');
+                $status.show().html('❌ 当前环境不支持 AI 生成（generate 不可用）。').css('color', '#8a3a32');
                 return;
             }
             var la = parseInt(jobInfo[a] && jobInfo[a].等级, 10) || 1;
@@ -4095,7 +4213,7 @@ var TRT_TECH = {
             if (keyLevels[keyLevels.length - 1] !== treeMaxLv) keyLevels.push(treeMaxLv);
             var skillCount = Math.min(24, keyLevels.length * 2);
 
-            $status.show().html('🔄 正在请求 AI 融合「' + escapeAttr(a) + '(Lv.' + la + ')」×「' + escapeAttr(b) + '(Lv.' + lb + ')」→ 融合等级 Lv.' + combined + ' …').css('color', '#8e44ad');
+            $status.show().html('🔄 正在请求 AI 融合「' + escapeAttr(a) + '(Lv.' + la + ')」×「' + escapeAttr(b) + '(Lv.' + lb + ')」→ 融合等级 Lv.' + combined + ' …').css('color', '#8a6a2f');
 
             var promptText = '以下是角色当前的职业信息，请将两个职业融合生成一套全新的融合技能树。\n\n';
             promptText += '【当前职业】\n';
@@ -4126,7 +4244,7 @@ var TRT_TECH = {
                 }
             });
                 } finally { window.__ISURIA_NON_RP__ = false; }
-                $status.html('✅ AI 响应完成，正在解析…').css('color', '#8e44ad');
+                $status.html('✅ AI 响应完成，正在解析…').css('color', '#8a6a2f');
                 var parsed = extractJsonArray(result);
                 if (!Array.isArray(parsed)) throw new Error('返回数据不是数组');
                 var validSkills = [];
@@ -4143,10 +4261,10 @@ var TRT_TECH = {
                 _fusedPending = { jobA: a, levelA: la, jobB: b, levelB: lb, fusedName: fusedName, combinedLevel: combined };
                 renderFusePreview();
                 $('.jrpg-fuse-save').prop('disabled', false);
-                $status.html('✅ AI 融合完成！生成 ' + validSkills.length + ' 个技能（融合等级 Lv.' + combined + '）。确认后点击「保存到变量」。').css('color', '#27ae60');
+                $status.html('✅ AI 融合完成！生成 ' + validSkills.length + ' 个技能（融合等级 Lv.' + combined + '）。确认后点击「保存到变量」。').css('color', '#4a6b45');
             } catch (err) {
                 console.error('融合技能树生成失败:', err);
-                $status.html('❌ AI 生成失败：' + (err && err.message ? err.message : err)).css('color', '#c0392b');
+                $status.html('❌ AI 生成失败：' + (err && err.message ? err.message : err)).css('color', '#8a3a32');
             }
         }
 
@@ -4158,7 +4276,7 @@ var TRT_TECH = {
             var html = '<div style="font-size:12px;color:#6b4e31;margin-bottom:6px;border-top:1px dashed #d2b48c;padding-top:8px;line-height:1.5;">🔀 融合「' + escapeAttr(p.fusedName) + '」预览 · <strong>继承等级 Lv.' + p.combinedLevel + '</strong> · ' + _fusedSkills.length + ' 技能：</div>';
             _fusedSkills.forEach(function(sk) {
                 var typeIcon = sk.type === '魔法' ? '✦' : (sk.type === '神术' ? '✧' : '⚔️');
-                html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(sk.n) + '</strong> <span style="font-size:10px;color:#8e44ad;">[' + sk.type + '] · Lv.' + sk.lvl + '</span></span><span style="font-size:10px;color:#d35400;">-' + sk.c + ' 技能点</span></div><div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + '</div></div>';
+                html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(sk.n) + '</strong> <span style="font-size:10px;color:#8a6a2f;">[' + sk.type + '] · Lv.' + sk.lvl + '</span></span><span style="font-size:10px;color:#9a6f2a;">-' + sk.c + ' 技能点</span></div><div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + '</div></div>';
             });
             $preview.html(html);
         }
@@ -4277,26 +4395,26 @@ var TRT_TECH = {
             html += '</select></div>';
             html += '<div style="flex:1;min-width:110px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">融合比例</div><select id="sf-ratio" style="width:100%;padding:5px;font-size:12px;background:#fff;border:1px solid #8b6b4a;border-radius:3px;color:#4a3623;"><option value="3">3合1</option><option value="2">2合1</option></select></div>';
             html += '<div style="flex:1;min-width:110px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">保留最高级数量</div><input id="sf-keep" type="number" min="0" value="0" style="width:100%;padding:5px;font-size:12px;background:#fff;border:1px solid #8b6b4a;border-radius:3px;color:#4a3623;box-sizing:border-box;"></div>';
-            html += '<div style="flex:1;min-width:110px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">可用技能点</div><div style="font-size:13px;color:#d35400;padding:5px 0;font-weight:bold;">' + totalSp + ' 点</div></div>';
+            html += '<div style="flex:1;min-width:110px;"><div style="font-size:11px;color:#6b4e31;margin-bottom:3px;">可用技能点</div><div style="font-size:13px;color:#9a6f2a;padding:5px 0;font-weight:bold;">' + totalSp + ' 点</div></div>';
             html += '</div>';
-            html += '<div style="font-size:11px;color:#7f8c8d;margin:8px 0 4px;line-height:1.6;">当前技能 ' + _skillFusionSkills.length + ' 个（按等级升序）。勾选要融合的低级技能，未勾选的保留不动。</div>';
+            html += '<div style="font-size:11px;color:#6d5c44;margin:8px 0 4px;line-height:1.6;">当前技能 ' + _skillFusionSkills.length + ' 个（按等级升序）。勾选要融合的低级技能，未勾选的保留不动。</div>';
             html += '<div class="jrpg-list" style="max-height:220px;overflow-y:auto;">';
             if (!_skillFusionSkills.length) {
                 html += '<div class="jrpg-list-empty">该目标技能栏为空，没有可融合的技能</div>';
             } else {
                 _skillFusionSkills.forEach(function (sk, idx) {
                     var typeIcon = sk.type === '魔法' ? '✦' : (sk.type === '神术' ? '✧' : '⚔️');
-                    var mpText = sk.消耗MP ? ' <span style="color:#2980b9;">MP' + sk.消耗MP + '</span>' : '';
-                    html += '<div class="jrpg-list-item"><label style="display:flex;align-items:flex-start;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" class="sf-skill-check" data-idx="' + idx + '" checked style="margin-top:3px;"><span style="flex:1;">' + typeIcon + ' <strong>' + escapeAttr(sk.key) + '</strong> <span style="font-size:10px;color:#8e44ad;">[' + sk.type + '] · Lv.' + sk.等级 + '</span>' + mpText + '<div style="font-size:11px;color:#4a3623;line-height:1.4;">' + escapeAttr(sk.描述) + '</div></span></label></div>';
+                    var mpText = sk.消耗MP ? ' <span style="color:#45607f;">MP' + sk.消耗MP + '</span>' : '';
+                    html += '<div class="jrpg-list-item"><label style="display:flex;align-items:flex-start;gap:6px;cursor:pointer;margin:0;"><input type="checkbox" class="sf-skill-check" data-idx="' + idx + '" checked style="margin-top:3px;"><span style="flex:1;">' + typeIcon + ' <strong>' + escapeAttr(sk.key) + '</strong> <span style="font-size:10px;color:#8a6a2f;">[' + sk.type + '] · Lv.' + sk.等级 + '</span>' + mpText + '<div style="font-size:11px;color:#4a3623;line-height:1.4;">' + escapeAttr(sk.描述) + '</div></span></label></div>';
                 });
             }
             html += '</div>';
             html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">';
-            html += '<button class="jrpg-btn-sm" id="sf-auto-check" style="width:auto;padding:5px 12px;font-size:12px;background:#7f8c8d;color:#fff;border:2px solid #7f8c8d;border-radius:4px;">按「保留数量」自动勾选</button>';
-            html += '<button class="jrpg-btn-sm jrpg-sf-gen" style="width:auto;padding:6px 14px;font-size:12px;background:#2980b9;color:#fff;border:2px solid #2980b9;border-radius:4px;">🤖 AI 生成融合技能</button>';
-            html += '<button class="jrpg-btn-sm jrpg-sf-save" style="width:auto;padding:6px 14px;font-size:12px;background:#8e44ad;color:#fff;border:2px solid #8e44ad;border-radius:4px;" disabled>💾 保存到技能栏</button>';
+            html += '<button class="jrpg-btn-sm" id="sf-auto-check" style="width:auto;padding:5px 12px;font-size:12px;background:#6d5c44;color:#fff;border:2px solid #6d5c44;border-radius:4px;">按「保留数量」自动勾选</button>';
+            html += '<button class="jrpg-btn-sm jrpg-sf-gen" style="width:auto;padding:6px 14px;font-size:12px;background:#45607f;color:#fff;border:2px solid #45607f;border-radius:4px;">🤖 AI 生成融合技能</button>';
+            html += '<button class="jrpg-btn-sm jrpg-sf-save" style="width:auto;padding:6px 14px;font-size:12px;background:#8a6a2f;color:#fff;border:2px solid #8a6a2f;border-radius:4px;" disabled>💾 保存到技能栏</button>';
             html += '</div>';
-            html += '<div id="sf-status" style="font-size:12px;color:#8e44ad;margin-top:8px;line-height:1.5;display:none;"></div>';
+            html += '<div id="sf-status" style="font-size:12px;color:#8a6a2f;margin-top:8px;line-height:1.5;display:none;"></div>';
             html += '<div id="sf-preview" style="margin-top:8px;"></div>';
             $container.html(html);
             updateSkillFusionCheckCount();
@@ -4329,7 +4447,7 @@ var TRT_TECH = {
             if (!sel.length) msg = '请至少勾选技能参与融合';
             else if (sel.length < 2) msg = '勾选技能不足 2 个，无法融合（请勾选 2 个及以上）';
             else msg = '已勾选 ' + sel.length + ' 个低级技能 → 预计融合成 ' + groups.length + ' 个中级技能';
-            if (msg) $status.show().html('📋 ' + msg).css('color', sel.length < 2 ? '#c0392b' : '#8e44ad');
+            if (msg) $status.show().html('📋 ' + msg).css('color', sel.length < 2 ? '#8a3a32' : '#8a6a2f');
             else $status.hide();
         }
 
@@ -4339,7 +4457,7 @@ var TRT_TECH = {
             var target = _skillFusionTarget;
             var sel = selectedSkillFusionSkills();
             if (sel.length < 2) { if (window.toastr) toastr.error('请至少勾选 2 个技能参与融合'); return; }
-            if (typeof generateRaw !== 'function') { $status.show().html('❌ 当前环境不支持 AI 生成（generateRaw 不可用）。').css('color', '#c0392b'); return; }
+            if (typeof generateRaw !== 'function') { $status.show().html('❌ 当前环境不支持 AI 生成（generateRaw 不可用）。').css('color', '#8a3a32'); return; }
             var ratio = parseInt($('#sf-ratio').val(), 10) || 3;
             var groups = skillFusionGroups(sel, ratio);
             if (!groups.length) { if (window.toastr) toastr.error('没有可融合的技能组（每组至少 2 个技能）'); return; }
@@ -4356,7 +4474,7 @@ var TRT_TECH = {
             promptText += '【必须】输出 JSON 数组，元素个数与技能组数一致（' + groups.length + ' 个）：\n';
             promptText += '```json\n[\n  { "n": "融合技能名称", "t": "类型（技能/魔法/神术）", "c": "学习消耗（技能点数值，1~5）", "d": "效果描述，说明机制与数值，MP/SP 消耗写进描述开头（如 MP6 | ...）" },\n  ...\n]\n```';
 
-            $status.show().html('🔄 正在请求 AI 融合 ' + sel.length + ' 个低级技能 → ' + groups.length + ' 个中级技能 …').css('color', '#8e44ad');
+            $status.show().html('🔄 正在请求 AI 融合 ' + sel.length + ' 个低级技能 → ' + groups.length + ' 个中级技能 …').css('color', '#8a6a2f');
             try {
                 window.__ISURIA_NON_RP__ = true;
                 try {
@@ -4370,7 +4488,7 @@ var TRT_TECH = {
                         }
                     });
                 } finally { window.__ISURIA_NON_RP__ = false; }
-                $status.html('✅ AI 响应完成，正在解析…').css('color', '#8e44ad');
+                $status.html('✅ AI 响应完成，正在解析…').css('color', '#8a6a2f');
                 var parsed = extractJsonArray(result);
                 if (!Array.isArray(parsed)) throw new Error('返回数据不是数组');
                 var valid = [];
@@ -4386,10 +4504,10 @@ var TRT_TECH = {
                 _skillFusionResult = valid;
                 renderSkillFusionPreview();
                 $('.jrpg-sf-save').prop('disabled', false);
-                $status.html('✅ AI 融合完成！生成 ' + valid.length + ' 个融合技能。确认后点击「保存到技能栏」（将扣除对应职业技能点）。').css('color', '#27ae60');
+                $status.html('✅ AI 融合完成！生成 ' + valid.length + ' 个融合技能。确认后点击「保存到技能栏」（将扣除对应职业技能点）。').css('color', '#4a6b45');
             } catch (err) {
                 console.error('技能融合生成失败:', err);
-                $status.html('❌ AI 生成失败：' + (err && err.message ? err.message : err)).css('color', '#c0392b');
+                $status.html('❌ AI 生成失败：' + (err && err.message ? err.message : err)).css('color', '#8a3a32');
             }
         }
         function renderSkillFusionPreview() {
@@ -4401,7 +4519,7 @@ var TRT_TECH = {
             var html = '<div style="font-size:12px;color:#6b4e31;margin-bottom:6px;border-top:1px dashed #d2b48c;padding-top:8px;line-height:1.5;">🧩 融合预览 · 目标「' + escapeAttr(p.target) + '」 · 源技能 ' + srcCount + ' 个 → 融合技能 ' + _skillFusionResult.length + ' 个：</div>';
             _skillFusionResult.forEach(function (sk) {
                 var typeIcon = sk.type === '魔法' ? '✦' : (sk.type === '神术' ? '✧' : '⚔️');
-                html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(sk.n) + '</strong> <span style="font-size:10px;color:#8e44ad;">[' + sk.type + '] · Lv.' + sk.fusedLvl + '</span></span><span style="font-size:10px;color:#d35400;">-' + sk.c + ' 技能点</span></div><div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + '</div></div>';
+                html += '<div class="jrpg-list-item"><div class="jrpg-item-header"><span>' + typeIcon + ' <strong>' + escapeAttr(sk.n) + '</strong> <span style="font-size:10px;color:#8a6a2f;">[' + sk.type + '] · Lv.' + sk.fusedLvl + '</span></span><span style="font-size:10px;color:#9a6f2a;">-' + sk.c + ' 技能点</span></div><div class="jrpg-item-desc">' + escapeAttr(sk.d || '') + '</div></div>';
             });
             $preview.html(html);
         }
@@ -4478,8 +4596,8 @@ var TRT_TECH = {
             var lv = parseInt(level, 10) || 0;
             var pend = _upgradePending[slot + '|' + key] || 0;
             if (lv + pend >= 10) return ' <span style="color:#aaa;font-size:11px;">MAX</span>';
-            var pendHtml = pend > 0 ? ' <span style="color:#e67e22;font-weight:bold;">+' + pend + '</span>' : '';
-            var plus = ' <button class="jrpg-skill-up-plus" data-slot="' + escapeAttr(slot) + '" data-key="' + escapeAttr(key) + '" title="点击 +1 级" style="margin-left:6px;background:#e67e22;color:#fff;border:none;border-radius:3px;padding:0 7px;font-size:13px;font-weight:bold;cursor:pointer;">＋</button>';
+            var pendHtml = pend > 0 ? ' <span style="color:#a8792f;font-weight:bold;">+' + pend + '</span>' : '';
+            var plus = ' <button class="jrpg-skill-up-plus" data-slot="' + escapeAttr(slot) + '" data-key="' + escapeAttr(key) + '" title="点击 +1 级" style="margin-left:6px;background:#a8792f;color:#fff;border:none;border-radius:3px;padding:0 7px;font-size:13px;font-weight:bold;cursor:pointer;">＋</button>';
             return pendHtml + plus;
         }
 
@@ -4506,8 +4624,8 @@ var TRT_TECH = {
             var $bar = $('#skill-upgrade-bar');
             var $btn = $('#skill-upgrade-toggle');
             if ($btn && $btn.length) {
-                if (_skillUpgradeMode) { $btn.text('✔ 技能升级：开').css({ background: '#27ae60', borderColor: '#27ae60' }); }
-                else { $btn.text('技能升级：关').css({ background: '#e67e22', borderColor: '#e67e22' }); }
+                if (_skillUpgradeMode) { $btn.text('✔ 技能升级：开').css({ background: '#4a6b45', borderColor: '#4a6b45' }); }
+                else { $btn.text('技能升级：关').css({ background: '#a8792f', borderColor: '#a8792f' }); }
             }
             if (!$bar || !$bar.length) return;
             if (!_skillUpgradeMode) { $bar.hide().html(''); return; }
@@ -4519,9 +4637,9 @@ var TRT_TECH = {
             var keys = Object.keys(_upgradePending);
             var totalLevels = 0;
             keys.forEach(function(k) { totalLevels += _upgradePending[k]; });
-            var html = '<div style="margin-bottom:6px;font-size:12px;color:#4a3623;line-height:1.6;">已选 <b style="color:#e67e22;">' + keys.length + '</b> 个技能、共 <b style="color:#e67e22;">' + totalLevels + '</b> 级待升级，每级消耗 1 点技能点（可用 <b style="color:#d35400;">' + totalSp + '</b> 点）。</div>';
+            var html = '<div style="margin-bottom:6px;font-size:12px;color:#4a3623;line-height:1.6;">已选 <b style="color:#a8792f;">' + keys.length + '</b> 个技能、共 <b style="color:#a8792f;">' + totalLevels + '</b> 级待升级，每级消耗 1 点技能点（可用 <b style="color:#9a6f2a;">' + totalSp + '</b> 点）。</div>';
             if (keys.length) {
-                html += '<div style="font-size:11px;color:#7f8c8d;margin-bottom:6px;">待升级：';
+                html += '<div style="font-size:11px;color:#6d5c44;margin-bottom:6px;">待升级：';
                 keys.forEach(function(k) {
                     var parts = k.split('|');
                     html += escapeAttr(parts[1]) + '(+' + _upgradePending[k] + ')　';
@@ -4529,7 +4647,7 @@ var TRT_TECH = {
                 html += '</div>';
             }
             var can = keys.length > 0 && totalLevels <= totalSp;
-            html += '<div style="font-size:13px;color:#4a3623;">确定升级？&nbsp;&nbsp;<button class="jrpg-btn-sm jrpg-skill-up-yes" ' + (can ? 'style="background:#27ae60;color:#fff;border:2px solid #27ae60;border-radius:4px;padding:3px 16px;font-size:13px;"' : 'disabled style="background:#bbb;color:#fff;border:2px solid #bbb;border-radius:4px;padding:3px 16px;font-size:13px;cursor:not-allowed;"') + '>是</button>&nbsp;&nbsp;<button class="jrpg-btn-sm jrpg-skill-up-no" style="background:#95a5a6;color:#fff;border:2px solid #95a5a6;border-radius:4px;padding:3px 16px;font-size:13px;">否</button></div>';
+            html += '<div style="font-size:13px;color:#4a3623;">确定升级？&nbsp;&nbsp;<button class="jrpg-btn-sm jrpg-skill-up-yes" ' + (can ? 'style="background:#4a6b45;color:#fff;border:2px solid #4a6b45;border-radius:4px;padding:3px 16px;font-size:13px;"' : 'disabled style="background:#c0b096;color:#fff;border:2px solid #c0b096;border-radius:4px;padding:3px 16px;font-size:13px;cursor:not-allowed;"') + '>是</button>&nbsp;&nbsp;<button class="jrpg-btn-sm jrpg-skill-up-no" style="background:#95a5a6;color:#fff;border:2px solid #95a5a6;border-radius:4px;padding:3px 16px;font-size:13px;">否</button></div>';
             $bar.show().html(html);
         }
 
@@ -4801,7 +4919,7 @@ var TRT_TECH = {
                     if (check.ok) {
                         html += '<button class="jrpg-do-jobchange" data-target="' + escapeAttr(target) + '" data-job="' + escapeAttr(job) + '" style="padding:3px 10px;border:1px solid #1f7a4a;background:rgba(31,122,74,.12);color:#1f6a3a;border-radius:3px;font-size:11px;cursor:pointer;font-family:inherit;">✅ 转职</button>';
                     } else {
-                        html += '<span style="font-size:11px;color:#e74c3c;">缺 ' + check.missing.join('、') + '</span>';
+                        html += '<span style="font-size:11px;color:#8a3a32;">缺 ' + check.missing.join('、') + '</span>';
                     }
                     html += '</div>';
                 });
@@ -5240,8 +5358,8 @@ var TRT_TECH = {
                     allocSkillCount++;
                     html += '<div class="alloc-skill-item"><div><span class="sk-name">' + escapeAttr(name) + '</span><span class="alloc-skill-badge">' + type + '</span>' +
                         '<div class="sk-meta">' + escapeAttr(jobName) + ' · 需' + lvl + '级 · 消耗' + cost + '点' + (label ? ' · ' + escapeAttr(label) : '') + '</div></div>';
-                    if (isLocked) html += '<span style="font-size:10px;color:#e74c3c;flex-shrink:0;">🔒 需' + lvl + '级</span>';
-                    else if (spNotEnough) html += '<span style="font-size:10px;color:#bbb;flex-shrink:0;">技能点不足</span>';
+                    if (isLocked) html += '<span style="font-size:10px;color:#8a3a32;flex-shrink:0;">🔒 需' + lvl + '级</span>';
+                    else if (spNotEnough) html += '<span style="font-size:10px;color:#c0b096;flex-shrink:0;">技能点不足</span>';
                     else html += '<button class="alloc-add-skill" data-alloc-skill-job="' + escapeAttr(jobName) + '" data-alloc-skill-name="' + escapeAttr(name) + '" data-alloc-skill-type="' + type + '" data-alloc-skill-cost="' + cost + '" data-alloc-skill-desc="' + escapeAttr(sk.d || '') + '" data-alloc-skill-mp="' + (parseInt(sk.mp, 10) || parseMpCost(sk.d) || 0) + '">+ 学习</button>';
                     html += '</div>';
                 };
@@ -5269,7 +5387,7 @@ var TRT_TECH = {
             var hasJob = Object.keys(draft.jobs).some(function(k) { return draft.jobs[k]; });
             if (hasAttr || hasJob || draft.skills.length) {
                 html += '<div class="alloc-draft">';
-                html += '<div style="font-weight:bold;color:#8e44ad;margin-bottom:4px;">📋 待确认分配清单</div>';
+                html += '<div style="font-weight:bold;color:#8a6a2f;margin-bottom:4px;">📋 待确认分配清单</div>';
                 Object.keys(draft.attr).forEach(function(a) {
                     var d = draft.attr[a] || 0;
                     if (!d) return;
@@ -5294,7 +5412,7 @@ var TRT_TECH = {
                 var d = allocDraft[t];
                 if (Object.keys(d.attr).some(function(k) { return d.attr[k]; }) || Object.keys(d.jobs).some(function(k) { return d.jobs[k]; }) || d.skills.length) totalDrafts++;
             });
-            html += '<div style="font-size:11px;color:#8e44ad;margin:10px 0 4px;">👥 当前已选 <b>' + totalDrafts + '</b> 个角色待确认分配（可切换角色继续加点，最后一次性确认）</div>';
+            html += '<div style="font-size:11px;color:#8a6a2f;margin:10px 0 4px;">👥 当前已选 <b>' + totalDrafts + '</b> 个角色待确认分配（可切换角色继续加点，最后一次性确认）</div>';
             html += '<div class="alloc-actions">';
             html += '<button class="alloc-btn confirm" id="alloc-confirm-btn"' + (hasDraft && valid ? '' : ' disabled style="opacity:.5;cursor:not-allowed;"') + '>✅ 确认分配</button>';
             html += '<button class="alloc-btn notice" id="alloc-ai-btn">🤖 AI 自动分配</button>';
@@ -5498,7 +5616,7 @@ var TRT_TECH = {
                     html += '</span>';
                     html += '<button class="jrpg-unequip-btn" data-slot="' + slot + '">卸下</button>';
                 } else {
-                    html += '<span class="slot-item" style="color:#bbb;font-style:italic;">— 空 —</span>';
+                    html += '<span class="slot-item" style="color:#c0b096;font-style:italic;">— 空 —</span>';
                 }
                 html += '</div>';
             });
@@ -5567,14 +5685,14 @@ var TRT_TECH = {
                 Object.keys(bp).forEach(function (k) {
                     var v = bp[k];
                     if (v === undefined || v === null || v === '') return;
-                    var color = (k === '防御值' || k.indexOf('上限') !== -1) ? '#2980b9' : (k === '攻击力' ? '#c0392b' : '#8e44ad');
+                    var color = (k === '防御值' || k.indexOf('上限') !== -1) ? '#45607f' : (k === '攻击力' ? '#8a3a32' : '#8a6a2f');
                     html += ' <span style="color:' + color + ';">' + k + '+' + v + '</span>';
                 });
             }
             var tc = item && item.附加词条 && typeof item.附加词条 === 'object' ? Object.keys(item.附加词条).map(function (k) { return item.附加词条[k]; }).filter(function (v) { return v; }).join('；') : '';
             if (tc) html += ' <span style="color:#a06020;">词条：' + escapeAttr(tc) + '</span>';
             var spec = item && item.特别机制 ? String(item.特别机制).trim() : '';
-            if (spec) html += ' <span style="color:#8e44ad;font-weight:bold;">特：' + escapeAttr(spec) + '</span>';
+            if (spec) html += ' <span style="color:#8a6a2f;font-weight:bold;">特：' + escapeAttr(spec) + '</span>';
             return html;
         }
 
@@ -7003,7 +7121,7 @@ var TRT_TECH = {
                 $arrow.toggleClass('open');
             });
 
-            // ===== 🧺 追踪记录：只读展示（AI 按「变量更新规则·追踪记录」用 MVU insert 写入 世界.追踪记录） =====
+            // ===== 追踪记录：只读展示（AI 按「变量更新规则·追踪记录」用 MVU insert 写入 世界.追踪记录） =====
             // 数据流：AI 在叙事中发生 金盾入账/支出、购买/出售/更换物品、物品获得/失去、经验获取、货币变动
             //        → 用标准 MVU JSONPatch 在 /世界/追踪记录/{记录ID} insert 一条 → 状态栏本页签直接显示流水账
             function readTrack() {
@@ -7040,17 +7158,17 @@ var TRT_TECH = {
                     // 经验获取：金额=经验增量，按 EXP 展示（非金盾）
                     if (e.类型 === '经验获取') amount = '<b style="color:#16a085;">✦ ' + (e.金额 > 0 ? '+' : '') + e.金额 + ' EXP</b>';
                     // 金额单位=铜盾（与 stat_data.货币 一致），用 formatCurrency 分级显示（金盾/银盾/铜盾）
-                    else if (e.金额 !== 0) amount = '<b style="color:' + (e.金额 >= 0 ? '#27ae60' : '#c0392b') + ';">' + (e.金额 >= 0 ? '+' : '') + formatCurrency(Math.abs(e.金额)) + '</b>';
-                    else if (e.数量 !== 0) amount = '<b style="color:' + (e.数量 >= 0 ? '#27ae60' : '#c0392b') + ';">' + (e.数量 > 0 ? '+' : '') + e.数量 + ' ' + (e.物品 || '') + '</b>';
+                    else if (e.金额 !== 0) amount = '<b style="color:' + (e.金额 >= 0 ? '#4a6b45' : '#8a3a32') + ';">' + (e.金额 >= 0 ? '+' : '') + formatCurrency(Math.abs(e.金额)) + '</b>';
+                    else if (e.数量 !== 0) amount = '<b style="color:' + (e.数量 >= 0 ? '#4a6b45' : '#8a3a32') + ';">' + (e.数量 > 0 ? '+' : '') + e.数量 + ' ' + (e.物品 || '') + '</b>';
                     html += '<div style="border-bottom:1px dashed #d2b48c;padding:4px 2px;font-size:11px;color:#4a3623;">';
-                    html += '<span style="color:#8b6b4a;font-size:10px;">' + escapeAttr(dt) + '</span>　<span style="color:#5a4430;">[' + escapeAttr(e.类型) + ']</span>　' + amount + (e.说明 ? '　<span style="color:#7f8c8d;">' + escapeAttr(e.说明) + '</span>' : '');
+                    html += '<span style="color:#8b6b4a;font-size:10px;">' + escapeAttr(dt) + '</span>　<span style="color:#5a4430;">[' + escapeAttr(e.类型) + ']</span>　' + amount + (e.说明 ? '　<span style="color:#6d5c44;">' + escapeAttr(e.说明) + '</span>' : '');
                     html += '</div>';
                 });
                 html += '</div>';
                 html += '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">';
                 var fullMode = readTrackFullFlag();
-                html += '<button id="btn-track-full" class="jrpg-btn-sm" title="切换 状态变量输出 的流水数量：默认近5条省token，全量时AI全文可见" style="padding:3px 10px;font-size:11px;background:' + (fullMode ? '#8e44ad' : '#7f8c8d') + ';color:#fff;border:1px solid ' + (fullMode ? '#8e44ad' : '#7f8c8d') + ';border-radius:4px;">' + (fullMode ? '📜 全量输出' : '📄 近5条') + '</button>';
-                html += '<button id="btn-clear-track" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#c0392b;color:#fff;border:1px solid #c0392b;border-radius:4px;">🗑 清空</button>';
+                html += '<button id="btn-track-full" class="jrpg-btn-sm" title="切换 状态变量输出 的流水数量：默认近5条省token，全量时AI全文可见" style="padding:3px 10px;font-size:11px;background:' + (fullMode ? '#8a6a2f' : '#6d5c44') + ';color:#fff;border:1px solid ' + (fullMode ? '#8a6a2f' : '#6d5c44') + ';border-radius:4px;">' + (fullMode ? '📜 全量输出' : '📄 近5条') + '</button>';
+                html += '<button id="btn-clear-track" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#8a3a32;color:#fff;border:1px solid #8a3a32;border-radius:4px;">🗑 清空</button>';
                 html += '</div>';
                 box.innerHTML = html;
                 renderTrackMoney();
@@ -7067,7 +7185,7 @@ var TRT_TECH = {
                 var curMoney = mvuD && mvuD.stat_data && mvuD.stat_data.主角 && mvuD.stat_data.主角.资产与能力 ? mvuD.stat_data.主角.资产与能力.货币 : null;
                 var lastMoney = lastTrackMoney();
                 box.innerHTML = '<div style="font-size:12px;color:#4a3623;">stat_data.货币：<b>' + (curMoney === null ? '（未读取）' : formatCurrency(curMoney)) + '</b>　·　流水账最后余额：<b>' + (lastMoney === null ? '—' : formatCurrency(lastMoney)) + '</b></div>';
-                box.innerHTML += '<div style="margin-top:6px;"><button id="btn-fix-money" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#27ae60;color:#fff;border:1px solid #27ae60;border-radius:4px;">🔧 一键修正货币为流水账余额</button><span style="font-size:11px;color:#7f8c8d;margin-left:6px;">若不一致，点击后把 stat_data.货币 写为流水账最后余额。</span></div>';
+                box.innerHTML += '<div style="margin-top:6px;"><button id="btn-fix-money" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#4a6b45;color:#fff;border:1px solid #4a6b45;border-radius:4px;">🔧 一键修正货币为流水账余额</button><span style="font-size:11px;color:#6d5c44;margin-left:6px;">若不一致，点击后把 stat_data.货币 写为流水账最后余额。</span></div>';
             }
             function lastTrackMoney() {
                 var me = readTrack(), last = null;
@@ -7140,7 +7258,7 @@ var TRT_TECH = {
                 } catch (e) {}
             }
 
-            // ===== 👪 家族页签 + 🏪 产业页签：谱系展示/儿女培养计划 + 产业收益管理 =====
+            // ===== 家族页签 + 产业页签：谱系展示/儿女培养计划 + 产业收益管理 =====
             // 数据源：stat_data.家族 = { 谱系说明, 成员: { 姓名: {称谓,世代,出生年月日,存亡,资质,魔力回路,等阶,基础属性,培养计划,培养记录,...} } }
             //         stat_data.产业 = { 产业名: { 类型,结算周期,每期收益,上次结算,状态,购入价,... } }
             // 培养计划/产业编辑由玩家在此直接写变量（message+chat 双写，仿 trtWriteTerritory）；
@@ -7233,10 +7351,10 @@ var TRT_TECH = {
                 return '亲戚及其他';
             }
             function famStatusBadge(alive) {
-                if (alive === '已故') return '<span style="font-size:10px;color:#fff;background:#7f8c8d;border-radius:8px;padding:1px 6px;">已故</span>';
-                if (alive === '失踪') return '<span style="font-size:10px;color:#fff;background:#e67e22;border-radius:8px;padding:1px 6px;">失踪</span>';
-                if (alive === '已独立') return '<span style="font-size:10px;color:#fff;background:#2980b9;border-radius:8px;padding:1px 6px;">已独立</span>';
-                return '<span style="font-size:10px;color:#fff;background:#27ae60;border-radius:8px;padding:1px 6px;">在世</span>';
+                if (alive === '已故') return '<span style="font-size:10px;color:#fff;background:#6d5c44;border-radius:8px;padding:1px 6px;">已故</span>';
+                if (alive === '失踪') return '<span style="font-size:10px;color:#fff;background:#a8792f;border-radius:8px;padding:1px 6px;">失踪</span>';
+                if (alive === '已独立') return '<span style="font-size:10px;color:#fff;background:#45607f;border-radius:8px;padding:1px 6px;">已独立</span>';
+                return '<span style="font-size:10px;color:#fff;background:#4a6b45;border-radius:8px;padding:1px 6px;">在世</span>';
             }
             function readFamilyData() {
                 var f = famReadStatData().家族;
@@ -7269,9 +7387,9 @@ var TRT_TECH = {
                         var tier = displayTier(m.等阶, null);
                         var age = calcActorAge(m);
                         var fav = _.clamp(parseInt(m.好感度, 10) || 0, -100, 100);
-                        var favColor = fav > 50 ? '#27ae60' : (fav > 0 ? '#f39c12' : '#7f8c8d');
+                        var favColor = fav > 50 ? '#4a6b45' : (fav > 0 ? '#b08a3e' : '#6d5c44');
                         var plan = (m.培养计划 && typeof m.培养计划 === 'object') ? m.培养计划 : {};
-                        var training = plan.方向 ? '<span style="color:#8e44ad;">📚 ' + escapeAttr(plan.方向) + (plan.期望职业 ? '·' + escapeAttr(plan.期望职业) : '') + '</span>' : '';
+                        var training = plan.方向 ? '<span style="color:#8a6a2f;">📚 ' + escapeAttr(plan.方向) + (plan.期望职业 ? '·' + escapeAttr(plan.期望职业) : '') + '</span>' : '';
                         html += '<div class="jrpg-comp-card jrpg-family-card" data-fam-name="' + escapeAttr(name) + '">';
                         html += '<div class="jrpg-comp-header-wrapper" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">';
                         html += '<img class="jrpg-comp-avatar" src="' + getAvatarUrl(name) + '">';
@@ -7280,7 +7398,7 @@ var TRT_TECH = {
                         html += '<div class="jrpg-comp-meta">' + (age !== null && age !== undefined ? age + '岁 · ' : '') + (safeStr(m.种族) ? safeStr(m.种族) + ' · ' : '') + (safeStr(m.身份, '—')) + '</div>';
                         html += '<div style="display:flex;gap:8px;font-size:10px;margin-top:4px;flex-wrap:wrap;">';
                         html += '<span style="color:#4a3623;">🧬 ' + escapeAttr(_.get(m, '资质.等级', '—')) + '</span>';
-                        html += '<span style="color:#2980b9;">✦ ' + escapeAttr(_.get(m, '魔力回路.品阶', '无回路')) + '</span>';
+                        html += '<span style="color:#45607f;">✦ ' + escapeAttr(_.get(m, '魔力回路.品阶', '无回路')) + '</span>';
                         html += '<span style="color:' + favColor + ';">♥ ' + fav + '</span>';
                         if (training) html += training;
                         html += '</div>';
@@ -7299,7 +7417,7 @@ var TRT_TECH = {
                 var age = calcActorAge(m);
                 var html = '';
                 var fav = _.clamp(parseInt(m.好感度, 10) || 0, -100, 100);
-                var favColor = fav > 50 ? '#27ae60' : (fav > 0 ? '#f39c12' : '#7f8c8d');
+                var favColor = fav > 50 ? '#4a6b45' : (fav > 0 ? '#b08a3e' : '#6d5c44');
                 // 头部：头像 + 名字 + 称谓/存亡/位阶徽章
                 html += '<div style="text-align:center;margin-bottom:10px;">';
                 html += '<img class="jrpg-comp-avatar" src="' + getAvatarUrl(name) + '" style="width:56px;height:56px;box-shadow:0 2px 10px rgba(139,107,74,.4);">';
@@ -7330,12 +7448,12 @@ var TRT_TECH = {
                 html += '<div style="background:linear-gradient(135deg,rgba(212,160,23,0.14),rgba(255,250,240,0.65));border:1px solid #d4a017;border-radius:8px;padding:6px 10px;">'
                     + '<div style="font-size:10px;color:#8b6b4a;">🧬 资质</div>'
                     + '<div style="font-size:15px;font-weight:bold;color:#a07414;">' + escapeAttr(_.get(m, '资质.等级', '—')) + '</div>'
-                    + (_.get(m, '资质.描述') ? '<div style="font-size:10px;color:#7f8c8d;line-height:1.5;">' + escapeAttr(_.get(m, '资质.描述')) + '</div>' : '')
+                    + (_.get(m, '资质.描述') ? '<div style="font-size:10px;color:#6d5c44;line-height:1.5;">' + escapeAttr(_.get(m, '资质.描述')) + '</div>' : '')
                     + '<div style="font-size:10px;color:#a07414;">经验效率 ' + (_.get(m, '资质.经验获取效率', 100)) + '%</div></div>';
-                html += '<div style="background:linear-gradient(135deg,rgba(41,128,185,0.14),rgba(255,250,240,0.65));border:1px solid #2980b9;border-radius:8px;padding:6px 10px;">'
+                html += '<div style="background:linear-gradient(135deg,rgba(41,128,185,0.14),rgba(255,250,240,0.65));border:1px solid #45607f;border-radius:8px;padding:6px 10px;">'
                     + '<div style="font-size:10px;color:#8b6b4a;">✦ 魔力回路</div>'
                     + '<div style="font-size:15px;font-weight:bold;color:#2471a3;">' + escapeAttr(_.get(m, '魔力回路.品阶', '无回路')) + '</div>'
-                    + (_.get(m, '魔力回路.描述') ? '<div style="font-size:10px;color:#7f8c8d;line-height:1.5;">' + escapeAttr(_.get(m, '魔力回路.描述')) + '</div>' : '')
+                    + (_.get(m, '魔力回路.描述') ? '<div style="font-size:10px;color:#6d5c44;line-height:1.5;">' + escapeAttr(_.get(m, '魔力回路.描述')) + '</div>' : '')
                     + '<div style="font-size:10px;color:#2471a3;">' + (tier !== '普通' ? '位阶 ' + escapeAttr(tier) : '先天品性') + '</div></div>';
                 html += '</div>';
                 // 基础属性
@@ -7350,12 +7468,12 @@ var TRT_TECH = {
                 var skillNames = Object.keys(skills);
                 html += '<div style="font-size:12px;font-weight:bold;color:#5a4430;margin:10px 0 4px;">🧠 已习得技能 <span style="font-weight:normal;font-size:10px;color:#8b6b4a;">（培养判定习得 · 剧情中拜师/传承也可获得，≤5级）</span></div>';
                 if (!skillNames.length) {
-                    html += '<div style="font-size:11px;color:#7f8c8d;">暂无技能。培养判定成功时有概率习得方向技能。</div>';
+                    html += '<div style="font-size:11px;color:#6d5c44;">暂无技能。培养判定成功时有概率习得方向技能。</div>';
                 } else {
                     html += '<div style="display:flex;gap:6px;flex-wrap:wrap;">';
                     skillNames.forEach(function(sk) {
                         var sv = skills[sk] || {};
-                        html += '<span title="' + escapeAttr(sv.描述 || '') + '" style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#f3e8ff,#ead9fb);border:1px solid #b07cd6;border-radius:12px;padding:2px 10px;font-size:11px;color:#5b2c6f;"><b>' + escapeAttr(sk) + '</b><span style="background:#8e44ad;color:#fff;border-radius:8px;padding:0 6px;font-size:10px;">Lv.' + (parseInt(sv.等级, 10) || 1) + '</span></span>';
+                        html += '<span title="' + escapeAttr(sv.描述 || '') + '" style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#f3e8ff,#ead9fb);border:1px solid #c9a86a;border-radius:12px;padding:2px 10px;font-size:11px;color:#5b2c6f;"><b>' + escapeAttr(sk) + '</b><span style="background:#8a6a2f;color:#fff;border-radius:8px;padding:0 6px;font-size:10px;">Lv.' + (parseInt(sv.等级, 10) || 1) + '</span></span>';
                     });
                     html += '</div>';
                 }
@@ -7366,36 +7484,36 @@ var TRT_TECH = {
                 var curDir = plan.方向 || '';
                 var prob = famGrowthChance(m);
                 html += '<div style="font-size:12px;font-weight:bold;color:#5a4430;margin:10px 0 4px;">📚 培养计划 <span style="font-weight:normal;font-size:10px;color:#8b6b4a;">（玩家设置，AI 不可改；产业结算脚本每月判定成长）</span></div>';
-                html += '<div style="background:linear-gradient(135deg,rgba(243,232,255,0.7),rgba(255,250,240,0.6));border:1px solid #b07cd6;border-radius:8px;padding:10px 12px;">';
+                html += '<div style="background:linear-gradient(135deg,rgba(243,232,255,0.7),rgba(255,250,240,0.6));border:1px solid #c9a86a;border-radius:8px;padding:10px 12px;">';
                 html += '<div style="display:grid;grid-template-columns:auto 1fr;gap:7px 8px;align-items:center;font-size:12px;color:#4a3623;">';
-                html += '<label style="font-weight:bold;text-align:right;">培养方向</label><select id="fam-train-dir" style="padding:3px 6px;border:1px solid #b07cd6;border-radius:4px;background:#fff;color:#4a3623;">';
+                html += '<label style="font-weight:bold;text-align:right;">培养方向</label><select id="fam-train-dir" style="padding:3px 6px;border:1px solid #c9a86a;border-radius:4px;background:#fff;color:#4a3623;">';
                 dirs.forEach(function(d) {
                     var label = d === '' ? '（不培养）' : d;
                     html += '<option value="' + d + '"' + (curDir === d ? ' selected' : '') + '>' + label + '</option>';
                 });
                 html += '</select>';
-                html += '<label style="font-weight:bold;text-align:right;">期望职业</label><input id="fam-train-career" list="fam-career-list" value="' + escapeAttr(plan.期望职业 || '') + '" placeholder="可自定义任意职业，如 符文锻造师" style="width:100%;padding:3px 6px;border:1px solid #b07cd6;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;">';
-                html += '<label style="font-weight:bold;text-align:right;">生活费</label><div><input id="fam-train-invest" type="number" min="0" step="100" value="' + (parseInt(plan.每期投入, 10) || 0) + '" style="width:90px;padding:3px 6px;border:1px solid #b07cd6;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;"> 铜盾/月 <span style="font-size:10px;color:#8b6b4a;">（0=家中自行指点）</span></div>';
-                html += '<label style="font-weight:bold;text-align:right;">安排备注</label><input id="fam-train-note" value="' + escapeAttr(plan.说明 || '') + '" placeholder="如：启蒙教育，重在智力与感知" style="width:100%;padding:3px 6px;border:1px solid #b07cd6;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;">';
+                html += '<label style="font-weight:bold;text-align:right;">期望职业</label><input id="fam-train-career" list="fam-career-list" value="' + escapeAttr(plan.期望职业 || '') + '" placeholder="可自定义任意职业，如 符文锻造师" style="width:100%;padding:3px 6px;border:1px solid #c9a86a;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;">';
+                html += '<label style="font-weight:bold;text-align:right;">生活费</label><div><input id="fam-train-invest" type="number" min="0" step="100" value="' + (parseInt(plan.每期投入, 10) || 0) + '" style="width:90px;padding:3px 6px;border:1px solid #c9a86a;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;"> 铜盾/月 <span style="font-size:10px;color:#8b6b4a;">（0=家中自行指点）</span></div>';
+                html += '<label style="font-weight:bold;text-align:right;">安排备注</label><input id="fam-train-note" value="' + escapeAttr(plan.说明 || '') + '" placeholder="如：启蒙教育，重在智力与感知" style="width:100%;padding:3px 6px;border:1px solid #c9a86a;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;">';
                 html += '</div>';
                 var careerOpts = (careerMap[curDir] || '').split('/');
                 if (plan.期望职业 && careerOpts.indexOf(plan.期望职业) === -1) careerOpts.push(plan.期望职业);
                 html += '<datalist id="fam-career-list">' + careerOpts.filter(function(c) { return c; }).map(function(c) { return '<option value="' + escapeAttr(c) + '">'; }).join('') + '</datalist>';
-                html += '<div style="margin-top:8px;font-size:11px;color:#5b2c6f;background:rgba(142,68,173,0.08);border-left:3px solid #8e44ad;padding:5px 8px;border-radius:0 4px 4px 0;line-height:1.6;">' + (prob !== null
+                html += '<div style="margin-top:8px;font-size:11px;color:#5b2c6f;background:rgba(142,68,173,0.08);border-left:3px solid #8a6a2f;padding:5px 8px;border-radius:0 4px 4px 0;line-height:1.6;">' + (prob !== null
                     ? '🎯 成长天赋：<b>' + escapeAttr(_.get(m, '资质.等级', '平庸')) + '</b> · 本月成长概率约 <b>' + prob + '%</b> —— 判定成功则方向属性 +1，并有 35% 概率习得方向技能'
                     : '尚未设置培养方向。设置方向后，产业结算脚本每月按资质与年龄判定成长。') + '</div>';
-                html += '<div style="font-size:10px;color:#7f8c8d;margin-top:5px;line-height:1.6;">成长由 <b>资质 × 年龄 × 方向契合</b> 的概率判定决定（幼年慢、青春期突飞猛进、天才更高）——<b>生活费只是培养的开销：不足则停滞，多付不会加速</b>；判定结果与习得的技能都会写入培养记录。已累计属性成长 ' + (parseInt(plan.成长进度, 10) || 0) + ' 点。</div>';
-                html += '<div style="margin-top:6px;"><button id="btn-save-training" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#8e44ad;color:#fff;border:1px solid #8e44ad;border-radius:4px;">💾 保存培养计划</button></div>';
+                html += '<div style="font-size:10px;color:#6d5c44;margin-top:5px;line-height:1.6;">成长由 <b>资质 × 年龄 × 方向契合</b> 的概率判定决定（幼年慢、青春期突飞猛进、天才更高）——<b>生活费只是培养的开销：不足则停滞，多付不会加速</b>；判定结果与习得的技能都会写入培养记录。已累计属性成长 ' + (parseInt(plan.成长进度, 10) || 0) + ' 点。</div>';
+                html += '<div style="margin-top:6px;"><button id="btn-save-training" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#8a6a2f;color:#fff;border:1px solid #8a6a2f;border-radius:4px;">💾 保存培养计划</button></div>';
                 html += '</div>';
                 // 培养记录
                 var recs = Array.isArray(m.培养记录) ? m.培养记录 : [];
                 html += '<div style="font-size:12px;font-weight:bold;color:#5a4430;margin:10px 0 4px;">📜 培养记录（' + recs.length + '）</div>';
                 if (!recs.length) {
-                    html += '<div style="font-size:11px;color:#7f8c8d;">暂无记录。设置培养计划后，产业结算脚本会按月记录成长。</div>';
+                    html += '<div style="font-size:11px;color:#6d5c44;">暂无记录。设置培养计划后，产业结算脚本会按月记录成长。</div>';
                 } else {
                     html += '<div style="max-height:140px;overflow:auto;border:1px dashed #d2b48c;border-radius:6px;padding:4px 8px;">';
                     recs.slice().reverse().forEach(function(r) {
-                        html += '<div style="border-bottom:1px dashed #e8d9c0;padding:3px 0;font-size:11px;color:#4a3623;"><span style="color:#8b6b4a;font-size:10px;">' + escapeAttr(r.时间 || '—') + '</span>　' + escapeAttr(r.内容 || '') + (r.效果 ? '　<b style="color:#27ae60;">' + escapeAttr(r.效果) + '</b>' : '') + '</div>';
+                        html += '<div style="border-bottom:1px dashed #e8d9c0;padding:3px 0;font-size:11px;color:#4a3623;"><span style="color:#8b6b4a;font-size:10px;">' + escapeAttr(r.时间 || '—') + '</span>　' + escapeAttr(r.内容 || '') + (r.效果 ? '　<b style="color:#4a6b45;">' + escapeAttr(r.效果) + '</b>' : '') + '</div>';
                     });
                     html += '</div>';
                 }
@@ -7416,10 +7534,10 @@ var TRT_TECH = {
                     activeCount++;
                 });
                 var html = '<div style="background:rgba(255,250,240,0.6);border:1px solid #d2b48c;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:12px;color:#4a3623;">';
-                html += '💰 预估月净收益：<b style="color:' + (totalMonthly >= 0 ? '#27ae60' : '#c0392b') + ';">' + (totalMonthly >= 0 ? '+' : '') + formatCurrency(Math.abs(totalMonthly)) + (totalMonthly >= 0 ? '' : '（亏）') + '</b>　·　运营中 ' + activeCount + ' / 共 ' + names.length + ' 处';
+                html += '💰 预估月净收益：<b style="color:' + (totalMonthly >= 0 ? '#4a6b45' : '#8a3a32') + ';">' + (totalMonthly >= 0 ? '+' : '') + formatCurrency(Math.abs(totalMonthly)) + (totalMonthly >= 0 ? '' : '（亏）') + '</b>　·　运营中 ' + activeCount + ' / 共 ' + names.length + ' 处';
                 html += '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">';
-                html += '<button id="btn-industry-settle" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#27ae60;color:#fff;border:1px solid #27ae60;border-radius:4px;">🧮 立即补结算</button>';
-                html += '<button id="btn-industry-add" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#2980b9;color:#fff;border:1px solid #2980b9;border-radius:4px;">➕ 新增产业</button>';
+                html += '<button id="btn-industry-settle" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#4a6b45;color:#fff;border:1px solid #4a6b45;border-radius:4px;">🧮 立即补结算</button>';
+                html += '<button id="btn-industry-add" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#45607f;color:#fff;border:1px solid #45607f;border-radius:4px;">➕ 新增产业</button>';
                 html += '</div></div>';
                 if (!names.length) {
                     box.innerHTML = html + '<div class="jrpg-list-empty">暂无产业。剧情中购置/获得房产、田地、商铺、股权等资产时，AI 会按「变量更新规则·产业结算」写入 产业 容器；收益由结算脚本按月/季度自动入账并记入追踪记录。</div>';
@@ -7430,7 +7548,7 @@ var TRT_TECH = {
                     var inc = parseInt(d.每期收益, 10) || 0;
                     var cycle = d.结算周期 === '每季度' ? '每季度' : '每月';
                     var status = d.状态 || '运营中';
-                    var statusColor = status === '运营中' ? '#27ae60' : (status === '升级中' ? '#e67e22' : '#7f8c8d');
+                    var statusColor = status === '运营中' ? '#4a6b45' : (status === '升级中' ? '#a8792f' : '#6d5c44');
                     var lastStr = String(d.上次结算 || '');
                     var nextTxt = '—';
                     if (lastStr && cur !== null) {
@@ -7445,13 +7563,13 @@ var TRT_TECH = {
                     html += '<div class="jrpg-comp-header-wrapper" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">';
                     html += '<div class="jrpg-comp-header-info">';
                     html += '<div class="jrpg-comp-header-top"><div><span class="jrpg-comp-name">' + escapeAttr(name) + '</span> <span style="font-size:10px;color:#8b6b4a;">[' + escapeAttr(d.类型 || '其他') + ']</span> <span style="font-size:10px;color:#fff;background:' + statusColor + ';border-radius:8px;padding:1px 6px;">' + escapeAttr(status) + '</span></div>';
-                    html += '<button class="jrpg-industry-toggle jrpg-btn-sm" data-ind="' + escapeAttr(name) + '" style="padding:2px 8px;font-size:10px;background:' + (status === '运营中' ? '#e67e22' : '#27ae60') + ';color:#fff;border:1px solid ' + (status === '运营中' ? '#e67e22' : '#27ae60') + ';border-radius:4px;">' + (status === '运营中' ? '⏸ 停业' : '▶ 复业') + '</button></div>';
+                    html += '<button class="jrpg-industry-toggle jrpg-btn-sm" data-ind="' + escapeAttr(name) + '" style="padding:2px 8px;font-size:10px;background:' + (status === '运营中' ? '#a8792f' : '#4a6b45') + ';color:#fff;border:1px solid ' + (status === '运营中' ? '#a8792f' : '#4a6b45') + ';border-radius:4px;">' + (status === '运营中' ? '⏸ 停业' : '▶ 复业') + '</button></div>';
                     html += '<div class="jrpg-comp-meta">' + (safeStr(d.位置) ? '📍 ' + escapeAttr(d.位置) + ' · ' : '') + (safeStr(d.购入价) ? '购入 ' + escapeAttr(String(d.购入价)) + ' · ' : '') + escapeAttr(cycle) + '</div>';
-                    html += '<div style="font-size:11px;color:#4a3623;margin-top:4px;">💵 每期收益：<b style="color:' + (inc >= 0 ? '#27ae60' : '#c0392b') + ';">' + (inc >= 0 ? '+' : '') + formatCurrency(Math.abs(inc)) + '</b>' + (inc < 0 ? '（净支出）' : '') + '　·　上次结算：' + escapeAttr(lastStr || '未结算（首次从次期起算）') + '</div>';
-                    html += '<div style="font-size:10px;color:#7f8c8d;margin-top:2px;">📅 下次结算期：' + escapeAttr(nextTxt) + (safeStr(d.描述) ? '　·　' + escapeAttr(d.描述) : '') + '</div>';
+                    html += '<div style="font-size:11px;color:#4a3623;margin-top:4px;">💵 每期收益：<b style="color:' + (inc >= 0 ? '#4a6b45' : '#8a3a32') + ';">' + (inc >= 0 ? '+' : '') + formatCurrency(Math.abs(inc)) + '</b>' + (inc < 0 ? '（净支出）' : '') + '　·　上次结算：' + escapeAttr(lastStr || '未结算（首次从次期起算）') + '</div>';
+                    html += '<div style="font-size:10px;color:#6d5c44;margin-top:2px;">📅 下次结算期：' + escapeAttr(nextTxt) + (safeStr(d.描述) ? '　·　' + escapeAttr(d.描述) : '') + '</div>';
                     html += '</div></div></div>';
                 });
-                html += '<div style="font-size:10px;color:#7f8c8d;margin-top:6px;">结算脚本监听变量更新自动补算（以每处产业的 上次结算 为锚，跨月/跨季一次补齐）；停业/升级中不产生收益但锚点照常推进。手动补结算等同当前月份即时入账。</div>';
+                html += '<div style="font-size:10px;color:#6d5c44;margin-top:6px;">结算脚本监听变量更新自动补算（以每处产业的 上次结算 为锚，跨月/跨季一次补齐）；停业/升级中不产生收益但锚点照常推进。手动补结算等同当前月份即时入账。</div>';
                 box.innerHTML = html;
             }
             // —— 家族/产业页签事件（jQuery 委托） ——
@@ -8242,15 +8360,15 @@ var TRT_TECH = {
         <div id="upgrade-notify-banner" class="jrpg-upgrade-banner" style="display:none;"></div><div class="jrpg-upgrade-spacer"></div>
 
         <!-- 资源条（主面板） -->
-        <div class="jrpg-box"><div class="jrpg-box-title">生命·魔力·体力</div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#c0392b">❤ HP</span><span id="ctrl-hp-display">0 / 0</span></div><div class="jrpg-bar-bg"><div class="jrpg-hp-fill" id="val-hp-bar" style="width:0%;"></div></div></div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#2980b9">◆ MP</span><span id="ctrl-mp-display">0 / 0</span></div><div class="jrpg-bar-bg"><div class="jrpg-mp-fill" id="val-mp-bar" style="width:0%;"></div></div></div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#d35400">▲ SP</span><span id="ctrl-sp-display">0 / 0</span></div><div class="jrpg-bar-bg"><div class="jrpg-sp-fill" id="val-sp-bar" style="width:0%;"></div></div></div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#27ae60">★ EXP</span><span id="ctrl-exp-display">0 / 100</span></div><div class="jrpg-bar-bg"><div class="jrpg-exp-fill" id="val-exp-bar" style="width:0%;"></div></div></div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#16a085">🛡 防御</span><span id="ctrl-def-display">10</span></div></div></div>
+        <div class="jrpg-box"><div class="jrpg-box-title">生命·魔力·体力</div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#8a3a32">❤ HP</span><span id="ctrl-hp-display">0 / 0</span></div><div class="jrpg-bar-bg"><div class="jrpg-hp-fill" id="val-hp-bar" style="width:0%;"></div></div></div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#45607f">◆ MP</span><span id="ctrl-mp-display">0 / 0</span></div><div class="jrpg-bar-bg"><div class="jrpg-mp-fill" id="val-mp-bar" style="width:0%;"></div></div></div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#9a6f2a">▲ SP</span><span id="ctrl-sp-display">0 / 0</span></div><div class="jrpg-bar-bg"><div class="jrpg-sp-fill" id="val-sp-bar" style="width:0%;"></div></div></div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#4a6b45">★ EXP</span><span id="ctrl-exp-display">0 / 100</span></div><div class="jrpg-bar-bg"><div class="jrpg-exp-fill" id="val-exp-bar" style="width:0%;"></div></div></div><div class="jrpg-bar-container"><div class="jrpg-bar-label"><span style="color:#16a085">🛡 防御</span><span id="ctrl-def-display">10</span></div></div></div>
         <div class="jrpg-grid-2col jrpg-top-grid" style="margin-top:0;">
             <div><div class="jrpg-box"><div class="jrpg-box-title">基础属性</div><div class="jrpg-stats-grid"><div class="jrpg-stat-item"><span>力量</span><span id="val-str">10</span></div><div class="jrpg-stat-item"><span>敏捷</span><span id="val-dex">10</span></div><div class="jrpg-stat-item"><span>体质</span><span id="val-con">10</span></div><div class="jrpg-stat-item"><span>智力</span><span id="val-int">10</span></div><div class="jrpg-stat-item"><span>感知</span><span id="val-wis">10</span></div><div class="jrpg-stat-item"><span>魅力</span><span id="val-cha">10</span></div></div><div class="jrpg-level-row" id="level-info-row"></div></div></div>
             <div><div class="jrpg-box"><div class="jrpg-box-title">职业信息</div><div class="jrpg-list" id="list-classes"><div class="jrpg-list-empty">暂无职业</div></div></div></div>
         </div>
-        <div class="jrpg-tabs"><button class="jrpg-tab-btn active" data-tab="tab-basic">状态</button><button class="jrpg-tab-btn" data-tab="tab-assets">能力</button><button class="jrpg-tab-btn" data-tab="tab-quests">任务</button><button class="jrpg-tab-btn" data-tab="tab-knowledge">见闻</button><button class="jrpg-tab-btn" data-tab="tab-party">同伴</button><button class="jrpg-tab-btn" data-tab="tab-advanced">超凡</button><button class="jrpg-tab-btn" data-tab="tab-growth">🌱 成长</button><button class="jrpg-tab-btn" data-tab="tab-track">🧺 追踪记录</button><button class="jrpg-tab-btn" data-tab="tab-family">👪 家族</button><button class="jrpg-tab-btn" data-tab="tab-industry">🏪 产业</button><button class="jrpg-tab-btn" data-tab="tab-territory">🏰 领地</button></div>
+        <div class="jrpg-tabs"><button class="jrpg-tab-btn active" data-tab="tab-basic">状态</button><button class="jrpg-tab-btn" data-tab="tab-assets">能力</button><button class="jrpg-tab-btn" data-tab="tab-quests">任务</button><button class="jrpg-tab-btn" data-tab="tab-knowledge">见闻</button><button class="jrpg-tab-btn" data-tab="tab-party">同伴</button><button class="jrpg-tab-btn" data-tab="tab-advanced">超凡</button><button class="jrpg-tab-btn" data-tab="tab-growth">成长</button><button class="jrpg-tab-btn" data-tab="tab-track">追踪记录</button><button class="jrpg-tab-btn" data-tab="tab-family">家族</button><button class="jrpg-tab-btn" data-tab="tab-industry">产业</button><button class="jrpg-tab-btn" data-tab="tab-territory">领地</button></div>
 
         <div id="tab-basic" class="jrpg-tab-content active"><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">自身状态 <button class="edit-add-btn" data-add-path="主角.基础状态.自身状态" title="修改模式下新增状态">➕ 新增</button></div><div class="jrpg-list" id="list-status"><div class="jrpg-list-empty">无异常状态</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">🙏 信仰</div><div class="jrpg-list" id="list-faith"><div class="jrpg-list-empty">未信仰神明</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">种族</div><div class="jrpg-list" id="list-race"><div class="jrpg-list-empty">—</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">魔力回路</div><div class="jrpg-list" id="list-circuit"><div class="jrpg-list-empty">—</div></div></div></div></div></div>
-        <div id="tab-assets" class="jrpg-tab-content"><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">装备栏</div><div id="list-equipment"><div class="jrpg-list-empty">加载中…</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">🎒 物品栏 <button class="edit-add-btn" data-add-path="主角.资产与能力.物品栏" title="修改模式下新增物品">➕ 新增</button></div><div class="jrpg-list" id="list-inventory" style="max-height: 350px;"><div class="jrpg-list-empty">空无一物</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">⬆️ 技能升级</div><div style="margin-top:4px;"><button class="jrpg-btn-sm jrpg-skill-up-btn" id="skill-upgrade-toggle" style="background:#e67e22;color:#fff;border:2px solid #e67e22;border-radius:4px;padding:4px 12px;font-size:12px;">技能升级：关</button></div><div id="skill-upgrade-bar" style="display:none;margin-top:6px;"></div></div><div class="jrpg-box"><div class="jrpg-box-title">⚔️ 角色技能</div><div class="jrpg-list" id="list-skills"><div class="jrpg-list-empty">未掌握技能</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✦ 魔法栏</div><div class="jrpg-list" id="list-magic"><div class="jrpg-list-empty">未掌握魔法</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✧ 神术栏</div><div class="jrpg-list" id="list-divine"><div class="jrpg-list-empty">未信仰神明</div></div></div></div></div></div>
+        <div id="tab-assets" class="jrpg-tab-content"><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">装备栏</div><div id="list-equipment"><div class="jrpg-list-empty">加载中…</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">🎒 物品栏 <button class="edit-add-btn" data-add-path="主角.资产与能力.物品栏" title="修改模式下新增物品">➕ 新增</button></div><div class="jrpg-list" id="list-inventory" style="max-height: 350px;"><div class="jrpg-list-empty">空无一物</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">⬆️ 技能升级</div><div style="margin-top:4px;"><button class="jrpg-btn-sm jrpg-skill-up-btn" id="skill-upgrade-toggle" style="background:#a8792f;color:#fff;border:2px solid #a8792f;border-radius:4px;padding:4px 12px;font-size:12px;">技能升级：关</button></div><div id="skill-upgrade-bar" style="display:none;margin-top:6px;"></div></div><div class="jrpg-box"><div class="jrpg-box-title">⚔️ 角色技能</div><div class="jrpg-list" id="list-skills"><div class="jrpg-list-empty">未掌握技能</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✦ 魔法栏</div><div class="jrpg-list" id="list-magic"><div class="jrpg-list-empty">未掌握魔法</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✧ 神术栏</div><div class="jrpg-list" id="list-divine"><div class="jrpg-list-empty">未信仰神明</div></div></div></div></div></div>
         <div id="tab-quests" class="jrpg-tab-content"><div class="jrpg-box"><div class="jrpg-box-title">📜 任务日志</div><div class="jrpg-list" id="list-quests" style="max-height: 350px;"><div class="jrpg-list-empty">暂无接取的任务</div></div></div></div>
 
         <!-- 见闻区域：世界概况 + 动态新闻 -->
@@ -8291,7 +8409,7 @@ var TRT_TECH = {
             <div class="jrpg-box"><div class="jrpg-box-title">职业技能树</div><div id="list-skilltree"><div class="jrpg-list-empty">暂无职业</div></div></div>
             <!-- 变体技能（角色创建/融合生成的定制树，$customSkillTrees）：并入技能树页签，默认折叠省地方 -->
             <div class="jrpg-box">
-                <div class="jrpg-fold-head" data-fold-target="#list-variant-skills-wrap" style="font-weight:bold;color:#6b2e6b;margin:0 0 4px 0;border-bottom:2px solid #8e44ad;background:rgba(142,68,173,0.06);padding:4px 8px;border-radius:4px;cursor:pointer;user-select:none;">🎨 变体技能 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（角色创建/融合生成的定制技能树，点击展开学习）</span><span class="jrpg-fold-arrow" style="float:right;color:#8b6b4a;">▸</span></div>
+                <div class="jrpg-fold-head" data-fold-target="#list-variant-skills-wrap" style="font-weight:bold;color:#6e5320;margin:0 0 4px 0;border-bottom:2px solid #8a6a2f;background:rgba(142,68,173,0.06);padding:4px 8px;border-radius:4px;cursor:pointer;user-select:none;">🎨 变体技能 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（角色创建/融合生成的定制技能树，点击展开学习）</span><span class="jrpg-fold-arrow" style="float:right;color:#8b6b4a;">▸</span></div>
                 <div id="list-variant-skills-wrap" style="display:none;"><div id="list-variant-skills"><div class="jrpg-list-empty">暂无变体技能</div></div></div>
             </div>
             <!-- 职业融合：任选两职业，AI 融合生成新技能树，继承两职业等级 -->
@@ -8316,14 +8434,14 @@ var TRT_TECH = {
         <!-- 追踪记录：物品栏/货币 变量流水 + 物品整理指令 + 货币一键修正 -->
         <div id="tab-track" class="jrpg-tab-content">
             <div class="jrpg-box">
-                <div class="jrpg-box-title">🧺 追踪记录</div>
+                <div class="jrpg-box-title">追踪记录</div>
                 <div id="track-inner"><div class="jrpg-list-empty">加载中…</div></div>
             </div>
             <div class="jrpg-box">
                 <div class="jrpg-box-title">🔄 物品整理指令</div>
                 <div style="margin-top:6px;">
-                    <button id="btn-item-audit" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#2980b9;color:#fff;border:1px solid #2980b9;border-radius:4px;">📦 物品核对指令</button>
-                    <span style="font-size:11px;color:#7f8c8d;margin-left:6px;">发送后 AI 按当前物品栏核对叙事中的物品变动。</span>
+                    <button id="btn-item-audit" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#45607f;color:#fff;border:1px solid #45607f;border-radius:4px;">📦 物品核对指令</button>
+                    <span style="font-size:11px;color:#6d5c44;margin-left:6px;">发送后 AI 按当前物品栏核对叙事中的物品变动。</span>
                 </div>
             </div>
             <div class="jrpg-box">
@@ -8336,7 +8454,7 @@ var TRT_TECH = {
 
         <div id='tab-territory' class='jrpg-tab-content'>
             <div class='jrpg-box'>
-                <div class='jrpg-box-title'>🏰 领地建设 <span style='font-weight:normal;font-size:11px;color:#8b6b4a;'>（统治玩法：人口/军队/科技/派系/资源/外交/经济）</span></div>
+                <div class='jrpg-box-title'>领地建设 <span style='font-weight:normal;font-size:11px;color:#8b6b4a;'>（统治玩法：人口/军队/科技/派系/资源/外交/经济）</span></div>
                 <div id='territory-inner'><div class='jrpg-list-empty'>加载中…</div></div>
             </div>
         </div>
@@ -8344,7 +8462,7 @@ var TRT_TECH = {
         <!-- 家族：谱系展示 + 儿女培养（AI 按「变量更新规则·家族」写入 家族.成员；培养计划由玩家在此设置，产业结算脚本按月成长扣款） -->
         <div id="tab-family" class="jrpg-tab-content">
             <div class="jrpg-box">
-                <div class="jrpg-box-title">👪 家族谱系 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（父母/祖辈/兄弟姐妹/配偶/儿女等至亲，独立于主要NPC；点击成员卡查看详情与培养）</span></div>
+                <div class="jrpg-box-title">家族谱系 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（父母/祖辈/兄弟姐妹/配偶/儿女等至亲，独立于主要NPC；点击成员卡查看详情与培养）</span></div>
                 <div id="family-inner"><div class="jrpg-list-empty">加载中…</div></div>
             </div>
         </div>
@@ -8363,7 +8481,7 @@ var TRT_TECH = {
         <!-- 产业：资产收益（房产/田地/商铺/股权等；产业结算脚本按月/季度自动入账并写追踪记录） -->
         <div id="tab-industry" class="jrpg-tab-content">
             <div class="jrpg-box">
-                <div class="jrpg-box-title">🏪 产业经营 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（收益由「产业结算脚本」按周期自动补算入账；也可手动补结算）</span></div>
+                <div class="jrpg-box-title">产业经营 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（收益由「产业结算脚本」按周期自动补算入账；也可手动补结算）</span></div>
                 <div id="industry-inner"><div class="jrpg-list-empty">加载中…</div></div>
             </div>
         </div>
