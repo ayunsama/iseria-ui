@@ -2882,6 +2882,21 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </div>
                     <div id="apocalypse-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(44,62,80,0.05); border:1px dashed #3a2c1a; border-radius:4px; font-size:12px; color:#4a3623; max-height:250px; overflow-y:auto; line-height:1.5;"></div>
                 </div>
+                <!-- ====== 🐀 地下国度 DLC 开关 ====== -->
+                <div style="margin-top:24px; padding:16px; background:rgba(90,70,50,0.08); border:2px solid #5a4632; border-radius:8px;" id="underground-dlc-panel">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#4a3623;">🐀 地下国度</label>
+                        <span class="jrpg-dlc-badge" style="background:#5a4632;">DLC 扩展内容</span>
+                        <span style="font-size:11px; color:#6d5c44;">城邦脚下的鼠人王国「奈兹格拉德」——对外封闭、对内繁荣的地下文明，遗迹掠夺与裂隙关市之地。</span>
+                    </div>
+                    <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" id="enable-underground-dlc" style="width:18px; height:18px;">
+                        <label for="enable-underground-dlc" style="font-weight:bold; font-size:14px; color:#4a3623; cursor:pointer;">启用地下国度扩展内容</label>
+                        <span style="font-size:11px; color:#6d5c44;">勾选后写入门标（世界.地下国度.开启），纪元触发器开始输出局势状态机，并同步世界书 6 条目。</span>
+                    </div>
+                    <div id="underground-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(90,70,50,0.05); border:1px dashed #5a4632; border-radius:4px; font-size:12px; color:#3a2c1a; max-height:220px; overflow-y:auto; line-height:1.5;"></div>
+                </div>
+
             </div>
 
         </div><!-- /jrpg-tabs-content -->
@@ -11483,6 +11498,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       
                       mvuData.stat_data = stat;
                       try { if (mvuData.stat_data.世界) mvuData.stat_data.世界.日期 = izYearStr() + '1月1日'; } catch (e) {}
+                      try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
@@ -11492,7 +11508,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
 
               // ----- 构建完整消息 -----
               var msgText =
-                  "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
+                  "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
                   "的场景氛围与所见所闻）。注意，若是婴儿开局，请描绘初生时的感知。]\n\n【角色信息】\n姓名：" +
                 charName + "\n性别：" + gender + "\n年龄：" + age + "\n种族：" + race + "\n身份背景：" + identity +
                 "\n\n【战斗数据】\n总等级：Lv." + lvl + "\n职业分布：" + jobStr + "\n信仰：" + faith + "\n魔力回路：" + circuitNames[circuitLevel] + (function(){
@@ -12481,6 +12497,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             $('#enable-meimei-dlc').on('change', function () { toggleMeimeiDLC(this.checked); });
             $('#enable-dayan-dlc').on('change', function () { toggleDayanDLC(this.checked); });
             $('#enable-apocalypse-dlc').on('change', function () { toggleApocalypseDLC(this.checked); });
+            $('#enable-underground-dlc').on('change', function () { toggleUndergroundDLC(this.checked); });
             // 初始状态强制同步：未开启 DLC 时把 IF线地点分组从 DOM 移除（手机端原生选择器不遵守 display:none）
             if (!$('#enable-apocalypse-dlc').prop('checked')) toggleApocalypseLocations(false);
             $('#include-quest').on('change', function () { toggleMainQuestEntry(this.checked); });
@@ -12680,6 +12697,38 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             updateClass();
         }
         window.toggleMeimeiDLC = toggleMeimeiDLC;
+        var undergroundDlcEnabled = false;
+        var undergroundDlcEntryNames = ['[DLC]地下国度/总纲', '[DLC]地下国度/种族·鼠人', '[DLC]地下国度/地点·王庭', '[DLC]地下国度/地点·裂隙关市', '[DLC]地下国度/NPC·鼠人王', '[DLC]地下国度/NPC·大将军'];
+        async function ensureUndergroundEntry(wbName, entryName, enable) {
+            try {
+                const entries = await getWorldbook(wbName);
+                const target = entries.find(e => e.name === entryName);
+                if (!target) { console.warn('⚠ 未找到条目 ' + entryName + '（需导入伊瑟利亚大陆 3.7+ 卡片后重试）'); return; }
+                if (target.enabled === enable) return;
+                target.enabled = enable;
+                await replaceWorldbook(wbName, entries.map(e => e.name === entryName ? target : e));
+            } catch (e) {
+                console.error('确保地下国度条目 ' + entryName + ' 失败:', e);
+                throw e;
+            }
+        }
+        function toggleUndergroundDesc(enable) {
+            var descDiv = document.getElementById('underground-dlc-desc');
+            if (!descDiv) return;
+            descDiv.style.display = enable ? 'block' : 'none';
+            if (enable) {
+                descDiv.innerHTML = '──────── 🐀 地下国度 · 奈兹格拉德 ────────<br>'
+                    + '<b>势力</b>：鼠人王国，奈兹里克王朝第十三代，人口 30-50 万。国策：对外封锁、对内繁荣。<br>'
+                    + '<b>等级制度</b>：能直立行走且有智慧者为"人"（王/贵族/将军/自由民），荣誉集中于上层；最低级鼠人按耗材管理。<br>'
+                    + '<b>奴役体系</b>：巨鼠为战兽驮兽，低级鼠类（掘鼠/咬鼠）承担最深劳役与炮灰兵源。<br>'
+                    + '<b>地理三层</b>：上层遗迹带（120-200 米，冒险者掠夺区）/ 中层鼠人领土 / 深层禁区（先民核心，王室专营）。<br>'
+                    + '<b>主入口</b>：裂隙关市（-95 米）——许可证单次 5 金盾，灰色集市交易，向导雇佣。<br>'
+                    + '<b>关键人物</b>：鼠人王奈兹里克十三世（传说11，封巢令制定者）；大将军卡尔加兹（史诗15，巨鼠骑将，军功封爵第一人）。<br>'
+                    + '<b>局势状态机</b>（随紧张度+变量推进）：安稳 → 隐忧 → 奴隶鼠大起义 → 魔潮渗透（灰疫者失去理智）→ 存亡期。门标开启后由纪元触发器自动输出。<br>'
+                    + '<b>AI 写变量规则</b>：世界.地下国度.起义（大起义爆发时）/ 世界.地下国度.魔潮（魔潮渗入时），均仅一次不可回退。';
+            }
+        }
+        window.toggleUndergroundDLC = toggleUndergroundDLC;
 
         async function ensureMeimeiEntry(wbName, entryName, enable) {
             try {
