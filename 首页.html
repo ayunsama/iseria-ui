@@ -1282,6 +1282,13 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                             <span class="open-badge">开场白 ⑨</span>
                             <div class="open-status">✓ 已选择</div>
                         </button>
+                        <button class="jrpg-opening-btn" onclick="applyOpeningPreset(10)" id="open-btn-10">
+                            <span class="open-icon">⚙️</span>
+                            <div class="open-name">构装体开局</div>
+                            <div class="open-desc">高等炼金人偶，或从废墟中自行觉醒的构装体机魂。默认种族：械灵——不吃不睡、不流血，靠灵枢维持神志；修复你的是零件与工具，而非圣光。</div>
+                            <span class="open-badge">开场白 ⑩</span>
+                            <div class="open-status">✓ 已选择</div>
+                        </button>
                     </div>
                 </div>
                 <div class="jrpg-grid-3">
@@ -1322,6 +1329,7 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                             <option value="鱼人" data-bonus='{"con":2}'>鱼人 (体+2)</option>
                             <option value="先民" data-bonus='{"int":2,"wis":1}'>先民 (智+2 感+1)</option>
                             <option value="魔族" data-bonus='{"str":1,"con":2}'>魔族 (力+1 体+2)</option>
+                            <option value="械灵" data-bonus='{"con":2,"int":1}'>械灵 (体+2 智+1)</option>
                             <!-- 大炎龙朝种族（由DLC控制） -->
                             <option value="混血种" data-bonus=''>混血种 (自定义组合)</option>
                         </select>
@@ -1382,9 +1390,9 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                       <option value="__ANCIENT__">🏛️ 先民苏醒 — 远古遗迹的最后一人</option>
                       <option value="__DEMON__">👿 魔族深渊民 — 莫尔加纳的黑石遗孤</option>
                     <!-- ===== 咩咩大陆开局 ===== -->
-                    <option value="__MEIMEI_1__">🐑 白云头冠王国的逃亡羊</option>
-                    <option value="__MEIMEI_2__">🐑 软草甸王国的流浪商人</option>
-                    <option value="__DAYAN__">🔥 大炎龙朝·龙裔遗孤</option>
+                    <option value="__MEIMEI_1__" class="meimei-preset" style="display:none;">🐑 白云头冠王国的逃亡羊</option>
+                    <option value="__MEIMEI_2__" class="meimei-preset" style="display:none;">🐑 软草甸王国的流浪商人</option>
+                    <option value="__DAYAN__" class="dayan-preset" style="display:none;">🔥 大炎龙朝·龙裔遗孤</option>
                     <option value="__GROUP__">🚌 群穿 — 毕业旅行的异世坠落</option>
                     <option value="__WING_KNIGHT__">🪽 翼民骑士 — 崩落带的调查者</option>
                     <option value="__WORLD_CHOSEN__">🌟 世界眷顾之子 — 本源注视的剑子</option>
@@ -4616,9 +4624,50 @@ function applyDemonPreset() {
 // ============================================================
 //  开场白预设按钮切换
 // ============================================================
-function applyOpeningPreset(index) {
+function applyConstructPreset() {
+            var raceSel = document.getElementById('cc-race');
+            if (raceSel) {
+                if (!raceSel.querySelector('option[value="械灵"]')) {
+                    var opt = document.createElement('option');
+                    opt.value = '械灵'; opt.textContent = '械灵 (体+2 智+1)';
+                    opt.setAttribute('data-bonus', '{"con":2,"int":1}');
+                    raceSel.appendChild(opt);
+                }
+                raceSel.value = '械灵';
+                raceSel.classList.remove('jrpg-locked-select');
+                var rb = document.getElementById('race-lock-badge'); if (rb) rb.style.display = 'none';
+                updateRaceBonus();
+            }
+            var levelInput = document.getElementById('cc-level');
+            if (levelInput) {
+                levelInput.value = 1;
+                levelInput.classList.remove('jrpg-locked');
+                var lb = document.getElementById('level-lock-badge'); if (lb) lb.style.display = 'none';
+                onLevelChange();
+            }
+            var classSel = document.getElementById('cc-class');
+            if (classSel) {
+                classSel.value = '无职业';
+                classSel.classList.remove('jrpg-locked-select');
+                var cb = document.getElementById('class-lock-badge'); if (cb) cb.style.display = 'none';
+            }
+            var faithSel = document.getElementById('cc-faith'); if (faithSel) faithSel.value = '无信仰';
+            var identity = document.getElementById('cc-identity');
+            if (identity) {
+                identity.value = '你是时钟塔高等炼金学部出走的炼金人偶——灵枢中封存着一枚灵魂碎片，曾作为学术样本被反复拆解研究；或者，你是从某处先民废墟中自行觉醒的构装体机魂，在数百年的魔力浸润中长出了“我”这个念头。你不吃不睡、不流血，靠魔纹感知世界；修复你的是零件与工具，而非圣光。人类的法律把你当财产，时钟塔把你当成果与伦理争议，而你自己只想搞清楚一件事：这份神志，是故障，还是我。';
+            }
+            var locSel = document.getElementById('cc-location');
+            if (locSel) {
+                var lopt = Array.from(locSel.options).find(function(o){ return /时钟塔|梅萨利亚/.test(o.text); });
+                if (lopt) locSel.value = lopt.value;
+            }
+            updateClass();
+            calcStats();
+        }
+
+        function applyOpeningPreset(index) {
     // 清除所有按钮的active状态
-    for (var i = 1; i <= 9; i++) {
+    for (var i = 1; i <= 10; i++) {
         var btn = document.getElementById('open-btn-' + i);
         if (btn) btn.classList.remove('active');
     }
@@ -4653,6 +4702,9 @@ function applyOpeningPreset(index) {
             break;
         case 9: // 开场白9：主线开局·王座悬空
             applyMainlinePreset();
+            break;
+        case 10: // 开场白10：构装体开局
+            applyConstructPreset();
             break;
     }
 
@@ -5622,7 +5674,9 @@ function applyUndyingPreset() {
             '蜥蜴种': '力+2体+1；鳞甲(护甲+1)；再生(短休翻倍，断尾可再生)；变温(<15度全属性-2)；蜕皮(每三月护甲-1)。',
             '鱼人': '体+2，水中全属性+1；水生(水下呼吸、全速、视觉不受限)；陆地笨拙(速减半、无法正常发声)；离水(超日HP衰减)；海妖恐惧(对海妖意志劣化)。',
             '先民': '智+2，感+1；造物主(使用魔导科技与造物、自动获得熟练项，+2鉴定加值，获得一枚奖励骰)；魔力亲和(使用任意魔法自动+1)，天生具备超凡级以上魔力回路；能够无障碍使用任何先民造物。',
-            '魔族': '力+1，体+2；深渊感官(60尺内自动感知生命与魔力波动，无视视觉遮挡，但对无魔力波动的纯物理陷阱察觉劣化)；渊脉骨骼(天生护甲+1)；魔力依存(离开魔潮或高浓度魔力环境后，全属性检定强制劣化，持续暴露超1日无维生手段则HP上限开始不可逆衰减)。'
+            '魔族': '力+1，体+2；深渊感官(60尺内自动感知生命与魔力波动，无视视觉遮挡，但对无魔力波动的纯物理陷阱察觉劣化)；渊脉骨骼(天生护甲+1)；魔力依存(离开魔潮或高浓度魔力环境后，全属性检定强制劣化，持续暴露超1日无维生手段则HP上限开始不可逆衰减)。',
+            '鼠人': '敏+2智+1；黑暗视觉 60 尺；嗅觉灵敏(追踪优势)；体型小巧(潜行优势)；等级本能(对高阶鼠人或强者意志劣化)。',
+            '械灵': '体+2智+1；构装体(免疫疾病/中毒/窒息/睡眠，圣光与自然治愈仅1/4)；部件修复(短休自修1d8，耗约1银盾材料)；记忆档案(回忆所见智力优势)；情感模拟(对有机种族魅力劣化)；灵枢要害(暴击额外震慑1轮)。'
         };
 
         // ============================================================
@@ -10893,6 +10947,12 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             dataBonus: '{"con":2,"wis":1}'
         };
 
+        function toggleMeimeiPresets(show) {
+            var opts = document.querySelectorAll('.meimei-preset');
+            for (var i = 0; i < opts.length; i++) { opts[i].style.display = show ? '' : 'none'; opts[i].disabled = !show; }
+            try { var sel = document.getElementById('cc-identity-preset'); var cur = sel.options[sel.selectedIndex]; if (cur && cur.disabled) sel.selectedIndex = 0; } catch (e) {}
+        }
+
         async function toggleMeimeiDLC(enable) {
             meimeiDlcEnabled = enable;
             try {
@@ -10908,13 +10968,14 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             toggleMeimeiClassOptions(enable);
             toggleMeimeiPresetOption(enable);
             toggleMeimeiDesc(enable);
+            toggleMeimeiPresets(enable);
             toggleMeimeiRaceOption(enable);
             toggleMeimeiSkillData(enable);
             updateClass();
         }
         window.toggleMeimeiDLC = toggleMeimeiDLC;
         var undergroundDlcEnabled = false;
-        var undergroundDlcEntryNames = ['[DLC]地下国度/总纲', '[DLC]地下国度/种族·鼠人', '[DLC]地下国度/地点·王庭', '[DLC]地下国度/地点·裂隙关市', '[DLC]地下国度/NPC·鼠人王', '[DLC]地下国度/NPC·大将军'];
+        var undergroundDlcEntryNames = ['[DLC]地下国度/总纲', '[DLC]地下国度/种族·鼠人', '[DLC]地下国度/地点·王庭', '[DLC]地下国度/地点·裂隙关市', '[DLC]地下国度/NPC·鼠人王', '[DLC]地下国度/NPC·大将军', '种族/鼠人'];
         async function ensureUndergroundEntry(wbName, entryName, enable) {
             try {
                 const entries = await getWorldbook(wbName);
@@ -10942,6 +11003,37 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                     + '<b>关键人物</b>：鼠人王奈兹里克十三世（传说11，封巢令制定者）；大将军卡尔加兹（史诗15，巨鼠骑将，军功封爵第一人）。<br>'
                     + '<b>局势状态机</b>（随紧张度+变量推进）：安稳 → 隐忧 → 奴隶鼠大起义 → 魔潮渗透（灰疫者失去理智）→ 存亡期。门标开启后由纪元触发器自动输出。<br>'
                     + '<b>AI 写变量规则</b>：世界.地下国度.起义（大起义爆发时）/ 世界.地下国度.魔潮（魔潮渗入时），均仅一次不可回退。';
+            }
+        }
+        async function toggleUndergroundDLC(enable) {
+            undergroundDlcEnabled = enable;
+            try {
+                var wbName = await _iseriaBook();
+                for (var i = 0; i < undergroundDlcEntryNames.length; i++) {
+                    await ensureUndergroundEntry(wbName, undergroundDlcEntryNames[i], enable);
+                }
+            } catch (e) { console.error('⚠ 同步地下国度世界书条目失败:', e); }
+            toggleUndergroundDesc(enable);
+            toggleUndergroundRaceOption(enable);
+        }
+        function toggleUndergroundRaceOption(show) {
+            var raceSel = document.getElementById('cc-race');
+            if (!raceSel) return;
+            var exist = raceSel.querySelector('option[value="鼠人"]');
+            if (show) {
+                if (!exist) {
+                    var opt = document.createElement('option');
+                    opt.value = '鼠人';
+                    opt.textContent = '鼠人 (敏+2 智+1)';
+                    opt.setAttribute('data-bonus', '{"dex":2,"int":1}');
+                    opt.className = 'underground-race';
+                    raceSel.appendChild(opt);
+                }
+            } else {
+                if (exist) {
+                    exist.remove();
+                    if (raceSel.value === '鼠人') { raceSel.value = ''; updateRaceBonus(); }
+                }
             }
         }
         window.toggleUndergroundDLC = toggleUndergroundDLC;
@@ -11189,6 +11281,12 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             '[DLC]大炎王朝/炎祖'
         ];
 
+        function toggleDayanPresets(show) {
+            var opts = document.querySelectorAll('.dayan-preset');
+            for (var i = 0; i < opts.length; i++) { opts[i].style.display = show ? '' : 'none'; opts[i].disabled = !show; }
+            try { var sel = document.getElementById('cc-identity-preset'); var cur = sel.options[sel.selectedIndex]; if (cur && cur.disabled) sel.selectedIndex = 0; } catch (e) {}
+        }
+
         async function toggleDayanDLC(enable) {
             dayanDlcEnabled = enable;
             try {
@@ -11206,6 +11304,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             toggleDayanSubclassOptions(enable);
             toggleDayanDesc(enable);
             toggleDayanSkillData(enable);
+            toggleDayanPresets(enable);
             updateClass();
         }
         window.toggleDayanDLC = toggleDayanDLC;
@@ -11651,14 +11750,32 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             var select = document.getElementById('cc-blessing-type');
             var allGroups = select.querySelectorAll('optgroup');
             allGroups.forEach(function(g) {
-                if (g.id === 'apocalypse-blessings') return;
-                g.style.display = show ? 'none' : '';
+                var isApoc = (g.id === 'apocalypse-blessings');
+                var on = (show === isApoc);
+                g.style.display = on ? '' : 'none';
+                // 移动端原生 picker 会忽略 display:none，必须同时禁用
+                g.disabled = !on;
+                Array.prototype.forEach.call(g.querySelectorAll('option'), function(o) { o.disabled = !on; });
             });
             // 切换"无加护"选项的可见性
             var noBless = select.querySelector('option[value="无"]');
             if (noBless) {
                 noBless.style.display = show ? 'none' : '';
+                noBless.disabled = show;
             }
+            // 若当前所选被禁用，回落到第一个可用项
+            try {
+                var cur = select.options[select.selectedIndex];
+                if (cur && cur.disabled) {
+                    for (var i = 0; i < select.options.length; i++) {
+                        if (!select.options[i].disabled) {
+                            select.value = select.options[i].value;
+                            if (typeof updateBlessingDetail === 'function') updateBlessingDetail();
+                            break;
+                        }
+                    }
+                }
+            } catch (e) {}
         }
 
         function toggleApocalypseSpirits(show) {
@@ -11724,17 +11841,26 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             var apocOptions = document.querySelectorAll('.apocalypse-preset');
             for (var i = 0; i < apocOptions.length; i++) {
                 apocOptions[i].style.display = show ? '' : 'none';
+                apocOptions[i].disabled = !show;   // 移动端原生 picker 忽略 display:none
             }
             // 切换所有普通预设选项隐藏/显示
             var allOptions = document.querySelectorAll('#cc-identity-preset option');
             for (var j = 0; j < allOptions.length; j++) {
                 var opt = allOptions[j];
-                // 跳过：占位选项、DLC预设（咩咩/大炎/终焉）
-                if (!opt.value || opt.value === '' || opt.disabled) continue;
+                if (!opt.value || opt.value === '') continue;
                 if (opt.classList.contains('apocalypse-preset')) continue;
-                // 正常预设 → DLC启用时隐藏，禁用时显示
+                // 大炎/咩咩由各自 DLC 开关管理，不参与终焉切换
+                if (opt.classList.contains('dayan-preset')) continue;
+                if (opt.classList.contains('meimei-preset')) continue;
                 opt.style.display = show ? 'none' : '';
+                opt.disabled = show;
             }
+            // 若当前所选被禁用，回到占位项
+            try {
+                var sel = document.getElementById('cc-identity-preset');
+                var cur = sel.options[sel.selectedIndex];
+                if (cur && cur.disabled) sel.selectedIndex = 0;
+            } catch (e) {}
         }
 
         function toggleApocalypseFaiths(show) {
