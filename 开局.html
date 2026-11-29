@@ -1415,13 +1415,6 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                             <span class="open-badge">开场白 ⑨</span>
                             <div class="open-status">✓ 已选择</div>
                         </button>
-                        <button class="jrpg-opening-btn" onclick="applyOpeningPreset(10)" id="open-btn-10">
-                            <span class="open-icon">⚙️</span>
-                            <div class="open-name">构装体开局</div>
-                            <div class="open-desc">高等炼金人偶，或从废墟中自行觉醒的构装体机魂。默认种族：械灵——不吃不睡、不流血，靠灵枢维持神志；修复你的是零件与工具，而非圣光。</div>
-                            <span class="open-badge">开场白 ⑩</span>
-                            <div class="open-status">✓ 已选择</div>
-                        </button>
                     </div>
                 </div>
                 <div class="jrpg-grid-3">
@@ -1514,6 +1507,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <option value="在王宫被召唤出来的异界勇者，作为改变世界的变数而存在">🌟 异界勇者 — 被选中的变革者</option>                       
  <option value="__GOBLIN__">🐗 转生为哥布林</option>
 <option value="__PRIEST__">✝️ 神官见习 — 初披白袍的见习祭司</option>
+<option value="__CONSTRUCT__">⚙️ 高等机灵·构装体 — 炼金人偶 / 废墟机魂（默认械灵）</option>
 
 <option value="__WITCH_APPRENTICE__">🧙 魔女学徒 — 被魔女所救的孤童</option>
 
@@ -4354,6 +4348,10 @@ if (val === '__PRIEST__') {
     applyPriestPreset();
     return;
 }
+if (val === '__CONSTRUCT__') {
+    applyConstructPreset();
+    return;
+}
 if (val === '__KNIGHT__') {
     applyKnightPreset();
     return;
@@ -4785,7 +4783,7 @@ function applyConstructPreset() {
 
         function applyOpeningPreset(index) {
     // 清除所有按钮的active状态
-    for (var i = 1; i <= 10; i++) {
+    for (var i = 1; i <= 9; i++) {
         var btn = document.getElementById('open-btn-' + i);
         if (btn) btn.classList.remove('active');
     }
@@ -4823,9 +4821,6 @@ function applyConstructPreset() {
             break;
         case 9: // 开场白9：主线开局·异界者的第一滴血
             applyMainlinePreset();
-            break;
-        case 10: // 开场白10：构装体开局
-            applyConstructPreset();
             break;
     }
 
