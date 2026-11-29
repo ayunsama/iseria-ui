@@ -1241,28 +1241,28 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(3)" id="open-btn-3">
                             <span class="open-icon">🌌</span>
-                            <div class="open-name">异世界穿越 · 强开局</div>
+                            <div class="open-name">异界穿越</div>
                             <div class="open-desc">强开局。从便利店穿越到异世界，携「死亡回溯」+「变局命格」双重加护。主线：自边境卷入王选与大转移，逐步走向魔王降世的终局。</div>
                             <span class="open-badge">开场白 ③</span>
                             <div class="open-status">✓ 已选择</div>
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(4)" id="open-btn-4">
                             <span class="open-icon">⚔️</span>
-                            <div class="open-name">勇者命格·战场觉醒</div>
+                            <div class="open-name">勇者觉醒</div>
                             <div class="open-desc">暴雨中的战场，浑身是伤地从尸体堆中站起。本源意志在绝境中降下勇者命格——战力的顶点，踏过无数尸骸的不屈之躯。</div>
                             <span class="open-badge">开场白 ④</span>
                             <div class="open-status">✓ 已选择</div>
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(5)" id="open-btn-5">
                             <span class="open-icon">🚌</span>
-                            <div class="open-name">群穿·命运之轮</div>
+                            <div class="open-name">命运之轮</div>
                             <div class="open-desc">毕业旅行返程的大巴在雨夜坠崖。再睁眼时，你与千早、结衣、遥、铃五人倒在伊瑟利亚的陌生草地上，全员无职业、无装备。</div>
                             <span class="open-badge">开场白 ⑤</span>
                             <div class="open-status">✓ 已选择</div>
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(6)" id="open-btn-6">
                             <span class="open-icon">🌟</span>
-                            <div class="open-name">世界眷顾之子</div>
+                            <div class="open-name">眷顾之子</div>
                             <div class="open-desc">诞生之夜便被本源意识注视的天选之子。天生剑骨、万般加护唾手可得，人人奉承、神童降世，连王女爱丽丝都早早倾心于他，只待一路碾压凡尘、登顶巅峰。</div>
                             <span class="open-badge">开场白 ⑥</span>
                             <div class="open-status">✓ 已选择</div>
@@ -1277,7 +1277,7 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
 
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(9)" id="open-btn-9">
                             <span class="open-icon">👑</span>
-                            <div class="open-name">主线开局 · 异界者的第一滴血</div>
+                            <div class="open-name">主线开局</div>
                             <div class="open-desc">世界书正史开局。本源意志将你投放至阿尔比恩边境石桥镇的后巷——手无寸铁、没有职业，仅有无缝理解通用语的加护。从生存危机到职业试炼，主线由此展开。</div>
                             <span class="open-badge">开场白 ⑨</span>
                             <div class="open-status">✓ 已选择</div>
@@ -1963,6 +1963,20 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                         </div>
                         <div id="leg-examples" class="jrpg-variant-examples" style="display:none;">
                             💡 <strong>提示：</strong>选择一个快速风格，或在下方面描述你想要的传奇武器。AI 会结合你的性格、人设、属性与职业自动定制。
+                        </div>
+                        <div style="margin-bottom:8px;">
+                            <label class="jrpg-cc-label">预制传说装备 <span style="font-weight:normal;color:#6d5c44;">(选择后自动填入描述，可再修改或直接自定义)</span></label>
+                            <select class="jrpg-cc-select" id="cc-legendary-preset" onchange="applyLegendaryPreset(this.value)">
+                                <option value="">-- 不使用预制 / 自定义 --</option>
+                                <option value="初王之剑">👑 初王之剑「加冕」</option>
+                                <option value="圣痕法杖">🔮 圣痕法杖「索利昂之泪」</option>
+                                <option value="渊火魔导书">📖 渊火魔导书「第七页」</option>
+                                <option value="裂空长弓">🏹 裂空长弓「风语」</option>
+                                <option value="不灭重盾">🛡 不灭重盾「山之心」</option>
+                                <option value="影缝双匕">🗡 影缝双匕「无声」</option>
+                                <option value="龙骸长枪">🐉 龙骸长枪「霜牙」</option>
+                                <option value="机魂核心">⚙️ 机魂核心「零号灵枢」</option>
+                            </select>
                         </div>
                         <div style="margin-bottom:8px;">
                             <label class="jrpg-cc-label">定制方向描述 <span style="font-weight:normal;color:#7f8c8d;">(AI将据此生成，可补充性格/偏好)</span></label>
@@ -4622,6 +4636,26 @@ function applyDemonPreset() {
 // ============================================================
 //  开场白预设按钮切换
 // ============================================================
+// ── 预制传说装备（图鉴同步于世界书「装备/传说装备图鉴」）──
+var LEGENDARY_PRESETS = {
+  '初王之剑': '初王之剑「加冕」——阿尔比恩开国君主的佩剑，剑格铸有王冠纹章。命中+2；对涉及"王权/篡夺/誓约"的目标伤害+1d8；持有者对臣民的魅力检定+1（王威）。核心机制：每当持有者履行一个公开誓言，剑身王冠纹章亮起一道，累计三道后下次命中附加1d10神圣伤害并重置。',
+  '圣痕法杖': '圣痕法杖「索利昂之泪」——圣光神索利昂陨泪凝成的白晶法杖。神术伤害+2；施法无需材料成分；每日1次可净化一个诅咒/污染/精神控制效果。核心机制：净化成功后法杖积累一滴"泪光"，满三滴时可免费施放一次已习得神术。',
+  '渊火魔导书': '渊火魔导书「第七页」——时钟塔封存禁书，第七页永远空白却灼热。火焰系魔法伤害+1d6；每日1次可复制本轮目击过的一个术式（威力减半）。核心机制：每复制一次，空白页浮现一行字迹；集满七行后书页自燃，持有者获得一次"渊火豁免"（免疫一次火焰/力场伤害）。',
+  '裂空长弓': '裂空长弓「风语」——鹰族裂风灵遗骨所制长弓，弓弦为风元素凝丝。远程命中+2；无视风向与遮蔽带来的命中惩罚；每日1次"必中一箭"（无需检定，仍结算伤害）。核心机制：必中一箭若击杀目标，弓身风纹记录其"最后之声"，可在之后任意时刻回放一次。',
+  '不灭重盾': '不灭重盾「山之心」——矮人王以山心矿核锻成的塔盾。防御+2；每日1次可为相邻友方完全抵挡一次致命伤害（该伤害转移至盾并使其"沉眠"1轮）。核心机制：每次成功格挡，盾面矿纹增亮一层；满五层后下一次格挡反弹一半伤害给攻击者。',
+  '影缝双匕': '影缝双匕「无声」——猫族与蛇族暗器工艺的合流之作。潜行检定优势；偷袭伤害+2d6；命中后目标流血（每轮1d4，可被治疗止住）。核心机制：在阴影/黑暗中命中时，匕首将目标"缝"在原地1轮（力量豁免DC15挣脱）。',
+  '龙骸长枪': '龙骸长枪「霜牙」——以远古龙裔遗骨与霜牙锻成的骑枪。对龙类与飞行目标伤害+1d10；骑乘冲锋时命中+2；每日1次冻结目标1轮（体质豁免DC16）。核心机制：冻结成功后枪身霜纹蔓延，持有者获得寒冷抗性直至下次短休。',
+  '机魂核心': '机魂核心「零号灵枢」——时钟塔初代械灵的原型灵枢，仅械灵可装配。SP回复+2/轮；部件修复效果翻倍；每日1次"过载"（全检定+2，持续1轮，随后过热全检定-2持续1轮）。核心机制：过载期间可读取一件接触物品的"制造记忆"（获知其制造者与用途线索）。'
+};
+function applyLegendaryPreset(key) {
+  var ta = document.getElementById('cc-legendary-gear');
+  if (!ta) return;
+  if (!key) { return; }
+  var txt = LEGENDARY_PRESETS[key];
+  if (txt) { ta.value = txt; try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+}
+window.applyLegendaryPreset = applyLegendaryPreset;
+
 function applyConstructPreset() {
             var raceSel = document.getElementById('cc-race');
             if (raceSel) {

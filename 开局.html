@@ -1332,7 +1332,16 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
             <div id="content1" class="jrpg-tab-panel">
                 <!-- ===== 纪元设定（开局年份·独立区块）===== -->
                 <div class="jrpg-opening-presets" style="margin-bottom:10px;">
-                    <div class="jrpg-opening-title">🕰️ 纪元设定 · 降临之时</div>
+                    <div class="jrpg-opening-title">🎬 剧本设定 · 降临之时与大事件</div>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px;font-size:13px;color:#6b5433;">
+                        <span>选择剧本：</span>
+                        <select class="jrpg-cc-select" id="cc-scenario" style="width:auto;min-width:220px;" onchange="izApplyScenario(this.value)">
+                            <option value="bianGe" selected>🎬 变革纪（1497·默认）</option>
+                            <option value="xinLu">🧭 新陆初晓（1492·初发现乌尔坎）</option>
+                            <option value="shengNv">✝️ 圣女巡游（1493·信仰复兴）</option>
+                            <option value="jiaoTu">🔥 焦土前夜（1498·降世前兆）</option>
+                        </select>
+                    </div>
                     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;font-size:13px;color:#6b5433;">
                         <span>开局年份：</span>
                         <input type="number" id="iz-start-year" min="1400" max="1497" step="1" value="1497"
@@ -1344,7 +1353,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                 </div>
                 <!-- ===== 时局梗概（随开局年份联动）===== -->
                 <div class="jrpg-opening-presets" style="margin-bottom:10px;">
-                    <div class="jrpg-opening-title">📜 时局梗概 · 即将发生的历史</div>
+                    <div class="jrpg-opening-title">📜 剧本梗概 · 即将发生的大事件</div>
                     <div id="iz-era-brief" style="padding:6px 14px 10px;font-size:12.5px;color:#4a3623;line-height:1.9;"></div>
                 </div>
                 <!-- ===== 开场白预设按钮区 ===== -->
@@ -1367,28 +1376,28 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(3)" id="open-btn-3">
                             <span class="open-icon">🌌</span>
-                            <div class="open-name">异世界穿越</div>
+                            <div class="open-name">异界穿越</div>
                             <div class="open-desc">一瞬间从便利店穿越到异世界街巷。身上只有一套现代衣物和一袋便利店商品，被混混围堵在陌生的城邦中。</div>
                             <span class="open-badge">开场白 ③</span>
                             <div class="open-status">✓ 已选择</div>
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(4)" id="open-btn-4">
                             <span class="open-icon">⚔️</span>
-                            <div class="open-name">勇者命格·战场觉醒</div>
+                            <div class="open-name">勇者觉醒</div>
                             <div class="open-desc">暴雨中的战场，浑身是伤地从尸体堆中站起。本源意志在绝境中降下勇者命格——战力的顶点，踏过无数尸骸的不屈之躯。</div>
                             <span class="open-badge">开场白 ④</span>
                             <div class="open-status">✓ 已选择</div>
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(5)" id="open-btn-5">
                             <span class="open-icon">🚌</span>
-                            <div class="open-name">群穿·命运之轮</div>
+                            <div class="open-name">命运之轮</div>
                             <div class="open-desc">毕业旅行返程的大巴在雨夜坠崖。再睁眼时，你与千早、结衣、遥、铃五人倒在伊瑟利亚的陌生草地上，全员无职业、无装备。</div>
                             <span class="open-badge">开场白 ⑤</span>
                             <div class="open-status">✓ 已选择</div>
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(6)" id="open-btn-6">
                             <span class="open-icon">🌟</span>
-                            <div class="open-name">世界眷顾之子</div>
+                            <div class="open-name">眷顾之子</div>
                             <div class="open-desc">诞生之夜便被本源意识注视的天选之子。天生剑骨、万般加护唾手可得，人人奉承、神童降世，连王女爱丽丝都早早倾心于他，只待一路碾压凡尘、登顶巅峰。</div>
                             <span class="open-badge">开场白 ⑥</span>
                             <div class="open-status">✓ 已选择</div>
@@ -1402,7 +1411,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         </button>
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(8)" id="open-btn-8">
                             <span class="open-icon">🕰️</span>
-                            <div class="open-name">最后的勇者</div>
+                            <div class="open-name">末代勇者</div>
                             <div class="open-desc">圣光历1510年决战期，第五代讨伐战失利的第十年。你是被加护者莉莉娅从异世界召唤的「最后的勇者」，体内沉积六十二次轮回的余烬，初王圣剑与救世小队正静候你拔剑觉醒命格。</div>
                             <span class="open-badge">开场白 ⑧</span>
                             <div class="open-status">✓ 已选择</div>
@@ -1410,7 +1419,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
 
                         <button class="jrpg-opening-btn" onclick="applyOpeningPreset(9)" id="open-btn-9">
                             <span class="open-icon">👑</span>
-                            <div class="open-name">主线开局 · 异界者的第一滴血</div>
+                            <div class="open-name">主线开局</div>
                             <div class="open-desc">世界书正史开局。一辆面包车把现代的你撞进了伊瑟利亚——本源意志的投放，阿尔比恩边境石桥镇的后巷。手无寸铁、没有职业，序章「异界者的第一滴血与职业试炼」由此开始。</div>
                             <span class="open-badge">开场白 ⑨</span>
                             <div class="open-status">✓ 已选择</div>
@@ -2177,6 +2186,20 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         </div>
                         <div id="leg-examples" class="jrpg-variant-examples" style="display:none;">
                             💡 <strong>提示：</strong>先选风格或写描述，再选好<b>数量</b>，点击「AI 生成」。效果数值会按本作规则写成清晰固定值（如 命中+2、额外1d6伤害、防御+2），不会出现百分比。
+                        </div>
+                        <div style="margin-bottom:8px;">
+                            <label class="jrpg-cc-label">预制传说装备 <span style="font-weight:normal;color:#6d5c44;">(选择后自动填入描述，可再修改或直接自定义)</span></label>
+                            <select class="jrpg-cc-select" id="cc-legendary-preset" onchange="applyLegendaryPreset(this.value)">
+                                <option value="">-- 不使用预制 / 自定义 --</option>
+                                <option value="初王之剑">👑 初王之剑「加冕」</option>
+                                <option value="圣痕法杖">🔮 圣痕法杖「索利昂之泪」</option>
+                                <option value="渊火魔导书">📖 渊火魔导书「第七页」</option>
+                                <option value="裂空长弓">🏹 裂空长弓「风语」</option>
+                                <option value="不灭重盾">🛡 不灭重盾「山之心」</option>
+                                <option value="影缝双匕">🗡 影缝双匕「无声」</option>
+                                <option value="龙骸长枪">🐉 龙骸长枪「霜牙」</option>
+                                <option value="机魂核心">⚙️ 机魂核心「零号灵枢」</option>
+                            </select>
                         </div>
                         <div style="margin-bottom:8px;">
                             <label class="jrpg-cc-label">定制方向描述 <span style="font-weight:normal;color:#6d5c44;">(AI将据此生成，可补充性格/偏好)</span></label>
@@ -4700,9 +4723,65 @@ var IZ_ERA_BRIEF = [
   { from: 1496, to: 1496, txt: '暴风雨前夜：四王储派系明朗化；夏初异世界召唤者悠真降临，西境2镇3男爵领被传送——大转移震动王国。' },
   { from: 1497, to: 1497, txt: '变革纪：前两月暴风雨前夜；3月爱德华国王驾崩，王选旋涡开启；9月帝国大举入侵；乌尔加特血月会议后南下劫掠；莫尔加纳魔潮内收——主线帷幕拉开。' }
 ];
+// ── 剧本设定（大剧本：默认1497变革纪；另含新陆初晓/圣女巡游/焦土前夜）──
+var IZ_SCENARIOS = {
+  'bianGe': { name: '变革纪', year: 1497, tension: 35, events: [
+    '1497·王选旋涡：爱德华国王驾崩，四王储派系公开对立，内战一触即发',
+    '1497·帝国入侵：9月帝国魔导兵团大举越过边境，阿尔比恩西境沦陷过半',
+    '1498·血月南下：乌尔加特血月会议后兽人氏族南下劫掠，边境城镇戒严',
+    '1499·魔潮内收：莫尔加纳魔潮反常内缩，深渊裂隙在黯渊深处睁开'
+  ]},
+  'xinLu': { name: '新陆初晓', year: 1492, tension: 25, events: [
+    '1492·初发现乌尔坎：卡兰蒂亚探险船队抵达新大陆，带回龙裔与蜥蜴种见闻',
+    '1493·殖民争夺：帝国/城邦/王国三方在乌尔坎划定势力范围，摩擦不断',
+    '1495·蓝光谷之争：采矿权冲突白热化，渊蚀根冠初现异常',
+    '1497·变革纪开启：王选与入侵将殖民红利化为战争燃料'
+  ]},
+  'shengNv': { name: '圣女巡游', year: 1493, tension: 30, events: [
+    '1493·圣女大巡游：小圣女莉莉娅巡行诸国，圣光信仰短暂复兴',
+    '1494·教廷压制：异端审判庭借巡游清查"伪信"，地下教会转入暗处',
+    '1496·巡游终站：莉莉娅抵达渊印圣都，与教皇的会面成为转折点',
+    '1497·变革纪开启：巡游留下的信仰裂痕在王选中被各方利用'
+  ]},
+  'jiaoTu': { name: '焦土前夜', year: 1498, tension: 60, events: [
+    '1498·降世前兆：时钟塔解封"第五次魔王降世"推演，七席连夜表决',
+    '1499·各国备战：讨伐军框架秘密组建，传奇存在被逐一寻访',
+    '1500·终局阶：魔王分身抵达终局阶，空间通道在莫尔加纳边缘撕开',
+    '1501·焦土之战：第一次讨伐战爆发，联军在黯渊外缘惨胜'
+  ]}
+};
+function izCurrentScenario() {
+  try {
+    var k = localStorage.getItem('iseria_scenario');
+    if (k && IZ_SCENARIOS[k]) return IZ_SCENARIOS[k];
+  } catch (e) {}
+  return IZ_SCENARIOS['bianGe'];
+}
+function izApplyScenario(key) {
+  var sc = IZ_SCENARIOS[key];
+  if (!sc) return;
+  try { localStorage.setItem('iseria_scenario', key); } catch (e) {}
+  var yr = document.getElementById('iz-start-year');
+  if (yr) { yr.value = sc.year; izSaveStartYear(sc.year); }
+  izUpdateEraBrief();
+  if (window.toastr) window.toastr.success('剧本已切换：' + sc.name + '（圣光历' + sc.year + '年）', '🎬');
+}
+window.izApplyScenario = izApplyScenario;
+window.izCurrentScenario = izCurrentScenario;
+
 function izUpdateEraBrief() {
   var el = document.getElementById('iz-era-brief');
   if (!el) return;
+  // 剧本模式：优先渲染所选剧本的大事件
+  var sc = izCurrentScenario();
+  if (sc) {
+    var html = '<div style="color:#7a6a4d;"><b>剧本：</b>' + sc.name + '（圣光历' + sc.year + '年开局）</div>';
+    for (var s = 0; s < sc.events.length; s++) {
+      html += '<div style="color:#4a3623;' + (s === 0 ? 'font-weight:bold;' : 'opacity:.85;') + '">' + sc.events[s] + '</div>';
+    }
+    el.innerHTML = html;
+    return;
+  }
   var y = parseInt(document.getElementById('iz-start-year').value, 10) || 1497;
   var past = [], future = [];
   for (var i = 0; i < IZ_ERA_BRIEF.length; i++) {
@@ -4739,6 +4818,26 @@ function izSaveStartYear(v) {
 }
 function izYearStr() { return '圣光历' + izStartYear() + '年'; }
 (function () { var sp = document.getElementById('iz-yr-longju'); if (sp) sp.textContent = izYearStr(); })();
+
+// ── 预制传说装备（图鉴同步于世界书「装备/传说装备图鉴」）──
+var LEGENDARY_PRESETS = {
+  '初王之剑': '初王之剑「加冕」——阿尔比恩开国君主的佩剑，剑格铸有王冠纹章。命中+2；对涉及"王权/篡夺/誓约"的目标伤害+1d8；持有者对臣民的魅力检定+1（王威）。核心机制：每当持有者履行一个公开誓言，剑身王冠纹章亮起一道，累计三道后下次命中附加1d10神圣伤害并重置。',
+  '圣痕法杖': '圣痕法杖「索利昂之泪」——圣光神索利昂陨泪凝成的白晶法杖。神术伤害+2；施法无需材料成分；每日1次可净化一个诅咒/污染/精神控制效果。核心机制：净化成功后法杖积累一滴"泪光"，满三滴时可免费施放一次已习得神术。',
+  '渊火魔导书': '渊火魔导书「第七页」——时钟塔封存禁书，第七页永远空白却灼热。火焰系魔法伤害+1d6；每日1次可复制本轮目击过的一个术式（威力减半）。核心机制：每复制一次，空白页浮现一行字迹；集满七行后书页自燃，持有者获得一次"渊火豁免"（免疫一次火焰/力场伤害）。',
+  '裂空长弓': '裂空长弓「风语」——鹰族裂风灵遗骨所制长弓，弓弦为风元素凝丝。远程命中+2；无视风向与遮蔽带来的命中惩罚；每日1次"必中一箭"（无需检定，仍结算伤害）。核心机制：必中一箭若击杀目标，弓身风纹记录其"最后之声"，可在之后任意时刻回放一次。',
+  '不灭重盾': '不灭重盾「山之心」——矮人王以山心矿核锻成的塔盾。防御+2；每日1次可为相邻友方完全抵挡一次致命伤害（该伤害转移至盾并使其"沉眠"1轮）。核心机制：每次成功格挡，盾面矿纹增亮一层；满五层后下一次格挡反弹一半伤害给攻击者。',
+  '影缝双匕': '影缝双匕「无声」——猫族与蛇族暗器工艺的合流之作。潜行检定优势；偷袭伤害+2d6；命中后目标流血（每轮1d4，可被治疗止住）。核心机制：在阴影/黑暗中命中时，匕首将目标"缝"在原地1轮（力量豁免DC15挣脱）。',
+  '龙骸长枪': '龙骸长枪「霜牙」——以远古龙裔遗骨与霜牙锻成的骑枪。对龙类与飞行目标伤害+1d10；骑乘冲锋时命中+2；每日1次冻结目标1轮（体质豁免DC16）。核心机制：冻结成功后枪身霜纹蔓延，持有者获得寒冷抗性直至下次短休。',
+  '机魂核心': '机魂核心「零号灵枢」——时钟塔初代械灵的原型灵枢，仅械灵可装配。SP回复+2/轮；部件修复效果翻倍；每日1次"过载"（全检定+2，持续1轮，随后过热全检定-2持续1轮）。核心机制：过载期间可读取一件接触物品的"制造记忆"（获知其制造者与用途线索）。'
+};
+function applyLegendaryPreset(key) {
+  var ta = document.getElementById('cc-legendary-gear');
+  if (!ta) return;
+  if (!key) { return; }
+  var txt = LEGENDARY_PRESETS[key];
+  if (txt) { ta.value = txt; try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+}
+window.applyLegendaryPreset = applyLegendaryPreset;
 
 function applyConstructPreset() {
             var raceSel = document.getElementById('cc-race');
@@ -11548,6 +11647,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       mvuData.stat_data = stat;
                       try { if (mvuData.stat_data.世界) { var _ifY = ''; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
+                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scn && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 大事件: _scn.events }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
