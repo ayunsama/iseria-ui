@@ -1925,6 +1925,7 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                     <button class="jrpg-btn-sm" style="width:auto;padding:6px 14px;font-size:12px;" onclick="switchEquipTab('accessory')" id="eq-tab-accessory">📿 饰品</button>
                     <button class="jrpg-btn-sm" style="width:auto;padding:6px 14px;font-size:12px;" onclick="switchEquipTab('consumable')" id="eq-tab-consumable">🧪 消耗品</button>
                     <button class="jrpg-btn-sm" style="width:auto;padding:6px 14px;font-size:12px;" onclick="switchEquipTab('misc')" id="eq-tab-misc">🎒 杂项</button>
+                    <button class="jrpg-btn-sm" style="width:auto;padding:6px 14px;font-size:12px;background:#8a3a32;color:#f4ebd8;" onclick="switchEquipTab('legendary')" id="eq-tab-legendary">🏆 传说</button>
                     <button class="jrpg-btn-sm" style="width:auto;padding:6px 14px;font-size:12px;background:#6b2e2e;color:#f4ebd8;" onclick="switchEquipTab('custom')" id="eq-tab-custom">✏️ 自定义装备</button>
                 </div>
 
@@ -1963,20 +1964,6 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                         </div>
                         <div id="leg-examples" class="jrpg-variant-examples" style="display:none;">
                             💡 <strong>提示：</strong>选择一个快速风格，或在下方面描述你想要的传奇武器。AI 会结合你的性格、人设、属性与职业自动定制。
-                        </div>
-                        <div style="margin-bottom:8px;">
-                            <label class="jrpg-cc-label">预制传说装备 <span style="font-weight:normal;color:#6d5c44;">(选择后自动填入描述，可再修改或直接自定义)</span></label>
-                            <select class="jrpg-cc-select" id="cc-legendary-preset" onchange="applyLegendaryPreset(this.value)">
-                                <option value="">-- 不使用预制 / 自定义 --</option>
-                                <option value="初王之剑">👑 初王之剑「加冕」</option>
-                                <option value="圣痕法杖">🔮 圣痕法杖「索利昂之泪」</option>
-                                <option value="渊火魔导书">📖 渊火魔导书「第七页」</option>
-                                <option value="裂空长弓">🏹 裂空长弓「风语」</option>
-                                <option value="不灭重盾">🛡 不灭重盾「山之心」</option>
-                                <option value="影缝双匕">🗡 影缝双匕「无声」</option>
-                                <option value="龙骸长枪">🐉 龙骸长枪「霜牙」</option>
-                                <option value="机魂核心">⚙️ 机魂核心「零号灵枢」</option>
-                            </select>
                         </div>
                         <div style="margin-bottom:8px;">
                             <label class="jrpg-cc-label">定制方向描述 <span style="font-weight:normal;color:#7f8c8d;">(AI将据此生成，可补充性格/偏好)</span></label>
@@ -4636,26 +4623,6 @@ function applyDemonPreset() {
 // ============================================================
 //  开场白预设按钮切换
 // ============================================================
-// ── 预制传说装备（图鉴同步于世界书「装备/传说装备图鉴」）──
-var LEGENDARY_PRESETS = {
-  '初王之剑': '初王之剑「加冕」——阿尔比恩开国君主的佩剑，剑格铸有王冠纹章。命中+2；对涉及"王权/篡夺/誓约"的目标伤害+1d8；持有者对臣民的魅力检定+1（王威）。核心机制：每当持有者履行一个公开誓言，剑身王冠纹章亮起一道，累计三道后下次命中附加1d10神圣伤害并重置。',
-  '圣痕法杖': '圣痕法杖「索利昂之泪」——圣光神索利昂陨泪凝成的白晶法杖。神术伤害+2；施法无需材料成分；每日1次可净化一个诅咒/污染/精神控制效果。核心机制：净化成功后法杖积累一滴"泪光"，满三滴时可免费施放一次已习得神术。',
-  '渊火魔导书': '渊火魔导书「第七页」——时钟塔封存禁书，第七页永远空白却灼热。火焰系魔法伤害+1d6；每日1次可复制本轮目击过的一个术式（威力减半）。核心机制：每复制一次，空白页浮现一行字迹；集满七行后书页自燃，持有者获得一次"渊火豁免"（免疫一次火焰/力场伤害）。',
-  '裂空长弓': '裂空长弓「风语」——鹰族裂风灵遗骨所制长弓，弓弦为风元素凝丝。远程命中+2；无视风向与遮蔽带来的命中惩罚；每日1次"必中一箭"（无需检定，仍结算伤害）。核心机制：必中一箭若击杀目标，弓身风纹记录其"最后之声"，可在之后任意时刻回放一次。',
-  '不灭重盾': '不灭重盾「山之心」——矮人王以山心矿核锻成的塔盾。防御+2；每日1次可为相邻友方完全抵挡一次致命伤害（该伤害转移至盾并使其"沉眠"1轮）。核心机制：每次成功格挡，盾面矿纹增亮一层；满五层后下一次格挡反弹一半伤害给攻击者。',
-  '影缝双匕': '影缝双匕「无声」——猫族与蛇族暗器工艺的合流之作。潜行检定优势；偷袭伤害+2d6；命中后目标流血（每轮1d4，可被治疗止住）。核心机制：在阴影/黑暗中命中时，匕首将目标"缝"在原地1轮（力量豁免DC15挣脱）。',
-  '龙骸长枪': '龙骸长枪「霜牙」——以远古龙裔遗骨与霜牙锻成的骑枪。对龙类与飞行目标伤害+1d10；骑乘冲锋时命中+2；每日1次冻结目标1轮（体质豁免DC16）。核心机制：冻结成功后枪身霜纹蔓延，持有者获得寒冷抗性直至下次短休。',
-  '机魂核心': '机魂核心「零号灵枢」——时钟塔初代械灵的原型灵枢，仅械灵可装配。SP回复+2/轮；部件修复效果翻倍；每日1次"过载"（全检定+2，持续1轮，随后过热全检定-2持续1轮）。核心机制：过载期间可读取一件接触物品的"制造记忆"（获知其制造者与用途线索）。'
-};
-function applyLegendaryPreset(key) {
-  var ta = document.getElementById('cc-legendary-gear');
-  if (!ta) return;
-  if (!key) { return; }
-  var txt = LEGENDARY_PRESETS[key];
-  if (txt) { ta.value = txt; try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
-}
-window.applyLegendaryPreset = applyLegendaryPreset;
-
 function applyConstructPreset() {
             var raceSel = document.getElementById('cc-race');
             if (raceSel) {
@@ -9854,7 +9821,51 @@ function applyUndyingPreset() {
         window.renderJobTabs = renderJobTabs;
         window.switchEquipJob = switchEquipJob;
 
-        function switchEquipTab(tab) {
+                // ===== 预制传说装备（0点·通用·可直接加入行囊）=====
+        equipDB.legendary = [
+            { id:'lg1', name:'初王之剑「加冕」', cost:0, tier:3, group:'universal', lvl:1,
+              cat:'传说装备', rank:'传说', sub:'双手剑', slot:'主手',
+              stats:{攻击力:'2d10+9', 攻击类型:'斩击', 材质:'渊金覆层王家钢', 附加属性:'命中+2；对王权/篡夺/誓约目标+1d8；对臣民魅力+1'},
+              affixes:{词条效果:{王威:'对臣民魅力检定+1'}, 特殊机制:{誓约纹章:'履行公开誓言累计3道后，下次命中附加1d10神圣伤害并重置'}},
+              desc:'阿尔比恩开国君主佩剑，剑格铸王冠纹章' },
+            { id:'lg2', name:'圣痕法杖「索利昂之泪」', cost:0, tier:3, group:'universal', lvl:1,
+              cat:'传说装备', rank:'传说', sub:'法杖', slot:'主手',
+              stats:{攻击力:'1d6+4', 攻击类型:'力场/神圣', 材质:'白晶(陨泪)', 附加属性:'神术伤害+2；施法免材料'},
+              affixes:{特殊机制:{净化:'每日1次净化一个诅咒/污染/精神控制', 泪光:'净化成功攒1滴，满3滴免费施放一次已习得神术'}},
+              desc:'圣光神索利昂陨泪凝成的白晶法杖' },
+            { id:'lg3', name:'渊火魔导书「第七页」', cost:0, tier:3, group:'universal', lvl:1,
+              cat:'传说装备', rank:'传说', sub:'魔导书', slot:'副手',
+              stats:{攻击力:'2d6+3', 攻击类型:'火焰', 材质:'封存禁书', 附加属性:'火焰系魔法伤害+1d6'},
+              affixes:{特殊机制:{抄录:'每日1次复制本轮目击术式(威力减半)', 自燃:'抄满7行后自燃，获一次渊火豁免'}},
+              desc:'时钟塔封存禁书，第七页空白而灼热' },
+            { id:'lg4', name:'裂空长弓「风语」', cost:0, tier:3, group:'universal', lvl:1,
+              cat:'传说装备', rank:'传说', sub:'长弓', slot:'双手',
+              stats:{攻击力:'2d8+6', 攻击类型:'穿刺', 射程:'80/320尺', 材质:'裂风灵遗骨', 附加属性:'远程命中+2；无视风向与遮蔽惩罚'},
+              affixes:{特殊机制:{必中一箭:'每日1次免检定命中', 最后之声:'必中击杀后可回放其最后之声一次'}},
+              desc:'鹰族裂风灵遗骨长弓，弓弦为风元素凝丝' },
+            { id:'lg5', name:'不灭重盾「山之心」', cost:0, tier:3, group:'universal', lvl:1,
+              cat:'传说装备', rank:'传说', sub:'塔盾', slot:'副手',
+              stats:{防御值:4, 材质:'山心矿核', 附加属性:'防御+2'},
+              affixes:{特殊机制:{挡致命:'每日1次为相邻友方完全挡一次致命伤害(盾沉眠1轮)', 反弹:'格挡攒5层后下次格挡反弹一半伤害'}},
+              desc:'矮人王以山心矿核锻成的塔盾' },
+            { id:'lg6', name:'影缝双匕「无声」', cost:0, tier:3, group:'universal', lvl:1,
+              cat:'传说装备', rank:'传说', sub:'双匕', slot:'主手+副手',
+              stats:{攻击力:'1d6+4×2', 攻击类型:'穿刺', 材质:'猫蛇暗器合金', 附加属性:'潜行优势；偷袭+2d6；命中流血1d4/轮'},
+              affixes:{特殊机制:{影缝:'阴影/黑暗中命中将目标缝在原地1轮(力量DC15)'}},
+              desc:'猫族与蛇族暗器工艺合流之作' },
+            { id:'lg7', name:'龙骸长枪「霜牙」', cost:0, tier:3, group:'universal', lvl:1,
+              cat:'传说装备', rank:'传说', sub:'骑枪', slot:'双手',
+              stats:{攻击力:'1d10+7', 攻击类型:'穿刺', 射程:'骑乘冲锋', 材质:'龙裔遗骨+霜牙', 附加属性:'对龙类/飞行+1d10；骑乘冲锋命中+2'},
+              affixes:{特殊机制:{冻结:'每日1次冻结目标1轮(体质DC16)', 霜纹:'冻结后获寒冷抗性至下次短休'}},
+              desc:'远古龙裔遗骨与霜牙锻成的骑枪' },
+            { id:'lg8', name:'机魂核心「零号灵枢」', cost:0, tier:3, group:'universal', lvl:1,
+              cat:'传说装备', rank:'传说', sub:'核心', slot:'内置',
+              stats:{材质:'初代械灵原型灵枢', 附加属性:'SP回复+2/轮；部件修复翻倍；仅械灵可装配'},
+              affixes:{特殊机制:{过载:'每日1次全检定+2一轮，随后过热-2一轮', 制造记忆:'过载期间可读接触物品的制造者与用途线索'}},
+              desc:'时钟塔初代械灵原型灵枢' }
+        ];
+
+function switchEquipTab(tab) {
             eqCurrentTab = tab;
             // 高亮按钮
             document.querySelectorAll('[id^="eq-tab-"]').forEach(function(b) {
