@@ -1333,15 +1333,45 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                 <!-- ===== 纪元设定（开局年份·独立区块）===== -->
                 <div class="jrpg-opening-presets" style="margin-bottom:10px;">
                     <div class="jrpg-opening-title">🎬 剧本设定 · 降临之时与大事件</div>
-                    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px;font-size:13px;color:#6b5433;">
-                        <span>选择剧本：</span>
-                        <select class="jrpg-cc-select" id="cc-scenario" style="width:auto;min-width:220px;" onchange="izApplyScenario(this.value)">
-                            <option value="bianGe" selected>🎬 变革纪（1497·默认）</option>
-                            <option value="xinLu">🧭 新陆初晓（1492·初发现乌尔坎）</option>
-                            <option value="shengNv">✝️ 圣女巡游（1493·信仰复兴）</option>
-                            <option value="jiaoTu">🔥 焦土前夜（1498·降世前兆）</option>
-                        </select>
+                    <style>
+                    .scenario-card{position:relative;cursor:pointer;border:1px solid #d2b48c;border-radius:10px;padding:10px 12px;background:linear-gradient(150deg,#fffdf6,#f7efdd);transition:all .18s ease;box-shadow:0 1px 3px rgba(90,62,20,.08);}
+                    .scenario-card:hover{border-color:#b8860b;box-shadow:0 3px 10px rgba(184,134,11,.22);transform:translateY(-1px);}
+                    .scenario-card.sc-active{border-color:#8a6a2f;background:linear-gradient(150deg,#fff6dd,#ffe9b8);box-shadow:0 3px 12px rgba(184,134,11,.30), inset 0 0 0 1px rgba(184,134,11,.35);}
+                    .scenario-card.sc-active::after{content:"✓ 已选";position:absolute;top:8px;right:10px;font-size:10px;color:#8a6a2f;font-weight:bold;}
+                    .sc-name{font-weight:bold;font-size:14px;color:#5a3a24;}
+                    .sc-meta{font-size:11px;color:#8a6a2f;margin:2px 0 4px;}
+                    .sc-line{font-size:11px;color:#6d5c44;line-height:1.5;}
+                    .sc-tension{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#8a3a32;color:#fff;font-size:10px;}
+                    </style>
+                    <div id="scenario-cards" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 8px;">
+                        <div class="scenario-card sc-active" data-sc="bianGe" onclick="izApplyScenario('bianGe')">
+                            <div class="sc-name">🎬 变革纪</div>
+                            <div class="sc-meta">1497 · 动荡期<span class="sc-tension">紧张度 45</span></div>
+                            <div class="sc-line">王选旋涡 · 帝国入侵 · 血月南下 · 魔潮内收</div>
+                        </div>
+                        <div class="scenario-card" data-sc="xinLu" onclick="izApplyScenario('xinLu')">
+                            <div class="sc-name">🧭 新陆初晓</div>
+                            <div class="sc-meta">1492 · 暗流期<span class="sc-tension">紧张度 25</span></div>
+                            <div class="sc-line">发现乌尔坎 · 殖民争夺 · 蓝光谷之争</div>
+                        </div>
+                        <div class="scenario-card" data-sc="shengNv" onclick="izApplyScenario('shengNv')">
+                            <div class="sc-name">✝️ 圣女巡游</div>
+                            <div class="sc-meta">1493 · 暗流期<span class="sc-tension">紧张度 30</span></div>
+                            <div class="sc-line">圣女巡游 · 教廷压制 · 巡游终站</div>
+                        </div>
+                        <div class="scenario-card" data-sc="jiaoTu" onclick="izApplyScenario('jiaoTu')">
+                            <div class="sc-name">🔥 焦土前夜</div>
+                            <div class="sc-meta">1498 · 危机期<span class="sc-tension">紧张度 65</span></div>
+                            <div class="sc-line">降世前兆 · 各国备战 · 焦土之战</div>
+                        </div>
                     </div>
+                    <div id="scenario-tension-note" style="text-align:center;font-size:11px;color:#8a6a2f;margin:2px 0 6px;">🔒 紧张度已锁定：<b>45</b>（动荡期）· 随剧本固定</div>
+                    <select id="cc-scenario" style="display:none;" onchange="izApplyScenario(this.value)">
+                        <option value="bianGe" selected>变革纪</option>
+                        <option value="xinLu">新陆初晓</option>
+                        <option value="shengNv">圣女巡游</option>
+                        <option value="jiaoTu">焦土前夜</option>
+                    </select>
                     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;font-size:13px;color:#6b5433;">
                         <span>开局年份：</span>
                         <input type="number" id="iz-start-year" min="1400" max="1497" step="1" value="1497"
@@ -4712,7 +4742,7 @@ var IZ_ERA_BRIEF = [
 ];
 // ── 剧本设定（大剧本：默认1497变革纪；另含新陆初晓/圣女巡游/焦土前夜）──
 var IZ_SCENARIOS = {
-  'bianGe': { name: '变革纪', year: 1497, tension: 35, intro: '圣光历1497年，旧秩序的最后一年。开春爱德华国王驾崩，四王储各执一派，王选旋涡把王国拖入内战边缘；九月帝国魔导兵团越过边境，西境烽火连天；乌尔加特血月会议后兽人南下，边境城镇夜夜戒严；而莫尔加纳的魔潮反常内缩——所有人都感到有什么东西正在醒来。这是英雄与死者同样多的年代：你可以投身王选、抵抗入侵、深入魔潮，或在乱世里只做一名想活到明天的普通人。主线正史于此拉开帷幕。', events: [
+  'bianGe': { name: '变革纪', year: 1497, tension: 45, intro: '圣光历1497年，旧秩序的最后一年。开春爱德华国王驾崩，四王储各执一派，王选旋涡把王国拖入内战边缘；九月帝国魔导兵团越过边境，西境烽火连天；乌尔加特血月会议后兽人南下，边境城镇夜夜戒严；而莫尔加纳的魔潮反常内缩——所有人都感到有什么东西正在醒来。这是英雄与死者同样多的年代：你可以投身王选、抵抗入侵、深入魔潮，或在乱世里只做一名想活到明天的普通人。主线正史于此拉开帷幕。', events: [
     '1497·王选旋涡：爱德华国王驾崩，四王储派系公开对立，内战一触即发',
     '1497·帝国入侵：9月帝国魔导兵团大举越过边境，阿尔比恩西境沦陷过半',
     '1498·血月南下：乌尔加特血月会议后兽人氏族南下劫掠，边境城镇戒严',
@@ -4724,13 +4754,13 @@ var IZ_SCENARIOS = {
     '1495·蓝光谷之争：采矿权冲突白热化，渊蚀根冠初现异常',
     '1497·变革纪开启：王选与入侵将殖民红利化为战争燃料'
   ]},
-  'shengNv': { name: '圣女巡游', year: 1493, tension: 30, intro: '圣光历1493年，小圣女莉莉娅离开白崖修道院，开始巡行诸国的“大巡游”。她所到之处钟声自鸣、病患起身，圣光信仰迎来百年未有的复兴；而异端审判庭也借着护驾之名清查“伪信”，地下教会转入暗处，火刑柱的影子跟在巡游队伍后面。朝圣者涌上官道，商队改道追随，诸侯计算着接待的价码。你将混在这股人潮里：也许是想看一眼圣女的佃农，也许是藏在朝圣者中的异端，也许是奉命监视巡游的审判庭眼线。信仰与权力，在同一条路上同行。', events: [
-    '1493·圣女大巡游：小圣女莉莉娅巡行诸国，圣光信仰短暂复兴',
+  'shengNv': { name: '圣女巡游', year: 1493, tension: 30, intro: '圣光历1493年，圣女伊莲娜·索菲亚离开白崖修道院，开始巡行诸国的“大巡游”。她所到之处钟声自鸣、病患起身，圣光信仰迎来百年未有的复兴；而异端审判庭也借着护驾之名清查“伪信”，地下教会转入暗处，火刑柱的影子跟在巡游队伍后面。朝圣者涌上官道，商队改道追随，诸侯计算着接待的价码。你将混在这股人潮里：也许是想看一眼圣女的佃农，也许是藏在朝圣者中的异端，也许是奉命监视巡游的审判庭眼线。信仰与权力，在同一条路上同行。', events: [
+    '1493·圣女大巡游：圣女伊莲娜·索菲亚巡行诸国，圣光信仰短暂复兴',
     '1494·教廷压制：异端审判庭借巡游清查"伪信"，地下教会转入暗处',
-    '1496·巡游终站：莉莉娅抵达渊印圣都，与教皇的会面成为转折点',
+    '1496·巡游终站：伊莲娜·索菲亚抵达渊印圣都，与教皇的会面成为转折点',
     '1497·变革纪开启：巡游留下的信仰裂痕在王选中被各方利用'
   ]},
-  'jiaoTu': { name: '焦土前夜', year: 1498, tension: 60, intro: '圣光历1498年，时钟塔解封了那份被压了三年的推演：第五次魔王降世，已进入倒计时。七席连夜表决，讨伐军的框架在绝密中搭建，各国开始寻访那些“只存在于传说里的人”。边境的难民说着同一件事——莫尔加纳的云不再散了。这是战争前最后的平静：酒馆里还有人唱歌，但每个人都听得见远处的鼓声。你将站在焦土的前夜：是加入讨伐、逃亡南方、趁乱崛起，还是……走向魔潮本身？', events: [
+  'jiaoTu': { name: '焦土前夜', year: 1498, tension: 65, intro: '圣光历1498年，时钟塔解封了那份被压了三年的推演：第五次魔王降世，已进入倒计时。七席连夜表决，讨伐军的框架在绝密中搭建，各国开始寻访那些“只存在于传说里的人”。边境的难民说着同一件事——莫尔加纳的云不再散了。这是战争前最后的平静：酒馆里还有人唱歌，但每个人都听得见远处的鼓声。你将站在焦土的前夜：是加入讨伐、逃亡南方、趁乱崛起，还是……走向魔潮本身？', events: [
     '1498·降世前兆：时钟塔解封"第五次魔王降世"推演，七席连夜表决',
     '1499·各国备战：讨伐军框架秘密组建，传奇存在被逐一寻访',
     '1500·终局阶：魔王分身抵达终局阶，空间通道在莫尔加纳边缘撕开',
@@ -4744,14 +4774,31 @@ function izCurrentScenario() {
   } catch (e) {}
   return IZ_SCENARIOS['bianGe'];
 }
-function izApplyScenario(key) {
+function izScenarioTier(t) {
+  t = Number(t) || 0;
+  return t <= 20 ? '平静期' : (t <= 40 ? '暗流期' : (t <= 60 ? '动荡期' : (t <= 80 ? '危机期' : '决战期')));
+}
+function izApplyScenario(key, silent) {
   var sc = IZ_SCENARIOS[key];
   if (!sc) return;
   try { localStorage.setItem('iseria_scenario', key); } catch (e) {}
   var yr = document.getElementById('iz-start-year');
-  if (yr) { yr.value = sc.year; izSaveStartYear(sc.year); }
+  if (yr) {
+    yr.value = sc.year;
+    if (!silent) { try { izSaveStartYear(sc.year); } catch (e) {} }
+  }
+  var sel = document.getElementById('cc-scenario'); if (sel) sel.value = key;
+  var cards = document.querySelectorAll('.scenario-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].classList.toggle('sc-active', cards[i].getAttribute('data-sc') === key);
+  }
+  var tier = izScenarioTier(sc.tension);
+  var eraSel = document.getElementById('cc-era');
+  if (eraSel) { eraSel.value = tier; eraSel.disabled = true; }
+  var note = document.getElementById('scenario-tension-note');
+  if (note) note.innerHTML = '🔒 紧张度已锁定：<b>' + sc.tension + '</b>（' + tier + '）· 随剧本固定';
   izUpdateEraBrief();
-  if (window.toastr) window.toastr.success('剧本已切换：' + sc.name + '（圣光历' + sc.year + '年）', '🎬');
+  if (!silent && window.toastr) window.toastr.success('剧本已切换：' + sc.name + '（圣光历' + sc.year + '年·紧张度' + sc.tension + '）', '🎬');
 }
 window.izApplyScenario = izApplyScenario;
 window.izCurrentScenario = izCurrentScenario;
@@ -4787,6 +4834,7 @@ function izUpdateEraBrief() {
 }
 document.getElementById('iz-start-year').addEventListener('change', izUpdateEraBrief);
 setTimeout(izUpdateEraBrief, 600);
+setTimeout(function () { try { izApplyScenario(localStorage.getItem('iseria_scenario') || 'bianGe', true); } catch (e) {} }, 700);
 
 // ── 自定义开局年份（默认1497；写入 世界.日期 供 AI/纪元触发器遵守）──
 function izStartYear() {
@@ -8136,6 +8184,11 @@ function applyUndyingPreset() {
                 var era = sel.value || '暗流期';
                 var tension = parseInt(opt.getAttribute('data-tension'), 10);
                 if (isNaN(tension)) tension = 35;
+                // 剧本优先：剧本锁定的紧张度覆盖时期下拉的档位值
+                try {
+                    var _scT = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
+                    if (_scT) { tension = Number(_scT.tension) || tension; era = izScenarioTier(tension); }
+                } catch (e) {}
 
                 // 把紧张度写入指定作用域的 stat_data.$flags
                 // （消息楼层最新 + 聊天表 双写：状态栏 getAllVariables / 世界动态窗口 readStatData / 托管脚本 读取作用域不一，双写确保都可见）
@@ -11096,6 +11149,7 @@ function switchEquipTab(tab) {
             var eraSel = document.getElementById('cc-era');
             var era = eraSel.value || "暗流期";
             var eraTension = eraSel.options[eraSel.selectedIndex].getAttribute('data-tension') || "35";
+            try { var _scE = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scE) { eraTension = String(_scE.tension); era = izScenarioTier(_scE.tension); } } catch (e) {}
             // 提交时再次联动写入 $flags.紧张度（确保最终值与所选时期一致）
             try { if (typeof syncEraToTension === 'function') syncEraToTension(); } catch (e) { console.warn('[首页] 提交联动紧张度失败:', e); }
 
