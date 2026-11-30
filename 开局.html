@@ -4712,25 +4712,25 @@ var IZ_ERA_BRIEF = [
 ];
 // ── 剧本设定（大剧本：默认1497变革纪；另含新陆初晓/圣女巡游/焦土前夜）──
 var IZ_SCENARIOS = {
-  'bianGe': { name: '变革纪', year: 1497, tension: 35, events: [
+  'bianGe': { name: '变革纪', year: 1497, tension: 35, intro: '圣光历1497年，旧秩序的最后一年。开春爱德华国王驾崩，四王储各执一派，王选旋涡把王国拖入内战边缘；九月帝国魔导兵团越过边境，西境烽火连天；乌尔加特血月会议后兽人南下，边境城镇夜夜戒严；而莫尔加纳的魔潮反常内缩——所有人都感到有什么东西正在醒来。这是英雄与死者同样多的年代：你可以投身王选、抵抗入侵、深入魔潮，或在乱世里只做一名想活到明天的普通人。主线正史于此拉开帷幕。', events: [
     '1497·王选旋涡：爱德华国王驾崩，四王储派系公开对立，内战一触即发',
     '1497·帝国入侵：9月帝国魔导兵团大举越过边境，阿尔比恩西境沦陷过半',
     '1498·血月南下：乌尔加特血月会议后兽人氏族南下劫掠，边境城镇戒严',
     '1499·魔潮内收：莫尔加纳魔潮反常内缩，深渊裂隙在黯渊深处睁开'
   ]},
-  'xinLu': { name: '新陆初晓', year: 1492, tension: 25, events: [
+  'xinLu': { name: '新陆初晓', year: 1492, tension: 25, intro: '圣光历1492年，卡兰蒂亚的探险船队在风暴后望见一片从未被标注的海岸——乌尔坎。龙裔在冰川下苏醒，蜥蜴种在雨林中列阵，先民遗迹的尖塔从藤蔓里刺出。旧大陆三国闻讯而来：帝国的旗帜插上图腾柱，城邦的商会买下整片港湾，王国的传教士走向祭坛。殖民的金币与火枪、本土的长矛与神谕，在同一片大陆上碰撞。你将站在“发现”的第一线：是掠夺者、开拓者、调停者，还是被“发现”的那一方？', events: [
     '1492·初发现乌尔坎：卡兰蒂亚探险船队抵达新大陆，带回龙裔与蜥蜴种见闻',
     '1493·殖民争夺：帝国/城邦/王国三方在乌尔坎划定势力范围，摩擦不断',
     '1495·蓝光谷之争：采矿权冲突白热化，渊蚀根冠初现异常',
     '1497·变革纪开启：王选与入侵将殖民红利化为战争燃料'
   ]},
-  'shengNv': { name: '圣女巡游', year: 1493, tension: 30, events: [
+  'shengNv': { name: '圣女巡游', year: 1493, tension: 30, intro: '圣光历1493年，小圣女莉莉娅离开白崖修道院，开始巡行诸国的“大巡游”。她所到之处钟声自鸣、病患起身，圣光信仰迎来百年未有的复兴；而异端审判庭也借着护驾之名清查“伪信”，地下教会转入暗处，火刑柱的影子跟在巡游队伍后面。朝圣者涌上官道，商队改道追随，诸侯计算着接待的价码。你将混在这股人潮里：也许是想看一眼圣女的佃农，也许是藏在朝圣者中的异端，也许是奉命监视巡游的审判庭眼线。信仰与权力，在同一条路上同行。', events: [
     '1493·圣女大巡游：小圣女莉莉娅巡行诸国，圣光信仰短暂复兴',
     '1494·教廷压制：异端审判庭借巡游清查"伪信"，地下教会转入暗处',
     '1496·巡游终站：莉莉娅抵达渊印圣都，与教皇的会面成为转折点',
     '1497·变革纪开启：巡游留下的信仰裂痕在王选中被各方利用'
   ]},
-  'jiaoTu': { name: '焦土前夜', year: 1498, tension: 60, events: [
+  'jiaoTu': { name: '焦土前夜', year: 1498, tension: 60, intro: '圣光历1498年，时钟塔解封了那份被压了三年的推演：第五次魔王降世，已进入倒计时。七席连夜表决，讨伐军的框架在绝密中搭建，各国开始寻访那些“只存在于传说里的人”。边境的难民说着同一件事——莫尔加纳的云不再散了。这是战争前最后的平静：酒馆里还有人唱歌，但每个人都听得见远处的鼓声。你将站在焦土的前夜：是加入讨伐、逃亡南方、趁乱崛起，还是……走向魔潮本身？', events: [
     '1498·降世前兆：时钟塔解封"第五次魔王降世"推演，七席连夜表决',
     '1499·各国备战：讨伐军框架秘密组建，传奇存在被逐一寻访',
     '1500·终局阶：魔王分身抵达终局阶，空间通道在莫尔加纳边缘撕开',
@@ -4763,6 +4763,7 @@ function izUpdateEraBrief() {
   var sc = izCurrentScenario();
   if (sc) {
     var html = '<div style="color:#7a6a4d;"><b>剧本：</b>' + sc.name + '（圣光历' + sc.year + '年开局）</div>';
+    html += '<div style="color:#5a4632;margin:4px 0 6px;line-height:1.8;font-size:12px;background:rgba(139,107,74,.06);border-left:3px solid #8a6a2f;padding:6px 10px;border-radius:0 4px 4px 0;">' + (sc.intro || '') + '</div>';
     for (var s = 0; s < sc.events.length; s++) {
       html += '<div style="color:#4a3623;' + (s === 0 ? 'font-weight:bold;' : 'opacity:.85;') + '">' + sc.events[s] + '</div>';
     }
@@ -11658,7 +11659,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       mvuData.stat_data = stat;
                       try { if (mvuData.stat_data.世界) { var _ifY = ''; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
-                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scn && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 大事件: _scn.events }; } } catch (e) {}
+                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scn && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 大事件: _scn.events, 简介: _scn.intro || '' }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
@@ -11667,7 +11668,12 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
               }
 
               // ----- 构建完整消息 -----
-              var msgText =
+                                      var scenarioStr = '';
+            try {
+                var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
+                if (_scn2) scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '') + "\n大事件走向：\n  - " + (_scn2.events || []).join("\n  - ");
+            } catch (e) {}
+var msgText =
                   "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
                   "的场景氛围与所见所闻）。注意，若是婴儿开局，请描绘初生时的感知。]\n\n【角色信息】\n姓名：" +
                 charName + "\n性别：" + gender + "\n年龄：" + age + "\n种族：" + race + "\n身份背景：" + identity +
@@ -11689,7 +11695,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                 legendStr +
                 hybridWorldInfo +
                 "\n\n【初始状态】\n世界时期：" + era + " (紧张度" + eraTension + "/100，已由首页直接写入 $flags.紧张度，脚本托管，你无需也无法修改)\n降临地点：" + loc + "\n同行伙伴：\n" +
-                companionStr + "\n指引英灵：" + spiritStr + "\n携带装备：" + invStr;
+                companionStr + "\n指引英灵：" + spiritStr + "\n携带装备：" + invStr + scenarioStr;
 
             if (includeQuest && currentQuest) {
                 msgText += "\n\n【当前主线】\n" + currentQuest;

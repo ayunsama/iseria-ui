@@ -10449,7 +10449,12 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
               }
 
               // ----- 构建完整消息 -----
-              var msgText =
+                                      var scenarioStr = '';
+            try {
+                var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
+                if (_scn2) scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '') + "\n大事件走向：\n  - " + (_scn2.events || []).join("\n  - ");
+            } catch (e) {}
+var msgText =
                   "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
                   "的场景氛围与所见所闻）。注意，若是婴儿开局，请描绘初生时的感知。]\n\n【角色信息】\n姓名：" +
                 charName + "\n性别：" + gender + "\n年龄：" + age + "\n种族：" + race + "\n身份背景：" + identity +
@@ -10471,7 +10476,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                 legendStr +
                 hybridWorldInfo +
                 "\n\n【初始状态】\n世界时期：" + era + " (紧张度" + eraTension + "/100，已由首页直接写入 $flags.紧张度，脚本托管，你无需也无法修改)\n降临地点：" + loc + "\n同行伙伴：\n" +
-                companionStr + "\n指引英灵：" + spiritStr + "\n携带装备：" + invStr;
+                companionStr + "\n指引英灵：" + spiritStr + "\n携带装备：" + invStr + scenarioStr;
 
             if (includeQuest && currentQuest) {
                 msgText += "\n\n【当前主线】\n" + currentQuest;
