@@ -1343,7 +1343,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     .sc-line{font-size:11px;color:#6d5c44;line-height:1.5;}
                     .sc-tension{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#8a3a32;color:#fff;font-size:10px;}
                     </style>
-                    <div id="scenario-cards" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 8px;">
+                    <div id="scenario-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:6px 0 8px;">
                         <div class="scenario-card sc-active" data-sc="bianGe" onclick="izApplyScenario('bianGe')">
                             <div class="sc-name">🎬 变革纪</div>
                             <div class="sc-meta">1497 · 动荡期<span class="sc-tension">紧张度 45</span></div>
@@ -1364,6 +1364,11 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                             <div class="sc-meta">1498 · 危机期<span class="sc-tension">紧张度 65</span></div>
                             <div class="sc-line">降世前兆 · 各国备战 · 焦土之战</div>
                         </div>
+                        <div class="scenario-card" data-sc="xiJing" onclick="izApplyScenario('xiJing')">
+                            <div class="sc-name">🌀 西境大转移</div>
+                            <div class="sc-meta">1496 · 暗流期<span class="sc-tension">紧张度 40</span></div>
+                            <div class="sc-line">两镇三领大转移 · 三方涌入 · 裂隙回声</div>
+                        </div>
                     </div>
                     <div id="scenario-tension-note" style="text-align:center;font-size:11px;color:#8a6a2f;margin:2px 0 6px;">🔒 紧张度已锁定：<b>45</b>（动荡期）· 随剧本固定</div>
                     <select id="cc-scenario" style="display:none;" onchange="izApplyScenario(this.value)">
@@ -1371,6 +1376,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         <option value="xinLu">新陆初晓</option>
                         <option value="shengNv">圣女巡游</option>
                         <option value="jiaoTu">焦土前夜</option>
+                        <option value="xiJing">西境大转移</option>
                     </select>
                     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;font-size:13px;color:#6b5433;">
                         <span>开局年份：</span>
@@ -4757,8 +4763,14 @@ var IZ_SCENARIOS = {
   'shengNv': { name: '圣女巡游', year: 1493, tension: 30, intro: '圣光历1493年，圣女伊莲娜·索菲亚离开白崖修道院，开始巡行诸国的“大巡游”。她所到之处钟声自鸣、病患起身，圣光信仰迎来百年未有的复兴；而异端审判庭也借着护驾之名清查“伪信”，地下教会转入暗处，火刑柱的影子跟在巡游队伍后面。朝圣者涌上官道，商队改道追随，诸侯计算着接待的价码。你将混在这股人潮里：也许是想看一眼圣女的佃农，也许是藏在朝圣者中的异端，也许是奉命监视巡游的审判庭眼线。信仰与权力，在同一条路上同行。', events: [
     '1493·圣女大巡游：圣女伊莲娜·索菲亚巡行诸国，圣光信仰短暂复兴',
     '1494·教廷压制：异端审判庭借巡游清查"伪信"，地下教会转入暗处',
-    '1496·巡游终站：伊莲娜·索菲亚抵达渊印圣都，与教皇的会面成为转折点',
+    '1496·巡游终站：伊莲娜·索菲亚抵达王都坎特伯里，在教皇领·圣都与教皇会面，成为巡游的转折点',
     '1497·变革纪开启：巡游留下的信仰裂痕在王选中被各方利用'
+  ]},
+  'xiJing': { name: '西境大转移', year: 1496, tension: 40, intro: '圣光历1496年初夏，一道无声的白光掠过西境。两座镇子、三片男爵领连同土地上的人畜在一夜之间从地图上消失，又在百里外的荒原上原样出现——房屋倾斜、井水倒流，有人坚称自己看见了被"拉长"的瞬间。王国把这叫"大转移"，教会说这是"神罚"，时钟塔的测量师在焦土上画出了第一张空间裂隙图。被转移的人一夜之间失去了领主、税册和国籍；冒险者、投机者、教会调查团与王国的封疆官同时涌向那片土地。你是被转移者、救援者、调查员，还是趁乱摸进无人看管的男爵领的拾荒者？', events: [
+    '1496·西境大转移：两镇三男爵领一夜被传送百里，房屋倾斜、井水倒流，王国震动',
+    '1496·三方涌入：王国封疆官、教会调查团、时钟塔测量师同时抵达，争夺"转移之地"的解释权',
+    '1497·变革纪开启：王选与帝国入侵接踵而至，被转移的领地成了无人认领的真空',
+    '1498·裂隙回声：转移之地夜现白光，第二批小规模转移发生'
   ]},
   'jiaoTu': { name: '焦土前夜', year: 1498, tension: 65, intro: '圣光历1498年，时钟塔解封了那份被压了三年的推演：第五次魔王降世，已进入倒计时。七席连夜表决，讨伐军的框架在绝密中搭建，各国开始寻访那些“只存在于传说里的人”。边境的难民说着同一件事——莫尔加纳的云不再散了。这是战争前最后的平静：酒馆里还有人唱歌，但每个人都听得见远处的鼓声。你将站在焦土的前夜：是加入讨伐、逃亡南方、趁乱崛起，还是……走向魔潮本身？', events: [
     '1498·降世前兆：时钟塔解封"第五次魔王降世"推演，七席连夜表决',
