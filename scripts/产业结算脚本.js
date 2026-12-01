@@ -30,6 +30,7 @@
 
   const TAG = '[产业结算]';
   const RECORD_KEEP = 20;        // 每名成员培养记录最多保留条数
+  const TRACK_KEEP = 240;        // 世界.追踪记录 最多保留条数（超出删除最旧）
   const SKILL_MAX_LV = 5;        // 技能等级上限
   const SKILL_LEARN_CHANCE = 0.35; // 属性成长成功时习得/提升技能的概率
   const GROWTH_SCALE = 0.25;     // 成长概率缩放系数
@@ -282,10 +283,31 @@
         说明: rec.说明 || ''
       };
     }
+    // 流水封顶：按记录ID（时间戳前缀）排序保留最近 TRACK_KEEP 条，防止无限增长
+    const tkeys = Object.keys(world.追踪记录).sort();
+    if (tkeys.length > TRACK_KEEP) {
+      for (const k of tkeys.slice(0, tkeys.length - TRACK_KEEP)) delete world.追踪记录[k];
+    }
+
     if (moneyDelta !== 0) {
       if (!isPlainObject(statData.主角)) statData.主角 = {};
       if (!isPlainObject(statData.主角.资产与能力)) statData.主角.资产与能力 = {};
-      statData.主角.资产与能力.货币 = Math.max(0, running);
+      if (running < 0) {
+        // 钱包与流水对齐：余额不足部分记一条「欠费核销」把账本余额归零，
+        // 避免流水余额永久为负而钱包被钳在 0 的对账漂移
+        const shortfall = -running;
+        world.追踪记录[genRecordId(world.追踪记录, seq++)] = {
+          时间: dateStr || '',
+          类型: '欠费核销',
+          金额: shortfall,
+          物品: '',
+          数量: 0,
+          余额: 0,
+          说明: '余额不足，系统核销欠款' + shortfall + '铜盾（钱包与流水对齐）'
+        };
+        running = 0;
+      }
+      statData.主角.资产与能力.货币 = running;
     }
     return true;
   }
