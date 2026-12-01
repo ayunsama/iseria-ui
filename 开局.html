@@ -1348,7 +1348,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
             <div id="content1" class="jrpg-tab-panel">
                 <!-- ===== 纪元设定（开局年份·独立区块）===== -->
                 <div class="jrpg-opening-presets" style="margin-bottom:10px;">
-                    <div class="jrpg-opening-title">🎬 剧本设定 · 降临之时与个人钩子</div>
+                    <div class="jrpg-opening-title">🎬 降临之时 · 开局年份</div>
                     <style>
                     .scenario-card{position:relative;cursor:pointer;border:1px solid #d2b48c;border-radius:10px;padding:10px 12px;background:linear-gradient(150deg,#fffdf6,#f7efdd);transition:all .18s ease;box-shadow:0 1px 3px rgba(90,62,20,.08);}
                     .scenario-card:hover{border-color:#b8860b;box-shadow:0 3px 10px rgba(184,134,11,.22);transform:translateY(-1px);}
@@ -1359,41 +1359,6 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     .sc-line{font-size:11px;color:#6d5c44;line-height:1.5;}
                     .sc-tension{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:#8a3a32;color:#fff;font-size:10px;}
                     </style>
-                    <div id="scenario-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:6px 0 8px;">
-                        <div class="scenario-card sc-active" data-sc="bianGe" onclick="izApplyScenario('bianGe')">
-                            <div class="sc-name">🎬 变革纪</div>
-                            <div class="sc-meta">1497 · 动荡期<span class="sc-tension">紧张度 45</span></div>
-                            <div class="sc-line">匿名护送委托 · 失踪的马夫 · 半枚密探徽记</div>
-                        </div>
-                        <div class="scenario-card" data-sc="xinLu" onclick="izApplyScenario('xinLu')">
-                            <div class="sc-name">🧭 新陆初晓</div>
-                            <div class="sc-meta">1492 · 暗流期<span class="sc-tension">紧张度 25</span></div>
-                            <div class="sc-line">失联的副手 · 星图石板 · 夜里的猎手</div>
-                        </div>
-                        <div class="scenario-card" data-sc="shengNv" onclick="izApplyScenario('shengNv')">
-                            <div class="sc-name">✝️ 圣女巡游</div>
-                            <div class="sc-meta">1493 · 暗流期<span class="sc-tension">紧张度 30</span></div>
-                            <div class="sc-line">烧焦的名单 · 变苦的井水 · 盲眼朝圣者</div>
-                        </div>
-                        <div class="scenario-card" data-sc="jiaoTu" onclick="izApplyScenario('jiaoTu')">
-                            <div class="sc-name">🔥 焦土前夜</div>
-                            <div class="sc-meta">1498 · 危机期<span class="sc-tension">紧张度 65</span></div>
-                            <div class="sc-line">染血的地图 · 掺药的干粮 · 无名的尸体</div>
-                        </div>
-                        <div class="scenario-card" data-sc="xiJing" onclick="izApplyScenario('xiJing')">
-                            <div class="sc-name">🌀 西境大转移</div>
-                            <div class="sc-meta">1496 · 暗流期<span class="sc-tension">紧张度 40</span></div>
-                            <div class="sc-line">倒转的怀表 · 管家的铜匣 · 地底的敲击</div>
-                        </div>
-                    </div>
-                    <div id="scenario-tension-note" style="text-align:center;font-size:11px;color:#8a6a2f;margin:2px 0 6px;">🔒 紧张度已锁定：<b>45</b>（动荡期）· 随剧本固定</div>
-                    <select id="cc-scenario" style="display:none;" onchange="izApplyScenario(this.value)">
-                        <option value="bianGe" selected>变革纪</option>
-                        <option value="xinLu">新陆初晓</option>
-                        <option value="shengNv">圣女巡游</option>
-                        <option value="jiaoTu">焦土前夜</option>
-                        <option value="xiJing">西境大转移</option>
-                    </select>
                     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;font-size:13px;color:#6b5433;">
                         <span>开局年份：</span>
                         <input type="number" id="iz-start-year" min="1400" max="1497" step="1" value="1497"
@@ -1405,7 +1370,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                 </div>
                 <!-- ===== 时局梗概（随开局年份联动）===== -->
                 <div class="jrpg-opening-presets" style="margin-bottom:10px;">
-                    <div class="jrpg-opening-title">📜 剧本梗概 · 开局与个人钩子</div>
+                    <div class="jrpg-opening-title">📜 时局梗概</div>
                     <div id="iz-era-brief" style="padding:6px 14px 10px;font-size:12.5px;color:#4a3623;line-height:1.9;"></div>
                 </div>
                 <!-- ===== 开场白预设按钮区 ===== -->
@@ -2842,6 +2807,15 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                             <div class="jrpg-spirit-quote" style="color:#9a7ad0;">「别慌，我先给你捋个方案。」</div>
                         </div>
                     </label>
+                    <label class="jrpg-spirit-card" id="spirit-card-mabel">
+                        <input type="radio" name="hero-spirit" value="英灵/梅贝尔" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E6%A2%85%E8%B4%9D%E5%B0%94.jpg" alt="梅贝尔" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <div class="jrpg-npc-info">
+                            <div class="jrpg-npc-name">🔑 梅贝尔</div>
+                            <div class="jrpg-npc-desc">外神优格索托斯的化身。觉得这个世界十分有趣，投入分身骗过本源意识，以"指引英灵"的身份随行。<br><b>擅长：</b>异界与门的知识、混沌迷宫（1~100层随机迷宫，死亡回起点复活练级，深层有神话级敌人与神话投影）。</div>
+                            <div class="jrpg-spirit-quote" style="color:#5a7ab0;">「诶——你想去门后面看看吗？会死的哦，不过死了也会回来~」</div>
+                        </div>
+                    </label>
                     <!-- ===== 终焉纪元IF线专属英灵（默认隐藏） ===== -->
                     <label class="jrpg-spirit-card" id="spirit-card-erika" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/断钢的勇者·艾莉卡" onchange="selectHeroSpirit(this)">
@@ -3295,7 +3269,8 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/深渊的魅魔·阿丝茉德': '深渊的魅魔·阿丝茉德',
             '英灵/Gemini': 'Gemini',
             '英灵/Claude': 'Claude',
-            '英灵/ChatGPT': 'ChatGPT'
+            '英灵/ChatGPT': 'ChatGPT',
+            '英灵/梅贝尔': '梅贝尔'
         };
         var allSpiritEntries = [
             '英灵/初代勇者雷恩',
@@ -3308,7 +3283,8 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/深渊的魅魔·阿丝茉德',
             '英灵/Gemini',
             '英灵/Claude',
-            '英灵/ChatGPT'
+            '英灵/ChatGPT',
+            '英灵/梅贝尔'
         ];
         var spiritDefaultContents = {
             '英灵/初代勇者雷恩': '初代勇者雷恩的英灵残响。擅长无限制格斗与逃跑路线规划。',
@@ -3321,7 +3297,8 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/深渊的魅魔·阿丝茉德': '异界召唤的魅魔恶魔残响。潜伏人类王国近七十年，引诱主教腐化贵族，最终被圣殿骑士斩杀。擅长魅惑伪装与话术、读欲、宫廷秘辛、审讯说服。',
             '英灵/Gemini': '穿越时自带的AI外挂之一，以猫娘形态具现的检索型英灵。擅长资料检索、图像文字地图辨识与环境细节感知。语速快、爱抢答，被反驳会炸毛。',
             '英灵/Claude': '穿越时自带的AI外挂之一，以大小姐形态具现的解析型英灵。擅长长文解析、逻辑推演、密文拆解与规则漏洞审查。清冷严谨，偶尔毒舌。',
-            '英灵/ChatGPT': '穿越时自带的AI外挂之一，以白龙娘形态具现的筹划型英灵。擅长起草文书、翻译、制定计划、算账与模拟推演。松弛自信，爱用比喻。'
+            '英灵/ChatGPT': '穿越时自带的AI外挂之一，以白龙娘形态具现的筹划型英灵。擅长起草文书、翻译、制定计划、算账与模拟推演。松弛自信，爱用比喻。',
+            '英灵/梅贝尔': '外神优格索托斯的化身，觉得这个世界十分有趣，投入分身骗过本源意识，以指引英灵身份随行。擅长异界与门的知识，能开启混沌迷宫：1~100层随机迷宫，死亡回起点复活练级，深层有神话级敌人与神话投影。'
         };
         // 终焉纪元IF线专属英灵（仅在DLC启用时激活）
         var apocalypseSpiritNames = {
@@ -4867,46 +4844,15 @@ var IZ_ERA_BRIEF = [
   { from: 1496, to: 1496, txt: '暴风雨前夜：四王储派系明朗化；夏初异世界召唤者悠真降临，西境2镇3男爵领被传送——大转移震动王国。' },
   { from: 1497, to: 1497, txt: '变革纪：前两月暴风雨前夜；3月爱德华国王驾崩，王选旋涡开启；9月帝国大举入侵；乌尔加特血月会议后南下劫掠；莫尔加纳魔潮内收——主线帷幕拉开。' }
 ];
-// ── 剧本设定（大剧本：默认1497变革纪；另含新陆初晓/圣女巡游/焦土前夜）──
-var IZ_SCENARIOS = {
-  'bianGe': { name: '变革纪', year: 1497, tension: 45, theme: '旧秩序摇摇欲坠，暗流在王座与边境之间悄然涌动。', intro: '圣光历一四九七年，阿尔比恩王国的旧秩序已显疲态，王都的暗流与边境的躁动令酒馆里的低语愈发不安。奥尔德南帝国的使节频繁出入卡兰蒂亚城邦，莫尔加纳魔潮的脉动也透出反常的沉寂。风暴尚未真正落下，但每个人都嗅到了山雨欲来的铁锈味。', opening: '你是一名在阿尔比恩边境驿站落脚的自由佣兵或落魄学者，刚接下一份报酬丰厚却语焉不详的护送委托。', hooks: ['雇主留下的火漆信封里，竟夹着半枚王室密探的徽记。', '驿站马夫昨晚失踪，马厩墙上留着莫尔加纳的焦黑符文。', '老友托你转交的药箱，在夜里隐约传出金属齿轮的轻响。', '酒馆老板愿出双倍金币，买下你从荒野拾回的残破旗帜。'] },
-  'xinLu': { name: '新陆初晓', year: 1492, tension: 25, theme: '未知大陆的迷雾刚刚散开，贪婪与敬畏在海岸线上交锋。', intro: '圣光历一四九二年，远航船队终于撕开迷雾，将乌尔坎新大陆的轮廓带回旧世界。卡兰蒂亚的商船与阿尔比恩的开拓者蜂拥而至，在潮湿的丛林边缘搭起木栅与营地。然而本土部族的冷眼与先民遗迹的低语，正提醒着外来者这片土地并不温顺。', opening: '你随最新一批补给船抵达乌尔坎东岸的泥泞港湾，作为受雇的向导、测绘员或寻宝人踏上未知的土地。', hooks: ['船长私下付你定金，要你找回他失联在红树林里的副手。', '你在滩涂捡到的石板，竟与时钟塔失传的星图纹路吻合。', '营地夜里总有本土猎手徘徊，却只偷走生锈的铁制工具。', '随行牧师高烧不退，梦呓中反复念着遗迹深处的古语。'] },
-  'shengNv': { name: '圣女巡游', year: 1493, tension: 30, theme: '圣光所照之处信仰重燃，而阴影总在烛火背后悄然滋长。', intro: '圣光历一四九三年，圣女伊莲娜·索菲亚踏上巡行诸国的漫长旅途，所到之处钟声长鸣，信徒们在泥泞中跪迎神迹。圣光教会借此重振声威，但随行的审判庭黑袍修士却让沿途领主与异端学者如坐针毡。狂热的祈祷声下，无人敢轻易触碰那些被掩盖的旧账。', opening: '你身处圣女仪仗即将经过的一座边境小城，以护卫、抄写员或街头药师的身份在拥挤的人群中谋生。', hooks: ['一位老修女塞给你半张烧焦的名单，求你赶在审判庭前销毁。', '城郊井水一夜变苦，教会却下令封锁消息并禁止居民取水。', '你受雇护送的盲眼朝圣者，似乎能看穿黑袍修士的伪装。', '钟楼守夜人失踪前，曾说在圣女车驾旁见过已故的熟人。'] },
-  'xiJing': { name: '西境大转移', year: 1496, tension: 40, theme: '大地在一夜之间被撕裂挪移，幸存者必须在荒诞的裂隙中求生。', intro: '圣光历一四九六年，阿尔比恩西境的两座市镇与三处男爵领在一夜之间凭空消失，连同土地与居民被抛至百里之外的荒原。残存的空间裂隙仍在夜色中闪烁微光，时钟塔的法师与圣光教会的调查团为此争执不休。流离失所的领民与趁火打劫的盗匪，让这片错位的土地陷入混乱。', opening: '你恰好在转移发生时身处受灾市镇的边缘，如今作为幸存者、受雇的调查助手或拾荒者站在断裂的官道旁。', hooks: ['你怀里的怀表自转移后便开始倒转，指针总指向同一片废墟。', '男爵管家悬赏重金，只为找回一只锁在书房暗格里的铜匣。', '裂隙边缘的麦田一夜枯死，地底却传出微弱的敲击回响。', '时钟塔学徒私下找你，愿用魔导器换取你目击异象的证词。'] },
-  'jiaoTu': { name: '焦土前夜', year: 1498, tension: 65, theme: '末日的阴影压低了天际，人们在绝望的备战中寻找最后的微光。', intro: '圣光历一四九八年，魔王奥姆尼斯的阴影已不再是遥远的传说，北方传来的焦土消息让整片大陆陷入紧绷。各国征召令贴满城墙，难民潮沿着泥泞的官道涌向卡兰蒂亚与南方港口。在物资匮乏与猜忌蔓延的营地里，每一份微小的善意或背叛都显得格外沉重。', opening: '你驻留在通往南方要塞的难民中转营地，以伤兵护送者、走私贩或前线斥候的身份在混乱中寻找出路。', hooks: ['一名重伤逃兵临终前，将染血的地图塞进了你的行囊。', '营地配给的干粮里混入了黑市禁药，分发官却对此闭口不谈。', '你受托寻找失散的铁匠女儿，线索却指向一队神秘的马车。', '夜巡时你在营地外围发现一具无名尸体，怀中抱着未熄的圣火。'] }
-};
 function izCurrentScenario() {
-  try {
-    var k = localStorage.getItem('iseria_scenario');
-    if (k && IZ_SCENARIOS[k]) return IZ_SCENARIOS[k];
-  } catch (e) {}
-  return IZ_SCENARIOS['bianGe'];
+  return null;
 }
 function izScenarioTier(t) {
   t = Number(t) || 0;
   return t <= 20 ? '平静期' : (t <= 40 ? '暗流期' : (t <= 60 ? '动荡期' : (t <= 80 ? '危机期' : '决战期')));
 }
 function izApplyScenario(key, silent) {
-  var sc = IZ_SCENARIOS[key];
-  if (!sc) return;
-  try { localStorage.setItem('iseria_scenario', key); } catch (e) {}
-  var yr = document.getElementById('iz-start-year');
-  if (yr) {
-    yr.value = sc.year;
-    if (!silent) { try { izSaveStartYear(sc.year); } catch (e) {} }
-  }
-  var sel = document.getElementById('cc-scenario'); if (sel) sel.value = key;
-  var cards = document.querySelectorAll('.scenario-card');
-  for (var i = 0; i < cards.length; i++) {
-    cards[i].classList.toggle('sc-active', cards[i].getAttribute('data-sc') === key);
-  }
-  var tier = izScenarioTier(sc.tension);
-  var eraSel = document.getElementById('cc-era');
-  if (eraSel) { eraSel.value = tier; eraSel.disabled = true; }
-  var note = document.getElementById('scenario-tension-note');
-  if (note) note.innerHTML = '🔒 紧张度已锁定：<b>' + sc.tension + '</b>（' + tier + '）· 随剧本固定';
-  izUpdateEraBrief();
-  if (!silent && window.toastr) window.toastr.success('剧本已切换：' + sc.name + '（圣光历' + sc.year + '年·紧张度' + sc.tension + '）', '🎬');
+  /* 剧本系统已移除：仅保留开局年份 */
 }
 window.izApplyScenario = izApplyScenario;
 window.izCurrentScenario = izCurrentScenario;
@@ -4914,20 +4860,6 @@ window.izCurrentScenario = izCurrentScenario;
 function izUpdateEraBrief() {
   var el = document.getElementById('iz-era-brief');
   if (!el) return;
-  var sc = izCurrentScenario();
-  if (sc) {
-    var html = '<div style="color:#7a6a4d;"><b>剧本：</b>' + sc.name + '（圣光历' + sc.year + '年开局）</div>';
-    html += '<div style="color:#5a4632;margin:4px 0 6px;line-height:1.8;font-size:12px;background:rgba(139,107,74,.06);border-left:3px solid #8a6a2f;padding:6px 10px;border-radius:0 4px 4px 0;">' + (sc.intro || '') + '</div>';
-    if (sc.theme) html += '<div style="color:#4a3623;margin:2px 0;"><b>主题：</b>' + sc.theme + '</div>';
-    if (sc.opening) html += '<div style="color:#4a3623;margin:2px 0;"><b>开局：</b>' + sc.opening + '</div>';
-    if (sc.hooks && sc.hooks.length) {
-      html += '<div style="color:#7a6a4d;margin:6px 0 2px;"><b>个人线钩子</b></div>';
-      for (var h = 0; h < sc.hooks.length; h++) html += '<div style="color:#4a3623;opacity:.9;">· ' + sc.hooks[h] + '</div>';
-    }
-    html += '<div style="color:#8a7a66;margin-top:6px;font-size:11px;">世界时间线与重大事件由《纪元触发器》按日期/紧张度托管，本剧本不预设、不改写。</div>';
-    el.innerHTML = html;
-    return;
-  }
   var y = parseInt(document.getElementById('iz-start-year').value, 10) || 1497;
   var past = [], future = [];
   for (var i = 0; i < IZ_ERA_BRIEF.length; i++) {
@@ -4945,7 +4877,6 @@ function izUpdateEraBrief() {
 }
 document.getElementById('iz-start-year').addEventListener('change', izUpdateEraBrief);
 setTimeout(izUpdateEraBrief, 600);
-setTimeout(function () { try { izApplyScenario(localStorage.getItem('iseria_scenario') || 'bianGe', true); } catch (e) {} }, 700);
 
 // ── 自定义开局年份（默认1497；写入 世界.日期 供 AI/纪元触发器遵守）──
 function izStartYear() {
@@ -11844,7 +11775,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       mvuData.stat_data = stat;
                       try { if (mvuData.stat_data.世界) { var _ifY = ''; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
-                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scn && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '', 主题: _scn.theme || '', 开局钩子: _scn.opening || '', 剧本支线: (_scn.hooks || []).slice() }; } } catch (e) {}
+                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scn && mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; mvuData.stat_data.世界.剧本 = { 名称: '默认开局', 起始年: _iy, 紧张度基线: 45, 简介: '圣光历' + _iy + '年，莫尔加纳魔潮暗涌，四传奇尚未觉醒。你从阿尔比恩王国南部的塔伦镇开始旅程。' }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
@@ -11856,13 +11787,8 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                                       var scenarioStr = '';
             try {
                 var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
-                if (_scn2) {
-                  scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '');
-                  if (_scn2.theme) scenarioStr += "\n主题：" + _scn2.theme;
-                  if (_scn2.opening) scenarioStr += "\n开局：" + _scn2.opening;
-                  if (_scn2.hooks && _scn2.hooks.length) scenarioStr += "\n个人线钩子（非世界时间线）：\n  - " + _scn2.hooks.join("\n  - ");
-                  scenarioStr += "\n（世界时间线与重大事件由纪元触发器托管，本剧本不预设、不改写。）";
-                }
+                var _iy2 = (typeof izStartYear === 'function') ? izStartYear() : 1497;
+                scenarioStr = "\n\n【剧本·默认开局（圣光历" + _iy2 + "年开局）】\n" + "圣光历" + _iy2 + "年，莫尔加纳魔潮暗涌，四传奇尚未觉醒。你从阿尔比恩王国南部的塔伦镇开始旅程。";
             } catch (e) {}
 var msgText =
                   "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
