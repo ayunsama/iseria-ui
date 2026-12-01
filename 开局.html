@@ -1348,7 +1348,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
             <div id="content1" class="jrpg-tab-panel">
                 <!-- ===== 纪元设定（开局年份·独立区块）===== -->
                 <div class="jrpg-opening-presets" style="margin-bottom:10px;">
-                    <div class="jrpg-opening-title">🎬 剧本设定 · 降临之时与大事件</div>
+                    <div class="jrpg-opening-title">🎬 剧本设定 · 降临之时与个人钩子</div>
                     <style>
                     .scenario-card{position:relative;cursor:pointer;border:1px solid #d2b48c;border-radius:10px;padding:10px 12px;background:linear-gradient(150deg,#fffdf6,#f7efdd);transition:all .18s ease;box-shadow:0 1px 3px rgba(90,62,20,.08);}
                     .scenario-card:hover{border-color:#b8860b;box-shadow:0 3px 10px rgba(184,134,11,.22);transform:translateY(-1px);}
@@ -1405,7 +1405,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                 </div>
                 <!-- ===== 时局梗概（随开局年份联动）===== -->
                 <div class="jrpg-opening-presets" style="margin-bottom:10px;">
-                    <div class="jrpg-opening-title">📜 剧本梗概 · 即将发生的大事件</div>
+                    <div class="jrpg-opening-title">📜 剧本梗概 · 开局与个人钩子</div>
                     <div id="iz-era-brief" style="padding:6px 14px 10px;font-size:12.5px;color:#4a3623;line-height:1.9;"></div>
                 </div>
                 <!-- ===== 开场白预设按钮区 ===== -->
@@ -4869,36 +4869,11 @@ var IZ_ERA_BRIEF = [
 ];
 // ── 剧本设定（大剧本：默认1497变革纪；另含新陆初晓/圣女巡游/焦土前夜）──
 var IZ_SCENARIOS = {
-  'bianGe': { name: '变革纪', year: 1497, tension: 45, intro: '圣光历1497年，旧秩序的最后一年。开春爱德华国王驾崩，四王储各执一派，王选旋涡把王国拖入内战边缘；九月帝国魔导兵团越过边境，西境烽火连天；乌尔加特血月会议后兽人南下，边境城镇夜夜戒严；而莫尔加纳的魔潮反常内缩——所有人都感到有什么东西正在醒来。这是英雄与死者同样多的年代：你可以投身王选、抵抗入侵、深入魔潮，或在乱世里只做一名想活到明天的普通人。主线正史于此拉开帷幕。', events: [
-    '1497·王选旋涡：爱德华国王驾崩，四王储派系公开对立，内战一触即发',
-    '1497·帝国入侵：9月帝国魔导兵团大举越过边境，阿尔比恩西境沦陷过半',
-    '1498·血月南下：乌尔加特血月会议后兽人氏族南下劫掠，边境城镇戒严',
-    '1499·魔潮内收：莫尔加纳魔潮反常内缩，深渊裂隙在黯渊深处睁开'
-  ]},
-  'xinLu': { name: '新陆初晓', year: 1492, tension: 25, intro: '圣光历1492年，卡兰蒂亚的探险船队在风暴后望见一片从未被标注的海岸——乌尔坎。龙裔在冰川下苏醒，蜥蜴种在雨林中列阵，先民遗迹的尖塔从藤蔓里刺出。旧大陆三国闻讯而来：帝国的旗帜插上图腾柱，城邦的商会买下整片港湾，王国的传教士走向祭坛。殖民的金币与火枪、本土的长矛与神谕，在同一片大陆上碰撞。你将站在“发现”的第一线：是掠夺者、开拓者、调停者，还是被“发现”的那一方？', events: [
-    '1492·初发现乌尔坎：卡兰蒂亚探险船队抵达新大陆，带回龙裔与蜥蜴种见闻',
-    '1493·殖民争夺：帝国/城邦/王国三方在乌尔坎划定势力范围，摩擦不断',
-    '1495·蓝光谷之争：采矿权冲突白热化，渊蚀根冠初现异常',
-    '1497·变革纪开启：王选与入侵将殖民红利化为战争燃料'
-  ]},
-  'shengNv': { name: '圣女巡游', year: 1493, tension: 30, intro: '圣光历1493年，圣女伊莲娜·索菲亚离开白崖修道院，开始巡行诸国的“大巡游”。她所到之处钟声自鸣、病患起身，圣光信仰迎来百年未有的复兴；而异端审判庭也借着护驾之名清查“伪信”，地下教会转入暗处，火刑柱的影子跟在巡游队伍后面。朝圣者涌上官道，商队改道追随，诸侯计算着接待的价码。你将混在这股人潮里：也许是想看一眼圣女的佃农，也许是藏在朝圣者中的异端，也许是奉命监视巡游的审判庭眼线。信仰与权力，在同一条路上同行。', events: [
-    '1493·圣女大巡游：圣女伊莲娜·索菲亚巡行诸国，圣光信仰短暂复兴',
-    '1494·教廷压制：异端审判庭借巡游清查"伪信"，地下教会转入暗处',
-    '1496·巡游终站：伊莲娜·索菲亚抵达王都坎特伯里，在教皇领·圣都与教皇会面，成为巡游的转折点',
-    '1497·变革纪开启：巡游留下的信仰裂痕在王选中被各方利用'
-  ]},
-  'xiJing': { name: '西境大转移', year: 1496, tension: 40, intro: '圣光历1496年初夏，一道无声的白光掠过西境。两座镇子、三片男爵领连同土地上的人畜在一夜之间从地图上消失，又在百里外的荒原上原样出现——房屋倾斜、井水倒流，有人坚称自己看见了被"拉长"的瞬间。王国把这叫"大转移"，教会说这是"神罚"，时钟塔的测量师在焦土上画出了第一张空间裂隙图。被转移的人一夜之间失去了领主、税册和国籍；冒险者、投机者、教会调查团与王国的封疆官同时涌向那片土地。你是被转移者、救援者、调查员，还是趁乱摸进无人看管的男爵领的拾荒者？', events: [
-    '1496·西境大转移：两镇三男爵领一夜被传送百里，房屋倾斜、井水倒流，王国震动',
-    '1496·三方涌入：王国封疆官、教会调查团、时钟塔测量师同时抵达，争夺"转移之地"的解释权',
-    '1497·变革纪开启：王选与帝国入侵接踵而至，被转移的领地成了无人认领的真空',
-    '1498·裂隙回声：转移之地夜现白光，第二批小规模转移发生'
-  ]},
-  'jiaoTu': { name: '焦土前夜', year: 1498, tension: 65, intro: '圣光历1498年，时钟塔解封了那份被压了三年的推演：第五次魔王降世，已进入倒计时。七席连夜表决，讨伐军的框架在绝密中搭建，各国开始寻访那些“只存在于传说里的人”。边境的难民说着同一件事——莫尔加纳的云不再散了。这是战争前最后的平静：酒馆里还有人唱歌，但每个人都听得见远处的鼓声。你将站在焦土的前夜：是加入讨伐、逃亡南方、趁乱崛起，还是……走向魔潮本身？', events: [
-    '1498·降世前兆：时钟塔解封"第五次魔王降世"推演，七席连夜表决',
-    '1499·各国备战：讨伐军框架秘密组建，传奇存在被逐一寻访',
-    '1500·终局阶：魔王分身抵达终局阶，空间通道在莫尔加纳边缘撕开',
-    '1501·焦土之战：第一次讨伐战爆发，联军在黯渊外缘惨胜'
-  ]}
+  'bianGe': { name: '变革纪', year: 1497, tension: 45, theme: '旧秩序摇摇欲坠，暗流在王座与边境之间悄然涌动。', intro: '圣光历一四九七年，阿尔比恩王国的旧秩序已显疲态，王都的暗流与边境的躁动令酒馆里的低语愈发不安。奥尔德南帝国的使节频繁出入卡兰蒂亚城邦，莫尔加纳魔潮的脉动也透出反常的沉寂。风暴尚未真正落下，但每个人都嗅到了山雨欲来的铁锈味。', opening: '你是一名在阿尔比恩边境驿站落脚的自由佣兵或落魄学者，刚接下一份报酬丰厚却语焉不详的护送委托。', hooks: ['雇主留下的火漆信封里，竟夹着半枚王室密探的徽记。', '驿站马夫昨晚失踪，马厩墙上留着莫尔加纳的焦黑符文。', '老友托你转交的药箱，在夜里隐约传出金属齿轮的轻响。', '酒馆老板愿出双倍金币，买下你从荒野拾回的残破旗帜。'] },
+  'xinLu': { name: '新陆初晓', year: 1492, tension: 25, theme: '未知大陆的迷雾刚刚散开，贪婪与敬畏在海岸线上交锋。', intro: '圣光历一四九二年，远航船队终于撕开迷雾，将乌尔坎新大陆的轮廓带回旧世界。卡兰蒂亚的商船与阿尔比恩的开拓者蜂拥而至，在潮湿的丛林边缘搭起木栅与营地。然而本土部族的冷眼与先民遗迹的低语，正提醒着外来者这片土地并不温顺。', opening: '你随最新一批补给船抵达乌尔坎东岸的泥泞港湾，作为受雇的向导、测绘员或寻宝人踏上未知的土地。', hooks: ['船长私下付你定金，要你找回他失联在红树林里的副手。', '你在滩涂捡到的石板，竟与时钟塔失传的星图纹路吻合。', '营地夜里总有本土猎手徘徊，却只偷走生锈的铁制工具。', '随行牧师高烧不退，梦呓中反复念着遗迹深处的古语。'] },
+  'shengNv': { name: '圣女巡游', year: 1493, tension: 30, theme: '圣光所照之处信仰重燃，而阴影总在烛火背后悄然滋长。', intro: '圣光历一四九三年，圣女伊莲娜·索菲亚踏上巡行诸国的漫长旅途，所到之处钟声长鸣，信徒们在泥泞中跪迎神迹。圣光教会借此重振声威，但随行的审判庭黑袍修士却让沿途领主与异端学者如坐针毡。狂热的祈祷声下，无人敢轻易触碰那些被掩盖的旧账。', opening: '你身处圣女仪仗即将经过的一座边境小城，以护卫、抄写员或街头药师的身份在拥挤的人群中谋生。', hooks: ['一位老修女塞给你半张烧焦的名单，求你赶在审判庭前销毁。', '城郊井水一夜变苦，教会却下令封锁消息并禁止居民取水。', '你受雇护送的盲眼朝圣者，似乎能看穿黑袍修士的伪装。', '钟楼守夜人失踪前，曾说在圣女车驾旁见过已故的熟人。'] },
+  'xiJing': { name: '西境大转移', year: 1496, tension: 40, theme: '大地在一夜之间被撕裂挪移，幸存者必须在荒诞的裂隙中求生。', intro: '圣光历一四九六年，阿尔比恩西境的两座市镇与三处男爵领在一夜之间凭空消失，连同土地与居民被抛至百里之外的荒原。残存的空间裂隙仍在夜色中闪烁微光，时钟塔的法师与圣光教会的调查团为此争执不休。流离失所的领民与趁火打劫的盗匪，让这片错位的土地陷入混乱。', opening: '你恰好在转移发生时身处受灾市镇的边缘，如今作为幸存者、受雇的调查助手或拾荒者站在断裂的官道旁。', hooks: ['你怀里的怀表自转移后便开始倒转，指针总指向同一片废墟。', '男爵管家悬赏重金，只为找回一只锁在书房暗格里的铜匣。', '裂隙边缘的麦田一夜枯死，地底却传出微弱的敲击回响。', '时钟塔学徒私下找你，愿用魔导器换取你目击异象的证词。'] },
+  'jiaoTu': { name: '焦土前夜', year: 1498, tension: 65, theme: '末日的阴影压低了天际，人们在绝望的备战中寻找最后的微光。', intro: '圣光历一四九八年，魔王奥姆尼斯的阴影已不再是遥远的传说，北方传来的焦土消息让整片大陆陷入紧绷。各国征召令贴满城墙，难民潮沿着泥泞的官道涌向卡兰蒂亚与南方港口。在物资匮乏与猜忌蔓延的营地里，每一份微小的善意或背叛都显得格外沉重。', opening: '你驻留在通往南方要塞的难民中转营地，以伤兵护送者、走私贩或前线斥候的身份在混乱中寻找出路。', hooks: ['一名重伤逃兵临终前，将染血的地图塞进了你的行囊。', '营地配给的干粮里混入了黑市禁药，分发官却对此闭口不谈。', '你受托寻找失散的铁匠女儿，线索却指向一队神秘的马车。', '夜巡时你在营地外围发现一具无名尸体，怀中抱着未熄的圣火。'] }
 };
 function izCurrentScenario() {
   try {
@@ -4939,14 +4914,17 @@ window.izCurrentScenario = izCurrentScenario;
 function izUpdateEraBrief() {
   var el = document.getElementById('iz-era-brief');
   if (!el) return;
-  // 剧本模式：优先渲染所选剧本的大事件
   var sc = izCurrentScenario();
   if (sc) {
     var html = '<div style="color:#7a6a4d;"><b>剧本：</b>' + sc.name + '（圣光历' + sc.year + '年开局）</div>';
     html += '<div style="color:#5a4632;margin:4px 0 6px;line-height:1.8;font-size:12px;background:rgba(139,107,74,.06);border-left:3px solid #8a6a2f;padding:6px 10px;border-radius:0 4px 4px 0;">' + (sc.intro || '') + '</div>';
-    for (var s = 0; s < sc.events.length; s++) {
-      html += '<div style="color:#4a3623;' + (s === 0 ? 'font-weight:bold;' : 'opacity:.85;') + '">' + sc.events[s] + '</div>';
+    if (sc.theme) html += '<div style="color:#4a3623;margin:2px 0;"><b>主题：</b>' + sc.theme + '</div>';
+    if (sc.opening) html += '<div style="color:#4a3623;margin:2px 0;"><b>开局：</b>' + sc.opening + '</div>';
+    if (sc.hooks && sc.hooks.length) {
+      html += '<div style="color:#7a6a4d;margin:6px 0 2px;"><b>个人线钩子</b></div>';
+      for (var h = 0; h < sc.hooks.length; h++) html += '<div style="color:#4a3623;opacity:.9;">· ' + sc.hooks[h] + '</div>';
     }
+    html += '<div style="color:#8a7a66;margin-top:6px;font-size:11px;">世界时间线与重大事件由《纪元触发器》按日期/紧张度托管，本剧本不预设、不改写。</div>';
     el.innerHTML = html;
     return;
   }
@@ -11866,7 +11844,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       mvuData.stat_data = stat;
                       try { if (mvuData.stat_data.世界) { var _ifY = ''; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
-                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scn && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 大事件: _scn.events, 简介: _scn.intro || '' }; } } catch (e) {}
+                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scn && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '', 主题: _scn.theme || '', 开局钩子: _scn.opening || '', 剧本支线: (_scn.hooks || []).slice() }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
@@ -11878,7 +11856,13 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                                       var scenarioStr = '';
             try {
                 var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
-                if (_scn2) scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '') + "\n大事件走向：\n  - " + (_scn2.events || []).join("\n  - ");
+                if (_scn2) {
+                  scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '');
+                  if (_scn2.theme) scenarioStr += "\n主题：" + _scn2.theme;
+                  if (_scn2.opening) scenarioStr += "\n开局：" + _scn2.opening;
+                  if (_scn2.hooks && _scn2.hooks.length) scenarioStr += "\n个人线钩子（非世界时间线）：\n  - " + _scn2.hooks.join("\n  - ");
+                  scenarioStr += "\n（世界时间线与重大事件由纪元触发器托管，本剧本不预设、不改写。）";
+                }
             } catch (e) {}
 var msgText =
                   "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
