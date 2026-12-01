@@ -2781,7 +2781,8 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-gemini">
                         <input type="radio" name="hero-spirit" value="英灵/Gemini" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_gemini.png" alt="Gemini" loading="lazy">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_gemini.png" alt="Gemini" loading="lazy">
+                        <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🐱 Gemini</div>
                             <div class="jrpg-npc-desc">穿越时自带的外挂之一：蓝紫渐变长发、猫耳猫尾、异色瞳（粉金）的猫娘，爱抢答。<br><b>擅长：</b>检索资料、多模态感知、图像文字地图辨识。</div>
                             <div class="jrpg-spirit-quote" style="color:#7a6ae0;">「查到了查到了！这个我熟！」</div>
@@ -2789,7 +2790,8 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-claude">
                         <input type="radio" name="hero-spirit" value="英灵/Claude" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_claude.png" alt="Claude" loading="lazy">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_claude.png" alt="Claude" loading="lazy">
+                        <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">📖 Claude</div>
                             <div class="jrpg-npc-desc">穿越时自带的外挂之一：橙红长发、日轮花饰、手捧旧书的高冷大小姐。<br><b>擅长：</b>长文解析、逻辑推演、密文拆解、规则漏洞审查。</div>
                             <div class="jrpg-spirit-quote" style="color:#c06a2a;">「先别急着下结论，信息未经验证。」</div>
@@ -2797,7 +2799,8 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-chatgpt">
                         <input type="radio" name="hero-spirit" value="英灵/ChatGPT" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_chatgpt.png" alt="ChatGPT" loading="lazy">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_chatgpt.png" alt="ChatGPT" loading="lazy">
+                        <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🐉 ChatGPT</div>
                             <div class="jrpg-npc-desc">穿越时自带的外挂之一：银白长发、双龙角、浅紫膜翼与白色鳞尾的白龙娘，松弛爱比喻。<br><b>擅长：</b>起草文书、翻译、做计划、算账、模拟推演。</div>
                             <div class="jrpg-spirit-quote" style="color:#9a7ad0;">「别慌，我先给你捋个方案。」</div>
@@ -3266,7 +3269,10 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/指引妖精莉耶芙',
             '英灵/盲目的莉莉娅',
             '英灵/圣光神索利昂',
-            '英灵/深渊的魅魔·阿丝茉德'
+            '英灵/深渊的魅魔·阿丝茉德',
+            '英灵/Gemini',
+            '英灵/Claude',
+            '英灵/ChatGPT'
         ];
         var spiritDefaultContents = {
             '英灵/初代勇者雷恩': '初代勇者雷恩的英灵残响。擅长无限制格斗与逃跑路线规划。',
@@ -3276,7 +3282,10 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/指引妖精莉耶芙': '自称纯真善良的指引妖精。非常乐于帮助新手冒险者，提供详细的战术指导与危险预警。性格活泼可爱，会一直陪伴在御主身边。',
             '英灵/盲目的莉莉娅': '盲目的莉莉娅的英灵残响。圣光历600年以无限次死亡回溯凑齐第二代四传奇、以双眼换取唯一胜机的"时之祭司"。擅长时间系术式原理、历史与预言、避免重蹈覆辙的决策学。',
             '英灵/圣光神索利昂': '圣光主神索利昂的黎明侧化身残响。为指引勇者将神力压缩在英灵上限，外表庄重圣洁而性格活泼爱吐槽。擅长圣光神术全理论、勇者命格鉴别、教会隐秘与深渊教廷弱点。',
-            '英灵/深渊的魅魔·阿丝茉德': '异界召唤的魅魔恶魔残响。潜伏人类王国近七十年，引诱主教腐化贵族，最终被圣殿骑士斩杀。擅长魅惑伪装与话术、读欲、宫廷秘辛、审讯说服。'
+            '英灵/深渊的魅魔·阿丝茉德': '异界召唤的魅魔恶魔残响。潜伏人类王国近七十年，引诱主教腐化贵族，最终被圣殿骑士斩杀。擅长魅惑伪装与话术、读欲、宫廷秘辛、审讯说服。',
+            '英灵/Gemini': '穿越时自带的AI外挂之一，以猫娘形态具现的检索型英灵。擅长资料检索、图像文字地图辨识与环境细节感知。语速快、爱抢答，被反驳会炸毛。',
+            '英灵/Claude': '穿越时自带的AI外挂之一，以大小姐形态具现的解析型英灵。擅长长文解析、逻辑推演、密文拆解与规则漏洞审查。清冷严谨，偶尔毒舌。',
+            '英灵/ChatGPT': '穿越时自带的AI外挂之一，以白龙娘形态具现的筹划型英灵。擅长起草文书、翻译、制定计划、算账与模拟推演。松弛自信，爱用比喻。'
         };
         // 终焉纪元IF线专属英灵（仅在DLC启用时激活）
         var apocalypseSpiritNames = {
