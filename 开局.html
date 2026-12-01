@@ -3119,11 +3119,11 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
 // 世界书名自动探测（3.7 改名兼容：新名优先，旧名兜底）
 async function _iseriaBook() {
   if (window.__iseriaBookName) return window.__iseriaBookName;
-  const _cands = ['伊瑟利亚3.7', '伊瑟利亚大陆3.7', '伊瑟利亚3.4', '伊瑟利亚大陆3.6', '伊瑟利亚'];
+  const _cands = ['伊瑟利亚3.8', '伊瑟利亚大陆3.8', '伊瑟利亚3.7', '伊瑟利亚大陆3.7', '伊瑟利亚3.4', '伊瑟利亚大陆3.6', '伊瑟利亚'];
   for (const _n of _cands) {
     try { const _e = await getWorldbook(_n); if (Array.isArray(_e) && _e.length) { window.__iseriaBookName = _n; return _n; } } catch (_err) {}
   }
-  window.__iseriaBookName = '伊瑟利亚3.7';
+  window.__iseriaBookName = '伊瑟利亚3.8';
   return window.__iseriaBookName;
 }
 
