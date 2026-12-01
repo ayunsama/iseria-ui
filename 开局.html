@@ -737,6 +737,11 @@
       background: rgba(107, 46, 46, 0.08);
       box-shadow: 0 0 8px rgba(107, 46, 46, 0.2);
       }
+      .jrpg-spirit-avatar {
+      width: 64px; height: 64px; border-radius: 8px; object-fit: cover; object-position: center 22%;
+      border: 2px solid #d2b48c; background: #fff; flex: 0 0 auto;
+      }
+      .jrpg-spirit-card.selected .jrpg-spirit-avatar { border-color: #5a3a24; box-shadow: 0 0 6px rgba(90,58,36,.35); }
       .jrpg-spirit-quote {
       font-size: 11px;
       margin-top: 4px;
@@ -1478,6 +1483,35 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <div>
                         <label class="jrpg-cc-label">年龄</label>
                         <input type="number" class="jrpg-cc-input" id="cc-age" min="0" max="9999" value="17" placeholder="17">
+                        <div id="cc-apprentice-note" style="display:none;margin-top:4px;font-size:11px;color:#8a5a20;line-height:1.5;">未成年开局：初始无职业。剧情中可拜师/入学成为「职业学徒」，出师后转正并继承等级；学徒期所学技能保留。</div>
+                        <script>
+                        document.addEventListener('DOMContentLoaded', function () {
+                            function syncApprenticeLock() {
+                                var ageEl = document.getElementById('cc-age');
+                                var jobEl = document.getElementById('cc-class');
+                                var s1 = document.getElementById('cc-subclass1');
+                                var s2 = document.getElementById('cc-subclass2');
+                                var note = document.getElementById('cc-apprentice-note');
+                                if (!ageEl || !jobEl) return;
+                                var age = parseInt(ageEl.value, 10) || 0;
+                                var young = age > 0 && age < 16;
+                                if (young) {
+                                    jobEl.value = '无职业'; jobEl.disabled = true;
+                                    if (s1) { s1.value = ''; s1.disabled = true; }
+                                    if (s2) { s2.value = ''; s2.disabled = true; }
+                                    if (note) note.style.display = 'block';
+                                } else {
+                                    jobEl.disabled = false;
+                                    if (s1) s1.disabled = false;
+                                    if (s2) s2.disabled = false;
+                                    if (note) note.style.display = 'none';
+                                }
+                            }
+                            var ag = document.getElementById('cc-age');
+                            if (ag) ag.addEventListener('input', syncApprenticeLock);
+                            syncApprenticeLock();
+                        });
+                        </script>
                         <label class="jrpg-cc-label" style="margin-top:4px; font-size:12px; font-weight:normal; display:flex; align-items:center; gap:4px;">
                             <input type="checkbox" id="cc-age-grow" checked style="vertical-align:middle;"> 年龄成长系统（1~18岁随年龄增长自动获得属性点）
                         </label>
@@ -1581,6 +1615,8 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <option value="__APOC_UNDYING__" style="display:none;" class="apocalypse-preset">🫀 不死人·本源战斗人偶（终焉纪元IF线）</option>
                 </select>
                 <textarea class="jrpg-cc-textarea" id="cc-identity" placeholder="在此详细描述你的身份背景。可以完全自定义，写你想写的任何内容..."></textarea>
+
+                
 
                 <label class="jrpg-cc-label">灵魂信仰</label>
                 <select class="jrpg-cc-select" id="cc-faith">
@@ -1906,6 +1942,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         <option value="魔剑士" data-hp="8" data-sp="4" data-spdice="6" data-mpdice="4" data-mp="int" data-req-str="13" data-req-dex="13" data-req-int="13">魔剑士 (魔武双修 / 元素斩击) [需力量或敏捷13 智力13]</option>
                         <option value="药剂师" data-hp="6" data-sp="5" data-mp="0">药剂师 (道具辅助 / 剧毒调配)</option>
                         <option value="魔导技师" data-hp="6" data-sp="5" data-mpdice="6" data-mp="int" data-req-int="13">魔导技师 (构装操控 / 魔导火力) [需智力13]</option>
+                        <option value="驭械术士" data-hp="8" data-sp="4" data-mpdice="6" data-mp="int" data-req-int="13" data-req-wis="11">驭械术士 (魔导器驾驭 / 重力浮力 / 神识植入) [需智力13 感知11]</option>
                     </optgroup>
                     <optgroup label="乌尔坎特有 (蛮荒与野性)">
                         <option value="祭司" data-hp="8" data-sp="0" data-mp="wis" data-req-wis="14" data-req-con="13">祭司 (蛮荒神术 / 仪式降力) [需感知14 体质13]</option>
@@ -1924,7 +1961,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                             <option value="战士" data-req-str="13" data-req-dex="13">战士 [需力量或敏捷13]</option><option value="骑士" data-req-str="13" data-req-cha="12">骑士 [需力量13 魅力12]</option><option value="猎人" data-req-dex="13" data-req-wis="12">猎人 [需敏捷13 感知12]</option><option value="斥候" data-req-dex="13" data-req-int="12">斥候 [需敏捷13 智力12]</option><option value="狂战士" data-req-str="14" data-req-con="14">狂战士 [需力量14 体质14]</option>
                             <option value="元素法师" data-req-int="13">元素法师 [需智力13]</option><option value="符文师" data-req-int="13">符文师 [需智力13]</option><option value="塑能师" data-req-int="13">塑能师 [需智力13]</option><option value="死灵法师" data-req-int="13" data-req-wis="13">死灵法师 [需智力13 感知13]</option><option value="召唤师" data-req-int="13" data-req-cha="14">召唤师 [需智力13 魅力14]</option><option value="圣光法师" data-req-int="13" data-req-wis="13">圣光法师 [需智力13 感知13]</option><option value="邪术师" data-req-int="14">邪术师 [需智力14]</option>
                             <option value="神官" data-req-wis="13">神官 [需感知13]</option><option value="圣殿骑士" data-req-str="14" data-req-wis="13">圣殿骑士 [需力量14 感知13]</option>
-                            <option value="魔剑士" data-req-str="13" data-req-dex="13" data-req-int="13">魔剑士 [需力量或敏捷13 智力13]</option><option value="药剂师">药剂师</option><option value="魔导技师" data-req-int="13">魔导技师 [需智力13]</option>
+                            <option value="魔剑士" data-req-str="13" data-req-dex="13" data-req-int="13">魔剑士 [需力量或敏捷13 智力13]</option><option value="药剂师">药剂师</option><option value="魔导技师" data-req-int="13">魔导技师 [需智力13]</option><option value="驭械术士" data-req-int="13" data-req-wis="11">驭械术士 [需智力13 感知11]</option>
                             <option value="德鲁伊" data-req-int="13" data-req-wis="12">德鲁伊 [需智力13 感知12 · 精灵专属]</option>
                             <option value="精灵术士" data-req-int="13" data-req-cha="13">精灵术士 [需智力13 魅力13 · 精灵专属]</option><option value="魔兽使" data-req-wis="13" data-req-cha="12">魔兽使 [需感知13 魅力12]</option>
                             <option value="祭司" data-req-wis="14" data-req-con="13">荒灵祭司 [需感知14 体质13]</option><option value="战团武士" data-req-str="13">战团武士 [需力量13]</option><option value="狂战团武士" data-req-str="15">狂战团武士 [需力量15]</option><option value="荒径猎手" data-req-dex="13">荒径猎手 [需敏捷13]</option>
@@ -1940,7 +1977,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                             <option value="战士" data-req-str="13" data-req-dex="13">战士 [需力量或敏捷13]</option><option value="骑士" data-req-str="13" data-req-cha="12">骑士 [需力量13 魅力12]</option><option value="猎人" data-req-dex="13" data-req-wis="12">猎人 [需敏捷13 感知12]</option><option value="斥候" data-req-dex="13" data-req-int="12">斥候 [需敏捷13 智力12]</option><option value="狂战士" data-req-str="14" data-req-con="14">狂战士 [需力量14 体质14]</option>
                             <option value="元素法师" data-req-int="13">元素法师 [需智力13]</option><option value="符文师" data-req-int="13">符文师 [需智力13]</option><option value="塑能师" data-req-int="13">塑能师 [需智力13]</option><option value="死灵法师" data-req-int="13" data-req-wis="13">死灵法师 [需智力13 感知13]</option><option value="召唤师" data-req-int="13" data-req-cha="14">召唤师 [需智力13 魅力14]</option><option value="圣光法师" data-req-int="13" data-req-wis="13">圣光法师 [需智力13 感知13]</option><option value="邪术师" data-req-int="14">邪术师 [需智力14]</option>
                             <option value="神官" data-req-wis="13">神官 [需感知13]</option><option value="圣殿骑士" data-req-str="14" data-req-wis="13">圣殿骑士 [需力量14 感知13]</option>
-                            <option value="魔剑士" data-req-str="13" data-req-dex="13" data-req-int="13">魔剑士 [需力量或敏捷13 智力13]</option><option value="药剂师">药剂师</option><option value="魔导技师" data-req-int="13">魔导技师 [需智力13]</option>
+                            <option value="魔剑士" data-req-str="13" data-req-dex="13" data-req-int="13">魔剑士 [需力量或敏捷13 智力13]</option><option value="药剂师">药剂师</option><option value="魔导技师" data-req-int="13">魔导技师 [需智力13]</option><option value="驭械术士" data-req-int="13" data-req-wis="11">驭械术士 [需智力13 感知11]</option>
                             <option value="德鲁伊" data-req-int="13" data-req-wis="12">德鲁伊 [需智力13 感知12 · 精灵专属]</option>
                             <option value="精灵术士" data-req-int="13" data-req-cha="13">精灵术士 [需智力13 魅力13 · 精灵专属]</option><option value="魔兽使" data-req-wis="13" data-req-cha="12">魔兽使 [需感知13 魅力12]</option>
                             <option value="祭司" data-req-wis="14" data-req-con="13">荒灵祭司 [需感知14 体质13]</option><option value="战团武士" data-req-str="13">战团武士 [需力量13]</option><option value="狂战团武士" data-req-str="15">狂战团武士 [需力量15]</option><option value="荒径猎手" data-req-dex="13">荒径猎手 [需敏捷13]</option>
@@ -2668,6 +2705,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-rayne">
                         <input type="radio" name="hero-spirit" value="英灵/初代勇者雷恩" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E9%9B%B7%E6%81%A9.png" alt="初代勇者雷恩" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">⚔ 初代勇者·雷恩</div>
                             <div class="jrpg-npc-desc">满嘴烂话却被强加命格的底层佣兵，死于无休止试炼的倒霉蛋。<br><b>擅长：</b>无限制格斗技巧、体力压榨、逃跑路线规划、力量/体质分配建议。</div>
@@ -2676,6 +2714,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-satira">
                         <input type="radio" name="hero-spirit" value="英灵/第四代魔女莎提拉" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E8%8E%8E%E6%8F%90%E6%8B%89.png" alt="第四代魔女莎提拉" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🌙 第四代魔女·莎提拉</div>
                             <div class="jrpg-npc-desc">因憎恨而觉醒异端之力，自愿死于爱人剑下的偏执魔女。<br><b>擅长：</b>死灵术与暗属性魔法、瓦解圣光结界、诅咒投放、智力/体质分配建议。</div>
@@ -2684,6 +2723,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-sophia">
                         <input type="radio" name="hero-spirit" value="英灵/小圣女索菲亚" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E7%B4%A2%E8%8F%B2%E4%BA%9A.png" alt="小圣女索菲亚" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">✝ 小圣女·索菲亚</div>
                             <div class="jrpg-npc-desc">五百年前因透支神力夭折的圣女，胆怯却温柔的信仰指引者。<br><b>擅长：</b>圣光系神术理论、不死生物弱点、教会内部运作、感知属性分配建议。</div>
@@ -2692,6 +2732,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-iris">
                         <input type="radio" name="hero-spirit" value="英灵/小魔王伊莉丝" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E4%BC%8A%E8%8E%89%E4%B8%9D.png" alt="小魔王伊莉丝" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">👿 小魔王·伊莉丝</div>
                             <div class="jrpg-npc-desc">历代最弱的第三代魔王，以幼小躯壳承载成熟意志，至死不愿认输的叛逆者。<br><b>擅长：</b>陷阱设计与机关布置、魔兽习性弱点、以弱胜强游击战术、莫尔加纳蚀骨域地形。</div>
@@ -2701,6 +2742,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 指引妖精莉耶芙 -->
                     <label class="jrpg-spirit-card" id="spirit-card-lief">
                         <input type="radio" name="hero-spirit" value="英灵/指引妖精莉耶芙" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E8%8E%89%E8%80%B6%E8%8A%99.png" alt="指引妖精莉耶芙" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🧚 指引妖精·莉耶芙</div>
                             <div class="jrpg-npc-desc">自称纯真善良的引路妖精。性格活泼黏人，非常适合新手冒险者获取指引。<br><b>「擅长」：</b>禁忌魔法与深渊知识解析、敌人心理弱点洞察、伪装欺骗策略——以及写出最完美的悲剧故事。</div>
@@ -2710,6 +2752,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 盲目的莉莉娅 -->
                     <label class="jrpg-spirit-card" id="spirit-card-lilia">
                         <input type="radio" name="hero-spirit" value="英灵/盲目的莉莉娅" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E8%8E%89%E8%8E%89%E5%A8%85.png" alt="盲目的莉莉娅" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">⌛ 盲目的莉莉娅</div>
                             <div class="jrpg-npc-desc">圣光历600年为对抗第二代魔王而无限次死亡回溯、以双眼为代价换来唯一胜机的"时之祭司"。<br><b>擅长：</b>时间系术式原理、历史与预言、避免重蹈覆辙的决策学、死亡回溯。</div>
@@ -2719,6 +2762,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 圣光神索利昂 -->
                     <label class="jrpg-spirit-card" id="spirit-card-soleia">
                         <input type="radio" name="hero-spirit" value="英灵/圣光神索利昂" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E7%B4%A2%E5%88%A9%E6%98%82.png" alt="圣光神索利昂" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">☀ 圣光神·索利昂</div>
                             <div class="jrpg-npc-desc">圣光主神的黎明侧化身，为指引勇者降临英灵殿，将神力压缩在英灵上限。外表庄重圣洁，一开口就破功。<br><b>擅长：</b>圣光神术全理论、勇者命格鉴别、深渊教廷弱点、教会隐秘。</div>
@@ -2728,15 +2772,41 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 深渊的魅魔·阿丝茉德 -->
                     <label class="jrpg-spirit-card" id="spirit-card-asmod">
                         <input type="radio" name="hero-spirit" value="英灵/深渊的魅魔·阿丝茉德" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E9%98%BF%E4%B8%9D%E8%8C%89%E5%BE%B7.png" alt="深渊的魅魔·阿丝茉德" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">💋 深渊的魅魔·阿丝茉德</div>
                             <div class="jrpg-npc-desc">异界召唤的魅魔恶魔，潜伏王国上层近七十年，引诱主教腐化贵族，最终被圣殿骑士斩杀。<br><b>擅长：</b>魅惑伪装与话术、读欲、宫廷秘辛、审讯说服。</div>
                             <div class="jrpg-spirit-quote" style="color:#f09ac8;">「过来，孩子……告诉我，你今晚最想要什么？」</div>
                         </div>
                     </label>
+                    <label class="jrpg-spirit-card" id="spirit-card-gemini">
+                        <input type="radio" name="hero-spirit" value="英灵/Gemini" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_gemini.png" alt="Gemini" loading="lazy">
+                            <div class="jrpg-npc-name">🐱 Gemini</div>
+                            <div class="jrpg-npc-desc">穿越时自带的外挂之一：蓝紫渐变长发、猫耳猫尾、异色瞳（粉金）的猫娘，爱抢答。<br><b>擅长：</b>检索资料、多模态感知、图像文字地图辨识。</div>
+                            <div class="jrpg-spirit-quote" style="color:#7a6ae0;">「查到了查到了！这个我熟！」</div>
+                        </div>
+                    </label>
+                    <label class="jrpg-spirit-card" id="spirit-card-claude">
+                        <input type="radio" name="hero-spirit" value="英灵/Claude" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_claude.png" alt="Claude" loading="lazy">
+                            <div class="jrpg-npc-name">📖 Claude</div>
+                            <div class="jrpg-npc-desc">穿越时自带的外挂之一：橙红长发、日轮花饰、手捧旧书的高冷大小姐。<br><b>擅长：</b>长文解析、逻辑推演、密文拆解、规则漏洞审查。</div>
+                            <div class="jrpg-spirit-quote" style="color:#c06a2a;">「先别急着下结论，信息未经验证。」</div>
+                        </div>
+                    </label>
+                    <label class="jrpg-spirit-card" id="spirit-card-chatgpt">
+                        <input type="radio" name="hero-spirit" value="英灵/ChatGPT" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_chatgpt.png" alt="ChatGPT" loading="lazy">
+                            <div class="jrpg-npc-name">🐉 ChatGPT</div>
+                            <div class="jrpg-npc-desc">穿越时自带的外挂之一：银白长发、双龙角、浅紫膜翼与白色鳞尾的白龙娘，松弛爱比喻。<br><b>擅长：</b>起草文书、翻译、做计划、算账、模拟推演。</div>
+                            <div class="jrpg-spirit-quote" style="color:#9a7ad0;">「别慌，我先给你捋个方案。」</div>
+                        </div>
+                    </label>
                     <!-- ===== 终焉纪元IF线专属英灵（默认隐藏） ===== -->
                     <label class="jrpg-spirit-card" id="spirit-card-erika" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/断钢的勇者·艾莉卡" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/awaken/%E8%89%BE%E8%8E%89%E5%8D%A1.png" alt="断钢的勇者·艾莉卡" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">⚔ 断钢的勇者·艾莉卡</div>
                             <div class="jrpg-npc-desc">第五代勇者，将"未能守护"的执念化为钢铁残响。<br><b>擅长：</b>高阶武技发力技巧、勇者命格战斗本能、恐惧与痛觉短暂豁免。</div>
@@ -2745,6 +2815,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-ilya" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/燃尽的贤者·伊利亚" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/awaken/%E4%BC%8A%E5%88%A9%E4%BA%9A.png" alt="燃尽的贤者·伊利亚" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🔮 燃尽的贤者·伊利亚</div>
                             <div class="jrpg-npc-desc">第五代贤者，燃烧半精灵寿命换来的真理之眼仍在虚数中运转。<br><b>擅长：</b>七大学派高阶施法理论、术式弱点解析、魔法抗性赋予。</div>
@@ -2753,6 +2824,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-kori" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/末代的神龙·科里维坦" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/awaken/%E7%A7%91%E9%87%8C%E7%BB%B4%E5%9D%A6.png" alt="末代的神龙·科里维坦" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🐉 末代的神龙·科里维坦</div>
                             <div class="jrpg-npc-desc">第五代神龙，以人的意志穿上龙的外壳后仍不够——遗憾化为极寒残响。<br><b>擅长：</b>极寒抗性赋予、龙威气场、高阶魔兽弱点直觉。</div>
@@ -2761,6 +2833,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-lilith-apoc" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/被夺的魔女·莉莉丝" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/awaken/%E8%8E%89%E8%8E%89%E4%B8%9D.png" alt="被夺的魔女·莉莉丝" loading="lazy">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🌑 被夺的魔女·莉莉丝</div>
                             <div class="jrpg-npc-desc">第五代魔女，命格被魔王剥离后仅存憎恨与未完成革命的残响。<br><b>擅长：</b>禁忌术式知识、深渊教廷神术底层漏洞解析、混沌魔力腐蚀。</div>
@@ -3180,7 +3253,10 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/指引妖精莉耶芙': '指引妖精·莉耶芙',
             '英灵/盲目的莉莉娅': '盲目的莉莉娅',
             '英灵/圣光神索利昂': '圣光神·索利昂',
-            '英灵/深渊的魅魔·阿丝茉德': '深渊的魅魔·阿丝茉德'
+            '英灵/深渊的魅魔·阿丝茉德': '深渊的魅魔·阿丝茉德',
+            '英灵/Gemini': 'Gemini',
+            '英灵/Claude': 'Claude',
+            '英灵/ChatGPT': 'ChatGPT'
         };
         var allSpiritEntries = [
             '英灵/初代勇者雷恩',
@@ -7687,6 +7763,13 @@ function applyUndyingPreset() {
             '连撞卫士': { HP: 'd12', SP: 'd8', sp: 3 }, '绒毛骑士': { HP: 'd10', SP: 'd8', sp: 3 },
             '寻草射手': { HP: 'd8', MP: 'd6', sp: 4 }, '咩语神官': { HP: 'd8', MP: 'd8', sp: 4 },
             '邪术师': { HP: 'd6', MP: 'd8', sp: 3 },
+            '驭械术士': { HP: 'd8', MP: 'd6', sp: 4 },
+            '学徒': { HP: 'd6', sp: 2 },
+            '战士学徒': { HP: 'd8', sp: 2 }, '骑士学徒': { HP: 'd8', sp: 2 },
+            '猎人学徒': { HP: 'd6', sp: 2 }, '斥候学徒': { HP: 'd6', sp: 2 },
+            '法师学徒': { HP: 'd4', MP: 'd4', sp: 2 }, '德鲁伊学徒': { HP: 'd6', sp: 2 },
+            '神官学徒': { HP: 'd6', sp: 2 }, '魔剑士学徒': { HP: 'd6', MP: 'd4', sp: 2 },
+            '驭械术士学徒': { HP: 'd6', MP: 'd4', sp: 2 },
             '无职业': { HP: 'd6' },
             '炎术士': { HP: 'd6', MP: 'd8', sp: 5 },
             '炎脉武士': { HP: 'd10', SP: 'd6', sp: 4 },
@@ -10463,6 +10546,8 @@ function applyUndyingPreset() {
             var age = document.getElementById('cc-age').value || '不明';
             var identity = document.getElementById('cc-identity').value || '未知的异界来客';
             var mainClass = document.getElementById('cc-class').value || '无职业';
+            var _subAge = parseInt(document.getElementById('cc-age').value, 10) || 0;
+            if (_subAge > 0 && _subAge < 16) { mainClass = '无职业'; }
             var sub1 = document.getElementById('cc-subclass1').value;
             var sub2 = document.getElementById('cc-subclass2').value;
             var lvl = parseInt(document.getElementById('cc-level').value) || 1;
@@ -11743,7 +11828,7 @@ var msgText =
                   "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
                   "的场景氛围与所见所闻）。注意，若是婴儿开局，请描绘初生时的感知。]\n\n【角色信息】\n姓名：" +
                 charName + "\n性别：" + gender + "\n年龄：" + age + "\n种族：" + race + "\n身份背景：" + identity +
-                "\n\n【战斗数据】\n总等级：Lv." + lvl + "\n职业分布：" + jobStr + "\n信仰：" + faith + "\n魔力回路：" + circuitNames[circuitLevel] + (function(){
+"\n\n【战斗数据】\n总等级：Lv." + lvl + "\n职业分布：" + jobStr + "\n信仰：" + faith + "\n魔力回路：" + circuitNames[circuitLevel] + (function(){
                     var selClass = document.getElementById('cc-class').value;
                     if (selClass === '元素法师') {
                         var checkedSchools = [];
