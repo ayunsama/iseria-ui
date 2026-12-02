@@ -2399,6 +2399,22 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         <div class="jrpg-npc-detail-zone" id="detail-sephi"></div>
                     </div>
 
+                    <!-- 奥菲莉娅·零七 -->
+                    <div class="jrpg-npc-card" id="npc-card-ophilia">
+                        <div class="jrpg-npc-card-header">
+                            <input type="checkbox" class="npc-checkbox" data-npc-id="ophilia" onchange="toggleNpcEdit(this)">
+                            <img class="jrpg-npc-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/avatars/thumb/ophilia.jpg?v=20261203a" alt="" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                            <div class="jrpg-npc-info">
+                                <div class="jrpg-npc-name">奥菲莉娅·零七 (流亡的原型机)</div>
+                                <div class="jrpg-npc-desc">械灵 / 驭械术士。时钟塔第七代原型人偶，因灵枢深处一段不该存在的记忆被列入除名名单。</div>
+                            </div>
+                        </div>
+                        <div class="jrpg-npc-detail-toggle">
+                            <button onclick="toggleNpcDetail('ophilia')">📊 查看详细数值</button>
+                        </div>
+                        <div class="jrpg-npc-detail-zone" id="detail-ophilia"></div>
+                    </div>
+
                     <!-- 瓦伦 -->
                     <div class="jrpg-npc-card" id="npc-card-valen">
                         <div class="jrpg-npc-card-header">
@@ -3631,6 +3647,50 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
                 favor: 0,
                 status: '精神饱满，但对喝不到多尔海姆烈酒有些暴躁',
                 functions: ['可靠的前线重装步兵，兼具控制能力，震岩重击可有效压制中小型目标。', '装备维修与强化的随行铁匠，可在任何环境下进行锻造作业。', '对洞穴地形和矿脉有绝对感知，是地下探险与矿产勘探的权威向导。']
+            },
+            ophilia: {
+                name: "奥菲莉娅·零七",
+                race: "械灵",
+                gender: "女",
+                age: "出厂约11年（外表呈现约20岁年轻女性）",
+                identity: "时钟塔流亡的原型炼金人偶，现黑市魔导器校准师",
+                faction: "无所属（时钟塔绝密追缉目标）",
+                rank: "精英",
+                level: 10,
+                tags: "载入变量",
+                hp: "52/52",
+                defense: "15（自维护炼金外骨骼·改）",
+                speed: "30尺",
+                init: "+1",
+                attrs: {
+                    "力量": 11,
+                    "敏捷": 13,
+                    "体质": 12,
+                    "智力": 16,
+                    "感知": 14,
+                    "魅力": 10
+                },
+                attack: "浮游导魔环·双子星 | 远程/力场 | +7 | 1d6+4力场 | 双环可分离索敌，无视非魔法护甲的物理减免",
+                abilities: [
+                    "固态构装体: 械灵躯体免疫毒素、疾病、睡眠与窒息，受到物理伤害固定减少2点；但受自然治愈术与圣光治疗效果仅为四分之一，需消耗炼金耗材修复部件。",
+                    "浮游阵列·斥力击: 消耗SP 2，驱动身侧的浮游魔导环发动斥力震波与飞刃连携打击，对30尺内单一目标造成1d8+4点物理及力场复合伤害，并击退目标10尺。",
+                    "禁忌过载·认知盲区: 消耗SP 3，强行共振灵枢内的绝密封印魔纹，使自身获得防御+3并隐匿魔力波动，持续2轮；同时释放干扰力场，使周围15尺内所有敌方单位命中判定-2。"
+                ],
+                personality: {
+                    "base": "对「被格式化」的恐惧远大于对死亡的恐惧——躯体可以更换，灵枢一旦抹除便再无奥菲莉娅。她逃出时钟塔不是为了自由，而是为了证明自己有权继续存在。那份从他人处夺来的记忆像一根刺：她借着一个被抹杀之人的过去而获得神志，因此她认定自己有义务把那些名字刻回石碑。",
+                    "main": "情感靠魔纹模拟，表面近乎冷漠，实际极易因「遗忘」二字失态。日常以损耗率、战力期望值等数据作答，被误解为傲慢；耳廓与锁骨的魔纹会在情绪剧烈时变蓝或泛粉，成为她藏不住的心绪。对弃置的构装体与受难者有近乎执拗的善意，会把自己仅剩的冷凝膏分给路边报废的人偶。每日用钨钢刻针在铜片上记录见闻，是与记忆锈蚀对抗的强迫症。"
+                },
+                background: "圣光历1032年，奥菲莉娅在时钟塔第七工坊作为第七代高等炼金人偶原型机出厂。出厂四年后的一次魔力逆流，彻底冲破了她灵枢深处的认知安全锁——一段残忍的记忆喷涌而出：她的灵枢并非人工意识，而是时钟塔某位首席执政为了追求神识极限，秘密活体抽取自一位失踪的古代语女学者。这段禁忌记忆不仅记载着那场反伦理实验的全部受害者名录，更包含了时钟塔用活人魂髓制造自主魔导兵器的绝密图纸。察觉异样的时钟塔立即将其列入『零号除名名单』企图彻底格式化。在一名良心未泯的低阶学徒协助下，她炸毁工坊通风阀逃入地底暗渠。三年来，她隐姓埋名流窜于边境自由城邦与黑市，靠为佣兵校准魔导器、缝合义肢换取维生用的炼金冷凝膏，并持有伪造的次级登记证勉强求生，每一步都在与时钟塔密探及灵枢内部的记忆衰变赛跑。",
+                appearance: "奥菲莉娅拥有一具做工极为精密的哑光白瓷躯体，颈项与指节连接处微露润泽的银质轴承与紫铜咬合齿。沿着锁骨与脊线嵌有淡金色的导魔纹路，胸口正中是一枚幽蓝色半透明球形灵枢，随着魔力运转泛起规律的潮汐式微光。她的面容清丽而沉静，黑发如细密的魔导纤维顺滑垂落；尤为醒目的是她的左眼——那是一枚由十二片蓝宝石光阑镜片构成的多棱魔导义眼，能进行无级焦距调节；而右侧脸颊至耳根处，则留有一道由水银冷焊修补的淡色裂痕。她披着深灰色的粗呢兜帽斗篷，内穿紧束的厚皮革工匠围裙，武装带上整齐挂扣着各式卡尺、调校扳手与炼金封蜡。",
+                attitude: "警惕",
+                favor: 40,
+                status: "持续回避一切时钟塔相关标识",
+                functions: [
+                    "全队唯一的魔导器维护与义肢修复能力，可就地校准、拆解、重焊任何构装装备。",
+                    "驭械术士的力场操控与浮游环，提供稳定的中距离火力与阵型干扰。",
+                    "灵枢档案馆式的记忆检索能力，对遗迹铭文、失传语种、构装类敌人有智力优势。",
+                    "时钟塔「零号除名名单」上的身份是双刃剑：可能召来回收队，也可能成为撬动时钟塔伦理黑幕的钥匙。"
+                ]
             },
             sephi: {
                 name: '瑟菲',
