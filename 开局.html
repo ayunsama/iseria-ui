@@ -11085,16 +11085,16 @@ function applyUndyingPreset() {
               affixes:{词条效果:{微灵引航:'射程翻倍且无远距离劣势；射击忽视半掩体与四分之三掩体'},
                        特殊机制:{生息缚锁:'命中后可宣告：不造成伤害，令目标拘束2轮，每轮结束DC15体质豁免挣脱；每日3次',
                                  密林共振:'身处植被环境攻击检定额外+1；每轮开始感知60尺内所有隐形与潜行生物位置'}},
-              lore:'圣光历1210年，由精灵王廷大德鲁伊用神眷古木活枝所制。弓身通体泛着银白与翠绿流光，拉弦无声。弓内滋养的微精灵并非以灵魂源质制造的黄金妖精，而是由草木晨露与圣水自然孕育而成的灵体。\n\n【秘辛】当静壁结界遭外力侵蚀时，弓内微精灵会集体衰弱转暗褐，持有者可借此辨识结界破损方位。若持弓者无故滥杀林中幼灵，微精灵将溃散离去，长弓三十日内退化为普通紫衫木。' },
+              lore:'圣光历1210年，由精灵王廷大德鲁伊用神眷古木活枝所制。弓身通体泛着银白与翠绿流光，拉弦无声。弓内滋养的微精灵并非以灵魂源质制造的黄金妖精，而是由草木晨露与圣水自然孕育而成的灵体。\n\n当静壁结界遭外力侵蚀时，弓内微精灵会集体衰弱转暗褐，持有者可借此辨识结界破损方位。若持弓者无故滥杀林中幼灵，微精灵将溃散离去，长弓三十日内退化为普通紫衫木。' },
             { id:'lg4', name:'逆理刻卷·第七灾厄真名录', cost:0, tier:5, group:'universal', lvl:1,
               cat:'传说装备', rank:'传说', sub:'召唤法典', slot:'副手',
               brief:'时钟塔逆向先民遗迹所造，能强行撕裂位面法则',
-              stats:{材质:'先民黑曜石封面+水银箔活页', 附加属性:'无视持有者等阶，每日唤醒1次史诗级存在助战4轮'},
-              affixes:{特殊机制:{无视位阶:'每日1次，消耗1轮开启，唤来一位史诗级存在助战4轮（先民发条泰坦/极渊暗影领主/破誓圣堂英灵）',
+              stats:{材质:'先民黑曜石封面+水银箔活页', 附加属性:'无视持有者等阶，每日1次自由召唤史诗级存在助战4轮'},
+              affixes:{特殊机制:{无视位阶:'每日1次，消耗1轮开启，可无视自身位阶唤来任意一位史诗级存在助战4轮——形态与种类由召唤时的意念自由塑造',
                                  源质抵押:'唤醒瞬间生命上限-10、全部属性检定与豁免-2，持续至长休',
                                  逆反威压:'召唤体每轮行动开始时，持有者需DC15感知豁免，失败则该轮脱离控制',
                                  真名刻蚀:'累计使用4次触发法则裁决，DC17感知豁免，失败永久-1感知'}},
-              lore:'该法典于圣光历1380年由时钟塔逆向先民遗迹所造。其封面由黑曜石铸成并嵌有黄铜齿轮，内页为水银箔活页。它本身不产生任何魔力，真正作用是强行撕裂位面法则。\n\n【秘辛】第七页被暗红龙血封死，封印下拘禁着与纯血真龙交战陨落的史诗级龙裔大剑士，据说需纯正龙血泼洒方可翻阅。时钟塔最高评议会至今仍在追缉遗失此卷的叛逃魔导士。' },
+              lore:'该法典于圣光历1380年由时钟塔逆向先民遗迹所造。其封面由黑曜石铸成并嵌有黄铜齿轮，内页为水银箔活页。它本身不产生任何魔力，真正作用是强行撕裂位面法则。\n\n第七页被暗红龙血封死，封印下拘禁着与纯血真龙交战陨落的史诗级龙裔大剑士，据说需纯正龙血泼洒方可翻阅。时钟塔最高评议会至今仍在追缉遗失此卷的叛逃魔导士。' },
             { id:'lg5', name:'不灭重盾「山之心」', cost:0, tier:3, group:'universal', lvl:1,
               cat:'传说装备', rank:'传说', sub:'塔盾', slot:'副手',
               brief:'矮人王以山心矿核锻成的塔盾',
@@ -11207,15 +11207,15 @@ function switchEquipTab(tab) {
                     var isLegend = (category === 'legendary');
                     if (isLegend) {
                         html += '<div style="color:#6d5c44;margin:2px 0;line-height:1.35;font-size:11px;">' + (item.brief || item.desc || '') + '</div>';
-                        html += '<div id="leg-detail-' + item.id + '" style="display:none;margin-top:6px;padding-top:6px;border-top:1px dashed #d2b48c;">';
+                        html += '<div id="leg-detail-' + item.id + '" style="display:none;margin-top:8px;padding:8px 4px 2px;border-top:1px dashed #d2b48c;">';
                         if (statParts.length > 0) {
                             html += '<div style="color:#4a3623;font-size:11px;margin:2px 0;">' + statParts.join(' | ') + '</div>';
                         }
                         if (item.affixes) {
-                            if (item.affixes.词条效果) for (var ak2 in item.affixes.词条效果) html += '<div style="color:#4a6b45;font-size:10px;margin:2px 0;line-height:1.4;">✦ ' + ak2 + '：' + item.affixes.词条效果[ak2] + '</div>';
-                            if (item.affixes.特殊机制) for (var sk2 in item.affixes.特殊机制) html += '<div style="color:#4a6b45;font-size:10px;margin:2px 0;line-height:1.4;">◆ ' + sk2 + '：' + item.affixes.特殊机制[sk2] + '</div>';
+                            if (item.affixes.词条效果) for (var ak2 in item.affixes.词条效果) html += '<div style="color:#4a6b45;font-size:10px;margin:3px 6px;line-height:1.65;">✦ ' + ak2 + '：' + item.affixes.词条效果[ak2] + '</div>';
+                            if (item.affixes.特殊机制) for (var sk2 in item.affixes.特殊机制) html += '<div style="color:#4a6b45;font-size:10px;margin:3px 6px;line-height:1.65;">◆ ' + sk2 + '：' + item.affixes.特殊机制[sk2] + '</div>';
                         }
-                        if (item.lore) html += '<div style="color:#7a6a4d;font-size:10px;margin:5px 0 0;line-height:1.5;white-space:pre-wrap;border-left:2px solid #d2b48c;padding-left:6px;">' + item.lore + '</div>';
+                        if (item.lore) html += '<div style="color:#7a6a4d;font-size:10px;margin:8px 0 2px;line-height:1.75;white-space:pre-wrap;border-left:2px solid #d2b48c;padding:6px 10px 6px 10px;background:rgba(139,107,74,0.04);border-radius:0 3px 3px 0;">' + item.lore + '</div>';
                         html += '</div>';
                         html += '<div style="margin:2px 0;"><a href="javascript:;" onclick="toggleLegDetail(this)" data-target="leg-detail-' + item.id + '" style="font-size:10px;color:#8a6a2f;text-decoration:none;">▸ 展开详情</a></div>';
                     } else {
