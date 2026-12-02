@@ -311,7 +311,7 @@
             const fl = Math.min(pdoc.documentElement.clientWidth - 46, Math.max(0, saved.left));
             const ft = Math.min(pdoc.documentElement.clientHeight - 46, Math.max(0, saved.top));
             fab.style.left = fl + 'px'; fab.style.top = ft + 'px';
-            fab.style.right = 'auto'; fab.style.bottom = 'auto';
+            fab.style.right = 'auto'; fab.style.bottom = 'auto'; fab.style.margin = '0';
         } else if (pdoc.documentElement.clientWidth <= 786) {
             const vw = pdoc.documentElement.clientWidth, vh = pdoc.documentElement.clientHeight;
             fab.style.left = (vw - 62) + 'px'; fab.style.top = (vh - 230) + 'px';
@@ -345,9 +345,9 @@
 
     /* ================== 世界书 / 构筑 读取 ================== */
     async function loadWorldbook() {
-        if (wbCache) return wbCache;
+        if (Array.isArray(wbCache) && wbCache.length) return wbCache;
         const names = (typeof getCharWorldbookNames === 'function' && (() => { try { return getCharWorldbookNames('current'); } catch (e) { return null; } })()) || null;
-        const bookName = (names && (names.primary || '')) || '伊瑟利亚3.7';
+        const bookName = (names && (names.primary || (Array.isArray(names) ? names[0] : ''))) || '伊瑟利亚3.8';
         let entries = [];
         try { entries = await getWorldbook(bookName); } catch (e) {}
         if (!Array.isArray(entries) || !entries.length) {
@@ -358,8 +358,9 @@
                 }
             } catch (e) {}
         }
-        wbCache = (entries || []).map(e => ({ name: String(e?.name ?? e?.comment ?? ''), content: String(e?.content ?? '') })).filter(x => x.name);
-        return wbCache;
+        const mapped = (entries || []).map(e => ({ name: String(e?.name ?? e?.comment ?? ''), content: String(e?.content ?? '') })).filter(x => x.name);
+        if (mapped.length) wbCache = mapped;
+        return mapped;
     }
 
     function statData() {
@@ -458,7 +459,7 @@
     }
 
     /* ================== 选手区渲染 ================== */
-    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
     function renderPicked(side) {
         const box = pickedBox[side];
@@ -513,7 +514,7 @@
         const a = picked.A.map(p => p.n).join('、') || (mode === 'me' ? (meInfo ? meInfo.name : '（未读到玩家构筑）') : '（空）');
         const b = picked.B.map(p => p.n).join('、') || '（空）';
         $('#arx-vsHint').textContent = `${a}  ⚔  ${b}`;
-        $('#arx-startBtn').disabled = !(picked.B.length);
+        $('#arx-startBtn').disabled = mode === 'me' ? !picked.B.length : !(picked.A.length && picked.B.length);
         $('#arx-startBtn').textContent = mode === 'me' ? '⚔ 应战' : '⚔ 开战';
     }
 
@@ -716,7 +717,7 @@ ${cardsB.join('\n\n')}
         try {
             for (const k of Object.keys(localStorage)) {
                 if (!k.startsWith('iseria_arena_hist_')) continue;
-                try { items.push({ k, v: JSON.parse(localStorage.getItem(k)) }); } catch (e) {}
+                try { const v = JSON.parse(localStorage.getItem(k)); if (v && typeof v === 'object' && typeof v.t === 'number') items.push({ k, v }); } catch (e) {}
             }
         } catch (e) {}
         items.sort((x, y) => y.v.t - x.v.t);
@@ -730,11 +731,11 @@ ${cardsB.join('\n\n')}
     function loadHistory(key) {
         try {
             const v = JSON.parse(localStorage.getItem(key) || 'null');
-            if (!v) return;
+            if (!v || typeof v !== 'object') return;
             const blocks = [];
-            if (v.build) blocks.push({ title: '🧬 构筑推演', body: v.build.replace(/<\/?构筑推演>/g, '').trim(), open: false });
-            if (v.sim) blocks.push({ title: '🧠 战斗推演', body: v.sim.replace(/<\/?战斗推演>/g, '').trim(), open: false });
-            blocks.push({ title: '📜 战报', raw: v.report, open: true });
+            if (v.build) blocks.push({ title: '🧬 构筑推演', body: String(v.build).replace(/<\/?构筑推演>/g, '').trim(), open: false });
+            if (v.sim) blocks.push({ title: '🧠 战斗推演', body: String(v.sim).replace(/<\/?战斗推演>/g, '').trim(), open: false });
+            blocks.push({ title: '📜 战报', raw: String(v.report || ''), open: true });
             renderReport(blocks, v.report);
             $('#arx-backBtn').style.display = '';
             switchResultView(true);
@@ -809,7 +810,7 @@ ${cardsB.join('\n\n')}
     }
 
     function renderReportBody(report) {
-        const lines = report.split('\n');
+        const lines = String(report || '').split('\n');
         const out = [];
         for (const raw of lines) {
             const line = raw.trim();
@@ -894,6 +895,7 @@ ${cardsB.join('\n\n')}
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         _fabDrag = true; _fabMoved = false;
         const r = fab.getBoundingClientRect();
+        if (fab.style.margin !== '0') { fab.style.left = r.left + 'px'; fab.style.top = r.top + 'px'; fab.style.margin = '0'; }
         _fabOX = e.clientX - r.left; _fabOY = e.clientY - r.top;
         _fabX = e.clientX; _fabY = e.clientY;
         try { fab.setPointerCapture(e.pointerId); } catch (err) {}
@@ -917,7 +919,7 @@ ${cardsB.join('\n\n')}
                 const r = fab.getBoundingClientRect();
                 const fl = Math.min(pdoc.documentElement.clientWidth - 46, Math.max(0, r.left));
                 const ft = Math.min(pdoc.documentElement.clientHeight - 46, Math.max(0, r.top));
-                fab.style.left = fl + 'px'; fab.style.top = ft + 'px';
+                fab.style.margin = '0'; fab.style.left = fl + 'px'; fab.style.top = ft + 'px';
                 localStorage.setItem('iseria_arena_fab_pos', JSON.stringify({ left: Math.round(fl), top: Math.round(ft) }));
             } catch (e) {}
         }
