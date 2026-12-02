@@ -1388,10 +1388,10 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </div>
                     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;font-size:13px;color:#6b5433;">
                         <span>开局年份：</span>
-                        <input type="number" id="iz-start-year" min="1400" max="1497" step="1" value="1497"
+                        <input type="number" id="iz-start-year" min="1400" max="1498" step="1" value="1497"
                                style="width:100px;padding:4px 8px;border:1px solid #8b6b4a;border-radius:6px;background:#fdf6e3;color:#3a2c15;font-weight:bold;font-size:14px;"
                                onchange="izSaveStartYear(this.value)">
-                        <span style="opacity:.85;">年（1400–1497；越早魔王降临越远，默认1497）</span>
+                        <span style="opacity:.85;">年（1400–1498；越早魔王降临越远，默认1497）</span>
                     </div>
                     <div style="text-align:center;font-size:11px;color:#8a7b5c;">年份决定世界所处时代：纪元触发器将按此年份呈现对应的大事件与在世人物</div>
                 </div>
@@ -4869,6 +4869,7 @@ var IZ_ERA_BRIEF = [
   { from: 1490, to: 1492, txt: '变革前夜：1490年时钟塔推演"第五次魔王降世"被封存；1491年西境演习常态化；1492年发现新大陆乌尔坎，殖民热开启。' },
   { from: 1493, to: 1495, txt: '山雨欲来：1493年殖民据点奠基与圣女大巡游并行；1494年莫尔加纳异动密级化；1495年蓝光谷采矿权之争白热化，渊蚀根冠初现异常。' },
   { from: 1496, to: 1496, txt: '暴风雨前夜：四王储派系明朗化；夏初异世界召唤者悠真降临，西境2镇3男爵领被传送——大转移震动王国。' },
+  { from: 1498, to: 1498, txt: '焦土前夜：时钟塔解封第五次魔王降世推演，讨伐军框架绝密搭建，各国寻访传说之人；莫尔加纳的云不再散去。' },
   { from: 1497, to: 1497, txt: '变革纪：前两月暴风雨前夜；3月爱德华国王驾崩，王选旋涡开启；9月帝国大举入侵；乌尔加特血月会议后南下劫掠；莫尔加纳魔潮内收——主线帷幕拉开。' }
 ];
 var IZ_SCENARIOS = {
@@ -4905,6 +4906,19 @@ function izApplyScenario(key, silent) {
   var tier = izScenarioTier(sc.tension);
   var note = document.getElementById('scenario-tension-note');
   if (note) note.innerHTML = '🔒 紧张度已锁定：<b>' + sc.tension + '</b>（' + tier + '）· 随剧本固定';
+  // 联动：剧本的时期档位同步到「世界时期」下拉与顶部状态栏，并把紧张度写入 $flags
+  // （syncEraToTension 内部已按剧本优先取值；silent 为页面初始化，不写变量）
+  try {
+    var eraSel = document.getElementById('cc-era');
+    if (eraSel && eraSel.value !== tier) {
+      var hasOpt = false;
+      for (var oi = 0; oi < eraSel.options.length; oi++) { if (eraSel.options[oi].value === tier) { hasOpt = true; break; } }
+      if (hasOpt) eraSel.value = tier;
+    }
+    var dispEra = document.getElementById('disp-era');
+    if (dispEra) dispEra.innerText = tier;
+    if (!silent && typeof syncEraToTension === 'function') syncEraToTension();
+  } catch (e) { console.warn('[首页] 剧本联动时期出错:', e); }
   izUpdateEraBrief();
   if (!silent && window.toastr) window.toastr.success('剧本已切换：' + sc.name + '（圣光历' + sc.year + '年·紧张度' + sc.tension + '）', '🎬');
 }
@@ -4945,13 +4959,13 @@ setTimeout(function () { try { izApplyScenario(localStorage.getItem('iseria_scen
 function izStartYear() {
   try {
     var v = parseInt(localStorage.getItem('iseria_start_year'), 10);
-    if (v >= 1400 && v <= 1497) return v;
+    if (v >= 1400 && v <= 1498) return v;
   } catch (e) {}
   return 1497;
 }
 function izSaveStartYear(v) {
   var n = parseInt(v, 10);
-  if (!(n >= 1400 && n <= 1497)) { n = 1497; var el = document.getElementById('iz-start-year'); if (el) el.value = 1497; }
+  if (!(n >= 1400 && n <= 1498)) { n = 1497; var el = document.getElementById('iz-start-year'); if (el) el.value = 1497; }
   try { localStorage.setItem('iseria_start_year', String(n)); } catch (e) {}
   var sp = document.getElementById('iz-yr-longju');
   if (sp) sp.textContent = izYearStr();
