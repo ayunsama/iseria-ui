@@ -506,18 +506,6 @@
           currJobs[job].技能点 = prevSp;
         }
       }
-
-      // 技能点已由上方 applyJobLevel 逐级发放：同步推进 grantedSp 追踪，
-      // 使末尾「普通职业技能点对齐」的 shouldHave-grantedSp 差额为 0，
-      // 否则同一次升级的技能点会被对齐再补一遍（每级 +2份 的重复发放）。
-      const gJob = lookupJobGrowth(job);
-      const spPerLvJob = gJob ? safeParseInt(gJob.sp, 0) : 0;
-      if (currLv > prevLv && spPerLvJob > 0) {
-        const lvDiff = currLv - prevLv;
-        const prevGrantedSp = prevEntry && safeParseInt(prevEntry.grantedSp, -1) >= 0 ? safeParseInt(prevEntry.grantedSp, -1) : prevLv * spPerLvJob;
-        const newGrantedSp = prevGrantedSp + lvDiff * spPerLvJob;
-        if (safeParseInt(currJobs[job].grantedSp, -1) < newGrantedSp) currJobs[job].grantedSp = newGrantedSp;
-      }
     }
 
     // 重新计算总等级
@@ -982,15 +970,13 @@
     // AI 对两个点数池的直写一律剥离：扣点由脚本自动完成（防双扣），增加被严禁
     for (var i = commands.length - 1; i >= 0; i--) {
       if (segsMatch(gateSegsOf(commands[i]))) {
-        gateWarn('已剥离对 ' + label + ' 的 AI 直写（' + label + '为脚本托管：扣点由脚本自动完成、禁止增加；自定义加护类效果可改为脚本结算）');
+        console.warn('[升级脚本·点数硬门槛] 已剥离对 ' + label + ' 的 AI 直写（脚本自动扣点）');
         commands.splice(i, 1);
       }
     }
     return commands;
   }
-  // ★ MVU 实际 emit 签名为 (variables, commands, message_content)：首参是 MvuData 而非命令数组，
-  //   旧版单参写法拿到的是 variables（.length 为 undefined）导致本闸门整体空转——已修复。
-  function gatePointSpending(variables, commands) {
+  function gatePointSpending(commands) {
     if (!commands || !commands.length) return;
     var pools = gateReadPools();
     // ── 1. 属性提升闸门 ──
@@ -1063,11 +1049,119 @@
     }
   }
 
+  // ============================================================
+  //  年龄成长（并入成长系统 · 与升级同一条 VARIABLE_UPDATE_ENDED 链）
+  //  曲线：1-5岁 +0.75/岁、6-12岁 +1/岁、13-18岁 +10/6每岁，18岁封顶20点
+  //  锚点：$flags.年龄锚点（首次出现只锚定不发点，避免高龄开局补满）
+  //  水位：$flags.年龄成长 = 已发放点数（高水位只增不减，回档不重复发放）
+  // ============================================================
+  const AGE_CAP = 20;
+  function ageGrowthPointsOf(age) {
+    var a = parseInt(age, 10) || 0;
+    if (a >= 18) return AGE_CAP;
+    if (a > 12) return 10 + Math.round((a - 12) * 10 / 6);
+    if (a > 5) return 3 + (a - 5);
+    if (a > 1) return Math.round((a - 1) * 0.75);
+    return 0;
+  }
+  // 成长阶段：婴儿期1-3 / 童年期4-9 / 青春期10-14 / 青年期15-18 / 成年19+
+  function stageOfAge(age) {
+    var a = parseInt(age, 10) || 0;
+    if (a <= 0) return '';
+    if (a <= 3) return '婴儿期';
+    if (a <= 9) return '童年期';
+    if (a <= 14) return '青春期';
+    if (a <= 18) return '青年期';
+    return '成年';
+  }
+  function parseAgeValue(v) {
+    if (v === null || v === undefined) return 0;
+    var m = String(v).match(/\d+/);
+    if (!m) return 0;
+    var n = parseInt(m[0], 10);
+    return (n > 0 && n < 300) ? n : 0;
+  }
+  // 学徒等级上限：任何以「学徒」结尾的职业等级不得超过5
+  function clampApprenticeLevels(statData) {
+    var jobs = statData && statData.主角 && statData.主角.基础状态 && statData.主角.基础状态.职业信息;
+    if (!jobs || typeof jobs !== 'object') return false;
+    var changed = false;
+    Object.keys(jobs).forEach(function (name) {
+      if (!/学徒$/.test(name)) return;
+      var j = jobs[name];
+      if (j && typeof j === 'object' && (parseInt(j.等级, 10) || 0) > 5) { j.等级 = 5; changed = true; }
+    });
+    return changed;
+  }
+
+  // 返回 { age, expected, issued, delta, first } 或 null（无角色/无年龄）
+  function settleAgeGrowth(statData, isManual) {
+    if (!statData || !statData.主角) return null;
+    var hero = statData.主角;
+    clampApprenticeLevels(statData);
+    var age = parseAgeValue(_.get(hero, '基础信息.年龄', 0));
+    if (!age) return null;
+    var flags = statData.$flags;
+    if (!flags || typeof flags !== 'object') flags = statData.$flags = {};
+    var expected = ageGrowthPointsOf(age);
+    var stage = stageOfAge(age);
+    var stageChanged = false;
+    if (stage && flags.成长阶段 !== stage) {
+      flags.成长阶段 = stage;
+      stageChanged = true;
+      if (typeof toastr !== 'undefined' && toastr.info) {
+        toastr.info('🌱 成长阶段：进入' + stage + '（' + age + '岁）');
+      }
+    }
+    var issued = Number(flags.年龄成长);
+    if (!isFinite(issued)) issued = 0;
+    var anchor = Number(flags.年龄锚点);
+    var first = !isFinite(anchor) || anchor <= 0;
+
+    if (first) {
+      // 首次：只锚定，不补历史（开局年龄视为已含成长）
+      flags.年龄锚点 = age;
+      flags.年龄成长 = expected;
+      return { age: age, expected: expected, issued: expected, delta: 0, first: true, stage: stage, stageChanged: stageChanged };
+    }
+    if (age <= anchor && issued >= expected) {
+      // 未增长 或 回档：不动（高水位只增不减）
+      flags.年龄锚点 = Math.max(anchor, age);
+      return { age: age, expected: expected, issued: issued, delta: 0, first: false, stage: stage, stageChanged: stageChanged };
+    }
+    var delta = Math.max(0, expected - issued);
+    if (delta > 0) {
+      if (!hero.基础属性 || typeof hero.基础属性 !== 'object') hero.基础属性 = {};
+      var cur = parseInt(hero.基础属性.未分配点数, 10);
+      if (!isFinite(cur)) cur = 0;
+      hero.基础属性.未分配点数 = cur + delta;
+      flags.年龄成长 = expected;
+    }
+    flags.年龄锚点 = Math.max(anchor, age);
+    if (typeof toastr !== 'undefined' && toastr.info && (delta > 0 || isManual)) {
+      toastr.info(delta > 0
+        ? '🎂 年龄成长：' + age + '岁，获得 ' + delta + ' 点未分配属性点（累计 ' + expected + '/' + AGE_CAP + '）'
+        : '🎂 年龄成长：' + age + '岁，已发放 ' + issued + '/' + AGE_CAP + ' 点，暂无新增');
+    }
+    return { age: age, expected: expected, issued: flags.年龄成长, delta: delta, first: false, stage: stage, stageChanged: stageChanged };
+  }
+
   // ---- 事件注册 ----
   const init = async () => {
     await waitGlobalInitialized('Mvu');
     eventOn(Mvu.events.COMMAND_PARSED, gatePointSpending);
     eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, handleJobUpgrade);
+    // 年龄成长：与升级同一条事件链（被动静默结算）
+    eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, function (raw) {
+      try { if (raw && raw.stat_data) settleAgeGrowth(raw.stat_data, false); } catch (e) { console.warn('[年龄成长] 结算失败:', e); }
+    });
+    // 状态栏「年龄成长」按钮：楼层级快照手动结算
+    eventOn('年龄成长_手动处理', function () {
+      updateVariablesWith(function (variables) {
+        try { if (variables && variables.stat_data) settleAgeGrowth(variables.stat_data, true); } catch (e) { console.warn('[年龄成长] 手动结算失败:', e); }
+        return variables;
+      }, { type: 'message', message_id: -1 });
+    });
     // 供状态栏「升级分配」直接改等级后手动触发成长补发（该路径不经过 VARIABLE_UPDATE_ENDED）。
     // 状态栏与脚本是不同 iframe，不能直接调 window，改用酒馆助手事件总线通信。
     eventOn('职业升级_手动处理', (rawVariables, rawVariablesBefore) => {
