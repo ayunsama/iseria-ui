@@ -222,9 +222,26 @@ const Schema = z.object({
     // 四传奇觉醒（AI 可见可写：由剧情决定 true/false；true=已获得命格。
     // EJS 切换规则：紧张度 >85 或 四传奇觉醒.角色名 = true → 输出「获得命格后」，否则「获得命格前」）
     四传奇觉醒: z.record(z.string().describe('传奇名'), z.boolean()).prefault({}),
-    // 世界见闻：世界整体概况 + 各地动态新闻
+    // 世界见闻：世界整体概况 + 各国现状与外交 + 外部局势 + 平行时空 + 各地动态新闻
     世界见闻: z.object({
       世界概况: str(''),
+      各国现状: z.record(z.string().describe('国家或主要势力名'), z.object({
+        现状: str('暂无'),
+        外交: str('暂无'),
+        可能动向: str('暂无')
+      }).prefault({})).prefault({}),
+      外部局势: z.object({
+        国家动向: str('暂无'),
+        战争态势: str('暂无'),
+        新发现: str('暂无'),
+        地下秘闻: str('暂无'),
+        宝物踪迹: str('暂无')
+      }).prefault({}),
+      平行时空: z.record(z.string().describe('人物名（最重要之人/主要NPC）'), z.object({
+        身份关系: str(''),
+        所在地点: str(''),
+        当前动向: str('暂无')
+      }).prefault({})).prefault({}),
       动态新闻: z.record(z.string().describe('新闻标题'), z.object({
         内容: str(''),
         日期: str(''),

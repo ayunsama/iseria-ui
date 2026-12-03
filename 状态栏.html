@@ -1815,10 +1815,62 @@
             /* ================= 世界见闻 ================= */
             var worldOverview = _.get(all, 'stat_data.世界.世界见闻.世界概况', '');
             if (worldOverview) {
-                $('#world-overview').text(worldOverview);
+                $('#world-overview').text(worldOverview).css('color', '#4a3623');
             } else {
                 $('#world-overview').text('暂无').css('color', '#c0b096');
             }
+
+            // 1. 各国现状与外交
+            renderRecord($('#list-nations'), _.get(all, 'stat_data.世界.世界见闻.各国现状', {}), function(k, v) {
+                var st = (typeof v === 'string') ? v : (v && v.现状) || '暂无';
+                var dip = (v && typeof v === 'object' && v.外交) ? v.外交 : '暂无';
+                var move = (v && typeof v === 'object' && v.可能动向) ? v.可能动向 : '暂无';
+                return '<div class="jrpg-list-item">' +
+                    '<div class="jrpg-item-header">' +
+                    '<span>🏛️ <strong>' + escapeAttr(k) + '</strong> <button class="jrpg-del-tag" data-del-path="世界.世界见闻.各国现状.' + escapeAttr(k) + '" title="删除该国记录">🗑</button></span>' +
+                    '</div>' +
+                    '<div style="font-size:11px;color:#4a3623;line-height:1.55;margin:4px 0;">' +
+                    '<div><span style="color:#6b4e31;font-weight:bold;">现状：</span>' + escapeAttr(st) + '</div>' +
+                    '<div><span style="color:#45607f;font-weight:bold;">外交：</span>' + escapeAttr(dip) + '</div>' +
+                    '<div><span style="color:#8a6a2f;font-weight:bold;">可能动向：</span>' + escapeAttr(move) + '</div>' +
+                    '</div>' +
+                    '</div>';
+            }, '暂无');
+
+            // 2. 外部局势（随紧张度推演）
+            var extSit = _.get(all, 'stat_data.世界.世界见闻.外部局势', {}) || {};
+            var extItems = [
+                { key: '国家动向', icon: '👑', color: '#8a6a2f' },
+                { key: '战争态势', icon: '⚔️', color: '#8a3a32' },
+                { key: '新发现', icon: '🔭', color: '#45607f' },
+                { key: '地下秘闻', icon: '🕯️', color: '#5c4b75' },
+                { key: '宝物踪迹', icon: '💎', color: '#9a6f2a' }
+            ];
+            var extHtml = '';
+            extItems.forEach(function(item) {
+                var val = (extSit[item.key] && String(extSit[item.key]).trim()) ? String(extSit[item.key]).trim() : '暂无';
+                var valColor = val === '暂无' ? '#b0a088' : '#4a3623';
+                extHtml += '<div class="jrpg-list-item" style="padding:6px 8px;">' +
+                    '<div style="font-size:11px;line-height:1.5;">' +
+                    '<span style="color:' + item.color + ';font-weight:bold;">' + item.icon + ' ' + item.key + '：</span>' +
+                    '<span style="color:' + valColor + ';">' + escapeAttr(val) + '</span>' +
+                    '</div></div>';
+            });
+            $('#world-situation').html(extHtml);
+
+            // 3. 平行时空 · 故人与NPC动向
+            renderRecord($('#list-parallel'), _.get(all, 'stat_data.世界.世界见闻.平行时空', {}), function(k, v) {
+                var rel = (v && typeof v === 'object' && v.身份关系) ? v.身份关系 : '';
+                var loc = (v && typeof v === 'object' && v.所在地点) ? v.所在地点 : '';
+                var act = (typeof v === 'string') ? v : ((v && v.当前动向) ? v.当前动向 : '暂无');
+                return '<div class="jrpg-list-item">' +
+                    '<div class="jrpg-item-header">' +
+                    '<span>⏳ <strong>' + escapeAttr(k) + '</strong>' + (rel ? ' <span style="font-size:10px;color:#8a6a2f;">[' + escapeAttr(rel) + ']</span>' : '') + ' <button class="jrpg-del-tag" data-del-path="世界.世界见闻.平行时空.' + escapeAttr(k) + '" title="删除该动向">🗑</button></span>' +
+                    (loc ? '<span style="font-size:10px;color:#45607f;">📍 ' + escapeAttr(loc) + '</span>' : '') +
+                    '</div>' +
+                    '<div style="font-size:11px;color:#4a3623;line-height:1.5;margin:3px 0;">' + escapeAttr(act) + '</div>' +
+                    '</div>';
+            }, '暂无');
 
             renderRecord($('#list-news'), _.get(all, 'stat_data.世界.世界见闻.动态新闻', {}), function(k, v) {
                 var importance = v.重要性 || '普通';
@@ -8394,11 +8446,23 @@ var TRT_TECH = {
         <div id="tab-assets" class="jrpg-tab-content"><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">装备栏</div><div id="list-equipment"><div class="jrpg-list-empty">加载中…</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">🎒 物品栏 <button class="edit-add-btn" data-add-path="主角.资产与能力.物品栏" title="修改模式下新增物品">➕ 新增</button></div><div class="jrpg-list" id="list-inventory" style="max-height: 350px;"><div class="jrpg-list-empty">空无一物</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">⬆️ 技能升级</div><div style="margin-top:4px;"><button class="jrpg-btn-sm jrpg-skill-up-btn" id="skill-upgrade-toggle" style="background:#a8792f;color:#fff;border:2px solid #a8792f;border-radius:4px;padding:4px 12px;font-size:12px;">技能升级：关</button></div><div id="skill-upgrade-bar" style="display:none;margin-top:6px;"></div></div><div class="jrpg-box"><div class="jrpg-box-title">⚔️ 角色技能</div><div class="jrpg-list" id="list-skills"><div class="jrpg-list-empty">未掌握技能</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✦ 魔法栏</div><div class="jrpg-list" id="list-magic"><div class="jrpg-list-empty">未掌握魔法</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✧ 神术栏</div><div class="jrpg-list" id="list-divine"><div class="jrpg-list-empty">未信仰神明</div></div></div></div></div></div>
         <div id="tab-quests" class="jrpg-tab-content"><div class="jrpg-box"><div class="jrpg-box-title">📜 任务日志</div><div class="jrpg-list" id="list-quests" style="max-height: 350px;"><div class="jrpg-list-empty">暂无接取的任务</div></div></div></div>
 
-        <!-- 见闻区域：世界概况 + 动态新闻 -->
+        <!-- 见闻区域：世界概况 + 各国现状 + 外部局势 + 平行时空 + 动态新闻 -->
         <div id="tab-knowledge" class="jrpg-tab-content">
             <div class="jrpg-box">
                 <div class="jrpg-box-title">🌍 世界概况</div>
                 <div id="world-overview" style="font-size:13px; line-height:1.6; color:#4a3623; padding:6px 8px; background:rgba(255,250,240,0.5); border-left:3px solid #8b6b4a; border-radius:0 4px 4px 0; min-height:30px;">暂无</div>
+            </div>
+            <div class="jrpg-box">
+                <div class="jrpg-box-title">🏛️ 各国现状与外交</div>
+                <div class="jrpg-list" id="list-nations" style="max-height: 300px;"><div class="jrpg-list-empty">暂无</div></div>
+            </div>
+            <div class="jrpg-box">
+                <div class="jrpg-box-title">🧭 外部局势（随紧张度推演）</div>
+                <div class="jrpg-list" id="world-situation"><div class="jrpg-list-empty">暂无</div></div>
+            </div>
+            <div class="jrpg-box">
+                <div class="jrpg-box-title">⏳ 平行时空 · 故人与NPC动向</div>
+                <div class="jrpg-list" id="list-parallel" style="max-height: 280px;"><div class="jrpg-list-empty">暂无</div></div>
             </div>
             <div class="jrpg-box">
                 <div class="jrpg-box-title">📰 各地动态</div>
