@@ -204,6 +204,16 @@ const 家族成员条 = z.object({
     内容: str(''),
     效果: str('')
   }).prefault({})).prefault([]),
+  // 成长经验：脚本托管（月度培养 + 平行时空历练累计；成年入队时按升级公式换算为初始等级与剩余经验）
+  成长经验: safeNum(0),
+  // 物品栏：平行时空历练收获的物品/装备行囊，成年入队时自动继承到同伴物品栏
+  物品栏: z.record(z.string().describe('物品名'), 物品条).prefault({}),
+  // 平行时空联动：子女/兄妹默认开启；玩家可在状态栏家族详情页开关
+  平行时空联动: z.boolean().prefault(true),
+  // 上次平行锚点：脚本托管，记录最近已结算的平行时空事件指纹/事件ID，防重结算
+  上次平行锚点: str(''),
+  // 已入队：成年转为同伴后置 true，保留谱系记录但不再重复触发培养与平行时空结算
+  已入队: z.boolean().prefault(false),
   描述: str('')
 }).passthrough().prefault({});
 // --- 产业条（产业 容器单条；宽松字段，兼容 房产/田地/商铺/股权 等任意资产） ---
@@ -246,11 +256,19 @@ const Schema = z.object({
         地下秘闻: str('暂无'),
         宝物踪迹: str('暂无')
       }).prefault({}),
-      平行时空: z.record(z.string().describe('人物名（最重要之人/主要NPC）'), z.object({
+      平行时空: z.record(z.string().describe('人物名（最重要之人/主要NPC/家族成员）'), z.object({
         身份关系: str(''),
         所在地点: str(''),
-        当前动向: str('暂无')
-      }).prefault({})).prefault({}),
+        当前动向: str('暂无'),
+        // 收获（可选）：AI 为家族子女/兄妹写入平行时空动向时可附带历练反馈，由产业结算脚本识别结算后清空
+        收获: z.object({
+          事件ID: str(''),
+          基础经验: safeNum(0),
+          属性点: safeNum(0),
+          物品: z.array(z.any()).prefault([]),
+          说明: str('')
+        }).passthrough().optional()
+      }).passthrough().prefault({})).prefault({}),
       动态新闻: z.record(z.string().describe('新闻标题'), z.object({
         内容: str(''),
         日期: str(''),

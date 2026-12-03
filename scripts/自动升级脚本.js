@@ -1105,18 +1105,20 @@
     if (!flags || typeof flags !== 'object') flags = statData.$flags = {};
     var expected = ageGrowthPointsOf(age);
     var stage = stageOfAge(age);
-    var stageChanged = false;
-    if (stage && flags.成长阶段 !== stage) {
-      flags.成长阶段 = stage;
-      stageChanged = true;
-      if (typeof toastr !== 'undefined' && toastr.info) {
-        toastr.info('🌱 成长阶段：进入' + stage + '（' + age + '岁）');
-      }
-    }
     var issued = Number(flags.年龄成长);
     if (!isFinite(issued)) issued = 0;
     var anchor = Number(flags.年龄锚点);
     var first = !isFinite(anchor) || anchor <= 0;
+    var prevStage = typeof flags.成长阶段 === 'string' ? flags.成长阶段 : '';
+    var stageChanged = false;
+    if (stage && prevStage !== stage) {
+      flags.成长阶段 = stage;
+      stageChanged = true;
+      // 首次锚定（如开局创建高龄/成年角色并选定职业时）静默记录阶段，不弹出「进入成年」提示
+      if (!first && prevStage && typeof toastr !== 'undefined' && toastr.info) {
+        toastr.info('🌱 成长阶段：进入' + stage + '（' + age + '岁）');
+      }
+    }
 
     if (first) {
       // 首次：只锚定，不补历史（开局年龄视为已含成长）

@@ -33,20 +33,40 @@
         @keyframes jrpgPulse { 0%,100%{opacity:1} 50%{opacity:.7} }
         .jrpg-upgrade-spacer { margin-bottom:14px; }
         .jrpg-tabs { display:flex; gap:4px; margin-bottom:0; border-bottom:2px solid #8b6b4a; flex-wrap:wrap; }
-        .jrpg-tab-btn { background:#d4c4b7; border:2px solid #8b6b4a; border-bottom:none; padding:7px 14px; border-radius:6px 6px 0 0; cursor:pointer; font-family:inherit; font-size:13px; font-weight:bold; color:#4a3623; transition:background .2s; }
-        .jrpg-tab-btn.active { background:#f4ebd8; color:#5a3a24; margin-bottom:-2px; padding-bottom:9px; }
-        .jrpg-tab-btn:hover:not(.active) { background:#e6d5b8; }
-        .jrpg-tab-content { display:none; padding-top:15px; }
-        .jrpg-tab-content.active { display:block; animation:jrpgFadeIn .3s; }
-        @keyframes jrpgFadeIn { from{opacity:0} to{opacity:1} }
+        .jrpg-tab-btn { background:#dfd0bc; border:1.5px solid #9c7a4c; border-bottom:none; padding:7px 14px; border-radius:7px 7px 0 0; cursor:pointer; font-family:inherit; font-size:13px; font-weight:bold; color:#5a432c; transition:all .2s ease; }
+        .jrpg-tab-btn.active { background:#f6efe0; color:#4a2e16; border-top:2.5px solid #b8892a; margin-bottom:-2px; padding-bottom:9px; box-shadow:0 -2px 6px rgba(139,107,74,.12); }
+        .jrpg-tab-btn:hover:not(.active) { background:#eadcc5; color:#4a2e16; }
+        .jrpg-tab-content { display:none; padding-top:16px; }
+        .jrpg-tab-content.active { display:block; animation:jrpgFadeIn .25s ease; }
+        @keyframes jrpgFadeIn { from{opacity:0;transform:translateY(2px)} to{opacity:1;transform:none} }
         .jrpg-grid-2col { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
         @media(max-width:520px){ .jrpg-grid-2col{ grid-template-columns:1fr; } }
         /* 顶部 基础属性(约2/3) + 职业信息(约1/3) 专用比例 */
         .jrpg-top-grid{ grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
         @media(max-width:520px){ .jrpg-top-grid{ grid-template-columns:1fr; } }
-        .jrpg-box { background:rgba(255,250,240,.45); border:1px solid #d2b48c; border-radius:4px; padding:12px; margin-bottom:15px; }
+        .jrpg-box { background:linear-gradient(180deg,rgba(255,252,245,.82),rgba(249,240,224,.64)); border:1px solid #d5bc94; border-radius:8px; padding:14px 15px; margin-bottom:15px; box-shadow:0 2px 8px rgba(90,62,28,.06), inset 0 1px 0 rgba(255,255,255,.7); }
         .jrpg-box:last-child { margin-bottom:0; }
-        .jrpg-box-title { color:#5a3a24; font-size:14px; font-weight:bold; margin-bottom:10px; border-bottom:1px dashed #d2b48c; padding-bottom:5px; }
+        .jrpg-box-title { color:#4e3219; font-size:14.5px; font-weight:bold; letter-spacing:.5px; margin-bottom:11px; border-bottom:1px solid rgba(176,144,100,.42); border-left:3.5px solid #9c7a4c; padding:1px 0 6px 9px; line-height:1.35; }
+        /* ===== 见闻 · 局势与外交 / 平行时空 / 各地动态 古典手札排版 ===== */
+        .world-overview-box { font-size:13.5px; line-height:1.75; color:#3d2b18; padding:10px 14px; background:linear-gradient(135deg,rgba(255,252,244,.9),rgba(244,234,212,.65)); border:1px solid #dec9a4; border-left:3.5px solid #a67c37; border-radius:0 8px 8px 0; min-height:32px; }
+        .world-macro-item { display:flex; align-items:flex-start; gap:10px; padding:8px 10px; margin-bottom:6px; background:rgba(255,253,247,.82); border:1px solid #e4d2b4; border-radius:7px; font-size:13px; line-height:1.65; color:#3d2b18; }
+        .world-macro-item:last-child { margin-bottom:0; }
+        .world-macro-tag { flex:0 0 auto; font-size:11.5px; font-weight:bold; padding:2px 9px; border-radius:4px; letter-spacing:.4px; white-space:nowrap; margin-top:1px; }
+        .world-sub-divider { display:flex; align-items:center; gap:8px; margin:12px 0 10px; font-size:12px; font-weight:bold; color:#7a5b32; letter-spacing:1px; }
+        .world-sub-divider::before, .world-sub-divider::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,#cfb58c,transparent); }
+        .world-nation-card { background:linear-gradient(155deg,rgba(255,253,248,.92),rgba(248,239,221,.75)); border:1px solid #d9c29c; border-left:3.5px solid #9a7438; border-radius:8px; padding:10px 13px; margin-bottom:9px; box-shadow:0 1px 5px rgba(90,62,28,.05); }
+        .world-nation-card:last-child { margin-bottom:0; }
+        .world-nation-head { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:bold; color:#4a2f16; padding-bottom:6px; margin-bottom:7px; border-bottom:1px dashed #dcc6a0; }
+        .world-nation-row { display:flex; align-items:flex-start; gap:8px; font-size:13px; line-height:1.65; color:#3d2b18; margin-bottom:5px; }
+        .world-nation-row:last-child { margin-bottom:0; }
+        .world-pill { flex:0 0 auto; min-width:40px; text-align:center; font-size:11px; font-weight:bold; padding:1px 7px; border-radius:4px; margin-top:2px; }
+        .world-parallel-card { background:rgba(255,253,247,.88); border:1px solid #dec9a6; border-radius:8px; padding:9px 12px; margin-bottom:8px; }
+        .world-parallel-card:last-child { margin-bottom:0; }
+        .world-parallel-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px; }
+        .world-parallel-name { font-size:13.5px; font-weight:bold; color:#4a2f16; }
+        .world-parallel-body { font-size:13px; color:#3d2b18; line-height:1.65; }
+        .world-loc-chip { font-size:11.5px; color:#3b5875; background:rgba(69,96,127,.1); border:1px solid rgba(69,96,127,.24); border-radius:10px; padding:1px 9px; }
+        .world-fam-chip { font-size:11px; color:#fff; background:linear-gradient(135deg,#9a7438,#b5893e); border-radius:10px; padding:1px 8px; font-weight:bold; }
         .jrpg-bar-container{ margin-bottom:8px; } .jrpg-bar-container:last-child{ margin-bottom:0; }
         .jrpg-bar-label{ display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px; font-weight:bold; }
         .jrpg-bar-bg{ background:#d4c4b7; height:13px; border-radius:7px; border:1px solid #8b6b4a; overflow:hidden; }
@@ -1821,85 +1841,97 @@
                 $('#world-overview').text('暂无').css('color', '#c0b096');
             }
 
-            // 1. 各国现状与外交
+            // 1. 各国现状与外交（国志卡排版，放大字号）
             renderRecord($('#list-nations'), _.get(all, 'stat_data.世界.世界见闻.各国现状', {}), function(k, v) {
                 var st = (typeof v === 'string') ? v : (v && v.现状) || '暂无';
                 var dip = (v && typeof v === 'object' && v.外交) ? v.外交 : '暂无';
                 var move = (v && typeof v === 'object' && v.可能动向) ? v.可能动向 : '暂无';
-                return '<div class="jrpg-list-item">' +
-                    '<div class="jrpg-item-header">' +
-                    '<span>🏛️ <strong>' + escapeAttr(k) + '</strong> <button class="jrpg-del-tag" data-del-path="世界.世界见闻.各国现状.' + escapeAttr(k) + '" title="删除该国记录">🗑</button></span>' +
+                return '<div class="world-nation-card">' +
+                    '<div class="world-nation-head">' +
+                    '<span><span style="color:#a67c37;margin-right:5px;">❧</span>' + escapeAttr(k) + '</span>' +
+                    '<button class="jrpg-del-tag" data-del-path="世界.世界见闻.各国现状.' + escapeAttr(k) + '" title="删除该国记录">✕</button>' +
                     '</div>' +
-                    '<div style="font-size:11px;color:#4a3623;line-height:1.55;margin:4px 0;">' +
-                    '<div><span style="color:#6b4e31;font-weight:bold;">现状：</span>' + escapeAttr(st) + '</div>' +
-                    '<div><span style="color:#45607f;font-weight:bold;">外交：</span>' + escapeAttr(dip) + '</div>' +
-                    '<div><span style="color:#8a6a2f;font-weight:bold;">可能动向：</span>' + escapeAttr(move) + '</div>' +
-                    '</div>' +
+                    '<div class="world-nation-row"><span class="world-pill" style="background:rgba(139,107,74,.14);color:#6b4e31;">现状</span><span>' + escapeAttr(st) + '</span></div>' +
+                    '<div class="world-nation-row"><span class="world-pill" style="background:rgba(69,96,127,.14);color:#355270;">外交</span><span>' + escapeAttr(dip) + '</span></div>' +
+                    '<div class="world-nation-row"><span class="world-pill" style="background:rgba(154,111,42,.15);color:#8a601b;">动向</span><span>' + escapeAttr(move) + '</span></div>' +
                     '</div>';
-            }, '暂无');
+            }, '暂无各国记录');
 
-            // 2. 外部局势（随紧张度推演）
+            // 2. 外部局势（古典印章徽章 + 13px 清晰正文）
             var extSit = _.get(all, 'stat_data.世界.世界见闻.外部局势', {}) || {};
             var extItems = [
-                { key: '国家动向', icon: '👑', color: '#8a6a2f' },
-                { key: '战争态势', icon: '⚔️', color: '#8a3a32' },
-                { key: '新发现', icon: '🔭', color: '#45607f' },
-                { key: '地下秘闻', icon: '🕯️', color: '#5c4b75' },
-                { key: '宝物踪迹', icon: '💎', color: '#9a6f2a' }
+                { key: '国家动向', color: '#8a601b', bg: 'rgba(184,137,42,.14)', bd: '#c59b43' },
+                { key: '战争态势', color: '#8a322a', bg: 'rgba(160,64,42,.13)', bd: '#b85342' },
+                { key: '新发现', color: '#355270', bg: 'rgba(69,96,127,.13)', bd: '#557699' },
+                { key: '地下秘闻', color: '#5b3c75', bg: 'rgba(108,52,131,.12)', bd: '#8960a8' },
+                { key: '宝物踪迹', color: '#946218', bg: 'rgba(212,160,23,.14)', bd: '#c9972c' }
             ];
             var extHtml = '';
             extItems.forEach(function(item) {
                 var val = (extSit[item.key] && String(extSit[item.key]).trim()) ? String(extSit[item.key]).trim() : '暂无';
-                var valColor = val === '暂无' ? '#b0a088' : '#4a3623';
-                extHtml += '<div class="jrpg-list-item" style="padding:6px 8px;">' +
-                    '<div style="font-size:11px;line-height:1.5;">' +
-                    '<span style="color:' + item.color + ';font-weight:bold;">' + item.icon + ' ' + item.key + '：</span>' +
+                var valColor = val === '暂无' ? '#b0a088' : '#3d2b18';
+                extHtml += '<div class="world-macro-item" style="border-left:3px solid ' + item.bd + ';">' +
+                    '<span class="world-macro-tag" style="color:' + item.color + ';background:' + item.bg + ';">' + item.key + '</span>' +
                     '<span style="color:' + valColor + ';">' + escapeAttr(val) + '</span>' +
-                    '</div></div>';
+                    '</div>';
             });
             $('#world-situation').html(extHtml);
 
-            // 3. 平行时空 · 故人与NPC动向
+            // 3. 平行时空 · 故人与NPC动向（联动家族子女/兄妹，古典卡片排版）
+            var famMembersForParallel = _.get(all, 'stat_data.家族.成员', {}) || {};
             renderRecord($('#list-parallel'), _.get(all, 'stat_data.世界.世界见闻.平行时空', {}), function(k, v) {
                 var rel = (v && typeof v === 'object' && v.身份关系) ? v.身份关系 : '';
                 var loc = (v && typeof v === 'object' && v.所在地点) ? v.所在地点 : '';
                 var act = (typeof v === 'string') ? v : ((v && v.当前动向) ? v.当前动向 : '暂无');
-                return '<div class="jrpg-list-item">' +
-                    '<div class="jrpg-item-header">' +
-                    '<span>⏳ <strong>' + escapeAttr(k) + '</strong>' + (rel ? ' <span style="font-size:10px;color:#8a6a2f;">[' + escapeAttr(rel) + ']</span>' : '') + ' <button class="jrpg-del-tag" data-del-path="世界.世界见闻.平行时空.' + escapeAttr(k) + '" title="删除该动向">🗑</button></span>' +
-                    (loc ? '<span style="font-size:10px;color:#45607f;">📍 ' + escapeAttr(loc) + '</span>' : '') +
+                var famM = famMembersForParallel[k];
+                var famBadge = (famM && typeof famM === 'object')
+                    ? ' <span class="world-fam-chip">家族联动</span>'
+                    : '';
+                var rewardHint = '';
+                if (v && typeof v === 'object' && v.收获 && typeof v.收获 === 'object') {
+                    var rw = v.收获;
+                    var rParts = [];
+                    if (parseInt(rw.基础经验, 10) > 0) rParts.push('经验 +' + parseInt(rw.基础经验, 10));
+                    if (parseInt(rw.属性点, 10) > 0) rParts.push('属性点 +' + parseInt(rw.属性点, 10));
+                    if (Array.isArray(rw.物品) && rw.物品.length) rParts.push('物品 ×' + rw.物品.length);
+                    if (rParts.length) rewardHint = '<div style="font-size:11.5px;color:#3f633a;background:rgba(74,107,69,.1);border-radius:5px;padding:3px 8px;margin-top:6px;display:inline-block;">待结算收获：' + escapeAttr(rParts.join(' · ')) + '</div>';
+                }
+                return '<div class="world-parallel-card">' +
+                    '<div class="world-parallel-head">' +
+                    '<span><span class="world-parallel-name">' + escapeAttr(k) + '</span>' + (rel ? ' <span style="font-size:11.5px;color:#8a6a2f;margin-left:3px;">· ' + escapeAttr(rel) + '</span>' : '') + famBadge + ' <button class="jrpg-del-tag" data-del-path="世界.世界见闻.平行时空.' + escapeAttr(k) + '" title="删除该动向">✕</button></span>' +
+                    (loc ? '<span class="world-loc-chip">' + escapeAttr(loc) + '</span>' : '') +
                     '</div>' +
-                    '<div style="font-size:11px;color:#4a3623;line-height:1.5;margin:3px 0;">' + escapeAttr(act) + '</div>' +
+                    '<div class="world-parallel-body">' + escapeAttr(act) + '</div>' +
+                    rewardHint +
                     '</div>';
             }, '暂无');
 
             renderRecord($('#list-news'), _.get(all, 'stat_data.世界.世界见闻.动态新闻', {}), function(k, v) {
                 var importance = v.重要性 || '普通';
-                var impColors = { '极高': '#8a3a32', '高': '#9a6f2a', '普通': '#6b4e31', '低': '#6d5c44' };
+                var impColors = { '极高': '#8a322a', '高': '#9a651c', '普通': '#6b4e31', '低': '#7a6c5a' };
                 var impColor = impColors[importance] || '#6b4e31';
-                // 影响范围（与更新规则/紧张度脚本的地区划分一致：世界/大陆/区域/局部，未标注默认大陆）
                 var scope = v.影响范围 || '大陆';
-                var scopeColors = { '世界': '#8a6a2f', '大陆': '#8a3a32', '区域': '#45607f', '局部': '#6d5c44' };
+                var scopeColors = { '世界': '#8a601b', '大陆': '#8a322a', '区域': '#355270', '局部': '#6d5c44' };
                 var scopeColor = scopeColors[scope] || '#6b4e31';
-                var scopeTag = '<span style="color:' + scopeColor + ';font-weight:bold;">🗺 ' + scope + '</span>';
+                var scopeTag = '<span style="color:' + scopeColor + ';background:rgba(139,107,74,.1);padding:1px 7px;border-radius:4px;font-weight:bold;">' + escapeAttr(scope) + '</span>';
                 var isExpired = v.是否过期 === '是';
-                var opacityStyle = isExpired ? 'opacity:0.5;' : '';
-                var expiredTag = isExpired ? ' <span style="font-size:10px;color:#999;">[已过期]</span>' : '';
-                var location = v.相关地点 ? '<span style="color:#45607f;">📍 ' + v.相关地点 + '</span>' : '';
-                var faction = v.相关势力 ? '<span style="color:#8a6a2f;">🚩 ' + v.相关势力 + '</span>' : '';
+                var opacityStyle = isExpired ? 'opacity:0.55;' : '';
+                var expiredTag = isExpired ? ' <span style="font-size:11px;color:#999;">[已过期]</span>' : '';
+                var location = v.相关地点 ? '<span style="color:#355270;">地点：' + escapeAttr(v.相关地点) + '</span>' : '';
+                var faction = v.相关势力 ? '<span style="color:#8a601b;">势力：' + escapeAttr(v.相关势力) + '</span>' : '';
 
-                return '<div class="jrpg-list-item" style="' + opacityStyle + '">' +
-                    '<div class="jrpg-item-header">' +
-                    '<span>' + (isExpired ? '📰' : '📢') + ' <strong>' + k + '</strong>' + expiredTag + ' <button class="jrpg-del-tag" data-del-path="世界.世界见闻.动态新闻.' + escapeAttr(k) + '" title="删除该见闻">🗑</button></span>' +
-                    '<span style="color:' + impColor + ';font-weight:bold;">' + importance + '</span>' +
+                return '<div class="world-parallel-card" style="' + opacityStyle + '">' +
+                    '<div class="world-parallel-head">' +
+                    '<span class="world-parallel-name">' + escapeAttr(k) + expiredTag + ' <button class="jrpg-del-tag" data-del-path="世界.世界见闻.动态新闻.' + escapeAttr(k) + '" title="删除该见闻">✕</button></span>' +
+                    '<span style="font-size:11.5px;color:' + impColor + ';background:rgba(184,137,42,.12);border:1px solid rgba(184,137,42,.28);border-radius:10px;padding:1px 8px;font-weight:bold;">' + escapeAttr(importance) + '</span>' +
                     '</div>' +
-                    '<div style="font-size:11px;color:#4a3623;line-height:1.5;margin:4px 0;">' + (v.内容 || '') + '</div>' +
-                    '<div style="font-size:10px;color:#6b4e31;display:flex;flex-wrap:wrap;gap:8px;">' +
+                    '<div class="world-parallel-body" style="margin:4px 0 6px;">' + escapeAttr(v.内容 || '') + '</div>' +
+                    '<div style="font-size:11.5px;color:#6b4e31;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
                     scopeTag +
-                    (v.日期 ? '<span>📅 ' + v.日期 + '</span>' : '') +
+                    (v.日期 ? '<span>日期：' + escapeAttr(v.日期) + '</span>' : '') +
                     location +
                     faction +
-                    (v.来源 ? '<span>📨 ' + v.来源 + '</span>' : '') +
+                    (v.来源 ? '<span>来源：' + escapeAttr(v.来源) + '</span>' : '') +
                     '</div>' +
                     '</div>';
             }, '暂无新闻');
@@ -6309,6 +6341,10 @@ var TRT_TECH = {
                 if (segs.length >= 4) {
                     var field = segs[3];
                     if (field === '培养记录') { block(i, '⛔ 培养记录由结算脚本维护，AI 禁止修改'); continue; }
+                    if (field === '成长经验' || field === '上次平行锚点' || field === '已入队') {
+                        block(i, '⛔ 家族成员「' + name + '」的 ' + field + ' 由系统托管，AI 禁止直接改写（平行时空历练请写入 世界.世界见闻.平行时空）');
+                        continue;
+                    }
                     if (field === '培养计划') {
                         // 唯一放行：重大成长节点演化 期望职业（replace /家族/成员/名/培养计划/期望职业，见规则）
                         if (cmd.type === 'replace' && segs.length === 5 && segs[4] === '期望职业') continue;
@@ -7347,7 +7383,6 @@ var TRT_TECH = {
                     else if (age < 6) f *= 0.7;
                     else if (age >= 13 && age < 17) f *= 1.25;
                 }
-                if ((parseInt(plan.每期投入, 10) || 0) <= 0) f *= 0.8;   // 家中自行指点
                 return Math.max(5, Math.min(90, Math.round(apt * f * 0.25)));
             }
             function famCurMonthIndex() {
@@ -7385,6 +7420,41 @@ var TRT_TECH = {
                 if (!d || typeof d !== 'object') d = {};
                 return d;
             }
+            var FAM_PARALLEL_ROLES = ['儿子', '女儿', '兄', '姐', '弟', '妹'];
+            function famIsParallelRole(m) {
+                return !!(m && FAM_PARALLEL_ROLES.indexOf(m.称谓) !== -1);
+            }
+            // 按自动升级脚本同款公式换算成长经验对应的等级与剩余经验
+            function famCalcLevelFromExp(totalExp) {
+                var exp = Math.max(0, Math.floor(Number(totalExp) || 0));
+                var lv = 1;
+                function reqOf(n) {
+                    var k = Math.max(0, n - 1);
+                    return 200 + 60 * k + 18 * k * k + 6 * k * k * k;
+                }
+                while (lv < 100) {
+                    var req = reqOf(lv);
+                    if (exp < req) break;
+                    exp -= req;
+                    lv++;
+                }
+                return { level: lv, remExp: exp, nextReq: reqOf(lv) };
+            }
+            function famRecommendedJob(m) {
+                var plan = (m && m.培养计划 && typeof m.培养计划 === 'object') ? m.培养计划 : {};
+                var official = (typeof dbSkills === 'object' && dbSkills) ? Object.keys(dbSkills) : [];
+                if (plan.期望职业 && official.indexOf(plan.期望职业) !== -1) return plan.期望职业;
+                var dirDefault = { '武技': '战士', '魔法': '元素法师', '信仰': '神官', '学识': '学者', '商业': '商人', '技艺': '锻造师', '综合': '游侠' };
+                var pick = dirDefault[plan.方向] || '战士';
+                if (official.indexOf(pick) !== -1) return pick;
+                return official[0] || '战士';
+            }
+            function famCanPromoteAdult(m, age) {
+                if (!m || m.已入队 === true) return false;
+                if (m.存亡 && m.存亡 !== '在世') return false;
+                if (!famIsParallelRole(m)) return false;
+                return age !== null && age !== undefined && age >= 18;
+            }
             function renderFamilyTab() {
                 var box = document.getElementById('family-inner'); if (!box) return;
                 var fam = readFamilyData();
@@ -7408,20 +7478,31 @@ var TRT_TECH = {
                         var favColor = fav > 50 ? '#4a6b45' : (fav > 0 ? '#b08a3e' : '#6d5c44');
                         var plan = (m.培养计划 && typeof m.培养计划 === 'object') ? m.培养计划 : {};
                         var training = plan.方向 ? '<span style="color:#8a6a2f;">📚 ' + escapeAttr(plan.方向) + (plan.期望职业 ? '·' + escapeAttr(plan.期望职业) : '') + '</span>' : '';
-                        html += '<div class="jrpg-comp-card jrpg-family-card" data-fam-name="' + escapeAttr(name) + '">';
+                        var growExp = Math.max(0, parseInt(m.成长经验, 10) || 0);
+                        var lvInfo = famCalcLevelFromExp(growExp);
+                        var freeAp = Math.max(0, parseInt(_.get(m, '基础属性.未分配点数', 0), 10) || 0);
+                        var invCnt = (m.物品栏 && typeof m.物品栏 === 'object') ? Object.keys(m.物品栏).length : 0;
+                        var canAdult = famCanPromoteAdult(m, age);
+                        var adultBadge = m.已入队
+                            ? ' <span style="font-size:10px;color:#fff;background:#4a6b45;border-radius:8px;padding:1px 6px;">🤝 已转为同伴</span>'
+                            : (canAdult ? ' <span style="font-size:10px;color:#fff;background:linear-gradient(135deg,#c98a1a,#a66312);border-radius:8px;padding:1px 7px;font-weight:bold;">🎓 已成年 · 可入队</span>' : '');
+                        html += '<div class="jrpg-comp-card jrpg-family-card" data-fam-name="' + escapeAttr(name) + '"' + (canAdult ? ' style="border-color:#d4a017;box-shadow:0 0 8px rgba(212,160,23,.25);"' : '') + '>';
                         html += '<div class="jrpg-comp-header-wrapper" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">';
                         html += '<img class="jrpg-comp-avatar" src="' + getAvatarUrl(name) + '">';
                         html += '<div class="jrpg-comp-header-info">';
-                        html += '<div class="jrpg-comp-header-top"><div><span class="jrpg-comp-name">' + escapeAttr(name) + '</span> <span style="font-size:10px;color:#8b6b4a;">[' + escapeAttr(m.称谓 || '其他') + ']</span> ' + famStatusBadge(m.存亡) + ' <span class="jrpg-comp-tier ' + getCompTierClass(tier) + '">' + tier + '</span></div></div>';
+                        html += '<div class="jrpg-comp-header-top"><div><span class="jrpg-comp-name">' + escapeAttr(name) + '</span> <span style="font-size:10px;color:#8b6b4a;">[' + escapeAttr(m.称谓 || '其他') + ']</span> ' + famStatusBadge(m.存亡) + ' <span class="jrpg-comp-tier ' + getCompTierClass(tier) + '">' + tier + '</span>' + adultBadge + '</div></div>';
                         html += '<div class="jrpg-comp-meta">' + (age !== null && age !== undefined ? age + '岁 · ' : '') + (safeStr(m.种族) ? safeStr(m.种族) + ' · ' : '') + (safeStr(m.身份, '—')) + '</div>';
                         html += '<div style="display:flex;gap:8px;font-size:10px;margin-top:4px;flex-wrap:wrap;">';
                         html += '<span style="color:#4a3623;">🧬 ' + escapeAttr(_.get(m, '资质.等级', '—')) + '</span>';
                         html += '<span style="color:#45607f;">✦ ' + escapeAttr(_.get(m, '魔力回路.品阶', '无回路')) + '</span>';
                         html += '<span style="color:' + favColor + ';">♥ ' + fav + '</span>';
+                        if (growExp > 0 || famIsParallelRole(m)) html += '<span style="color:#6c3483;">⭐ Lv.' + lvInfo.level + '（' + growExp + ' EXP）</span>';
+                        if (freeAp > 0 && !m.已入队) html += '<span style="color:#b76e14;font-weight:bold;">✨ 待分属性 +' + freeAp + '</span>';
+                        if (invCnt > 0) html += '<span style="color:#5a4430;">🎒 ' + invCnt + '件</span>';
                         if (training) html += training;
                         html += '</div>';
                         html += '</div></div>';
-                        html += '<div class="jrpg-comp-click-hint">🔍 点击查看详情与培养</div>';
+                        html += '<div class="jrpg-comp-click-hint">' + (canAdult ? '🎓 点击办理成年入队 / 分配属性' : '🔍 点击查看详情与培养') + '</div>';
                         html += '</div>';
                     });
                 });
@@ -7474,13 +7555,108 @@ var TRT_TECH = {
                     + (_.get(m, '魔力回路.描述') ? '<div style="font-size:10px;color:#6d5c44;line-height:1.5;">' + escapeAttr(_.get(m, '魔力回路.描述')) + '</div>' : '')
                     + '<div style="font-size:10px;color:#2471a3;">' + (tier !== '普通' ? '位阶 ' + escapeAttr(tier) : '先天品性') + '</div></div>';
                 html += '</div>';
-                // 基础属性
+                // 成长经验进度卡（资质 + 魔力回路双加成，成年入队时换算为初始等级）
+                var growExp = Math.max(0, parseInt(m.成长经验, 10) || 0);
+                var lvInfo = famCalcLevelFromExp(growExp);
+                var expPct = Math.min(100, Math.round(lvInfo.remExp / Math.max(1, lvInfo.nextReq) * 100));
+                var circuitGrade = _.get(m, '魔力回路.品阶', '无回路');
+                var circuitBonusMap = { '无回路': 0, '低劣': 10, '普通': 20, '优良': 35, '稀有': 55, '完美': 80 };
+                var cBonus = circuitBonusMap[circuitGrade] || 0;
+                html += '<div style="background:linear-gradient(135deg,rgba(142,68,173,0.08),rgba(255,250,240,0.85));border:1px solid #c9a86a;border-radius:8px;padding:7px 10px;margin-bottom:8px;">';
+                html += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#4a3623;">'
+                    + '<span><b>⭐ 成长经验与换算等级</b>：成年预估 <b style="color:#6c3483;">Lv.' + lvInfo.level + '</b></span>'
+                    + '<span style="font-size:10px;color:#6d5c44;">累计 ' + growExp + ' EXP（距下级 ' + lvInfo.remExp + '/' + lvInfo.nextReq + '）</span>'
+                    + '</div>';
+                html += '<div style="height:6px;background:#e8d9c0;border-radius:4px;overflow:hidden;margin:4px 0;"><div style="height:100%;width:' + expPct + '%;background:linear-gradient(90deg,#9b59b6,#d4a017);"></div></div>';
+                html += '<div style="font-size:10px;color:#6d5c44;">资质效率 ' + (_.get(m, '资质.经验获取效率', 100)) + '%' + (cBonus > 0 ? ' · 魔力回路额外固定经验 +' + cBonus + '/月' : '') + (m.已入队 ? ' · <b style="color:#4a6b45;">已转为同伴</b>' : '') + '</div>';
+                html += '</div>';
+                // 基础属性（混合制：支持提前加点或留到成年转同伴后分配）
                 var attrs = (m.基础属性 && typeof m.基础属性 === 'object') ? m.基础属性 : {};
-                html += '<div style="font-size:12px;font-weight:bold;color:#5a4430;margin:6px 0 4px;">基础属性</div><div class="jrpg-stats-grid">';
+                var freeAp = Math.max(0, parseInt(attrs.未分配点数, 10) || 0);
+                html += '<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;">'
+                    + '<span style="font-size:12px;font-weight:bold;color:#5a4430;">基础属性</span>'
+                    + (freeAp > 0 && !m.已入队 ? '<span style="font-size:11px;color:#b76e14;font-weight:bold;">✨ 未分配属性点：' + freeAp + '（可提前分配或留待成年入队）</span>' : '<span style="font-size:10px;color:#8b6b4a;">未分配属性点：' + freeAp + '</span>')
+                    + '</div><div class="jrpg-stats-grid">';
                 ['力量', '敏捷', '体质', '智力', '感知', '魅力'].forEach(function(a) {
-                    html += '<div class="jrpg-stat-item"><span>' + a + '</span><span>' + (parseInt(attrs[a], 10) || 10) + '</span></div>';
+                    var addBtn = (freeAp > 0 && !m.已入队)
+                        ? ' <button class="btn-fam-add-attr" data-attr="' + a + '" style="margin-left:4px;padding:0 5px;font-size:10px;line-height:15px;background:#b76e14;color:#fff;border:none;border-radius:3px;cursor:pointer;" title="消耗1点自由属性点">+</button>'
+                        : '';
+                    html += '<div class="jrpg-stat-item"><span>' + a + '</span><span>' + (parseInt(attrs[a], 10) || 10) + addBtn + '</span></div>';
                 });
                 html += '</div>';
+                // ⏳ 平行时空联动区（子女/兄妹）
+                var statAll = famReadStatData();
+                var pEntry = _.get(statAll, ['世界', '世界见闻', '平行时空', name], null);
+                if (famIsParallelRole(m)) {
+                    var pOn = m.平行时空联动 !== false;
+                    html += '<div style="font-size:12px;font-weight:bold;color:#5a4430;margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center;">'
+                        + '<span>⏳ 平行时空联动</span>'
+                        + (!m.已入队 ? '<label style="font-weight:normal;font-size:11px;color:#4a3623;cursor:pointer;"><input type="checkbox" id="fam-parallel-toggle"' + (pOn ? ' checked' : '') + '> 启用历练收益同步</label>' : '<span style="font-size:10px;color:#4a6b45;">已入队（停止后台同步）</span>')
+                        + '</div>';
+                    html += '<div style="background:rgba(255,250,240,0.85);border:1px solid #d2b48c;border-radius:6px;padding:6px 10px;font-size:11px;color:#4a3623;">';
+                    if (pEntry && typeof pEntry === 'object') {
+                        html += '<div style="font-size:10px;color:#45607f;margin-bottom:2px;">📍 ' + escapeAttr(pEntry.所在地点 || '未知地点') + (pEntry.身份关系 ? ' · ' + escapeAttr(pEntry.身份关系) : '') + '</div>';
+                        html += '<div>' + escapeAttr(pEntry.当前动向 || '暂无动向') + '</div>';
+                    } else {
+                        html += '<div style="color:#6d5c44;">当前尚未出现在「世界见闻 · 平行时空」中。AI 写入该成员的平行时空历练与收获后，脚本会自动按资质与魔力回路结算经验、自由属性点与物品。</div>';
+                    }
+                    html += '</div>';
+                }
+                // 🎒 历练行囊（平行时空收获物品/装备）
+                var famInv = (m.物品栏 && typeof m.物品栏 === 'object') ? m.物品栏 : {};
+                var famInvKeys = Object.keys(famInv);
+                if (famInvKeys.length > 0 || famIsParallelRole(m)) {
+                    html += '<div style="font-size:12px;font-weight:bold;color:#5a4430;margin:10px 0 4px;">🎒 历练行囊（' + famInvKeys.length + '） <span style="font-weight:normal;font-size:10px;color:#8b6b4a;">（平行时空历练所得，成年入队时继承到同伴物品栏）</span></div>';
+                    if (!famInvKeys.length) {
+                        html += '<div style="font-size:11px;color:#6d5c44;">行囊空空，尚无历练收获物品。</div>';
+                    } else {
+                        html += '<div style="display:flex;gap:6px;flex-wrap:wrap;">';
+                        famInvKeys.forEach(function(ik) {
+                            var iv = famInv[ik] || {};
+                            var qty = Math.max(1, parseInt(iv.数量, 10) || 1);
+                            html += '<span title="' + escapeAttr(iv.描述 || '') + '" style="display:inline-flex;align-items:center;gap:4px;background:#fffaf0;border:1px solid #d2b48c;border-radius:10px;padding:2px 8px;font-size:11px;color:#4a3623;"><b>' + escapeAttr(ik) + '</b><span style="font-size:10px;color:#8b6b4a;">[' + escapeAttr(iv.品质 || '普通') + '·' + escapeAttr(iv.类型 || '杂物') + ']</span>' + (qty > 1 ? '<span style="color:#8a6a2f;font-weight:bold;">×' + qty + '</span>' : '') + '</span>';
+                        });
+                        html += '</div>';
+                    }
+                }
+                // 🎓 成年仪式 · 转为同伴面板（满 18 岁且尚未入队的在世子女/兄妹）
+                var canAdult = famCanPromoteAdult(m, age);
+                if (canAdult) {
+                    var officialJobs = (typeof dbSkills === 'object' && dbSkills) ? Object.keys(dbSkills) : [];
+                    var recJob = famRecommendedJob(m);
+                    var planObj = (m.培养计划 && typeof m.培养计划 === 'object') ? m.培养计划 : {};
+                    var defaultCustomJob = planObj.期望职业 || (name + '的专属职业');
+                    var customTrees = _.get(statAll, '$customSkillTrees', {}) || {};
+                    var hasTree = !!(defaultCustomJob && customTrees[defaultCustomJob] && customTrees[defaultCustomJob]['定制技能树']);
+                    html += '<div style="margin-top:12px;background:linear-gradient(135deg,rgba(212,160,23,0.16),rgba(255,248,225,0.92));border:1.5px solid #d4a017;border-radius:8px;padding:10px 12px;">';
+                    html += '<div style="font-size:13px;font-weight:bold;color:#8a5a00;margin-bottom:4px;">🎓 成年仪式 · 分配为同伴</div>';
+                    html += '<div style="font-size:11px;color:#5a4430;margin-bottom:8px;line-height:1.5;">' + escapeAttr(name) + ' 已年满 <b>' + age + ' 岁</b>！可将其正式转为同伴，完整继承基础属性、待分配点数（' + freeAp + '）、已习得技能、历练行囊（' + famInvKeys.length + '件），并按累计成长经验直接以 <b>Lv.' + lvInfo.level + '</b> 入队。</div>';
+                    html += '<div style="display:flex;gap:14px;font-size:12px;color:#4a3623;margin-bottom:8px;">'
+                        + '<label style="cursor:pointer;"><input type="radio" name="fam-adult-mode" value="official" checked> 固定官方职业</label>'
+                        + '<label style="cursor:pointer;"><input type="radio" name="fam-adult-mode" value="custom"> AI 定制技能树（自创职业）</label>'
+                        + '</div>';
+                    // 模式 A：固定官方职业
+                    html += '<div id="fam-adult-official-box" style="margin-bottom:8px;">'
+                        + '<label style="font-size:11px;color:#5a4430;display:block;margin-bottom:3px;">选择官方职业（已按培养方向推荐）：</label>'
+                        + '<select id="fam-adult-official-job" style="width:100%;padding:4px 8px;border:1px solid #c9a86a;border-radius:4px;background:#fff;color:#4a3623;font-size:12px;">';
+                    officialJobs.forEach(function(jn) {
+                        html += '<option value="' + escapeAttr(jn) + '"' + (jn === recJob ? ' selected' : '') + '>' + escapeAttr(jn) + (jn === recJob ? '（推荐）' : '') + '</option>';
+                    });
+                    html += '</select></div>';
+                    // 模式 B：AI 定制技能树
+                    html += '<div id="fam-adult-custom-box" style="display:none;margin-bottom:8px;">'
+                        + '<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px;">'
+                        + '<input id="fam-adult-custom-job" value="' + escapeAttr(defaultCustomJob) + '" placeholder="输入自定义职业名，如 圣焰剑士" style="padding:4px 8px;border:1px solid #c9a86a;border-radius:4px;background:#fff;color:#4a3623;font-size:12px;">'
+                        + '<select id="fam-adult-custom-style" style="padding:4px 8px;border:1px solid #c9a86a;border-radius:4px;background:#fff;color:#4a3623;font-size:12px;">'
+                        + '<option value="武技">武技风格</option><option value="魔法">魔法风格</option><option value="神术">神术风格</option><option value="混合" selected>混合风格</option>'
+                        + '</select></div>'
+                        + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+                        + '<button id="btn-fam-gen-tree" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#6c3483;color:#fff;border:1px solid #6c3483;border-radius:4px;">✨ 一键生成 1-20 级定制技能树</button>'
+                        + '<span id="fam-custom-tree-status" style="font-size:10px;color:' + (hasTree ? '#4a6b45' : '#8b6b4a') + ';">' + (hasTree ? '✅ 已有「' + escapeAttr(defaultCustomJob) + '」定制技能树' : '点击生成后将自动存入 $customSkillTrees') + '</span>'
+                        + '</div></div>';
+                    html += '<button id="btn-fam-promote-companion" class="jrpg-btn-sm" style="width:100%;padding:6px 12px;font-size:12px;font-weight:bold;background:linear-gradient(135deg,#c98a1a,#a66312);color:#fff;border:1px solid #8a5a00;border-radius:5px;cursor:pointer;">🎓 确认成年入队（转为同伴）</button>';
+                    html += '</div>';
+                }
                 // 技能（培养判定习得 / 剧情授予）
                 var skills = (m.技能 && typeof m.技能 === 'object') ? m.技能 : {};
                 var skillNames = Object.keys(skills);
@@ -7495,33 +7671,31 @@ var TRT_TECH = {
                     });
                     html += '</div>';
                 }
-                // 培养计划编辑（成长=资质×年龄×方向契合 的概率判定；生活费只维持培养）
+                // 培养计划编辑（纯粹由资质×年龄×方向契合判定，已取消生活费开销）
                 var plan = (m.培养计划 && typeof m.培养计划 === 'object') ? m.培养计划 : {};
                 var dirs = ['', '武技', '魔法', '信仰', '学识', '商业', '技艺', '综合'];
                 var careerMap = { '武技': '护卫/佣兵/骑士', '魔法': '法师学徒/咒印师/炼金助手', '信仰': '教士/修士/圣殿侍从', '学识': '书记官/学者/医师学徒', '商业': '商人/账房/店主', '技艺': '铁匠/裁缝/驯兽师', '综合': '家主/冒险者' };
                 var curDir = plan.方向 || '';
                 var prob = famGrowthChance(m);
-                html += '<div style="font-size:12px;font-weight:bold;color:#5a4430;margin:10px 0 4px;">📚 培养计划 <span style="font-weight:normal;font-size:10px;color:#8b6b4a;">（玩家设置，AI 不可改；产业结算脚本每月判定成长）</span></div>';
-                html += '<div style="background:linear-gradient(135deg,rgba(243,232,255,0.7),rgba(255,250,240,0.6));border:1px solid #c9a86a;border-radius:8px;padding:10px 12px;">';
-                html += '<div style="display:grid;grid-template-columns:auto 1fr;gap:7px 8px;align-items:center;font-size:12px;color:#4a3623;">';
-                html += '<label style="font-weight:bold;text-align:right;">培养方向</label><select id="fam-train-dir" style="padding:3px 6px;border:1px solid #c9a86a;border-radius:4px;background:#fff;color:#4a3623;">';
+                html += '<div style="font-size:12px;font-weight:bold;color:#5a4430;margin:10px 0 4px;">◆ 培养计划 <span style="font-weight:normal;font-size:10px;color:#8b6b4a;">（玩家设置，AI 不可改 · 每月按天赋自动判定）</span></div>';
+                html += '<div style="background:linear-gradient(145deg,#faf5ff 0%,#fffdf8 58%,#fdf5e6 100%);border:1px solid #d5c1e8;border-radius:10px;padding:12px 14px;box-shadow:0 2px 10px rgba(108,52,131,0.06),inset 0 1px 0 rgba(255,255,255,0.85);">';
+                html += '<div style="display:grid;grid-template-columns:72px 1fr;gap:8px 10px;align-items:center;font-size:12px;color:#4a3623;">';
+                html += '<label style="font-weight:bold;color:#6b4e31;text-align:right;">培养方向</label><select id="fam-train-dir" style="padding:5px 8px;border:1px solid #d2b48c;border-radius:6px;background:#fff;color:#4a3623;font-size:12px;">';
                 dirs.forEach(function(d) {
                     var label = d === '' ? '（不培养）' : d;
                     html += '<option value="' + d + '"' + (curDir === d ? ' selected' : '') + '>' + label + '</option>';
                 });
                 html += '</select>';
-                html += '<label style="font-weight:bold;text-align:right;">期望职业</label><input id="fam-train-career" list="fam-career-list" value="' + escapeAttr(plan.期望职业 || '') + '" placeholder="可自定义任意职业，如 符文锻造师" style="width:100%;padding:3px 6px;border:1px solid #c9a86a;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;">';
-                html += '<label style="font-weight:bold;text-align:right;">生活费</label><div><input id="fam-train-invest" type="number" min="0" step="100" value="' + (parseInt(plan.每期投入, 10) || 0) + '" style="width:90px;padding:3px 6px;border:1px solid #c9a86a;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;"> 铜盾/月 <span style="font-size:10px;color:#8b6b4a;">（0=家中自行指点）</span></div>';
-                html += '<label style="font-weight:bold;text-align:right;">安排备注</label><input id="fam-train-note" value="' + escapeAttr(plan.说明 || '') + '" placeholder="如：启蒙教育，重在智力与感知" style="width:100%;padding:3px 6px;border:1px solid #c9a86a;border-radius:4px;box-sizing:border-box;background:#fff;color:#4a3623;">';
+                html += '<label style="font-weight:bold;color:#6b4e31;text-align:right;">期望职业</label><input id="fam-train-career" list="fam-career-list" value="' + escapeAttr(plan.期望职业 || '') + '" placeholder="可自定义任意职业，如 符文锻造师" style="width:100%;padding:5px 8px;border:1px solid #d2b48c;border-radius:6px;box-sizing:border-box;background:#fff;color:#4a3623;font-size:12px;">';
+                html += '<label style="font-weight:bold;color:#6b4e31;text-align:right;">安排备注</label><input id="fam-train-note" value="' + escapeAttr(plan.说明 || '') + '" placeholder="如：启蒙教育，重在智力与感知" style="width:100%;padding:5px 8px;border:1px solid #d2b48c;border-radius:6px;box-sizing:border-box;background:#fff;color:#4a3623;font-size:12px;">';
                 html += '</div>';
                 var careerOpts = (careerMap[curDir] || '').split('/');
                 if (plan.期望职业 && careerOpts.indexOf(plan.期望职业) === -1) careerOpts.push(plan.期望职业);
                 html += '<datalist id="fam-career-list">' + careerOpts.filter(function(c) { return c; }).map(function(c) { return '<option value="' + escapeAttr(c) + '">'; }).join('') + '</datalist>';
-                html += '<div style="margin-top:8px;font-size:11px;color:#5b2c6f;background:rgba(142,68,173,0.08);border-left:3px solid #8a6a2f;padding:5px 8px;border-radius:0 4px 4px 0;line-height:1.6;">' + (prob !== null
-                    ? '🎯 成长天赋：<b>' + escapeAttr(_.get(m, '资质.等级', '平庸')) + '</b> · 本月成长概率约 <b>' + prob + '%</b> —— 判定成功则方向属性 +1，并有 35% 概率习得方向技能'
-                    : '尚未设置培养方向。设置方向后，产业结算脚本每月按资质与年龄判定成长。') + '</div>';
-                html += '<div style="font-size:10px;color:#6d5c44;margin-top:5px;line-height:1.6;">成长由 <b>资质 × 年龄 × 方向契合</b> 的概率判定决定（幼年慢、青春期突飞猛进、天才更高）——<b>生活费只是培养的开销：不足则停滞，多付不会加速</b>；判定结果与习得的技能都会写入培养记录。已累计属性成长 ' + (parseInt(plan.成长进度, 10) || 0) + ' 点。</div>';
-                html += '<div style="margin-top:6px;"><button id="btn-save-training" class="jrpg-btn-sm" style="padding:3px 10px;font-size:11px;background:#8a6a2f;color:#fff;border:1px solid #8a6a2f;border-radius:4px;">💾 保存培养计划</button></div>';
+                html += '<div style="margin-top:10px;font-size:11px;color:#4e2a6e;background:linear-gradient(135deg,rgba(142,68,173,0.09),rgba(212,160,23,0.07));border:1px solid rgba(155,89,182,0.28);border-left:3px solid #8e44ad;padding:7px 10px;border-radius:6px;line-height:1.6;">' + (prob !== null
+                    ? '<b>◆ 成长天赋 · ' + escapeAttr(_.get(m, '资质.等级', '平庸')) + '</b><span style="float:right;background:#7d3c98;color:#fff;border-radius:10px;padding:0 8px;font-size:10px;">本月成长率 ' + prob + '%</span><br><span style="color:#5e466e;">判定成功则方向属性 +1，并有 35% 概率习得方向技能 · 已累计属性成长 <b>' + (parseInt(plan.成长进度, 10) || 0) + '</b> 点</span>'
+                    : '<b>◆ 尚未设置培养方向</b><br><span style="color:#5e466e;">选择培养方向后，系统每月按 资质 × 年龄 × 方向契合 自动判定成长与技能习得。</span>') + '</div>';
+                html += '<div style="margin-top:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:10px;color:#7f6b53;">◇ 幼年期较缓，青春期突飞猛进，记录将自动归档</span><button id="btn-save-training" class="jrpg-btn-sm" style="padding:4px 14px;font-size:11px;font-weight:bold;background:linear-gradient(135deg,#8a6a2f,#a88038);color:#fff;border:1px solid #755823;border-radius:6px;cursor:pointer;">保存培养计划</button></div>';
                 html += '</div>';
                 // 培养记录
                 var recs = Array.isArray(m.培养记录) ? m.培养记录 : [];
@@ -7605,7 +7779,6 @@ var TRT_TECH = {
                 if (!name) return;
                 var dir = $('#fam-train-dir').val() || '';
                 var career = ($('#fam-train-career').val() || '').trim();
-                var invest = Math.max(0, parseInt($('#fam-train-invest').val(), 10) || 0);
                 var note = ($('#fam-train-note').val() || '').trim();
                 Promise.resolve(famWriteStatData(function(stat) {
                     stat.家族 = stat.家族 || {};
@@ -7616,7 +7789,7 @@ var TRT_TECH = {
                     m.培养计划 = m.培养计划 && typeof m.培养计划 === 'object' ? m.培养计划 : {};
                     m.培养计划.方向 = dir;
                     m.培养计划.期望职业 = dir ? career : '';
-                    m.培养计划.每期投入 = dir ? invest : 0;
+                    m.培养计划.每期投入 = 0;
                     m.培养计划.说明 = note;
                     if (!dir || dir !== oldDir) {
                         // 停止培养或更换方向：重置结算锚点与成长游标（新周期从当前月起算）
@@ -7628,6 +7801,192 @@ var TRT_TECH = {
                     renderFamilyTab();
                     openFamilyDetail(name);
                 }).catch(function(e) { toastr.error('保存失败：' + (e && e.message ? e.message : e)); });
+            });
+            // 家族成员混合制自由属性点加点
+            $('.jrpg-status-wrapper').on('click', '.btn-fam-add-attr', function() {
+                var name = $('#family-detail-body').data('fam-name');
+                var attrKey = $(this).data('attr');
+                if (!name || !attrKey) return;
+                Promise.resolve(famWriteStatData(function(stat) {
+                    var m = _.get(stat, ['家族', '成员', name], null);
+                    if (!m || m.已入队) return;
+                    m.基础属性 = (m.基础属性 && typeof m.基础属性 === 'object') ? m.基础属性 : {};
+                    var free = Math.max(0, parseInt(m.基础属性.未分配点数, 10) || 0);
+                    if (free <= 0) return;
+                    m.基础属性[attrKey] = (parseInt(m.基础属性[attrKey], 10) || 10) + 1;
+                    m.基础属性.未分配点数 = free - 1;
+                })).then(function() {
+                    toastr.success(name + ' 的 ' + attrKey + ' +1', '家族加点');
+                    renderFamilyTab();
+                    openFamilyDetail(name);
+                }).catch(function(e) { toastr.error('加点失败：' + (e && e.message ? e.message : e)); });
+            });
+            // 家族成员平行时空联动开关
+            $('.jrpg-status-wrapper').on('change', '#fam-parallel-toggle', function() {
+                var name = $('#family-detail-body').data('fam-name');
+                var checked = $(this).is(':checked');
+                if (!name) return;
+                Promise.resolve(famWriteStatData(function(stat) {
+                    var m = _.get(stat, ['家族', '成员', name], null);
+                    if (!m) return;
+                    m.平行时空联动 = checked;
+                })).then(function() {
+                    toastr.info(name + ' 的平行时空历练同步已' + (checked ? '开启' : '关闭'), '家族');
+                }).catch(function(e) { toastr.error('保存失败：' + (e && e.message ? e.message : e)); });
+            });
+            // 成年仪式：切换固定官方职业 / AI 定制技能树
+            $('.jrpg-status-wrapper').on('change', 'input[name="fam-adult-mode"]', function() {
+                var mode = $(this).val();
+                if (mode === 'custom') {
+                    $('#fam-adult-official-box').hide();
+                    $('#fam-adult-custom-box').show();
+                } else {
+                    $('#fam-adult-custom-box').hide();
+                    $('#fam-adult-official-box').show();
+                }
+            });
+            // 成年仪式：一键生成 AI 定制技能树
+            $('.jrpg-status-wrapper').on('click', '#btn-fam-gen-tree', async function() {
+                var name = $('#family-detail-body').data('fam-name');
+                var jobName = ($('#fam-adult-custom-job').val() || '').trim();
+                var style = $('#fam-adult-custom-style').val() || '混合';
+                if (!jobName) { toastr.warning('请先输入自定义职业名称'); return; }
+                var $btn = $(this);
+                $btn.prop('disabled', true).text('⏳ 正在生成技能树...');
+                try {
+                    await generateCustomSkillTree(jobName, style);
+                    $('#fam-custom-tree-status').css('color', '#4a6b45').text('✅ 已生成「' + jobName + '」定制技能树（' + style + '风格）');
+                } finally {
+                    $btn.prop('disabled', false).text('✨ 一键生成 1-20 级定制技能树');
+                    if (name) { try { renderFamilyTab(); } catch (e) {} }
+                }
+            });
+            // 成年仪式：正式转为同伴
+            $('.jrpg-status-wrapper').on('click', '#btn-fam-promote-companion', async function() {
+                var name = $('#family-detail-body').data('fam-name');
+                if (!name) return;
+                var mode = $('input[name="fam-adult-mode"]:checked').val() || 'official';
+                var jobName = mode === 'custom'
+                    ? ($('#fam-adult-custom-job').val() || '').trim()
+                    : ($('#fam-adult-official-job').val() || '').trim();
+                var style = mode === 'custom' ? ($('#fam-adult-custom-style').val() || '混合') : '';
+                if (!jobName) { toastr.warning('请选择或填写成年后的职业名称'); return; }
+
+                var curStat = famReadStatData();
+                if (curStat.同伴 && curStat.同伴[name]) {
+                    toastr.warning('同伴列表中已存在「' + name + '」，无需重复入队');
+                    return;
+                }
+                if (mode === 'custom') {
+                    var hasTree = !!_.get(curStat, ['$customSkillTrees', jobName, '定制技能树'], null);
+                    if (!hasTree && !confirm('自创职业「' + jobName + '」尚未生成定制技能树，是否仍直接入队？（入队后也可在技能树页签随时生成）')) {
+                        return;
+                    }
+                }
+
+                var promotedLv = 1;
+                var promotedDate = _.get(curStat, '世界.日期', '') || '';
+                try {
+                    await famWriteStatData(function(stat) {
+                        var m = _.get(stat, ['家族', '成员', name], null);
+                        if (!m) throw new Error('家族成员不存在');
+                        if (m.已入队) throw new Error('该成员已转为同伴');
+
+                        var lvInfo = famCalcLevelFromExp(m.成长经验 || 0);
+                        promotedLv = lvInfo.level;
+                        var mAttr = (m.基础属性 && typeof m.基础属性 === 'object') ? m.基础属性 : {};
+                        var copiedAttr = {
+                            力量: parseInt(mAttr.力量, 10) || 10,
+                            敏捷: parseInt(mAttr.敏捷, 10) || 10,
+                            体质: parseInt(mAttr.体质, 10) || 10,
+                            智力: parseInt(mAttr.智力, 10) || 10,
+                            感知: parseInt(mAttr.感知, 10) || 10,
+                            魅力: parseInt(mAttr.魅力, 10) || 10,
+                            未分配点数: Math.max(0, parseInt(mAttr.未分配点数, 10) || 0)
+                        };
+                        var copiedSkills = {};
+                        if (m.技能 && typeof m.技能 === 'object') {
+                            Object.keys(m.技能).forEach(function(sk) {
+                                var sv = m.技能[sk] || {};
+                                copiedSkills[sk] = { 描述: sv.描述 || '', 等级: parseInt(sv.等级, 10) || 1 };
+                            });
+                        }
+                        var copiedInv = {};
+                        if (m.物品栏 && typeof m.物品栏 === 'object') {
+                            Object.keys(m.物品栏).forEach(function(ik) {
+                                copiedInv[ik] = JSON.parse(JSON.stringify(m.物品栏[ik]));
+                            });
+                        }
+                        var dexMod = Math.floor((copiedAttr.敏捷 - 10) / 2);
+                        var jobInfo = {};
+                        jobInfo[jobName] = {
+                            等级: lvInfo.level,
+                            技能点: 0,
+                            grantedLv: 0,
+                            grantedSp: 0,
+                            风格: style,
+                            职业特性: [],
+                            特性已初始化: false
+                        };
+                        stat.同伴 = (stat.同伴 && typeof stat.同伴 === 'object') ? stat.同伴 : {};
+                        stat.同伴[name] = {
+                            好感度: _.clamp(parseInt(m.好感度, 10) || 70, 0, 100),
+                            心里话: '',
+                            战斗方式: '',
+                            出生年月日: m.出生年月日 || '',
+                            年龄: calcActorAge(m) || 18,
+                            外貌: '',
+                            性格: '',
+                            背景故事: (m.描述 ? m.描述 + '；' : '') + '家族' + (m.称谓 || '成员') + '，年满18岁正式以「' + jobName + '」身份入队同行。',
+                            所属势力: '家族',
+                            种族: m.种族 || '人类',
+                            身份: m.身份 || ('家族' + (m.称谓 || '成员') + '·' + jobName),
+                            当前位置: m.所在地 || _.get(stat, '世界.当前地点', '') || '',
+                            等阶: m.等阶 || '普通',
+                            基础属性: copiedAttr,
+                            基础状态: {
+                                HP: { 当前: 20, 最大: 20 },
+                                MP: { 当前: 0, 最大: 0 },
+                                SP: { 当前: 10, 最大: 10 },
+                                自身状态: {},
+                                经验值: { 当前: lvInfo.remExp, 升级所需: lvInfo.nextReq, 基础获取: 0 },
+                                职业信息: jobInfo,
+                                冒险者等级: 'F',
+                                总等级: lvInfo.level,
+                                待分配职业等级: 0
+                            },
+                            防御值: 10 + dexMod,
+                            技能: copiedSkills,
+                            物品栏: copiedInv,
+                            权能: {},
+                            奥义: {},
+                            装备栏: { 头部: {}, 颈部: {}, 躯干: {}, 腿部: {}, 双手: {} },
+                            资质: m.资质 ? JSON.parse(JSON.stringify(m.资质)) : { 等级: '普通', 描述: '', 经验获取效率: 110 },
+                            _属性锁定: false
+                        };
+                        m.已入队 = true;
+                        m.身份 = jobName;
+                        if (!Array.isArray(m.培养记录)) m.培养记录 = [];
+                        m.培养记录.push({
+                            时间: promotedDate,
+                            内容: '[成年仪式] 正式成年并加入队伍成为同伴',
+                            效果: '就职「' + jobName + '」Lv.' + lvInfo.level + (mode === 'custom' ? '（定制技能树·' + style + '）' : '（官方职业）')
+                        });
+                    });
+                    // 联动自动升级脚本立即按职业成长表补齐 HP/MP/SP 与技能点
+                    if (typeof eventEmit === 'function') {
+                        try { await eventEmit('职业升级_手动处理'); } catch (e) { console.warn('成年入队触发升级脚本失败:', e); }
+                    }
+                    try {
+                        await emitAllocPrompt('【家族成员成年入队】家族成员「' + name + '」已年满18岁，正式作为同伴加入队伍！初始职业为「' + jobName + '」Lv.' + promotedLv + '，已继承全部基础属性、未分配属性点、已习得技能与平行时空历练所得物品栏。', 'fam_adult_');
+                    } catch (e) { /* ignore */ }
+                    toastr.success('🎉 ' + name + ' 已正式成年，以「' + jobName + '」Lv.' + promotedLv + ' 加入同伴列表！', '成年入队');
+                    $('#family-detail-modal').css('display', 'none');
+                    try { populateCharacterData(); } catch (e) {}
+                    try { renderFamilyTab(); } catch (e) {}
+                } catch (e) {
+                    toastr.error('成年入队失败：' + (e && e.message ? e.message : e));
+                }
             });
             $('.jrpg-status-wrapper').on('click', '#btn-industry-settle', function() {
                 try {
@@ -7904,6 +8263,119 @@ var TRT_TECH = {
             if (relmapPinned && !$(e.target).closest('.jrpg-relmap-doc-item, .jrpg-relmap-tip').length) {
                 relmapPinned = null;
                 $('.jrpg-relmap-tip').hide();
+            }
+        });
+
+        // 🗜 由主模型压缩优化主要NPC经历与关系时间线（每段20-50字总结，节省上下文空间）
+        $('.jrpg-status-wrapper').on('click', '#btn-compress-npc-history', async function () {
+            if (typeof generateRaw !== 'function') {
+                if (window.toastr) toastr.error('当前环境不支持 generateRaw，无法调用主模型压缩');
+                return;
+            }
+            if (typeof Mvu === 'undefined') {
+                if (window.toastr) toastr.error('MVU 框架未初始化');
+                return;
+            }
+            var mvuData = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+            var npcs = _.get(mvuData, 'stat_data.主要NPC', {});
+            var names = Object.keys(npcs || {});
+            if (!names.length) {
+                if (window.toastr) toastr.info('暂无主要NPC记录可压缩');
+                return;
+            }
+            var targets = [];
+            var beforeChars = 0;
+            names.forEach(function (nm) {
+                var d = npcs[nm] || {};
+                var tl = Array.isArray(d.关系时间线) ? d.关系时间线 : [];
+                var ke = String(d.关键事件 || '');
+                var rd = String(d.关系描述 || '');
+                var len = ke.length + rd.length + tl.reduce(function (s, e) { return s + String((e && e.事件) || '').length; }, 0);
+                beforeChars += len;
+                if (tl.length >= 2 || len > 70) {
+                    targets.push({
+                        name: nm,
+                        关系分类: d.关系分类 || '',
+                        身份: d.身份 || '',
+                        关键事件: ke,
+                        关系描述: rd,
+                        关系时间线: tl
+                    });
+                }
+            });
+            if (!targets.length) {
+                if (!confirm('当前所有主要NPC经历已较为精简（总计约 ' + beforeChars + ' 字），是否仍由主模型统一润色压缩为 20-50 字标准纪要？')) return;
+                names.forEach(function (nm) {
+                    var d = npcs[nm] || {};
+                    targets.push({
+                        name: nm,
+                        关系分类: d.关系分类 || '',
+                        身份: d.身份 || '',
+                        关键事件: String(d.关键事件 || ''),
+                        关系描述: String(d.关系描述 || ''),
+                        关系时间线: Array.isArray(d.关系时间线) ? d.关系时间线 : []
+                    });
+                });
+            }
+            var $btn = $(this);
+            $btn.prop('disabled', true).text('⏳ 压缩整理中...');
+            if (window.toastr) toastr.info('🤖 正在由主模型压缩整理 ' + targets.length + ' 名主要NPC的经历与时间线…');
+            try {
+                var promptText = '你是 TRPG 数据历史归档压缩助手。请将以下主要NPC的「关键事件」「关系描述」「关系时间线」压缩合并为凝练、客观、省上下文的历史纪要。\n\n'
+                    + '【严格要求】\n'
+                    + '1. 保留所有关键转折、因果结果与重要约定，不得虚构未发生剧情。\n'
+                    + '2. 「关键事件」「关系描述」各用 20~50 字一句话总结；「关系时间线」合并冗余流水账为 1~3 条里程碑，每条「事件」严格控制在 20~50 字。\n'
+                    + '3. 只输出一个纯 JSON 对象，键名为对应的 NPC 全名（必须与输入完全一致），格式如下：\n'
+                    + '\x60\x60\x60json\n{\n  "NPC全名": {\n    "关键事件": "20-50字总结",\n    "关系描述": "20-50字总结",\n    "关系时间线": [ { "时间": "原时间或阶段", "事件": "20-50字核心经过" } ]\n  }\n}\n\x60\x60\x60\n\n'
+                    + '【待压缩NPC数据】\n' + JSON.stringify(targets, null, 2);
+                window.__ISURIA_NON_RP__ = true;
+                var res;
+                try {
+                    res = await generateRaw({
+                        user_input: promptText,
+                        should_silence: true,
+                        overrides: {
+                            world_info_before: '', world_info_after: '', persona_description: '',
+                            char_description: '', char_personality: '', scenario: '',
+                            dialogue_examples: '', chat_history: { prompts: [] }
+                        }
+                    });
+                } finally {
+                    window.__ISURIA_NON_RP__ = false;
+                }
+                var rawStr = String(res || '').replace(/```json\s*|```/gi, '').trim();
+                var mObj = rawStr.match(/\{[\s\S]*\}/);
+                if (!mObj) throw new Error('模型未返回有效 JSON 对象');
+                var parsed = JSON.parse(mObj[0]);
+                var updatedCount = 0;
+                var afterChars = beforeChars;
+                targets.forEach(function (t) {
+                    var item = parsed && parsed[t.name];
+                    if (!item || typeof item !== 'object' || !npcs[t.name]) return;
+                    var oldLen = t.关键事件.length + t.关系描述.length + t.关系时间线.reduce(function (s, e) { return s + String((e && e.事件) || '').length; }, 0);
+                    if (typeof item.关键事件 === 'string') npcs[t.name].关键事件 = item.关键事件.trim();
+                    if (typeof item.关系描述 === 'string') npcs[t.name].关系描述 = item.关系描述.trim();
+                    if (Array.isArray(item.关系时间线)) {
+                        npcs[t.name].关系时间线 = item.关系时间线
+                            .filter(function (e) { return e && typeof e.事件 === 'string' && e.事件.trim(); })
+                            .map(function (e) { return { 时间: String(e.时间 || '').trim(), 事件: e.事件.trim() }; });
+                    }
+                    var newTl = Array.isArray(npcs[t.name].关系时间线) ? npcs[t.name].关系时间线 : [];
+                    var newLen = String(npcs[t.name].关键事件 || '').length + String(npcs[t.name].关系描述 || '').length
+                        + newTl.reduce(function (s, e) { return s + String((e && e.事件) || '').length; }, 0);
+                    afterChars += (newLen - oldLen);
+                    updatedCount++;
+                });
+                if (!updatedCount) throw new Error('未能匹配到可更新的 NPC 条目');
+                await Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
+                try { renderRelationMap(); } catch (e) {}
+                var saved = Math.max(0, beforeChars - afterChars);
+                if (window.toastr) toastr.success('✅ 已压缩 ' + updatedCount + ' 名主要NPC经历（字符 ' + beforeChars + ' → ' + afterChars + '，节省 ' + saved + ' 字）', '主要NPC优化');
+            } catch (err) {
+                console.error('压缩NPC经历失败:', err);
+                if (window.toastr) toastr.error('❌ 压缩失败：' + (err && err.message ? err.message : err));
+            } finally {
+                $btn.prop('disabled', false).text('🗜 压缩NPC经历');
             }
         });
 
@@ -8457,27 +8929,25 @@ var TRT_TECH = {
         <div id="tab-assets" class="jrpg-tab-content"><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">装备栏</div><div id="list-equipment"><div class="jrpg-list-empty">加载中…</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">🎒 物品栏 <button class="edit-add-btn" data-add-path="主角.资产与能力.物品栏" title="修改模式下新增物品">➕ 新增</button></div><div class="jrpg-list" id="list-inventory" style="max-height: 350px;"><div class="jrpg-list-empty">空无一物</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">⬆️ 技能升级</div><div style="margin-top:4px;"><button class="jrpg-btn-sm jrpg-skill-up-btn" id="skill-upgrade-toggle" style="background:#a8792f;color:#fff;border:2px solid #a8792f;border-radius:4px;padding:4px 12px;font-size:12px;">技能升级：关</button></div><div id="skill-upgrade-bar" style="display:none;margin-top:6px;"></div></div><div class="jrpg-box"><div class="jrpg-box-title">⚔️ 角色技能</div><div class="jrpg-list" id="list-skills"><div class="jrpg-list-empty">未掌握技能</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✦ 魔法栏</div><div class="jrpg-list" id="list-magic"><div class="jrpg-list-empty">未掌握魔法</div></div></div><div class="jrpg-box"><div class="jrpg-box-title">✧ 神术栏</div><div class="jrpg-list" id="list-divine"><div class="jrpg-list-empty">未信仰神明</div></div></div></div></div></div>
         <div id="tab-quests" class="jrpg-tab-content"><div class="jrpg-box"><div class="jrpg-box-title">📜 任务日志</div><div class="jrpg-list" id="list-quests" style="max-height: 350px;"><div class="jrpg-list-empty">暂无接取的任务</div></div></div></div>
 
-        <!-- 见闻区域：世界概况 + 各国现状 + 外部局势 + 平行时空 + 动态新闻 -->
+        <!-- 见闻区域：世界概况 + 局势与外交（合并外部局势与各国现状） + 平行时空 + 动态新闻 -->
         <div id="tab-knowledge" class="jrpg-tab-content">
             <div class="jrpg-box">
-                <div class="jrpg-box-title">🌍 世界概况</div>
-                <div id="world-overview" style="font-size:13px; line-height:1.6; color:#4a3623; padding:6px 8px; background:rgba(255,250,240,0.5); border-left:3px solid #8b6b4a; border-radius:0 4px 4px 0; min-height:30px;">暂无</div>
+                <div class="jrpg-box-title">世界概况</div>
+                <div id="world-overview" class="world-overview-box">暂无</div>
             </div>
             <div class="jrpg-box">
-                <div class="jrpg-box-title">🏛️ 各国现状与外交</div>
-                <div class="jrpg-list" id="list-nations" style="max-height: 300px;"><div class="jrpg-list-empty">暂无</div></div>
+                <div class="jrpg-box-title">局势与外交 <span style="font-weight:normal;font-size:11.5px;color:#8b6b4a;margin-left:4px;">宏观动向 · 诸国现状</span></div>
+                <div class="jrpg-list" id="world-situation" style="max-height:none;margin-bottom:4px;"><div class="jrpg-list-empty">暂无宏观局势</div></div>
+                <div class="world-sub-divider">诸国现状与外交</div>
+                <div class="jrpg-list" id="list-nations" style="max-height: 420px;"><div class="jrpg-list-empty">暂无各国记录</div></div>
             </div>
             <div class="jrpg-box">
-                <div class="jrpg-box-title">🧭 外部局势（随紧张度推演）</div>
-                <div class="jrpg-list" id="world-situation"><div class="jrpg-list-empty">暂无</div></div>
+                <div class="jrpg-box-title">平行时空 <span style="font-weight:normal;font-size:11.5px;color:#8b6b4a;margin-left:4px;">故人与家族动向</span></div>
+                <div class="jrpg-list" id="list-parallel" style="max-height: 320px;"><div class="jrpg-list-empty">暂无</div></div>
             </div>
             <div class="jrpg-box">
-                <div class="jrpg-box-title">⏳ 平行时空 · 故人与NPC动向</div>
-                <div class="jrpg-list" id="list-parallel" style="max-height: 280px;"><div class="jrpg-list-empty">暂无</div></div>
-            </div>
-            <div class="jrpg-box">
-                <div class="jrpg-box-title">📰 各地动态</div>
-                <div class="jrpg-list" id="list-news" style="max-height: 400px;"><div class="jrpg-list-empty">暂无新闻</div></div>
+                <div class="jrpg-box-title">各地动态</div>
+                <div class="jrpg-list" id="list-news" style="max-height: 420px;"><div class="jrpg-list-empty">暂无新闻</div></div>
             </div>
         </div>
 
@@ -8487,7 +8957,7 @@ var TRT_TECH = {
             <div class="jrpg-box"><div class="jrpg-box-title">🤝 同伴</div><div id="list-companions"><div class="jrpg-list-empty">暂无同伴</div></div></div>
             <div class="jrpg-box"><div class="jrpg-box-title">🔮 召唤物</div><div id="list-summons"><div class="jrpg-list-empty">暂无召唤物</div></div></div>
             <div class="jrpg-box"><div class="jrpg-box-title">🐾 契约兽</div><div id="list-contracts"><div class="jrpg-list-empty">暂无契约兽</div></div></div>
-            <div class="jrpg-box"><div class="jrpg-box-title">👥 主要NPC</div><div class="jrpg-list" id="list-npcs" style="max-height: 250px;"><div class="jrpg-list-empty">暂无羁绊</div></div></div>
+            <div class="jrpg-box"><div class="jrpg-box-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span>👥 主要NPC</span><button id="btn-compress-npc-history" class="jrpg-btn-sm" style="padding:2px 8px;font-size:11px;background:#6d5c44;color:#fff;border:1px solid #5a4430;border-radius:4px;cursor:pointer;" title="由主模型将冗长NPC经过与时间线压缩为20-50字简练历史，节省上下文">🗜 压缩NPC经历</button></div><div class="jrpg-list" id="list-npcs" style="max-height: 250px;"><div class="jrpg-list-empty">暂无羁绊</div></div></div>
         </div>
 
         <div id="tab-advanced" class="jrpg-tab-content">
@@ -8496,15 +8966,12 @@ var TRT_TECH = {
                 <div class="jrpg-list" id="talent-display"><div class="jrpg-list-empty">—</div></div>
             </div><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">🌟 加护</div><div class="jrpg-list" id="list-blessings"><div class="jrpg-list-empty">无加护</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">👑 权能</div><div class="jrpg-list" id="list-authorities"><div class="jrpg-list-empty">无权能</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">🔥 奥义</div><div class="jrpg-list" id="list-ultimates"><div class="jrpg-list-empty">无奥义</div></div></div></div></div></div>
 
-        <!-- 技能树：读取职业信息 + dbSkills（内置数据，不进上下文/AI 不可见），自动生成 1-20 级技能树 -->
+        <!-- 成长与技能：统一由「升级分配」承载属性/职业/技能树学习，避免与旧版职业技能树冲突 -->
         <div id="tab-growth" class="jrpg-tab-content">
             <div class="jrpg-box">
-                <div class="jrpg-box-title">升级分配 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（选择角色 → 分配属性点/职业等级/学习技能 → 确认，或让 AI 自动分配）</span></div>
+                <div class="jrpg-box-title">升级分配与技能学习 <span style="font-weight:normal;font-size:11.5px;color:#8b6b4a;">（选择主角/同伴 → 分配属性点、职业等级与学习职业技能树 → 确认）</span></div>
                 <div id="alloc-inner"><div class="jrpg-list-empty">加载中…</div></div>
             </div>
-            
-
-            <div class="jrpg-box"><div class="jrpg-box-title">职业技能树</div><div id="list-skilltree"><div class="jrpg-list-empty">暂无职业</div></div></div>
             <!-- 变体技能（角色创建/融合生成的定制树，$customSkillTrees）：并入技能树页签，默认折叠省地方 -->
             <div class="jrpg-box">
                 <div class="jrpg-fold-head" data-fold-target="#list-variant-skills-wrap" style="font-weight:bold;color:#6e5320;margin:0 0 4px 0;border-bottom:2px solid #8a6a2f;background:rgba(142,68,173,0.06);padding:4px 8px;border-radius:4px;cursor:pointer;user-select:none;">🎨 变体技能 <span style="font-weight:normal;font-size:11px;color:#8b6b4a;">（角色创建/融合生成的定制技能树，点击展开学习）</span><span class="jrpg-fold-arrow" style="float:right;color:#8b6b4a;">▸</span></div>

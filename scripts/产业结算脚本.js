@@ -56,6 +56,13 @@
   };
   const 全技能池 = Object.keys(培养技能池).reduce(function (acc, k) { return acc.concat(培养技能池[k]); }, []);
   const 资质成长率 = { '低劣': 30, '平庸': 45, '普通': 55, '优秀': 70, '卓越': 85, '天才': 100 };
+  const 资质经验效率表 = { '低劣': 80, '平庸': 100, '普通': 110, '优秀': 125, '卓越': 140, '天才': 160 };
+  const 资质自由点概率 = { '低劣': 15, '平庸': 20, '普通': 28, '优秀': 38, '卓越': 50, '天才': 65 };
+  // 魔力回路固定加值表（月度经验、平行时空历练经验、自由属性点概率加值）
+  const 回路月度经验加成 = { '无回路': 0, '低劣': 10, '普通': 20, '优良': 35, '稀有': 55, '完美': 80 };
+  const 回路平行经验加成 = { '无回路': 0, '低劣': 10, '普通': 15, '优良': 25, '稀有': 40, '完美': 60 };
+  const 回路自由点加值 = { '无回路': 0, '低劣': 0, '普通': 0, '优良': 5, '稀有': 10, '完美': 15 };
+  const 平行联动称谓 = ['儿子', '女儿', '兄', '姐', '弟', '妹'];
 
   let isProcessing = false;
 
@@ -129,7 +136,6 @@
       else if (age < 6) f *= 0.7;
       else if (age >= 13 && age < 17) f *= 1.25;
     }
-    if (num(plan.每期投入) <= 0) f *= 0.8;   // 家中自行指点
     return Math.max(5, Math.min(90, Math.round(apt * f * GROWTH_SCALE)));
   }
   // 方向池轮转 +1 属性（游标=成长进度累计）
@@ -157,15 +163,181 @@
     return '习得「' + pick.n + '」';
   }
 
+  // 读取家族成员资质经验效率（默认按资质等级查表，优先读取 m.资质.经验获取效率）
+  function familyExpEfficiency(m) {
+    const t = m && m.资质;
+    if (isPlainObject(t)) {
+      const explicit = Number(t.经验获取效率);
+      if (Number.isFinite(explicit) && explicit > 0) return explicit;
+      if (t.等级 && 资质经验效率表[t.等级]) return 资质经验效率表[t.等级];
+    }
+    return 100;
+  }
+  function familyCircuitGrade(m) {
+    const g = m && m.魔力回路 && m.魔力回路.品阶;
+    return (typeof g === 'string' && g in 回路月度经验加成) ? g : '无回路';
+  }
+  // 家族成员月度基础成长经验（按年龄段）
+  function familyMonthlyBaseExp(m, plan, nowStr) {
+    const age = memberAge(m, nowStr);
+    let base = 60;
+    if (age !== null) {
+      if (age < 3) base = 15;
+      else if (age < 6) base = 30;
+      else if (age < 13) base = 60;
+      else if (age < 18) base = 100;
+      else base = 80;
+    }
+    const eff = familyExpEfficiency(m);
+    const cBonus = 回路月度经验加成[familyCircuitGrade(m)] || 0;
+    return Math.max(1, Math.floor(base * eff / 100) + cBonus);
+  }
+  // 家族成员混合制自由属性点获取概率(%)
+  function familyFreeAttrChance(m) {
+    const grade = (m && m.资质 && m.资质.等级) || '平庸';
+    const base = 资质自由点概率[grade] || 20;
+    const bonus = 回路自由点加值[familyCircuitGrade(m)] || 0;
+    return Math.min(85, base + bonus);
+  }
+  // 将平行时空收获物品写入家族成员物品栏（支持字符串或对象）
+  function addFamilyItem(m, rawItem) {
+    if (!isPlainObject(m.物品栏)) m.物品栏 = {};
+    let itemName = '', itemType = '杂物', itemQuality = '普通', itemQty = 1, itemDesc = '';
+    if (typeof rawItem === 'string') {
+      itemName = rawItem.trim();
+    } else if (isPlainObject(rawItem)) {
+      itemName = String(rawItem.名称 || rawItem.name || rawItem.物品 || '').trim();
+      itemType = String(rawItem.类型 || rawItem.type || '杂物').trim() || '杂物';
+      itemQuality = String(rawItem.品质 || rawItem.quality || '普通').trim() || '普通';
+      itemQty = Math.max(1, Math.floor(num(rawItem.数量 || rawItem.qty || 1)) || 1);
+      itemDesc = String(rawItem.描述 || rawItem.效果 || rawItem.desc || '').trim();
+    }
+    if (!itemName) return '';
+    const existing = m.物品栏[itemName];
+    if (isPlainObject(existing)) {
+      existing.数量 = Math.max(1, Math.floor(num(existing.数量))) + itemQty;
+      if (itemDesc && !existing.描述) existing.描述 = itemDesc;
+    } else {
+      m.物品栏[itemName] = {
+        类型: itemType,
+        品质: itemQuality,
+        数量: itemQty,
+        描述: itemDesc || '平行时空历练所得'
+      };
+    }
+    return itemName + (itemQty > 1 ? '×' + itemQty : '');
+  }
+  // 家族子女/兄妹 平行时空联动结算（支持 AI 填写 收获 字段及无收获兜底历练，幂等防重）
+  function settleFamilyParallel(statData, dateStr) {
+    const family = statData.家族;
+    const members = family && isPlainObject(family.成员) ? family.成员 : null;
+    const parallel = statData.世界 && statData.世界.世界见闻 && isPlainObject(statData.世界.世界见闻.平行时空)
+      ? statData.世界.世界见闻.平行时空
+      : null;
+    if (!members || !parallel) return false;
+
+    let changed = false;
+    for (const name of Object.keys(members)) {
+      const m = members[name];
+      if (!isPlainObject(m)) continue;
+      if (m.存亡 && m.存亡 !== '在世') continue;
+      if (m.已入队 === true) continue;
+      if (m.平行时空联动 === false) continue;
+      // 仅对家族子女/兄妹默认联动
+      if (!平行联动称谓.includes(m.称谓)) continue;
+
+      const p = parallel[name];
+      if (!isPlainObject(p)) continue;
+      const act = typeof p.当前动向 === 'string' ? p.当前动向.trim() : '';
+      const loc = typeof p.所在地点 === 'string' ? p.所在地点.trim() : '';
+      const reward = isPlainObject(p.收获) ? p.收获 : null;
+      const hasStructuredReward = !!(reward && (
+        num(reward.基础经验) > 0 ||
+        num(reward.属性点) > 0 ||
+        (Array.isArray(reward.物品) && reward.物品.length > 0)
+      ));
+      if (!hasStructuredReward && (!act || act === '暂无')) continue;
+
+      // 生成幂等锚点：同时记录动向指纹与事件ID，避免清空 收获 后同条动向被误判为新兜底历练
+      const eventId = reward && typeof reward.事件ID === 'string' ? reward.事件ID.trim() : '';
+      const actKey = loc + '|' + act;
+      const prevAnchor = typeof m.上次平行锚点 === 'string' ? m.上次平行锚点 : '';
+      const prevParts = prevAnchor.split('##');
+      const prevActKey = prevParts[0] || '';
+      const prevEventId = prevParts[1] || '';
+      if (hasStructuredReward) {
+        if (eventId && prevEventId && eventId === prevEventId) continue;
+        const rewardSig = eventId || (Math.floor(num(reward.基础经验)) + '|' + Math.floor(num(reward.属性点)) + '|' + String(reward.说明 || '').trim());
+        if (!eventId && prevActKey === actKey && prevEventId === rewardSig) continue;
+      } else {
+        if (prevActKey === actKey) continue;
+      }
+      const nextEventSig = hasStructuredReward
+        ? (eventId || (Math.floor(num(reward.基础经验)) + '|' + Math.floor(num(reward.属性点)) + '|' + String(reward.说明 || '').trim()))
+        : prevEventId;
+      const anchorKey = nextEventSig ? (actKey + '##' + nextEventSig) : actKey;
+
+      const eff = familyExpEfficiency(m);
+      const cBonus = 回路平行经验加成[familyCircuitGrade(m)] || 0;
+      const effects = [];
+
+      if (hasStructuredReward) {
+        const baseExp = Math.min(2000, Math.max(0, Math.floor(num(reward.基础经验))));
+        if (baseExp > 0) {
+          const gainExp = Math.max(1, Math.floor(baseExp * eff / 100) + cBonus);
+          m.成长经验 = Math.max(0, Math.floor(num(m.成长经验))) + gainExp;
+          effects.push('成长经验+' + gainExp);
+        }
+        const ap = Math.min(3, Math.max(0, Math.floor(num(reward.属性点))));
+        if (ap > 0) {
+          if (!isPlainObject(m.基础属性)) m.基础属性 = {};
+          m.基础属性.未分配点数 = Math.max(0, Math.floor(num(m.基础属性.未分配点数))) + ap;
+          effects.push('自由属性点+' + ap);
+        }
+        if (Array.isArray(reward.物品) && reward.物品.length > 0) {
+          const gotItems = [];
+          for (const it of reward.物品) {
+            const label = addFamilyItem(m, it);
+            if (label) gotItems.push(label);
+          }
+          if (gotItems.length > 0) effects.push('获得 ' + gotItems.join('、'));
+        }
+        const note = (reward.说明 && String(reward.说明).trim()) || (act ? act.slice(0, 36) : '平行时空历练');
+        appendCultivationRecord(m, dateStr, '[平行时空' + (loc ? '·' + loc : '') + '] ' + note, effects.join('，') || '历练完成');
+        delete p.收获;   // 清空已结算收获，避免二次入账
+      } else {
+        // 兜底：AI 仅更新了平行时空动向但未填收获字段 → 结算轻量历练经验
+        const gainExp = Math.max(1, Math.floor(40 * eff / 100) + cBonus);
+        m.成长经验 = Math.max(0, Math.floor(num(m.成长经验))) + gainExp;
+        effects.push('成长经验+' + gainExp);
+        const freeChance = Math.min(40, 20 + (回路自由点加值[familyCircuitGrade(m)] || 0));
+        if (Math.random() * 100 < freeChance) {
+          if (!isPlainObject(m.基础属性)) m.基础属性 = {};
+          m.基础属性.未分配点数 = Math.max(0, Math.floor(num(m.基础属性.未分配点数))) + 1;
+          effects.push('自由属性点+1');
+        }
+        appendCultivationRecord(m, dateStr, '[平行时空历练' + (loc ? '·' + loc : '') + '] ' + act.slice(0, 36), effects.join('，'));
+      }
+
+      m.上次平行锚点 = anchorKey;
+      changed = true;
+    }
+    return changed;
+  }
+
   // ---------- 结算主函数：原地修改 statData，返回是否发生改动 ----------
   function settleStatData(statData) {
     if (!isPlainObject(statData)) return false;
     const world = statData.世界;
     const dateStr = world ? world.日期 : '';
-    const cur = parseDateMonths(dateStr);
-    if (cur === null) return false;   // 时间无法解析（如异界/特殊剧情），跳过结算
-
     let changed = false;
+
+    // 优先执行平行时空家族联动（无需跨月即可触发）
+    if (settleFamilyParallel(statData, dateStr)) changed = true;
+
+    const cur = parseDateMonths(dateStr);
+    if (cur === null) return changed;   // 时间无法解析（如异界/特殊剧情），跳过周期结算
+
     let moneyDelta = 0;
     const pendingRecords = [];   // { 类型, 金额, 说明 }
 
@@ -216,6 +388,7 @@
         const m = members[name];
         if (!isPlainObject(m)) continue;
         if (m.存亡 && m.存亡 !== '在世') continue;   // 已故/失踪/已独立 不培养
+        if (m.已入队 === true) continue;             // 已成年转为同伴，改走同伴自身成长体系
         const plan = m.培养计划;
         if (!isPlainObject(plan) || !plan.方向) continue;
 
@@ -228,21 +401,17 @@
         plan.上次结算 = monthIndexToStr(cur);
         changed = true;
 
-        const fee = num(plan.每期投入);
-        const cost = fee * months;
-        const moneyNow = num(statData.主角 && statData.主角.资产与能力 ? statData.主角.资产与能力.货币 : 0) + moneyDelta;
-        if (cost > 0 && moneyNow < cost) {
-          appendCultivationRecord(m, dateStr, plan.方向 + '培养停滞×' + months + '月', '生活费不足（需' + cost + '铜盾），本月无成长');
-          console.warn(TAG + ' 培养生活费不足：' + name + ' 需 ' + cost + ' 铜盾，当前可用 ' + moneyNow);
-          continue;
-        }
-        if (cost > 0) moneyDelta -= cost;
-
-        // 成长判定：逐月掷定（成功率由 资质×年龄×契合 决定，与生活费多少无关）
+        // 成长判定：逐月掷定（成功率由 资质×年龄×契合 决定）
+        // 混合制成长：保留方向属性自动成长 + 按资质/魔力回路累加成长经验与自由属性点
         const prob = growthChance(m, plan, dateStr);
+        const monthlyExp = familyMonthlyBaseExp(m, plan, dateStr);
+        const freeApProb = familyFreeAttrChance(m);
         const gains = [];
         const skillMsgs = [];
+        let totalExpGain = 0;
+        let totalFreeAp = 0;
         for (let i = 0; i < months; i++) {
+          totalExpGain += monthlyExp;
           if (Math.random() * 100 < prob) {
             gains.push(grantAttribute(m, plan));
             if (Math.random() < SKILL_LEARN_CHANCE) {
@@ -250,18 +419,22 @@
               if (sk) skillMsgs.push(sk);
             }
           }
+          if (Math.random() * 100 < freeApProb) {
+            if (!isPlainObject(m.基础属性)) m.基础属性 = {};
+            m.基础属性.未分配点数 = Math.max(0, Math.floor(num(m.基础属性.未分配点数))) + 1;
+            totalFreeAp += 1;
+          }
         }
-        const effect = gains.length > 0 ? gains.join(' ') : ('平稳成长（天赋约' + prob + '%/月）');
-        appendCultivationRecord(m, dateStr,
-          plan.方向 + '培养×' + months + '月' + (cost > 0 ? '（生活费' + cost + '铜盾）' : '（家中自行指点）'),
-          effect + (skillMsgs.length > 0 ? '；' + skillMsgs.join('；') : ''));
-        if (cost > 0) {
-          pendingRecords.push({
-            类型: '金盾支出',
-            金额: -cost,
-            说明: name + '的培养生活费（' + plan.方向 + '×' + months + '月）'
-          });
+        if (totalExpGain > 0) {
+          m.成长经验 = Math.max(0, Math.floor(num(m.成长经验))) + totalExpGain;
         }
+        const effectParts = [];
+        if (gains.length > 0) effectParts.push(gains.join(' '));
+        if (totalExpGain > 0) effectParts.push('成长经验+' + totalExpGain);
+        if (totalFreeAp > 0) effectParts.push('自由属性点+' + totalFreeAp);
+        if (skillMsgs.length > 0) effectParts.push(skillMsgs.join('；'));
+        const effect = effectParts.length > 0 ? effectParts.join('；') : ('平稳成长（天赋约' + prob + '%/月）');
+        appendCultivationRecord(m, dateStr, plan.方向 + '培养×' + months + '月', effect);
       }
     }
 
