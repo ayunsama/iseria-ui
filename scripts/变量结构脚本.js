@@ -86,17 +86,26 @@ const 资源条 = () => z.object({
   最大: Math.max(0, r.最大),
   当前: _.clamp(r.当前, 0, Math.max(0, r.最大))
 }));
-// --- 职业信息条：{ 等级, 技能点, grantedLv, grantedSp, 风格 } ---
+// --- 职业信息条：{ 等级, 技能点, grantedLv, grantedSp, 风格, 职业特性, 特性已初始化 } ---
 // grantedLv/grantedSp 是升级脚本的保底追踪字段（默认 -1=未追踪，脚本会自动补齐）。
 // 必须在 schema 显式声明：嵌套 z.object 默认 strip，若不声明，AI 每次变量更新校验时会把这些字段剥掉，
 // 导致升级保底追踪失效、每轮重复补发的老 bug 复发。
 // 风格：自创职业的成长风格（武技/魔法/神术/混合），由状态栏弹窗让玩家选择后写入（升级脚本据此成长）。
+// 职业特性：支持 Lv.1~Lv.5 等级，由创建器或特性注入器写入。
+const 职业特性条 = z.object({
+  名称: str(''),
+  描述: str(''),
+  等级: clampNum(1, 1, 5),
+  来源: str('')
+}).passthrough().prefault({});
 const 职业条 = z.object({
   等级: clampNum(1, 0, 999),
   技能点: safeNum(0).transform(v => Math.max(0, Math.floor(v))),
   grantedLv: safeNum(-1),
   grantedSp: safeNum(-1),
-  风格: str('')
+  风格: str(''),
+  职业特性: z.array(职业特性条).prefault([]),
+  特性已初始化: z.boolean().prefault(false)
 }).prefault({});
 // --- 通用「名称→{描述,等级}」技能类容器 ---
 const 描述等级条 = z.object({

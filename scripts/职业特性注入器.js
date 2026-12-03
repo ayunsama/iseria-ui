@@ -125,17 +125,55 @@
     '魔王': [
       ['命格遮蔽', '免疫探查与预判；针对你的突袭与先手攻击被强行偏移。'],
       ['万象拟态', '可复刻曾被魔潮吞噬或接触过的生物形态与能力。']
+    ],
+    '连撞卫士': [
+      ['蓬松减震', '受到钝击与坠落伤害固定-2。'],
+      ['铁角重撞', '头角冲撞攻击检定+1，伤害+1。']
+    ],
+    '绒毛骑士': [
+      ['云绒冲锋', '冲锋攻击检定+1，移动+5尺。'],
+      ['甜梦护持', '10尺内友军恐惧与睡眠豁免+2。']
+    ],
+    '寻草射手': [
+      ['草叶风向标', '远程攻击忽略风速与轻微天气惩罚，命中+1。'],
+      ['百草箭囊', '每日制作2支功能草箭（止血友军回3HP 或 令敌人1轮减速）。']
+    ],
+    '咩语神官': [
+      ['童话神佑', '自身与相邻1名友军受到致命暴击时伤害固定-3。'],
+      ['温柔牧羊曲', '治愈神术恢复量+2。']
+    ],
+    '炎术士': [
+      ['龙炎焚天', '火焰系法术伤害+2。'],
+      ['炎祖血脉共鸣', '每日1次火焰法术MP消耗-1。']
+    ],
+    '炎祖祭司': [
+      ['炎祖心炉共鸣', '炎祖神术治疗效果+2。'],
+      ['净火洗礼', '净火可同时清除1种中毒或疾病，治疗+2。']
+    ],
+    '炎脉武士': [
+      ['龙血锻体', 'HP上限+5，物理伤害减免+1。'],
+      ['赤焰斩', '近战武器附加1点火焰伤害。']
+    ],
+    '铁冠卫': [
+      ['铁壁防御', '持盾时防御额外+2。'],
+      ['龙旗威慑', '魅力与威吓检定优势，迫使低血或弱敌撤退。']
     ]
   };
 
   // 自创/未知职业的通用特性池（按职业名哈希稳定抽2条）
   const GENERIC = [
     ['适应力', '每场战斗的第一次检定获得优势。'],
-    ['韧性', '生命低于25%时防御+2。'],
+    ['韧性', '生命低于四分之一时防御+2。'],
     ['敏锐', '先攻+2；察觉检定优势。'],
     ['机变', '每轮可免费进行一次交互（拔出/收起/递物）。'],
     ['坚毅', '恐惧与魅惑豁免优势。'],
-    ['灵光', '每日可重投一次失败的检定。']
+    ['灵光', '每日可重投一次失败的检定。'],
+    ['博学多才', '非本职知识与工艺检定+1。'],
+    ['疾行旅者', '基础移动速度+5尺。'],
+    ['强健体魄', '最大HP额外+3。'],
+    ['精准打击', '攻击命中检定+1。'],
+    ['魔力敏感', '可微弱感知15尺内法术或魔法阵波动。'],
+    ['交际手腕', '说服与讲价检定+2。']
   ];
 
   let busy = false;
@@ -146,6 +184,18 @@
     return h;
   }
 
+  function resolveJobKey(name) {
+    const s = String(name || '').trim();
+    if (LIB[s]) return s;
+    const m1 = s.match(/^(.*?)（([^）]*)）$/);
+    if (m1 && LIB[m1[1].trim()]) return m1[1].trim();
+    const m2 = s.match(/^([^\[\(]+)\[/);
+    if (m2 && LIB[m2[1].trim()]) return m2[1].trim();
+    const dot = s.split('·')[0].trim();
+    if (LIB[dot]) return dot;
+    return s;
+  }
+
   function inject(statData) {
     const jobs = statData && statData.主角 && statData.主角.基础状态 && statData.主角.基础状态.职业信息;
     if (!jobs || typeof jobs !== 'object' || Array.isArray(jobs)) return false;
@@ -154,15 +204,22 @@
       const j = jobs[name];
       if (!j || typeof j !== 'object' || Array.isArray(j)) continue;
       if (j.特性已初始化) continue;
-      if (Array.isArray(j.职业特性) && j.职业特性.length > 0) { j.特性已初始化 = true; changed = true; continue; }
-      const preset = LIB[name];
+      if (Array.isArray(j.职业特性) && j.职业特性.length > 0) {
+        j.职业特性.forEach(function (t) { if (t && typeof t === 'object' && !t.等级) t.等级 = 1; });
+        j.特性已初始化 = true;
+        changed = true;
+        continue;
+      }
+      const preset = LIB[resolveJobKey(name)];
       let list;
-      if (preset) list = preset.map(function (t) { return { 名称: t[0], 描述: t[1], 来源: '系统预设' }; });
+      if (preset) list = preset.map(function (t) { return { 名称: t[0], 等级: 1, 描述: t[1], 来源: '系统预设' }; });
       else {
         const h = hashName(name);
+        const i1 = h % GENERIC.length;
+        const i2 = (h + 2) % GENERIC.length === i1 ? (h + 1) % GENERIC.length : (h + 2) % GENERIC.length;
         list = [
-          { 名称: GENERIC[h % GENERIC.length][0], 描述: GENERIC[h % GENERIC.length][1], 来源: '通用预设' },
-          { 名称: GENERIC[(h + 2) % GENERIC.length][0], 描述: GENERIC[(h + 2) % GENERIC.length][1], 来源: '通用预设' }
+          { 名称: GENERIC[i1][0], 等级: 1, 描述: GENERIC[i1][1], 来源: '通用预设' },
+          { 名称: GENERIC[i2][0], 等级: 1, 描述: GENERIC[i2][1], 来源: '通用预设' }
         ];
       }
       j.职业特性 = list;

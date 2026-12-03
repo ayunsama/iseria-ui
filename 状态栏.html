@@ -1403,7 +1403,8 @@
                     traitHtml += '<div style="margin-top:6px;border-top:1px dashed rgba(139,107,74,.35);padding-top:4px;">';
                     traits.forEach(function(tr, ti) {
                         var basePath = '主角.基础状态.职业信息.' + escapeAttr(k) + '.职业特性.' + ti;
-                        traitHtml += '<div style="font-size:11px;color:#6b4e31;line-height:1.55;">✦ <strong style="color:#8a5a20;">' + escapeAttr(tr.名称 || '特性') + '</strong>：' +
+                        var lvlBadge = tr.等级 ? ' <span style="font-size:10px;background:#8a6a2f;color:#fff;padding:0 4px;border-radius:3px;vertical-align:1px;">Lv.' + escapeAttr(tr.等级) + '</span>' : '';
+                        traitHtml += '<div style="font-size:11px;color:#6b4e31;line-height:1.55;">✦ <strong style="color:#8a5a20;">' + escapeAttr(tr.名称 || '特性') + '</strong>' + lvlBadge + '：' +
                             '<span class="jrpg-edit-val" data-path="' + basePath + '.描述">' + escapeAttr(tr.描述 || '') + '</span>' +
                             (editMode ? ' <button class="jrpg-del-tag" data-del-path="' + basePath + '" title="删除该特性">🗑</button>' : '') +
                             '</div>';
@@ -7965,18 +7966,28 @@ var TRT_TECH = {
             _.set(editorDataCopy, path + '.' + name.trim(), newVal);
             vtCommitWriteback();
         });
-        // ★ 修改模式：新增职业特性（数组 append）
+        // ★ 修改模式：新增职业特性（数组 append，每人上限 2 条）
         $('.jrpg-status-wrapper').on('click', '.jrpg-add-trait', function (e) {
             e.stopPropagation();
             if (!editMode) return;
             var path = $(this).data('trait-path');
             if (!path) return;
+            var allJobs = _.get(editorDataCopy, '主角.基础状态.职业信息', {});
+            var totalTraits = 0;
+            Object.keys(allJobs).forEach(function (jn) {
+                var jt = allJobs[jn] && allJobs[jn].职业特性;
+                if (Array.isArray(jt)) totalTraits += jt.length;
+            });
+            if (totalTraits >= 2) {
+                alert('每人最多持有 2 条职业特性（当前已满 ' + totalTraits + '/2）。请先删除一条现有特性后再新增！');
+                return;
+            }
             var name = prompt('新特性名称：');
             if (!name || !name.trim()) return;
             var desc = prompt('特性描述（触发条件 / 效果，AI 将按此判定）：') || '';
             var arr = _.get(editorDataCopy, path, []);
             if (!Array.isArray(arr)) arr = [];
-            arr.push({ 名称: name.trim(), 描述: desc, 来源: '自定义' });
+            arr.push({ 名称: name.trim(), 描述: desc, 等级: 1, 来源: '自定义' });
             _.set(editorDataCopy, path, arr);
             vtCommitWriteback();
         });
