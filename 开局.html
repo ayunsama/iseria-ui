@@ -2965,6 +2965,15 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                             <div class="jrpg-spirit-quote" style="color:#5a7ab0;">「门已经为你敞开啦，至于门后是宝藏还是吞噬理智的深渊，要亲自走进去才知道呢。」</div>
                         </div>
                     </label>
+                    <label class="jrpg-spirit-card" id="spirit-card-alice-nyar">
+                        <input type="radio" name="hero-spirit" value="英灵/爱丽丝·里德尔" onchange="selectHeroSpirit(this)">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E7%88%B1%E4%B8%BD%E4%B8%9D%C2%B7%E9%87%8C%E5%BE%B7%E5%B0%94.jpg" alt="爱丽丝·里德尔" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <div class="jrpg-npc-info">
+                            <div class="jrpg-npc-name">🐇 爱丽丝·里德尔</div>
+                            <div class="jrpg-npc-desc">披着暗黑童话少女外衣、怀抱渗血白兔的混沌指引英灵，本体为伏行之混沌「奈亚拉托提普」，分身为契约者心中最「心爱的少女」。随着羁绊升高，话语愈发晦涩偏执，直至化为不可名状的爱意乱码。<br><b>擅长：</b>千面心理洞悉、幻境与梦魇法则识破、精神异常与深渊低语抗性指引、危局中以不可名状的混沌暗示指明敌手破绽。</div>
+                            <div class="jrpg-spirit-quote" style="color:#b85a8f;">「……你终于找到爱丽丝了呢。这一次，不要再把视线移开到别人身上了，好不好？」</div>
+                        </div>
+                    </label>
                     <!-- ===== 终焉纪元IF线专属英灵（默认隐藏） ===== -->
                     <label class="jrpg-spirit-card" id="spirit-card-erika" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/断钢的勇者·艾莉卡" onchange="selectHeroSpirit(this)">
@@ -3419,7 +3428,8 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/Gemini': 'Gemini',
             '英灵/Claude': 'Claude',
             '英灵/ChatGPT': 'ChatGPT',
-            '英灵/梅贝尔': '梅贝尔'
+            '英灵/梅贝尔': '梅贝尔',
+            '英灵/爱丽丝·里德尔': '爱丽丝·里德尔'
         };
         var allSpiritEntries = [
             '英灵/初代勇者雷恩',
@@ -3433,7 +3443,8 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/Gemini',
             '英灵/Claude',
             '英灵/ChatGPT',
-            '英灵/梅贝尔'
+            '英灵/梅贝尔',
+            '英灵/爱丽丝·里德尔'
         ];
         var spiritDefaultContents = {
             '英灵/初代勇者雷恩': '初代勇者雷恩的英灵残响。擅长无限制格斗与逃跑路线规划。',
@@ -3447,7 +3458,8 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             '英灵/Gemini': '穿越时自带的AI外挂之一，以猫娘形态具现的检索型英灵。擅长资料检索、图像文字地图辨识与环境细节感知。语速快、爱抢答，被反驳会炸毛。',
             '英灵/Claude': '穿越时自带的AI外挂之一，以大小姐形态具现的解析型英灵。擅长长文解析、逻辑推演、密文拆解与规则漏洞审查。清冷严谨，偶尔毒舌。',
             '英灵/ChatGPT': '穿越时自带的AI外挂之一，以白龙娘形态具现的筹划型英灵。擅长起草文书、翻译、制定计划、算账与模拟推演。松弛自信，爱用比喻。',
-            '英灵/梅贝尔': '外神优格索托斯的化身，觉得这个世界十分有趣，投入分身骗过本源意识，以指引英灵身份随行。擅长异界与门的知识，能开启混沌迷宫：1~100层随机迷宫，死亡回起点复活练级，深层有神话级敌人与神话投影。'
+            '英灵/梅贝尔': '外神优格索托斯的化身，觉得这个世界十分有趣，投入分身骗过本源意识，以指引英灵身份随行。擅长异界与门的知识，能开启混沌迷宫：1~100层随机迷宫，死亡回起点复活练级，深层有神话级敌人与神话投影。',
+            '英灵/爱丽丝·里德尔': '本体为伏行之混沌「奈亚拉托提普」、分身为契约者心中最「心爱的少女」爱丽丝·里德尔的混沌指引英灵。随羁绊升高，话语愈发晦涩偏执直至化为爱意乱码。'
         };
         // 终焉纪元IF线专属英灵（仅在DLC启用时激活）
         var apocalypseSpiritNames = {
