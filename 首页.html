@@ -1294,6 +1294,286 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
 /* 职业chips → 羊皮纸印章式 */
 [id^="eq-job-"], .jrpg-eq-chip { border-radius: 50%/38% !important; }
 </style>
+<!-- ISERIA_V39_UI_CSS_START -->
+<style>
+/* ===== ✨ 3.9 典藏古卷美化 & 三轨 DLC 主题深度适配 ===== */
+.jrpg-cc-wrapper {
+  background: radial-gradient(circle at 50% 0%, #fffdf6 0%, #f5ebd4 60%, #eadbbf 100%) !important;
+  border: 2px solid #b58d4d !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 38px rgba(68, 46, 20, 0.22), inset 0 0 0 3px rgba(255, 250, 236, 0.72), inset 0 0 32px rgba(178, 136, 72, 0.14) !important;
+  padding: 20px 22px 24px !important;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.jrpg-cc-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(181, 141, 77, 0.32);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.jrpg-cc-title {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif !important;
+  font-size: 26px !important;
+  letter-spacing: 8px !important;
+  text-align: center;
+  padding: 12px 16px 10px !important;
+  margin-bottom: 12px !important;
+  color: #5c3818 !important;
+  background: linear-gradient(90deg, transparent, rgba(196, 152, 74, 0.16) 25%, rgba(196, 152, 74, 0.22) 50%, rgba(196, 152, 74, 0.16) 75%, transparent) !important;
+  border-top: 1px solid rgba(181, 141, 77, 0.45);
+  border-bottom: 2px double rgba(168, 121, 47, 0.65) !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 236, 0.9);
+}
+.jrpg-status-bar {
+  background: linear-gradient(135deg, rgba(255, 252, 242, 0.92), rgba(242, 230, 204, 0.92)) !important;
+  border: 1px solid rgba(181, 141, 77, 0.55) !important;
+  border-radius: 10px !important;
+  padding: 9px 14px !important;
+  box-shadow: 0 3px 10px rgba(92, 62, 24, 0.08), inset 0 1px 0 rgba(255,255,255,0.8) !important;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px;
+}
+.jrpg-tabs-nav {
+  display: flex !important; flex-wrap: wrap !important; gap: 6px !important;
+  padding: 6px !important;
+  background: rgba(168, 128, 66, 0.1) !important;
+  border: 1px solid rgba(181, 141, 77, 0.32) !important;
+  border-radius: 10px !important;
+  margin-bottom: 14px !important;
+}
+.jrpg-tab-label {
+  border-radius: 8px !important;
+  border: 1px solid rgba(181, 141, 77, 0.35) !important;
+  background: rgba(255, 251, 242, 0.85) !important;
+  color: #5c3d22 !important;
+  font-weight: 700 !important;
+  padding: 7px 11px !important;
+  transition: all 0.2s ease !important;
+}
+.jrpg-tab-label:hover {
+  background: #fff8e6 !important;
+  border-color: #b58d4d !important;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(138, 102, 42, 0.16);
+}
+#cc-tab1:checked~.jrpg-tabs-nav label[for="cc-tab1"],
+#cc-tab2:checked~.jrpg-tabs-nav label[for="cc-tab2"],
+#cc-tab3:checked~.jrpg-tabs-nav label[for="cc-tab3"],
+#cc-tab4:checked~.jrpg-tabs-nav label[for="cc-tab4"],
+#cc-tab5:checked~.jrpg-tabs-nav label[for="cc-tab5"],
+#cc-tab6:checked~.jrpg-tabs-nav label[for="cc-tab6"],
+#cc-tab7:checked~.jrpg-tabs-nav label[for="cc-tab7"],
+#cc-tab8:checked~.jrpg-tabs-nav label[for="cc-tab8"] {
+  background: linear-gradient(135deg, #8f5b28, #b8843b) !important;
+  color: #fffaf0 !important;
+  border-color: #7c4d1f !important;
+  box-shadow: 0 4px 12px rgba(138, 92, 34, 0.32) !important;
+}
+.jrpg-tabs-content {
+  background: rgba(255, 252, 245, 0.78) !important;
+  border: 1px solid rgba(181, 141, 77, 0.38) !important;
+  border-radius: 12px !important;
+  padding: 16px 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85);
+}
+.jrpg-submit {
+  border-radius: 10px !important;
+  letter-spacing: 3px !important;
+  font-size: 16px !important;
+  padding: 13px 20px !important;
+  background: linear-gradient(135deg, #8b5623, #bc8538, #8b5623) !important;
+  border: 1px solid #d9ab5b !important;
+  box-shadow: 0 6px 18px rgba(126, 78, 28, 0.32) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+.jrpg-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 24px rgba(126, 78, 28, 0.42) !important;
+}
+
+/* DLC 分区美化卡片（主线页：大型世界线 DLC vs 区域拓展包） */
+.dlc-group-box {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(168, 121, 47, 0.48);
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.9), rgba(244, 233, 208, 0.72));
+  box-shadow: 0 4px 14px rgba(82, 54, 24, 0.08);
+}
+.dlc-group-box.major-dlc-box {
+  border: 2px solid #9d5328;
+  background: linear-gradient(160deg, rgba(255, 248, 236, 0.96), rgba(245, 229, 206, 0.9));
+  box-shadow: 0 6px 20px rgba(124, 58, 24, 0.14);
+}
+.dlc-group-hdr {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  padding-bottom: 10px; margin-bottom: 12px;
+  border-bottom: 1px dashed rgba(157, 83, 40, 0.38);
+}
+.dlc-group-title { font-size: 16px; font-weight: 800; color: #6e3418; letter-spacing: 0.5px; }
+.dlc-group-sub { font-size: 11.5px; color: #7a5c3e; }
+.dlc-major-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.dlc-major-grid > div { margin-top: 0 !important; }
+.dlc-ext-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.dlc-ext-grid > div { margin-top: 0 !important; }
+#major-worldline-dlc-group > .dlc-major-grid > div > div:nth-child(2),
+#extension-dlc-group > .dlc-ext-grid > div > div:nth-child(2) {
+  flex-wrap: wrap !important;
+  row-gap: 6px !important;
+}
+#major-worldline-dlc-group > .dlc-major-grid > div > div:nth-child(2) > span,
+#extension-dlc-group > .dlc-ext-grid > div > div:nth-child(2) > span {
+  flex-basis: 100% !important;
+  line-height: 1.55 !important;
+}
+
+/* 前传 & 终焉专属剧本卡容器 */
+.dlc-scenario-wrap {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; margin: 8px 0;
+}
+.dlc-sc-card {
+  position: relative; cursor: pointer; border-radius: 10px; padding: 10px 12px;
+  border: 1.5px solid #b57b42; background: linear-gradient(155deg, #fff8eb, #f3e2c4);
+  transition: all 0.18s ease;
+}
+.dlc-sc-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(140, 72, 24, 0.22); }
+.dlc-sc-card.sc-active {
+  border-color: #963b1e; background: linear-gradient(155deg, #ffefd4, #f7d6a6);
+  box-shadow: 0 4px 14px rgba(150, 59, 30, 0.28), inset 0 0 0 1px rgba(150, 59, 30, 0.35);
+}
+.dlc-sc-card.sc-active::after {
+  content: "✓ 已选"; position: absolute; top: 8px; right: 10px;
+  font-size: 10px; font-weight: 700; color: #8c2f16;
+}
+
+/* ===== 🔥 前传 880 皮肤精修（theme-prequel） ===== */
+.jrpg-cc-wrapper.theme-prequel {
+  background: radial-gradient(circle at 50% 0%, #f7ead1 0%, #ead5b0 55%, #dcc092 100%) !important;
+  border: 2px solid #8c4520 !important;
+  box-shadow: 0 14px 40px rgba(96, 42, 16, 0.28), inset 0 0 0 3px rgba(255, 241, 214, 0.65) !important;
+}
+.jrpg-cc-wrapper.theme-prequel .jrpg-cc-title {
+  color: #6b2814 !important;
+  border-bottom-color: rgba(140, 69, 32, 0.72) !important;
+}
+.jrpg-cc-wrapper.theme-prequel #cc-tab1:checked~.jrpg-tabs-nav label[for="cc-tab1"],
+.jrpg-cc-wrapper.theme-prequel #cc-tab2:checked~.jrpg-tabs-nav label[for="cc-tab2"],
+.jrpg-cc-wrapper.theme-prequel #cc-tab3:checked~.jrpg-tabs-nav label[for="cc-tab3"],
+.jrpg-cc-wrapper.theme-prequel #cc-tab4:checked~.jrpg-tabs-nav label[for="cc-tab4"],
+.jrpg-cc-wrapper.theme-prequel #cc-tab5:checked~.jrpg-tabs-nav label[for="cc-tab5"],
+.jrpg-cc-wrapper.theme-prequel #cc-tab6:checked~.jrpg-tabs-nav label[for="cc-tab6"],
+.jrpg-cc-wrapper.theme-prequel #cc-tab7:checked~.jrpg-tabs-nav label[for="cc-tab7"],
+.jrpg-cc-wrapper.theme-prequel #cc-tab8:checked~.jrpg-tabs-nav label[for="cc-tab8"] {
+  background: linear-gradient(135deg, #7d3218, #b05626) !important;
+  color: #fff7ea !important;
+  border-color: #63230f !important;
+}
+
+/* ===== 🌑 终焉纪元 IF 线皮肤深度修复（theme-apocalypse · 全暗色高对比度） ===== */
+.jrpg-cc-wrapper.theme-apocalypse {
+  background: radial-gradient(circle at 50% 0%, #241428 0%, #160d1b 55%, #0e0912 100%) !important;
+  border: 2px solid #8a2c44 !important;
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(186, 66, 98, 0.25) !important;
+  color: #efe2e8 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse::after { border-color: rgba(186, 66, 98, 0.28) !important; }
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-cc-title {
+  color: #ff9ab2 !important;
+  background: linear-gradient(90deg, transparent, rgba(168, 38, 72, 0.26) 50%, transparent) !important;
+  border-top-color: rgba(186, 66, 98, 0.45) !important;
+  border-bottom-color: rgba(214, 78, 112, 0.65) !important;
+  text-shadow: 0 2px 10px rgba(214, 54, 92, 0.45) !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-status-bar {
+  background: rgba(28, 16, 34, 0.92) !important;
+  border-color: rgba(168, 56, 86, 0.5) !important;
+  color: #ebd9e2 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-tabs-nav {
+  background: rgba(18, 10, 24, 0.85) !important;
+  border-color: rgba(168, 56, 86, 0.4) !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-tab-label {
+  background: rgba(42, 24, 48, 0.92) !important;
+  color: #e9d4de !important;
+  border-color: rgba(168, 56, 86, 0.42) !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-tab-label:hover {
+  background: rgba(74, 30, 56, 0.95) !important;
+  color: #fff0f4 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse #cc-tab1:checked~.jrpg-tabs-nav label[for="cc-tab1"],
+.jrpg-cc-wrapper.theme-apocalypse #cc-tab2:checked~.jrpg-tabs-nav label[for="cc-tab2"],
+.jrpg-cc-wrapper.theme-apocalypse #cc-tab3:checked~.jrpg-tabs-nav label[for="cc-tab3"],
+.jrpg-cc-wrapper.theme-apocalypse #cc-tab4:checked~.jrpg-tabs-nav label[for="cc-tab4"],
+.jrpg-cc-wrapper.theme-apocalypse #cc-tab5:checked~.jrpg-tabs-nav label[for="cc-tab5"],
+.jrpg-cc-wrapper.theme-apocalypse #cc-tab6:checked~.jrpg-tabs-nav label[for="cc-tab6"],
+.jrpg-cc-wrapper.theme-apocalypse #cc-tab7:checked~.jrpg-tabs-nav label[for="cc-tab7"],
+.jrpg-cc-wrapper.theme-apocalypse #cc-tab8:checked~.jrpg-tabs-nav label[for="cc-tab8"] {
+  background: linear-gradient(135deg, #8e1f3d, #5c1b49) !important;
+  color: #fff2f6 !important;
+  border-color: #d95d7d !important;
+  box-shadow: 0 4px 14px rgba(176, 36, 74, 0.48) !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-tabs-content {
+  background: rgba(24, 15, 30, 0.92) !important;
+  border-color: rgba(168, 56, 86, 0.42) !important;
+  color: #eadce3 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-opening-presets,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-quest-card,
+.jrpg-cc-wrapper.theme-apocalypse .dlc-group-box,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-npc-card,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-spirit-card,
+.jrpg-cc-wrapper.theme-apocalypse .dlc-sc-card {
+  background: rgba(34, 21, 42, 0.94) !important;
+  border-color: rgba(168, 62, 92, 0.48) !important;
+  color: #efe0e7 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .dlc-sc-card.sc-active {
+  background: linear-gradient(145deg, rgba(114, 26, 54, 0.92), rgba(62, 20, 56, 0.95)) !important;
+  border-color: #f06e8e !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .dlc-sc-card.sc-active::after { color: #ffadc2 !important; }
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-opening-title,
+.jrpg-cc-wrapper.theme-apocalypse .dlc-group-title,
+.jrpg-cc-wrapper.theme-apocalypse .quest-title,
+.jrpg-cc-wrapper.theme-apocalypse .sc-name,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-cc-label,
+.jrpg-cc-wrapper.theme-apocalypse label {
+  color: #f6c7d4 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .dlc-group-sub,
+.jrpg-cc-wrapper.theme-apocalypse .quest-meta,
+.jrpg-cc-wrapper.theme-apocalypse .quest-desc,
+.jrpg-cc-wrapper.theme-apocalypse .sc-line,
+.jrpg-cc-wrapper.theme-apocalypse .sc-meta,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-npc-desc,
+.jrpg-cc-wrapper.theme-apocalypse span {
+  color: #cbb5c0;
+}
+.jrpg-cc-wrapper.theme-apocalypse #meimei-dlc-panel,
+.jrpg-cc-wrapper.theme-apocalypse #dayan-dlc-panel,
+.jrpg-cc-wrapper.theme-apocalypse #apocalypse-dlc-panel,
+.jrpg-cc-wrapper.theme-apocalypse #underground-dlc-panel,
+.jrpg-cc-wrapper.theme-apocalypse #prequel-dlc-panel,
+.jrpg-cc-wrapper.theme-apocalypse #content8 > div,
+.jrpg-cc-wrapper.theme-apocalypse .scenario-card {
+  background: rgba(28, 17, 36, 0.95) !important;
+  border-color: rgba(176, 68, 98, 0.55) !important;
+  color: #efe0e7 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-submit {
+  background: linear-gradient(135deg, #8e1d3b, #4c1845, #8e1d3b) !important;
+  border-color: #d95d7d !important;
+  color: #fff2f6 !important;
+}
+
+</style>
+<!-- ISERIA_V39_UI_CSS_END -->
 </head>
 <body>
 
@@ -1570,7 +1850,7 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                     </optgroup>
                     <optgroup label="西境原生弱神（前传DLC限定）" id="prequel-faith-group" style="display:none;">
                         <option value="麦穗圣母·塞蕾娅" data-desc="三位一体圣洁女神（少女·春芽赐福 / 圣母·夏穗丰饶 / 暮妪·秋实安息），布伦纳王国国教。以圣杯与金麦冠冕向虔信者降下恩赐与圣洁护佑。">麦穗圣母·塞蕾娅 (三位一体圣洁女神·丰饶与恩赐)</option>
-                        <option value="沉默骑士·赫斯塔" data-desc="身披磨损却洁净的朴素铁甲、沉默按剑守望城墙的骑士弱神（瓦尔自由城邦主神）。朴实而受全城守军与公民敬重，在城垣之上静默庇护众生。">沉默骑士·赫斯塔 (沉默骑士与城墙守望·瓦尔主神)</option>
+                        <option value="沉默骑士·赫斯塔" data-desc="身披暗银与乌铁锻铸古式重甲、拄剑默立城垣且剑锋常燃灰白冷焰的守城骑士弱神（瓦尔自由城邦主神），沉郁庄严而不炫目，护佑孤城不破。">沉默骑士·赫斯塔 (沉默骑士与城墙守望·瓦尔主神)</option>
                         <option value="界碑之主·塔尔文" data-desc="疆界、成文法典与骑士血誓之弱神（卡斯蒂尔关隘诸侯共奉）。神殿兼作皇家公证所与国际仲裁庭，遇违誓者石碑渗血警示。">界碑之主·塔尔文 (疆界与誓约·关隘诸侯)</option>
                         <option value="星晷之神·伊芙琳" data-desc="观星历法、内河航运与归途守望之弱神（诺德维克海运小王国守护神）。温和包容，护佑水手、旅人与流亡学者。">星晷之神·伊芙琳 (星图与归航·诺德维克)</option>
                     </optgroup>
@@ -2755,6 +3035,82 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                         </div>
                         <div class="jrpg-npc-detail-zone" id="detail-apoc_finn"></div>
                     </div>
+<!-- ISERIA_V39_PQ_COMPANIONS_START -->
+
+                    <!-- ===== ⚔️ 前传DLC（圣光历880年）专属同伴（默认隐藏） ===== -->
+                    <div class="jrpg-npc-card prequel-companion" id="npc-card-pq-garren" style="display:none;">
+                        <div class="jrpg-npc-card-header">
+                            <input type="checkbox" class="npc-checkbox" data-npc-id="pq_garren" onchange="toggleNpcEdit(this)">
+                            <img class="jrpg-npc-avatar" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%236e2b1d%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%233d1911%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23e0a557%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.75%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2251%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%3E%E2%9A%94%EF%B8%8F%3C%2Ftext%3E%3C%2Fsvg%3E" alt="加伦·霍克">
+                            <div class="jrpg-npc-info">
+                                <div class="jrpg-npc-name">加伦·霍克 (勇者挚友)</div>
+                                <div class="jrpg-npc-desc">人类 / 骑士。莱昂哈特的生死之交，豪爽赤诚的年轻王国骑士（尚未踏上南境死路）。</div>
+                            </div>
+                        </div>
+                        <div class="jrpg-npc-detail-toggle"><button onclick="toggleNpcDetail('pq_garren')">📊 查看详细数值</button></div>
+                        <div class="jrpg-npc-detail-zone" id="detail-pq_garren"></div>
+                    </div>
+                    <div class="jrpg-npc-card prequel-companion" id="npc-card-pq-helena" style="display:none;">
+                        <div class="jrpg-npc-card-header">
+                            <input type="checkbox" class="npc-checkbox" data-npc-id="pq_helena" onchange="toggleNpcEdit(this)">
+                            <img class="jrpg-npc-avatar" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%233d4e70%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231e273b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23c4d6f2%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.75%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2251%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%3E%F0%9F%8C%B9%3C%2Ftext%3E%3C%2Fsvg%3E" alt="海伦娜·温彻斯特">
+                            <div class="jrpg-npc-info">
+                                <div class="jrpg-npc-name">海伦娜·温彻斯特 (公爵之女)</div>
+                                <div class="jrpg-npc-desc">人类 / 学者。厌恶父亲温彻斯特公爵冷血权谋的叛逆千金，正暗中筹划与阿德里安私奔。</div>
+                            </div>
+                        </div>
+                        <div class="jrpg-npc-detail-toggle"><button onclick="toggleNpcDetail('pq_helena')">📊 查看详细数值</button></div>
+                        <div class="jrpg-npc-detail-zone" id="detail-pq_helena"></div>
+                    </div>
+                    <div class="jrpg-npc-card prequel-companion" id="npc-card-pq-mira" style="display:none;">
+                        <div class="jrpg-npc-card-header">
+                            <input type="checkbox" class="npc-checkbox" data-npc-id="pq_mira" onchange="toggleNpcEdit(this)">
+                            <img class="jrpg-npc-avatar" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%237d5e2a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23423114%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23f3d58d%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.75%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2251%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%3E%F0%9F%8C%BE%3C%2Ftext%3E%3C%2Fsvg%3E" alt="米拉·金穗">
+                            <div class="jrpg-npc-info">
+                                <div class="jrpg-npc-name">米拉·金穗 (流亡麦穗修女)</div>
+                                <div class="jrpg-npc-desc">人类 / 神官。布伦纳麦穗修道院惨案幸存小修女，曾侍奉伊芙圣女，怀揣熄灭的圣徽逃亡。</div>
+                            </div>
+                        </div>
+                        <div class="jrpg-npc-detail-toggle"><button onclick="toggleNpcDetail('pq_mira')">📊 查看详细数值</button></div>
+                        <div class="jrpg-npc-detail-zone" id="detail-pq_mira"></div>
+                    </div>
+                    <div class="jrpg-npc-card prequel-companion" id="npc-card-pq-torin" style="display:none;">
+                        <div class="jrpg-npc-card-header">
+                            <input type="checkbox" class="npc-checkbox" data-npc-id="pq_torin" onchange="toggleNpcEdit(this)">
+                            <img class="jrpg-npc-avatar" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234c4f57%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2325272d%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23b8c2d1%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.75%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2251%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%3E%E2%9A%92%EF%B8%8F%3C%2Ftext%3E%3C%2Fsvg%3E" alt="托林·铁砧">
+                            <div class="jrpg-npc-info">
+                                <div class="jrpg-npc-name">托林·铁砧 (七塔匠师学徒)</div>
+                                <div class="jrpg-npc-desc">矮人 / 符文师。受雇于瓦尔七塔自由城铸造符文重弩的矮人青年，信奉沉默骑士与炉火誓约。</div>
+                            </div>
+                        </div>
+                        <div class="jrpg-npc-detail-toggle"><button onclick="toggleNpcDetail('pq_torin')">📊 查看详细数值</button></div>
+                        <div class="jrpg-npc-detail-zone" id="detail-pq_torin"></div>
+                    </div>
+                    <div class="jrpg-npc-card prequel-companion" id="npc-card-pq-lorenzo" style="display:none;">
+                        <div class="jrpg-npc-card-header">
+                            <input type="checkbox" class="npc-checkbox" data-npc-id="pq_lorenzo" onchange="toggleNpcEdit(this)">
+                            <img class="jrpg-npc-avatar" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231d565e%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230e2d33%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%238ee0e8%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.75%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2251%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%3E%E2%9A%93%3C%2Ftext%3E%3C%2Fsvg%3E" alt="洛伦佐·科尔沃">
+                            <div class="jrpg-npc-info">
+                                <div class="jrpg-npc-name">洛伦佐·科尔沃 (私掠快帆水手)</div>
+                                <div class="jrpg-npc-desc">人类 / 斥候。梅萨利亚商绅旁支，熟悉南境每一条走私暗礁与费里亚私掠舰队联络暗号。</div>
+                            </div>
+                        </div>
+                        <div class="jrpg-npc-detail-toggle"><button onclick="toggleNpcDetail('pq_lorenzo')">📊 查看详细数值</button></div>
+                        <div class="jrpg-npc-detail-zone" id="detail-pq_lorenzo"></div>
+                    </div>
+                    <div class="jrpg-npc-card prequel-companion" id="npc-card-pq-sylvain" style="display:none;">
+                        <div class="jrpg-npc-card-header">
+                            <input type="checkbox" class="npc-checkbox" data-npc-id="pq_sylvain" onchange="toggleNpcEdit(this)">
+                            <img class="jrpg-npc-avatar" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%233d3269%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231f1838%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23c6b5ff%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.75%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2251%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%3E%E2%9C%A8%3C%2Ftext%3E%3C%2Fsvg%3E" alt="西尔万">
+                            <div class="jrpg-npc-info">
+                                <div class="jrpg-npc-name">西尔万 (前时钟塔学徒)</div>
+                                <div class="jrpg-npc-desc">人类 / 元素法师。阿德里安在前时钟塔的同窗好友，为躲避异端审判庭流落红灯塔观测哨。</div>
+                            </div>
+                        </div>
+                        <div class="jrpg-npc-detail-toggle"><button onclick="toggleNpcDetail('pq_sylvain')">📊 查看详细数值</button></div>
+                        <div class="jrpg-npc-detail-zone" id="detail-pq_sylvain"></div>
+                    </div>
+<!-- ISERIA_V39_PQ_COMPANIONS_END -->
 
                 </div>
 
@@ -2978,37 +3334,29 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                     </div>
                 </div>
 
-                <!-- ====== 🐑 咩咩大陆 DLC 开关 ====== -->
-                <div style="margin-top:24px; padding:16px; background:rgba(155,89,182,0.08); border:2px solid #9b59b6; border-radius:8px;" id="meimei-dlc-panel">
+                
+                <!-- ====== 🌌 分区一：大型世界线 DLC（时代切换 · 彼此互斥） ====== -->
+                <div class="dlc-group-box major-dlc-box" id="major-worldline-dlc-group">
+                    <div class="dlc-group-hdr">
+                        <div class="dlc-group-title">🌌 大型世界线 DLC（独立时代剧本 · 彼此互斥）</div>
+                        <div class="dlc-group-sub">开启后将自动切换开局皮肤、专属剧本、时代同伴、降临地点、信仰体系与世界书历史线</div>
+                    </div>
+                    <div class="dlc-major-grid">
+                        <!-- ====== ⚔️ 前传 DLC 开关（圣光西征 & 城邦独立战） ====== -->
+                <div style="margin-top:24px; padding:16px; background:rgba(139,69,19,0.08); border:2px solid #7c4a1d; border-radius:8px;" id="prequel-dlc-panel">
                     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#8e44ad;">🐑 咩咩大陆</label>
-                        <span class="jrpg-dlc-badge" style="background:#9b59b6;">DLC 扩展内容</span>
-                        <span style="font-size:11px; color:#7f8c8d;">伊瑟利亚世界极东的神秘大陆，童话法则下的无血战争之地。</span>
+                        <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#7c4a1d;">⚔️ 前传：西征与独立战</label>
+                        <span class="jrpg-dlc-badge" style="background:#7c4a1d;">大型历史 DLC</span>
+                        <span style="font-size:11px; color:#6d5c44;">圣光历880年·中世纪早期。奥尔德南帝国建立前四百年、第三次魔王降世前十七年：圣光西征尾声、南境城邦独立战，直至897年第三代勇者小队讨伐魔王伊莉丝。</span>
                     </div>
                     <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
-                        <input type="checkbox" id="enable-meimei-dlc" style="width:18px; height:18px;">
-                        <label for="enable-meimei-dlc" style="font-weight:bold; font-size:14px; color:#8e44ad; cursor:pointer;">启用咩咩大陆扩展内容</label>
-                        <span style="font-size:11px; color:#7f8c8d;">勾选后将解锁咩咩大陆职业、降临地点及专属预设，并同步世界书条目。</span>
+                        <input type="checkbox" id="enable-prequel-dlc" style="width:18px; height:18px;">
+                        <label for="enable-prequel-dlc" style="font-weight:bold; font-size:14px; color:#7c4a1d; cursor:pointer;">启用前传 DLC（双线历史剧本）</label>
+                        <span style="font-size:11px; color:#6d5c44;">勾选后切换至圣光历880年历史版图，解锁西境多神小王国/南境自由港地点、4位西境原生弱神、6个历史身份预设，并同步前传世界书条目。</span>
                     </div>
-                    <div id="meimei-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(155,89,182,0.05); border:1px dashed #9b59b6; border-radius:4px; font-size:12px; color:#4a3623; max-height:200px; overflow-y:auto; line-height:1.5;"></div>
+                    <div id="prequel-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(139,69,19,0.05); border:1px dashed #7c4a1d; border-radius:4px; font-size:12px; color:#4a3623; max-height:240px; overflow-y:auto; line-height:1.5;"></div>
                 </div>
-
-                <!-- ====== 🔥 大炎龙朝 DLC 开关 ====== -->
-                <div style="margin-top:24px; padding:16px; background:rgba(192,57,43,0.08); border:2px solid #c0392b; border-radius:8px;" id="dayan-dlc-panel">
-                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#c0392b;">🔥 大炎龙朝</label>
-                        <span class="jrpg-dlc-badge" style="background:#c0392b;">DLC 扩展内容</span>
-                        <span style="font-size:11px; color:#7f8c8d;">乌尔坎极东半岛，炎祖瓦尔格里姆改造的龙脉国度，龙血九品、炎术士与铁冠卫之地。</span>
-                    </div>
-                    <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
-                        <input type="checkbox" id="enable-dayan-dlc" style="width:18px; height:18px;">
-                        <label for="enable-dayan-dlc" style="font-weight:bold; font-size:14px; color:#c0392b; cursor:pointer;">启用大炎龙朝扩展内容</label>
-                        <span style="font-size:11px; color:#7f8c8d;">勾选后将解锁炎脉龙裔种族、炎术士/炎祖祭司/炎脉武士/铁冠卫职业、大炎十二州地点，并同步世界书条目。</span>
-                    </div>
-                    <div id="dayan-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(192,57,43,0.05); border:1px dashed #c0392b; border-radius:4px; font-size:12px; color:#4a3623; max-height:200px; overflow-y:auto; line-height:1.5;"></div>
-                </div>
-
-                <!-- ====== 🌑 终焉纪元 DLC 开关（IF线） ====== -->
+                        <!-- ====== 🌑 终焉纪元 DLC 开关（IF线） ====== -->
                 <div style="margin-top:24px; padding:16px; background:rgba(44,62,80,0.08); border:2px solid #2c3e50; border-radius:8px;" id="apocalypse-dlc-panel">
                     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                         <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#2c3e50;">🌑 终焉纪元 (IF线)</label>
@@ -3022,7 +3370,45 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                     </div>
                     <div id="apocalypse-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(44,62,80,0.05); border:1px dashed #2c3e50; border-radius:4px; font-size:12px; color:#4a3623; max-height:250px; overflow-y:auto; line-height:1.5;"></div>
                 </div>
-                <!-- ====== 🐀 地下国度 DLC 开关 ====== -->
+                    </div>
+                </div>
+
+                <!-- ====== 🧩 分区二：区域与玩法拓展包（可自由叠加） ====== -->
+                <div class="dlc-group-box ext-dlc-box" id="extension-dlc-group">
+                    <div class="dlc-group-hdr">
+                        <div class="dlc-group-title">🧩 区域与玩法拓展包（可选拓展内容）</div>
+                        <div class="dlc-group-sub">新增独立大陆、种族职业、地下国度局势与支线世界书，可与主线自由搭配启用</div>
+                    </div>
+                    <div class="dlc-ext-grid">
+                        <!-- ====== 🐑 咩咩大陆 DLC 开关 ====== -->
+                <div style="margin-top:24px; padding:16px; background:rgba(155,89,182,0.08); border:2px solid #9b59b6; border-radius:8px;" id="meimei-dlc-panel">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#8e44ad;">🐑 咩咩大陆</label>
+                        <span class="jrpg-dlc-badge" style="background:#9b59b6;">DLC 扩展内容</span>
+                        <span style="font-size:11px; color:#7f8c8d;">伊瑟利亚世界极东的神秘大陆，童话法则下的无血战争之地。</span>
+                    </div>
+                    <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" id="enable-meimei-dlc" style="width:18px; height:18px;">
+                        <label for="enable-meimei-dlc" style="font-weight:bold; font-size:14px; color:#8e44ad; cursor:pointer;">启用咩咩大陆扩展内容</label>
+                        <span style="font-size:11px; color:#7f8c8d;">勾选后将解锁咩咩大陆职业、降临地点及专属预设，并同步世界书条目。</span>
+                    </div>
+                    <div id="meimei-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(155,89,182,0.05); border:1px dashed #9b59b6; border-radius:4px; font-size:12px; color:#4a3623; max-height:200px; overflow-y:auto; line-height:1.5;"></div>
+                </div>
+                        <!-- ====== 🔥 大炎龙朝 DLC 开关 ====== -->
+                <div style="margin-top:24px; padding:16px; background:rgba(192,57,43,0.08); border:2px solid #c0392b; border-radius:8px;" id="dayan-dlc-panel">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#c0392b;">🔥 大炎龙朝</label>
+                        <span class="jrpg-dlc-badge" style="background:#c0392b;">DLC 扩展内容</span>
+                        <span style="font-size:11px; color:#7f8c8d;">乌尔坎极东半岛，炎祖瓦尔格里姆改造的龙脉国度，龙血九品、炎术士与铁冠卫之地。</span>
+                    </div>
+                    <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" id="enable-dayan-dlc" style="width:18px; height:18px;">
+                        <label for="enable-dayan-dlc" style="font-weight:bold; font-size:14px; color:#c0392b; cursor:pointer;">启用大炎龙朝扩展内容</label>
+                        <span style="font-size:11px; color:#7f8c8d;">勾选后将解锁炎脉龙裔种族、炎术士/炎祖祭司/炎脉武士/铁冠卫职业、大炎十二州地点，并同步世界书条目。</span>
+                    </div>
+                    <div id="dayan-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(192,57,43,0.05); border:1px dashed #c0392b; border-radius:4px; font-size:12px; color:#4a3623; max-height:200px; overflow-y:auto; line-height:1.5;"></div>
+                </div>
+                        <!-- ====== 🐀 地下国度 DLC 开关 ====== -->
                 <div style="margin-top:24px; padding:16px; background:rgba(90,70,50,0.08); border:2px solid #5a4632; border-radius:8px;" id="underground-dlc-panel">
                     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                         <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#4a3623;">🐀 地下国度</label>
@@ -3036,19 +3422,7 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                     </div>
                     <div id="underground-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(90,70,50,0.05); border:1px dashed #5a4632; border-radius:4px; font-size:12px; color:#3a2c1a; max-height:220px; overflow-y:auto; line-height:1.5;"></div>
                 </div>
-                <!-- ====== ⚔️ 前传 DLC 开关（圣光西征 & 城邦独立战） ====== -->
-                <div style="margin-top:24px; padding:16px; background:rgba(139,69,19,0.08); border:2px solid #7c4a1d; border-radius:8px;" id="prequel-dlc-panel">
-                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#7c4a1d;">⚔️ 前传：西征与独立战</label>
-                        <span class="jrpg-dlc-badge" style="background:#7c4a1d;">大型历史 DLC</span>
-                        <span style="font-size:11px; color:#6d5c44;">圣光历880年·中世纪早期。奥尔德南帝国建立前四百年、第三次魔王降世前十七年：圣光西征尾声、南境城邦独立战，直至897年第三代勇者小队讨伐魔王伊莉丝。</span>
                     </div>
-                    <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
-                        <input type="checkbox" id="enable-prequel-dlc" style="width:18px; height:18px;">
-                        <label for="enable-prequel-dlc" style="font-weight:bold; font-size:14px; color:#7c4a1d; cursor:pointer;">启用前传 DLC（双线历史剧本）</label>
-                        <span style="font-size:11px; color:#6d5c44;">勾选后切换至圣光历880年历史版图，解锁西境多神小王国/南境自由港地点、4位西境原生弱神、6个历史身份预设，并同步前传世界书条目。</span>
-                    </div>
-                    <div id="prequel-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(139,69,19,0.05); border:1px dashed #7c4a1d; border-radius:4px; font-size:12px; color:#4a3623; max-height:240px; overflow-y:auto; line-height:1.5;"></div>
                 </div>
 
             </div>
@@ -3432,6 +3806,98 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
         // ============================================================
         // 伙伴详细数据（与用户提供一致）
         var npcDetails = {
+/* ISERIA_V39_PQ_NPC_DETAILS_START */
+            pq_garren: {
+                name: '加伦·霍克',
+                race: '人类', gender: '男', age: '21岁（圣光历880年）',
+                identity: '阿尔比恩王国见习圣殿骑士 / 第三代勇者莱昂哈特挚友',
+                faction: '阿尔比恩王国 · 东征军', rank: '一阶精英', level: 3, tags: '载入变量',
+                hp: '34/34', defense: '15（王国制式半身板甲+盾）', speed: '30尺', init: '+1',
+                attrs: { 力量: 16, 敏捷: 12, 体质: 15, 智力: 11, 感知: 12, 魅力: 14 },
+                attack: '制式骑士长剑 | 近战/力量 | +4 | 1d8+3挥砍 | 可顺势掩护身侧友军',
+                abilities: ['盾墙援护（骑士武技）: SP2，为相邻1名队友抵挡一次致命打击并自身防御+2。', '圣光鼓舞: 每场1次，驱散友军恐惧状态并回复1d6 HP。'],
+                personality: { base: '比冷硬的莱昂哈特更有人情味，信奉骑士应保护活生生的人而非冰冷的教条。', main: '豪爽乐观、极重情义；在目睹西征残酷后内心暗藏动摇，却仍愿替好友挡在最前方。' },
+                background: '与莱昂哈特一同在圣骑士修道院长大的生死之交。正史中将在日后随南境公爵平叛时遭城邦伏击团灭——你的同行或许能改写他的命运。',
+                appearance: '短棕发、阳光爽朗的年轻骑士，盾面上画着一只粗犷的猎鹰徽记。',
+                attitude: '友善', favor: 15, status: '正擦拭长剑，担心老友莱昂哈特变得越来越冷硬',
+                functions: ['可靠的前排持盾肉盾与小队士气支柱。', '连接第三代勇者莱昂哈特与阿尔比恩东征军核心线的重要钥匙人物。']
+            },
+            pq_helena: {
+                name: '海伦娜·温彻斯特',
+                race: '人类', gender: '女', age: '22岁（圣光历880年）',
+                identity: '南境公爵马库斯·温彻斯特之女 / 叛逆贵族学者',
+                faction: '阿尔比恩南境（暗中倒向自由港与私奔计划）', rank: '普通', level: 2, tags: '载入变量',
+                hp: '18/18', defense: '11（轻便旅装）', speed: '30尺', init: '+2',
+                attrs: { 力量: 8, 敏捷: 13, 体质: 10, 智力: 16, 感知: 15, 魅力: 17 },
+                attack: '防身细银匕首 | 近战/敏捷 | +2 | 1d4+1穿刺',
+                abilities: ['贵族通行纹章: 在阿尔比恩南境与林登税关可大幅降低盘查难度。', '密道与账册情报: 熟知温彻斯特公爵府海盐税账本与南境走私暗号。'],
+                personality: { base: '厌恶父亲以西征屠戮与苛税堆砌的血腥荣华，向往自由与纯粹的求知生活。', main: '外表端庄聪慧、谈吐得体，骨子里却有着敢于抛弃公爵姓氏私奔的决绝勇气。' },
+                background: '南境公爵马库斯·温彻斯特的独女。在南境邂逅前时钟塔青年阿德里安后暗生情愫，两人已秘密约定私奔——她尚不知晓黑化魔女伊芙正循着破殿名单逼近公爵府。',
+                appearance: '深栗色长发挽着素雅银簪，胸前藏着一枚准备送给阿德里安的温彻斯特家族银徽。',
+                attitude: '友善', favor: 10, status: '悄悄收拾行囊，等待与阿德里安启程私奔的暗号',
+                functions: ['直通南境公爵府内幕与第三代贤者阿德里安核心剧情的关键人物。', '若能阻止公爵府惨案，将彻底改写贤者与魔女的死仇命运。']
+            },
+            pq_mira: {
+                name: '米拉·金穗',
+                race: '人类', gender: '女', age: '17岁（圣光历880年）',
+                identity: '布伦纳麦穗修道院幸存见习修女',
+                faction: '西境流亡旧神信徒', rank: '普通', level: 2, tags: '载入变量',
+                hp: '20/20', defense: '11（粗布旧修女袍）', speed: '30尺', init: '+1',
+                attrs: { 力量: 8, 敏捷: 12, 体质: 11, 智力: 13, 感知: 16, 魅力: 14 },
+                attack: '焦木祷杖 | 近战/钝击 | +1 | 1d4钝击',
+                abilities: ['余烬疗愈（残存麦穗微恩）: 消耗MP3，抚平伤痛回复1d8+2 HP并驱散轻微毒素。', '西境暗径向导: 熟知布伦纳乡间隐蔽农庄与旧神信徒避难地窖。'],
+                personality: { base: '虽亲眼见证修道院焚毁与神火熄灭，仍拼命守着心中最后一点善意。', main: '怯生生却极其倔强，提到失踪的伊芙圣女姐姐时眼中会泛起混合着担忧与恐惧的泪光。' },
+                background: '布伦纳麦穗修道院屠戮夜极少数逃出的见习修女，曾是伊芙圣女最亲近的小侍女。她不知道伊芙已经彻底黑化为堕落魔女，仍在乱世中四处寻找昔日的姐姐。',
+                appearance: '亚麻色短发沾着旅途尘灰，颈间挂着一枚烧变形、不再发光的铜质麦穗圣徽。',
+                attitude: '中立偏友善', favor: 10, status: '小心翼翼地躲避圣光审判庭巡逻队，打听伊芙姐姐的下落',
+                functions: ['前传西境前期极宝贵的治疗与草药后勤支援。', '唯一可能唤醒黑化魔女伊芙残存人性记忆的情感锚点。']
+            },
+            pq_torin: {
+                name: '托林·铁砧',
+                race: '矮人', gender: '男', age: '42岁（矮人青年期）',
+                identity: '瓦尔七塔自由城工匠行会符文铸造学徒',
+                faction: '瓦尔七塔自由城 / 多尔海姆流寓工匠', rank: '一阶精英', level: 3, tags: '载入变量',
+                hp: '36/36', defense: '15（矮人锻炉皮铁甲）', speed: '25尺', init: '+0',
+                attrs: { 力量: 15, 敏捷: 10, 体质: 17, 智力: 15, 感知: 12, 魅力: 9 },
+                attack: '符文锻造战锤 | 近战/力量 | +4 | 1d8+3钝击（对重甲额外+2）',
+                abilities: ['战地临时铭刻: 消耗MP3，为队友武器附着沉默骑士余烬铁辉（攻击+1、+1d4伤害，持续1战）。', '城防机关拆解: 精通复合重弩维修、炼金火油调配与陷阱拆除。'],
+                personality: { base: '信奉“好铁不骗人、誓言重如山”，鄙视圣光教会烧毁工坊的行径。', main: '嘴硬心软、爱喝麦酒，平时闷头敲铁，一旦开战便会拎着重锤顶在城垛最前头。' },
+                background: '多尔海姆大议会筹议前夕外出历练的年轻矮人，受雇于瓦尔七塔自由城铸造守城复合重弩与符文盾片，对沉默骑士·赫斯塔的铁血守御教义深表敬意。',
+                appearance: '红褐色编辫胡须、满手炭灰与烫疤，背着一只比人还重的铁匠工具箱与符文重锤。',
+                attitude: '友善', favor: 10, status: '正在检查刚铸好的重弩铁臂，顺便抱怨城里麦酒越来越淡',
+                functions: ['团队武器护甲强化、破甲输出与攻防机关支援。', '熟悉瓦尔七塔四行会（矿业/铸造/炼金/石匠）与多尔海姆商道。']
+            },
+            pq_lorenzo: {
+                name: '洛伦佐·科尔沃',
+                race: '人类', gender: '男', age: '24岁（圣光历880年）',
+                identity: '梅萨利亚私掠快帆大副 / 科尔沃商行旁支',
+                faction: '南境自由港独立同盟', rank: '普通', level: 2, tags: '载入变量',
+                hp: '24/24', defense: '14（水手防盐皮衣）', speed: '35尺', init: '+4',
+                attrs: { 力量: 11, 敏捷: 17, 体质: 12, 智力: 13, 感知: 14, 魅力: 15 },
+                attack: '弯刃登船短刀 / 随身手弩 | 敏捷 | +5 | 1d6+3挥砍/穿刺',
+                abilities: ['暗礁走私步法: 港口/船只/夜间潜行与脱离检定优势，不触发借机攻击。', '海商黑市人脉: 在梅萨利亚、费里亚与红灯塔可低价收购火油、铁料与假通关文书。'],
+                personality: { base: '厌恶王室税吏盘剥，坚信大海与航道生来自由、不属于任何封建采邑。', main: '油嘴滑舌、见风使舵，关键时刻却绝不抛弃同船兄弟。' },
+                background: '梅萨利亚商绅赛琳娜·科尔沃的远房侄子，红灯塔焚毁税关当晚亲手点燃了第一桶松脂火油，如今驾驶快帆往返费里亚与红灯塔之间拦截王国粮船。',
+                appearance: '皮肤晒成古铜色、耳挂一枚银质海锚耳环，腰间别着弯刀与沾盐霜的望远镜。',
+                attitude: '中立偏友善', favor: 10, status: '正盘算着趁大雾摸进林登外海劫一船王室盐税',
+                functions: ['南境海陆侦察、走私偷渡、开锁潜入与情报打探专家。', '直接打通梅萨利亚《自由港宪章》议会与费里亚私掠舰队线。']
+            },
+            pq_sylvain: {
+                name: '西尔万',
+                race: '人类', gender: '男', age: '26岁（圣光历880年）',
+                identity: '前时钟塔（阿尔卡纳早期飞地）流亡元素法师',
+                faction: '红灯塔自由法师观测哨', rank: '一阶精英', level: 2, tags: '载入变量',
+                hp: '19/19', defense: '12（星纹旅者法袍）', speed: '30尺', init: '+2',
+                attrs: { 力量: 8, 敏捷: 13, 体质: 11, 智力: 17, 感知: 14, 魅力: 12 },
+                attack: '星木法杖 / 奥术飞弹 | 智力 | +5 | 1d8+3纯粹魔力',
+                abilities: ['古典元素火矢: MP3，射出两道炽热火矢（各1d6+3火焰伤，可点燃火油）。', '星象海雾占卜: 每日1次预测次日海象天气或察觉周围隐蔽法术陷阱。'],
+                personality: { base: '纯粹的魔法爱好者，痛恨圣光异端审判庭把自由施法者斥为巫术异端。', main: '略带书呆子气与吐槽欲，却对老友阿德里安的安危格外上心。' },
+                background: '与阿德里安一同在前时钟塔研习古典元素与星象学的同窗挚友。圣光西征爆发后为躲避审判庭审查退居红灯塔渔村观测哨，靠海象占卜与药剂换取自由港庇护。',
+                appearance: '总是睡眼惺忪的瘦高青年，袍角沾满墨水与星砂，随身背着一只铜制星盘。',
+                attitude: '友善', favor: 10, status: '一边擦拭星盘，一边担心阿德里安去南境找那位公爵千金会不会出事',
+                functions: ['团队早期中距离古典元素火力、星象占卜与法阵鉴识支援。', '连接前时钟塔飞地与第三代贤者阿德里安往事的重要见证者。']
+            },
+/* ISERIA_V39_PQ_NPC_DETAILS_END */
             cecilia: {
                 name: '塞西莉亚·法恩迪尔',
                 race: '精灵',
@@ -12703,5 +13169,225 @@ var msgText =
 })();
 
 </script>
+<!-- ISERIA_V39_DLC_JS_START -->
+<script>
+/* ===== ✨ 3.9 DLC 全链路切换引擎（剧本 / 同伴 / 预设 / 信仰 / 地点 / UI） ===== */
+(function () {
+  window.IZ_PREQUEL_SCENARIOS = {
+    pqWest: { name: '前传·圣光西征', year: 880, tension: 55, intro: '圣光历880年，圣光教廷联合阿尔比恩王室向西境多神诸国发动第二次圣光西征。布伦纳麦穗修道院惨案余烬未冷，艾森铁冠重骑与瓦尔七塔城墙死守西线，教廷枢机正以《西境圣誓》“受洗保冠”瓦解诸侯同盟。' },
+    pqSouth: { name: '前传·城邦独立战', year: 880, tension: 55, intro: '圣光历880年春，阿尔比恩南境林登总督府（温彻斯特公爵）强征酷烈海盐税与船桅税，梅萨利亚港民在红灯塔下焚毁王室税关并签署《自由港宪章》，费里亚私掠舰队切断王国海上粮道，城邦独立战全面爆发。' },
+    pqVendetta: { name: '前传·血仇暗涌', year: 885, tension: 70, intro: '圣光历885年，西征与独立战陷入惨烈消耗。彻底黑化的第三代魔女伊芙攥着「破殿刽子手名单」潜入南境追杀昔日破殿主将温彻斯特公爵；公爵之女海伦娜与前时钟塔青年阿德里安正准备私奔，命运的死结一触即发。' },
+    pqDemon: { name: '前传·讨伐三代魔王', year: 897, tension: 88, intro: '圣光历897年，第三代魔王「残壳·伊莉丝」于莫尔加纳蚀骨域降世。在末世阴影下，背负血海深仇的第三代勇者莱昂哈特、黑化魔女伊芙、城邦首席谋士阿德里安与霜铁神龙瓦尔德拉被迫集结，奔赴讨伐终战。' }
+  };
+  window.IZ_APOC_SCENARIOS = {
+    apDespair: { name: '终焉纪元·铁幕绝望期', year: 1800, tension: 100, intro: '圣光历1800年，魔王奥姆尼斯封神三百年，铁幕完整、七大统领全在位。火种组织隐蔽运作物资匮乏，勇者小队仅能据点间潜行移动，当务之急是撕开第一道缺口。' },
+    apSpark: { name: '终焉纪元·星火破局期', year: 1800, tension: 75, intro: '圣光历1800年，至少一名统领已被击败，教廷出现权力真空。火种扩编至三千余人，兽人血印营传开颈环可破的密讯，海妖扩大暗中支援。' },
+    apRise: { name: '终焉纪元·燎原反攻期', year: 1800, tension: 45, intro: '圣光历1800年，三名以上统领陨落，布伦纳工人暴动、矮人罢工、精灵界碑现裂缝，反抗军列装精良兵器，魔王奥姆尼斯首次下达全面镇压令。' }
+  };
+  window.__izActivePrequelSc = 'pqWest';
+  window.__izActiveApocSc = 'apDespair';
+
+  window.izApplyPrequelScenario = function (key, silent) {
+    var sc = window.IZ_PREQUEL_SCENARIOS[key];
+    if (!sc) return;
+    window.__izActivePrequelSc = key;
+    document.querySelectorAll('#prequel-scenario-cards .dlc-sc-card').forEach(function (c) {
+      c.classList.toggle('sc-active', c.getAttribute('data-pq-sc') === key);
+    });
+    var tier = (typeof izScenarioTier === 'function') ? izScenarioTier(sc.tension) : '动荡期';
+    var eraSel = document.getElementById('cc-era');
+    if (eraSel) { eraSel.value = tier; if (typeof updateEraDetail === 'function') updateEraDetail(); }
+    var dispEra = document.getElementById('disp-era');
+    if (dispEra) dispEra.innerText = '圣光历' + sc.year + '年 · ' + tier;
+    var brief = document.getElementById('iz-era-brief');
+    if (brief) {
+      brief.innerHTML = '<div style="color:#7c3a1a;"><b>前传剧本：</b>' + sc.name + '（圣光历' + sc.year + '年开局）</div>'
+        + '<div style="margin:4px 0;line-height:1.75;font-size:12px;border-left:3px solid #9c4a20;padding:6px 10px;background:rgba(156,74,32,0.08);border-radius:0 6px 6px 0;">' + sc.intro + '</div>';
+    }
+    if (!silent && window.toastr) window.toastr.success('已切换前传剧本：' + sc.name + '（圣光历' + sc.year + '年）', '⚔️');
+  };
+
+  window.izApplyApocScenario = function (key, silent) {
+    var sc = window.IZ_APOC_SCENARIOS[key];
+    if (!sc) return;
+    window.__izActiveApocSc = key;
+    document.querySelectorAll('#apoc-scenario-cards .dlc-sc-card').forEach(function (c) {
+      c.classList.toggle('sc-active', c.getAttribute('data-ap-sc') === key);
+    });
+    var dispEra = document.getElementById('disp-era');
+    if (dispEra) dispEra.innerText = '终焉1800 · 压迫' + sc.tension;
+    var brief = document.getElementById('iz-era-brief');
+    if (brief) {
+      brief.innerHTML = '<div style="color:#f4a2b8;"><b>终焉剧本：</b>' + sc.name + '（圣光历1800年 · 压迫指数 ' + sc.tension + '）</div>'
+        + '<div style="margin:4px 0;line-height:1.75;font-size:12px;border-left:3px solid #c94065;padding:6px 10px;background:rgba(168,38,72,0.16);border-radius:0 6px 6px 0;">' + sc.intro + '</div>';
+    }
+    if (!silent && window.toastr) window.toastr.success('已切换终焉剧本：' + sc.name, '🌑');
+  };
+
+  window.izSyncDlcScenarios = function () {
+    var pqOn = !!(document.getElementById('enable-prequel-dlc') && document.getElementById('enable-prequel-dlc').checked);
+    var apOn = !!(document.getElementById('enable-apocalypse-dlc') && document.getElementById('enable-apocalypse-dlc').checked);
+    var mainCards = document.getElementById('scenario-cards');
+    var pqCards = document.getElementById('prequel-scenario-cards');
+    var apCards = document.getElementById('apoc-scenario-cards');
+    var yrInput = document.getElementById('iz-start-year');
+    var yrRow = yrInput ? yrInput.parentElement : null;
+    var yrHint = yrRow ? yrRow.nextElementSibling : null;
+
+    if (mainCards) mainCards.style.display = (!pqOn && !apOn) ? 'grid' : 'none';
+    if (pqCards) pqCards.style.display = pqOn ? 'grid' : 'none';
+    if (apCards) apCards.style.display = apOn ? 'grid' : 'none';
+    if (yrRow) yrRow.style.display = (!pqOn && !apOn) ? 'flex' : 'none';
+    if (yrHint && yrHint.textContent && yrHint.textContent.indexOf('年份决定世界') !== -1) {
+      yrHint.style.display = (!pqOn && !apOn) ? '' : 'none';
+    }
+    var idTa = document.getElementById('cc-identity');
+    if (idTa) {
+      if (pqOn) idTa.placeholder = '在此描述你在圣光历880年（圣光西征 / 城邦独立战）的身份背景，或上方选择6大前传历史预设...';
+      else if (apOn) idTa.placeholder = '在此描述你在圣光历1800年终焉铁幕下的求生/火种身份，或上方选择IF线专属预设...';
+      else idTa.placeholder = '在此详细描述你的身份背景。可以完全自定义，写你想写的任何内容...';
+    }
+    if (pqOn) window.izApplyPrequelScenario(window.__izActivePrequelSc || 'pqWest', true);
+    else if (apOn) window.izApplyApocScenario(window.__izActiveApocSc || 'apDespair', true);
+    else if (typeof izUpdateEraBrief === 'function') izUpdateEraBrief();
+  };
+
+  window.togglePrequelCompanions = function (show) {
+    var allCards = document.querySelectorAll('#npc-grid > .jrpg-npc-card');
+    var apOn = !!(document.getElementById('enable-apocalypse-dlc') && document.getElementById('enable-apocalypse-dlc').checked);
+    for (var i = 0; i < allCards.length; i++) {
+      var c = allCards[i];
+      var isPq = c.classList.contains('prequel-companion');
+      var isAp = c.classList.contains('apocalypse-companion');
+      if (show) {
+        c.style.display = isPq ? '' : 'none';
+      } else if (apOn) {
+        c.style.display = isAp ? '' : 'none';
+      } else {
+        c.style.display = (!isPq && !isAp) ? '' : 'none';
+      }
+    }
+    // 取消勾选已被隐藏的同伴
+    document.querySelectorAll('#npc-grid .npc-checkbox:checked').forEach(function (cb) {
+      var card = cb.closest('.jrpg-npc-card');
+      if (card && card.style.display === 'none') {
+        cb.checked = false;
+        card.classList.remove('checked');
+      }
+    });
+  };
+
+  // 增强原 togglePrequelPresets：开启前传时彻底隐藏1497主线普通预设（仅留占位与6大前传预设）
+  var _origTogglePqPresets = window.togglePrequelPresets;
+  window.togglePrequelPresets = function (show) {
+    if (typeof _origTogglePqPresets === 'function') _origTogglePqPresets(show);
+    var sel = document.getElementById('cc-identity-preset');
+    if (!sel) return;
+    var apOn = !!(document.getElementById('enable-apocalypse-dlc') && document.getElementById('enable-apocalypse-dlc').checked);
+    var opts = sel.querySelectorAll('option');
+    for (var i = 0; i < opts.length; i++) {
+      var o = opts[i];
+      if (!o.value) continue;
+      if (o.classList.contains('prequel-preset')) {
+        o.style.display = show ? '' : 'none';
+        o.disabled = !show;
+      } else if (o.classList.contains('apocalypse-preset') || o.classList.contains('dayan-preset') || o.classList.contains('meimei-preset')) {
+        if (show) { o.style.display = 'none'; o.disabled = true; }
+      } else {
+        var hideNormal = show || apOn;
+        o.style.display = hideNormal ? 'none' : '';
+        o.disabled = hideNormal;
+      }
+    }
+    var cur = sel.options[sel.selectedIndex];
+    if (cur && cur.disabled) sel.selectedIndex = 0;
+  };
+
+  // 增强 togglePrequelFaiths / togglePrequelLocations：把前传分组置顶并隐藏奥术之环、阿尔卡纳现代版
+  var _origTogglePqFaiths = window.togglePrequelFaiths;
+  window.togglePrequelFaiths = function (show) {
+    if (typeof _origTogglePqFaiths === 'function') _origTogglePqFaiths(show);
+    var faithSel = document.getElementById('cc-faith');
+    if (!faithSel) return;
+    var pqG = document.getElementById('prequel-faith-group') || window.__prequelFaithGroup;
+    if (show && pqG && faithSel.children.length > 1) {
+      faithSel.insertBefore(pqG, faithSel.children[1]);
+    }
+    faithSel.querySelectorAll('option').forEach(function (o) {
+      if (o.value === '奥术之环·薇丝珀拉') {
+        o.style.display = show ? 'none' : '';
+        o.disabled = show;
+      }
+    });
+    var cur = faithSel.options[faithSel.selectedIndex];
+    if (cur && cur.disabled) faithSel.value = '无信仰';
+  };
+
+  var _origTogglePqLocs = window.togglePrequelLocations;
+  window.togglePrequelLocations = function (show) {
+    if (typeof _origTogglePqLocs === 'function') _origTogglePqLocs(show);
+    var locSel = document.getElementById('cc-location');
+    if (!locSel) return;
+    var wg = document.getElementById('prequel-locations-west');
+    var sg = document.getElementById('prequel-locations-south');
+    if (show) {
+      if (sg && locSel.children.length > 1) locSel.insertBefore(sg, locSel.children[1]);
+      if (wg && locSel.children.length > 1) locSel.insertBefore(wg, locSel.children[1]);
+      // 隐藏现代时钟塔/小世界等不合880年地名
+      locSel.querySelectorAll('optgroup').forEach(function (g) {
+        if (/时钟塔|阿尔卡纳|新大陆|乌尔坎/.test(g.label || '')) {
+          g.style.display = 'none';
+          g.disabled = true;
+        }
+      });
+    } else {
+      locSel.querySelectorAll('optgroup').forEach(function (g) {
+        if (/时钟塔|阿尔卡纳/.test(g.label || '')) {
+          g.style.display = '';
+          g.disabled = false;
+        }
+      });
+    }
+  };
+
+  // 挂钩两大 DLC 开关：确保切换时同步剧本、同伴、预设、信仰、地点与皮肤
+  var _origPqDlc = window.togglePrequelDLC;
+  if (typeof _origPqDlc === 'function') {
+    window.togglePrequelDLC = async function (enable, skipFilter) {
+      var res = await _origPqDlc.apply(this, arguments);
+      try {
+        window.togglePrequelPresets(!!enable);
+        window.togglePrequelFaiths(!!enable);
+        window.togglePrequelLocations(!!enable);
+        window.togglePrequelCompanions(!!enable);
+        window.izSyncDlcScenarios();
+      } catch (e) { console.warn('[前传联动]', e); }
+      return res;
+    };
+  }
+  var _origApDlc = window.toggleApocalypseDLC;
+  if (typeof _origApDlc === 'function') {
+    window.toggleApocalypseDLC = async function (enable, skipFilter) {
+      var res = await _origApDlc.apply(this, arguments);
+      try {
+        window.togglePrequelCompanions(false);
+        window.izSyncDlcScenarios();
+      } catch (e) { console.warn('[终焉联动]', e); }
+      return res;
+    };
+  }
+
+  // 初始化时确保前传同伴隐藏、剧本状态对齐
+  setTimeout(function () {
+    try {
+      var pqOn = !!(document.getElementById('enable-prequel-dlc') && document.getElementById('enable-prequel-dlc').checked);
+      window.togglePrequelCompanions(pqOn);
+      window.izSyncDlcScenarios();
+    } catch (e) {}
+  }, 450);
+})();
+
+</script>
+<!-- ISERIA_V39_DLC_JS_END -->
 </body>
 </html>
