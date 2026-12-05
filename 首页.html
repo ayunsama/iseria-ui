@@ -3110,6 +3110,18 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                         <div class="jrpg-npc-detail-toggle"><button onclick="toggleNpcDetail('pq_sylvain')">📊 查看详细数值</button></div>
                         <div class="jrpg-npc-detail-zone" id="detail-pq_sylvain"></div>
                     </div>
+                    <div class="jrpg-npc-card prequel-companion" id="npc-card-pq-clara" style="display:none;">
+                        <div class="jrpg-npc-card-header">
+                            <input type="checkbox" class="npc-checkbox" data-npc-id="pq_clara" onchange="toggleNpcEdit(this)">
+                            <img class="jrpg-npc-avatar" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%236a5b2c%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%233b3216%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22url(%23g)%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2272%22%20height%3D%2272%22%20rx%3D%2211%22%20fill%3D%22none%22%20stroke%3D%22%23ffe799%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.75%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2251%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%3E%E2%9C%9D%EF%B8%8F%3C%2Ftext%3E%3C%2Fsvg%3E" alt="克拉拉·索菲亚">
+                            <div class="jrpg-npc-info">
+                                <div class="jrpg-npc-name">克拉拉·索菲亚 (白崖第三代圣女)</div>
+                                <div class="jrpg-npc-desc">人类 / 神官。索菲亚一脉先祖圣女，暗中庇护西境流亡修女、与枢机审判庭抗衡的教会清流。</div>
+                            </div>
+                        </div>
+                        <div class="jrpg-npc-detail-toggle"><button onclick="toggleNpcDetail('pq_clara')">📊 查看详细数值</button></div>
+                        <div class="jrpg-npc-detail-zone" id="detail-pq_clara"></div>
+                    </div>
 <!-- ISERIA_V39_PQ_COMPANIONS_END -->
 
                 </div>
@@ -3807,6 +3819,22 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
         // 伙伴详细数据（与用户提供一致）
         var npcDetails = {
 /* ISERIA_V39_PQ_NPC_DETAILS_START */
+            
+            pq_clara: {
+                name: '克拉拉·索菲亚',
+                race: '人类', gender: '女', age: '20岁（圣光历880年）',
+                identity: '第三代索利昂圣女 / 白崖修道院清流旗手（后世小圣女索菲亚远祖先辈）',
+                faction: '阿尔比恩圣光神教会（清流派 · 暗助西境难民）', rank: '二阶超凡（同行降阶适配）', level: 4, tags: '载入变量',
+                hp: '28/28', defense: '13（素净白金圣女祭服）', speed: '30尺', init: '+1',
+                attrs: { 力量: 8, 敏捷: 11, 体质: 12, 智力: 14, 感知: 18, 魅力: 17 },
+                attack: '祈祷铜灯 / 圣光微矢 | 感知 | +5 | 1d6+3神圣',
+                abilities: ['晨曦抚慰: 消耗MP4，为友军回复2d6+3 HP并解除恐惧或中毒。', '清流赦免令: 凭圣女印信可临时阻拦常规圣殿骑士与审判庭盘查，庇护流亡者。'],
+                personality: { base: '坚信“圣光应照耀怜悯而非火刑”，绝不向奥古斯都枢机的冷酷政治妥协。', main: '温柔清冽、悲悯苍生，面对勇者莱昂哈特的铁血麻木时也敢当面直言质问。' },
+                background: '圣光历880年代索菲亚圣女一脉的先辈。名义上被东征军奉为精神象征，暗中却在白崖地窖收留失去神殿的西境流亡修女（与米拉·金穗熟识），试图从内部阻止西征血火蔓延。',
+                appearance: '浅金长发束成素净双辫，碧蓝眼眸常带忧戚，着朴素白金祭服、手提铜制祈祷灯。',
+                attitude: '友善', favor: 15, status: '正借夜色掩护，将一批西境难民与流亡修女送出白崖营区',
+                functions: ['前传最强的圣光治疗、驱散与庇护核心。', '连通白崖东征大营、勇者莱昂哈特良知线与西境流亡修女米拉的关键桥梁人物。']
+            },
             pq_garren: {
                 name: '加伦·霍克',
                 race: '人类', gender: '男', age: '21岁（圣光历880年）',
