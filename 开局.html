@@ -1283,6 +1283,124 @@
   background:linear-gradient(180deg,#c9a86a,#a8792f); margin-right:7px; vertical-align:-1px;
 }
 .jrpg-custom-skilltree-box .section-subtitle{ color:#6d5c44 !important; }
+
+/* ===== DLC 动态主题皮肤系统（终焉纪元 IF 线 / 前传西征与独立战） ===== */
+.jrpg-cc-wrapper {
+  transition: background 0.38s ease, border-color 0.38s ease, box-shadow 0.38s ease, color 0.3s ease;
+}
+#dlc-theme-banner {
+  display: none;
+  margin: -6px 0 14px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: center;
+  letter-spacing: 0.4px;
+  animation: dlcBannerIn 0.3s ease;
+}
+@keyframes dlcBannerIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* --- 🌑 终焉纪元 IF 线：深渊暗蚀 · 铁幕黑红紫 --- */
+.jrpg-cc-wrapper.theme-apocalypse {
+  background: linear-gradient(160deg, #120c16 0%, #1d1020 52%, #100912 100%) !important;
+  border-color: #7b2cbf !important;
+  box-shadow: 0 0 0 1px rgba(217, 70, 95, 0.35), 0 12px 36px rgba(0, 0, 0, 0.72), inset 0 0 40px rgba(123, 44, 191, 0.16) !important;
+  color: #e9dce8 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse::before {
+  background: #b5173d !important;
+  box-shadow: calc(100% - 16px) 0 #b5173d !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-cc-title {
+  color: #ff758f !important;
+  border-bottom-color: rgba(181, 23, 61, 0.65) !important;
+  text-shadow: 0 0 14px rgba(229, 56, 99, 0.45);
+}
+.jrpg-cc-wrapper.theme-apocalypse #dlc-theme-banner {
+  display: block;
+  background: linear-gradient(90deg, rgba(123, 22, 54, 0.45), rgba(66, 20, 96, 0.58), rgba(123, 22, 54, 0.45));
+  border: 1px solid rgba(255, 117, 143, 0.48);
+  color: #ffd1dc;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-cc-label,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-npc-name,
+.jrpg-cc-wrapper.theme-apocalypse label {
+  color: #f3d5e6 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-npc-desc,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-cc-hint {
+  color: #bfa9c4 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-tab-btn {
+  background: rgba(34, 19, 43, 0.85) !important;
+  color: #cbb6d6 !important;
+  border-color: rgba(157, 78, 221, 0.4) !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-tab-btn.active {
+  background: linear-gradient(135deg, #6a0f32, #4b1566) !important;
+  color: #ffe3ec !important;
+  border-color: #ff758f !important;
+  box-shadow: 0 0 12px rgba(255, 117, 143, 0.35);
+}
+.jrpg-cc-wrapper.theme-apocalypse input[type="text"],
+.jrpg-cc-wrapper.theme-apocalypse input[type="number"],
+.jrpg-cc-wrapper.theme-apocalypse select,
+.jrpg-cc-wrapper.theme-apocalypse textarea {
+  background: #1a1122 !important;
+  color: #f4e6f2 !important;
+  border-color: rgba(181, 23, 61, 0.45) !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-spirit-card,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-npc-card,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-box,
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-attr-box {
+  background: rgba(29, 17, 36, 0.82) !important;
+  border-color: rgba(157, 78, 221, 0.35) !important;
+  color: #e9dce8 !important;
+}
+.jrpg-cc-wrapper.theme-apocalypse .jrpg-submit {
+  background: linear-gradient(135deg, #8b1236 0%, #5a187a 100%) !important;
+  border: 1.5px solid #ff758f !important;
+  color: #fff0f4 !important;
+  box-shadow: 0 6px 20px rgba(181, 23, 61, 0.45) !important;
+}
+
+/* --- ⚔️ 前传 DLC：圣光历 880 年 · 烽火古羊皮与圣殿铁锈金 --- */
+.jrpg-cc-wrapper.theme-prequel {
+  background: linear-gradient(160deg, #efe2c6 0%, #e4cfa7 55%, #d9bf91 100%) !important;
+  border-color: #7c3a1a !important;
+  box-shadow: 0 0 0 2px rgba(124, 58, 26, 0.35), 0 12px 30px rgba(74, 38, 15, 0.32), inset 0 0 42px rgba(124, 58, 26, 0.14) !important;
+  color: #362211 !important;
+}
+.jrpg-cc-wrapper.theme-prequel::before {
+  background: #8c3416 !important;
+  box-shadow: calc(100% - 16px) 0 #8c3416 !important;
+}
+.jrpg-cc-wrapper.theme-prequel .jrpg-cc-title {
+  color: #7c2d12 !important;
+  border-bottom-color: #8c3416 !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 224, 0.75);
+}
+.jrpg-cc-wrapper.theme-prequel #dlc-theme-banner {
+  display: block;
+  background: linear-gradient(90deg, rgba(124, 45, 18, 0.14), rgba(168, 92, 34, 0.2), rgba(124, 45, 18, 0.14));
+  border: 1px solid rgba(124, 45, 18, 0.52);
+  color: #5c210c;
+  font-weight: 600;
+}
+.jrpg-cc-wrapper.theme-prequel .jrpg-tab-btn.active {
+  background: linear-gradient(135deg, #7c3418, #9a4a1e) !important;
+  color: #fff6e5 !important;
+  border-color: #5c210c !important;
+}
+.jrpg-cc-wrapper.theme-prequel .jrpg-submit {
+  background: linear-gradient(135deg, #7c2d12 0%, #a14d1c 100%) !important;
+  border: 1.5px solid #d4a359 !important;
+  color: #fff8ea !important;
+  box-shadow: 0 6px 18px rgba(124, 45, 18, 0.38) !important;
+}
+
 </style>
 
 <style id="iz-ui-polish">
@@ -13948,7 +14066,7 @@ var msgText =
         var apocalypseFilterKeywords = ['体系', '组织', '势力', '地点', '秘境', 'NPC速览', '主线', '纪元触发器'];
 
         async function toggleApocalypseDLC(enable, skipFilter) {
-            apocalypseDlcEnabled = enable;
+            apocalypseDlcEnabled = enable; if (typeof window.__syncCreatorDlcTheme === "function") setTimeout(window.__syncCreatorDlcTheme, 20); /* ap */
             if (enable) { try { var _pqCb0 = document.getElementById('enable-prequel-dlc'); if (_pqCb0 && _pqCb0.checked) { _pqCb0.checked = false; togglePrequelDLC(false, true); } } catch (e) {} }
             // ★ IF 线标志：供紧张度脚本识别（豁免"终局保底85"）与纪元触发器门禁读取
             try {
@@ -15734,6 +15852,67 @@ var msgText =
   else init();
   setInterval(function(){ try { init(); } catch(e){} }, 2500);
 })();
+</script>
+
+<script>
+
+/* ===== DLC 动态主题皮肤联动控制器 ===== */
+(function () {
+  var origTitle = '';
+  var origSubmit = '';
+  window.__syncCreatorDlcTheme = function () {
+    var wrap = document.querySelector('.jrpg-cc-wrapper');
+    if (!wrap) return;
+    var titleEl = wrap.querySelector('.jrpg-cc-title');
+    var submitEl = wrap.querySelector('.jrpg-submit');
+    if (titleEl && !origTitle) origTitle = titleEl.textContent;
+    if (submitEl && !origSubmit) origSubmit = submitEl.textContent;
+    var banner = document.getElementById('dlc-theme-banner');
+    if (!banner && titleEl) {
+      banner = document.createElement('div');
+      banner.id = 'dlc-theme-banner';
+      titleEl.insertAdjacentElement('afterend', banner);
+    }
+    var apCb = document.getElementById('enable-apocalypse-dlc');
+    var pqCb = document.getElementById('enable-prequel-dlc');
+    var isAp = !!(apCb && apCb.checked);
+    var isPq = !!(pqCb && pqCb.checked);
+    wrap.classList.remove('theme-apocalypse', 'theme-prequel');
+    if (isAp) {
+      wrap.classList.add('theme-apocalypse');
+      if (titleEl) titleEl.textContent = '🌑 终焉纪元 IF 线 · 铁幕下的火种契约';
+      if (submitEl) submitEl.textContent = '🔥 燃起反抗火种 · 潜入终焉纪元 🔥';
+      if (banner) banner.innerHTML = '🌑 <strong>终焉纪元（圣光历 1800 年）</strong> · 魔王奥姆尼斯铁幕统治 · 压迫指数 100→0 · 四传奇残响与火种反抗军已解锁';
+    } else if (isPq) {
+      wrap.classList.add('theme-prequel');
+      if (titleEl) titleEl.textContent = '⚔️ 圣光历 880 年 · 西征与独立战契约';
+      if (submitEl) submitEl.textContent = '⚔️ 跨越西境关隘 · 踏入圣光历 880 年 ⚔️';
+      if (banner) banner.innerHTML = '⚔️ <strong>大型历史前传（圣光历 880 年）</strong> · 圣光西征尾声 × 南境城邦独立战 · 西境四原生弱神与 6 大历史身份已解锁';
+    } else {
+      if (titleEl && origTitle) titleEl.textContent = origTitle;
+      if (submitEl && origSubmit) submitEl.textContent = origSubmit;
+      if (banner) banner.innerHTML = '';
+    }
+  };
+  document.addEventListener('change', function (ev) {
+    var id = ev && ev.target && ev.target.id;
+    if (id === 'enable-apocalypse-dlc' || id === 'enable-prequel-dlc') {
+      setTimeout(window.__syncCreatorDlcTheme, 30);
+    }
+  });
+  document.addEventListener('click', function (ev) {
+    var t = ev && ev.target;
+    if (t && t.closest && (t.closest('#prequel-dlc-panel') || t.closest('[id*="apocalypse"]'))) {
+      setTimeout(window.__syncCreatorDlcTheme, 60);
+    }
+  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(window.__syncCreatorDlcTheme, 120); });
+  } else {
+    setTimeout(window.__syncCreatorDlcTheme, 120);
+  }
+})();
+
 </script>
 </body>
 </html>
