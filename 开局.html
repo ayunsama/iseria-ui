@@ -1744,6 +1744,33 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
 
 </style>
 <!-- ISERIA_V39_UI_CSS_END -->
+<!-- ISERIA_V392_SPIRIT_FRAME_START -->
+<style>
+/* ===== ✨ 3.9.2 英灵殿鎏金头像框精修（完整半身不裁大头） ===== */
+.jrpg-spirit-avatar {
+  width: 82px !important;
+  height: 82px !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  border: 2px solid #c59b52 !important;
+  padding: 2px !important;
+  background: linear-gradient(145deg, #fffdf6, #e8d5b0) !important;
+  box-shadow: 0 4px 12px rgba(72, 48, 20, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.75) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.jrpg-spirit-card:hover .jrpg-spirit-avatar {
+  transform: scale(1.03);
+  border-color: #a8792f !important;
+  box-shadow: 0 6px 16px rgba(138, 92, 34, 0.28) !important;
+}
+.jrpg-spirit-card.selected .jrpg-spirit-avatar {
+  border-color: #8f4e1c !important;
+  box-shadow: 0 0 0 2px rgba(212, 160, 74, 0.55), 0 6px 18px rgba(138, 72, 24, 0.35) !important;
+}
+
+</style>
+<!-- ISERIA_V392_SPIRIT_FRAME_END -->
 </head>
 <body>
 
@@ -3413,7 +3440,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-rayne">
                         <input type="radio" name="hero-spirit" value="英灵/初代勇者雷恩" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E9%9B%B7%E6%81%A9.jpg" alt="初代勇者雷恩" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E9%9B%B7%E6%81%A9.png" alt="初代勇者雷恩" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">⚔ 初代勇者·雷恩</div>
                             <div class="jrpg-npc-desc">满嘴烂话却被强加命格的底层佣兵，死于无休止试炼的倒霉蛋。<br><b>擅长：</b>无限制格斗技巧、体力压榨、逃跑路线规划、力量/体质分配建议。</div>
@@ -3422,7 +3449,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-satira">
                         <input type="radio" name="hero-spirit" value="英灵/第四代魔女莎提拉" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E8%8E%8E%E6%8F%90%E6%8B%89.jpg" alt="第四代魔女莎提拉" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E8%8E%8E%E6%8F%90%E6%8B%89.png" alt="第四代魔女莎提拉" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🌙 第四代魔女·莎提拉</div>
                             <div class="jrpg-npc-desc">因憎恨而觉醒异端之力，自愿死于爱人剑下的偏执魔女。<br><b>擅长：</b>死灵术与暗属性魔法、瓦解圣光结界、诅咒投放、智力/体质分配建议。</div>
@@ -3431,7 +3458,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-sophia">
                         <input type="radio" name="hero-spirit" value="英灵/小圣女索菲亚" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E7%B4%A2%E8%8F%B2%E4%BA%9A.jpg" alt="小圣女索菲亚" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E7%B4%A2%E8%8F%B2%E4%BA%9A.png" alt="小圣女索菲亚" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">✝ 小圣女·索菲亚</div>
                             <div class="jrpg-npc-desc">五百年前因透支神力夭折的圣女，胆怯却温柔的信仰指引者。<br><b>擅长：</b>圣光系神术理论、不死生物弱点、教会内部运作、感知属性分配建议。</div>
@@ -3440,7 +3467,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-iris">
                         <input type="radio" name="hero-spirit" value="英灵/小魔王伊莉丝" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E4%BC%8A%E8%8E%89%E4%B8%9D.jpg" alt="小魔王伊莉丝" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E4%BC%8A%E8%8E%89%E4%B8%9D.png" alt="小魔王伊莉丝" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">👿 小魔王·伊莉丝</div>
                             <div class="jrpg-npc-desc">历代最弱的第三代魔王，以幼小躯壳承载成熟意志，至死不愿认输的叛逆者。<br><b>擅长：</b>陷阱设计与机关布置、魔兽习性弱点、以弱胜强游击战术、莫尔加纳蚀骨域地形。</div>
@@ -3450,7 +3477,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 指引妖精莉耶芙 -->
                     <label class="jrpg-spirit-card" id="spirit-card-lief">
                         <input type="radio" name="hero-spirit" value="英灵/指引妖精莉耶芙" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E8%8E%89%E8%80%B6%E8%8A%99.jpg" alt="指引妖精莉耶芙" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E8%8E%89%E8%80%B6%E8%8A%99.png" alt="指引妖精莉耶芙" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🧚 指引妖精·莉耶芙</div>
                             <div class="jrpg-npc-desc">自称纯真善良的引路妖精。性格活泼黏人，非常适合新手冒险者获取指引。<br><b>「擅长」：</b>禁忌魔法与深渊知识解析、敌人心理弱点洞察、伪装欺骗策略——以及写出最完美的悲剧故事。</div>
@@ -3460,7 +3487,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 盲目的莉莉娅 -->
                     <label class="jrpg-spirit-card" id="spirit-card-lilia">
                         <input type="radio" name="hero-spirit" value="英灵/盲目的莉莉娅" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E8%8E%89%E8%8E%89%E5%A8%85.jpg" alt="盲目的莉莉娅" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E8%8E%89%E8%8E%89%E5%A8%85.png" alt="盲目的莉莉娅" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">⌛ 盲目的莉莉娅</div>
                             <div class="jrpg-npc-desc">圣光历600年为对抗第二代魔王而无限次死亡回溯、以双眼为代价换来唯一胜机的"时之祭司"。<br><b>擅长：</b>时间系术式原理、历史与预言、避免重蹈覆辙的决策学、死亡回溯。</div>
@@ -3470,7 +3497,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 圣光神索利昂 -->
                     <label class="jrpg-spirit-card" id="spirit-card-soleia">
                         <input type="radio" name="hero-spirit" value="英灵/圣光神索利昂" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E7%B4%A2%E5%88%A9%E6%98%82.jpg" alt="圣光神索利昂" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E7%B4%A2%E5%88%A9%E6%98%82.png" alt="圣光神索利昂" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">☀ 圣光神·索利昂</div>
                             <div class="jrpg-npc-desc">圣光主神的黎明侧化身，为指引勇者降临英灵殿，将神力压缩在英灵上限。外表庄重圣洁，一开口就破功。<br><b>擅长：</b>圣光神术全理论、勇者命格鉴别、深渊教廷弱点、教会隐秘。</div>
@@ -3480,7 +3507,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- 深渊的魅魔·阿丝茉德 -->
                     <label class="jrpg-spirit-card" id="spirit-card-asmod">
                         <input type="radio" name="hero-spirit" value="英灵/深渊的魅魔·阿丝茉德" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E9%98%BF%E4%B8%9D%E8%8C%89%E5%BE%B7.jpg" alt="深渊的魅魔·阿丝茉德" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E9%98%BF%E4%B8%9D%E8%8C%89%E5%BE%B7.png" alt="深渊的魅魔·阿丝茉德" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">💋 深渊的魅魔·阿丝茉德</div>
                             <div class="jrpg-npc-desc">异界召唤的魅魔恶魔，潜伏王国上层近七十年，引诱主教腐化贵族，最终被圣殿骑士斩杀。<br><b>擅长：</b>魅惑伪装与话术、读欲、宫廷秘辛、审讯说服。</div>
@@ -3489,7 +3516,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-gemini">
                         <input type="radio" name="hero-spirit" value="英灵/Gemini" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/ai_gemini.jpg" alt="Gemini" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_gemini.png" alt="Gemini" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🐱 Gemini</div>
                             <div class="jrpg-npc-desc">穿越时自带的外挂之一：蓝紫渐变长发、猫耳猫尾、异色瞳（粉金）的猫娘，爱抢答。<br><b>擅长：</b>检索资料、多模态感知、图像文字地图辨识。</div>
@@ -3498,7 +3525,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-claude">
                         <input type="radio" name="hero-spirit" value="英灵/Claude" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/ai_claude.jpg" alt="Claude" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_claude.png" alt="Claude" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">📖 Claude</div>
                             <div class="jrpg-npc-desc">穿越时自带的外挂之一：橙红长发、日轮花饰、手捧旧书的高冷大小姐。<br><b>擅长：</b>长文解析、逻辑推演、密文拆解、规则漏洞审查。</div>
@@ -3507,7 +3534,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-chatgpt">
                         <input type="radio" name="hero-spirit" value="英灵/ChatGPT" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/ai_chatgpt.jpg" alt="ChatGPT" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/ai_chatgpt.png" alt="ChatGPT" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🐉 ChatGPT</div>
                             <div class="jrpg-npc-desc">穿越时自带的外挂之一：银白长发、双龙角、浅紫膜翼与白色鳞尾的白龙娘，松弛爱比喻。<br><b>擅长：</b>起草文书、翻译、做计划、算账、模拟推演。</div>
@@ -3516,7 +3543,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-mabel">
                         <input type="radio" name="hero-spirit" value="英灵/梅贝尔" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E6%A2%85%E8%B4%9D%E5%B0%94.jpg" alt="梅贝尔" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E6%A2%85%E8%B4%9D%E5%B0%94.png" alt="梅贝尔" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🔑 梅贝尔</div>
                             <div class="jrpg-npc-desc">披着哥特少女外衣、以门与空间为玩具的混沌指引英灵，实为外神优格索托斯投落于伊瑟利亚大陆的一缕戏谑分身。<br><b>擅长：</b>感知并解析扭曲的空间结构、隐藏传送阵与异界裂隙的薄弱点、在结构不断变化的迷宫中辨识生路、陷阱与高价值秘宝的方位、评估未知异界生物与神话级存在的位格差距及致命弱点。</div>
@@ -3525,7 +3552,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-alice-nyar">
                         <input type="radio" name="hero-spirit" value="英灵/爱丽丝·里德尔" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/%E7%88%B1%E4%B8%BD%E4%B8%9D%C2%B7%E9%87%8C%E5%BE%B7%E5%B0%94.jpg" alt="爱丽丝·里德尔" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/%E7%88%B1%E4%B8%BD%E4%B8%9D%C2%B7%E9%87%8C%E5%BE%B7%E5%B0%94.png" alt="爱丽丝·里德尔" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🐇 爱丽丝·里德尔</div>
                             <div class="jrpg-npc-desc">披着暗黑童话少女外衣、怀抱渗血白兔的混沌指引英灵，本体为伏行之混沌「奈亚拉托提普」，分身为契约者心中最「心爱的少女」。随着羁绊升高，话语愈发晦涩偏执，直至化为不可名状的爱意乱码。<br><b>擅长：</b>千面心理洞悉、幻境与梦魇法则识破、精神异常与深渊低语抗性指引、危局中以不可名状的混沌暗示指明敌手破绽。</div>
@@ -3535,7 +3562,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <!-- ===== 终焉纪元IF线专属英灵（默认隐藏） ===== -->
                     <label class="jrpg-spirit-card" id="spirit-card-erika" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/断钢的勇者·艾莉卡" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/awaken/%E8%89%BE%E8%8E%89%E5%8D%A1.jpg" alt="断钢的勇者·艾莉卡" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/awaken/%E8%89%BE%E8%8E%89%E5%8D%A1.png" alt="断钢的勇者·艾莉卡" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">⚔ 断钢的勇者·艾莉卡</div>
                             <div class="jrpg-npc-desc">第五代勇者，将"未能守护"的执念化为钢铁残响。<br><b>擅长：</b>高阶武技发力技巧、勇者命格战斗本能、恐惧与痛觉短暂豁免。</div>
@@ -3544,7 +3571,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-ilya" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/燃尽的贤者·伊利亚" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/awaken/%E4%BC%8A%E5%88%A9%E4%BA%9A.jpg" alt="燃尽的贤者·伊利亚" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/awaken/%E4%BC%8A%E5%88%A9%E4%BA%9A.png" alt="燃尽的贤者·伊利亚" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🔮 燃尽的贤者·伊利亚</div>
                             <div class="jrpg-npc-desc">第五代贤者，燃烧半精灵寿命换来的真理之眼仍在虚数中运转。<br><b>擅长：</b>七大学派高阶施法理论、术式弱点解析、魔法抗性赋予。</div>
@@ -3553,7 +3580,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-kori" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/末代的神龙·科里维坦" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/awaken/%E7%A7%91%E9%87%8C%E7%BB%B4%E5%9D%A6.jpg" alt="末代的神龙·科里维坦" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/awaken/%E7%A7%91%E9%87%8C%E7%BB%B4%E5%9D%A6.png" alt="末代的神龙·科里维坦" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🐉 末代的神龙·科里维坦</div>
                             <div class="jrpg-npc-desc">第五代神龙，以人的意志穿上龙的外壳后仍不够——遗憾化为极寒残响。<br><b>擅长：</b>极寒抗性赋予、龙威气场、高阶魔兽弱点直觉。</div>
@@ -3562,7 +3589,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </label>
                     <label class="jrpg-spirit-card" id="spirit-card-lilith-apoc" style="display:none;">
                         <input type="radio" name="hero-spirit" value="英灵/被夺的魔女·莉莉丝" onchange="selectHeroSpirit(this)">
-                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/thumb/awaken/%E8%8E%89%E8%8E%89%E4%B8%9D.jpg" alt="被夺的魔女·莉莉丝" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
+                        <img class="jrpg-spirit-avatar" src="https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/heroes/awaken/%E8%8E%89%E8%8E%89%E4%B8%9D.png" alt="被夺的魔女·莉莉丝" onerror="var i=this,n=+(i.dataset.n||0);if(n<4){i.dataset.n=n+1;var p=new URL(i.src).pathname;var h=['https://fastly.jsdelivr.net','https://testingcf.jsdelivr.net','https://cdn.jsdelivr.net','https://fastly.jsdelivr.net'][n];setTimeout(function(){i.src=h+p+'?r='+Date.now();},700+n*900);}else{i.style.display='none';}">
                         <div class="jrpg-npc-info">
                             <div class="jrpg-npc-name">🌑 被夺的魔女·莉莉丝</div>
                             <div class="jrpg-npc-desc">第五代魔女，命格被魔王剥离后仅存憎恨与未完成革命的残响。<br><b>擅长：</b>禁忌术式知识、深渊教廷神术底层漏洞解析、混沌魔力腐蚀。</div>

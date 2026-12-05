@@ -1574,6 +1574,33 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
 
 </style>
 <!-- ISERIA_V39_UI_CSS_END -->
+<!-- ISERIA_V392_SPIRIT_FRAME_START -->
+<style>
+/* ===== ✨ 3.9.2 英灵殿鎏金头像框精修（完整半身不裁大头） ===== */
+.jrpg-spirit-avatar {
+  width: 82px !important;
+  height: 82px !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  border: 2px solid #c59b52 !important;
+  padding: 2px !important;
+  background: linear-gradient(145deg, #fffdf6, #e8d5b0) !important;
+  box-shadow: 0 4px 12px rgba(72, 48, 20, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.75) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.jrpg-spirit-card:hover .jrpg-spirit-avatar {
+  transform: scale(1.03);
+  border-color: #a8792f !important;
+  box-shadow: 0 6px 16px rgba(138, 92, 34, 0.28) !important;
+}
+.jrpg-spirit-card.selected .jrpg-spirit-avatar {
+  border-color: #8f4e1c !important;
+  box-shadow: 0 0 0 2px rgba(212, 160, 74, 0.55), 0 6px 18px rgba(138, 72, 24, 0.35) !important;
+}
+
+</style>
+<!-- ISERIA_V392_SPIRIT_FRAME_END -->
 </head>
 <body>
 
