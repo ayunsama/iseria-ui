@@ -347,7 +347,7 @@
     async function loadWorldbook() {
         if (Array.isArray(wbCache) && wbCache.length) return wbCache;
         const names = (typeof getCharWorldbookNames === 'function' && (() => { try { return getCharWorldbookNames('current'); } catch (e) { return null; } })()) || null;
-        const bookName = (names && (names.primary || (Array.isArray(names) ? names[0] : ''))) || '伊瑟利亚3.8';
+        const bookName = (names && (names.primary || (Array.isArray(names) ? names[0] : ''))) || '伊瑟利亚3.9';
         let entries = [];
         try { entries = await getWorldbook(bookName); } catch (e) {}
         if (!Array.isArray(entries) || !entries.length) {

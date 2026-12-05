@@ -3247,14 +3247,24 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
     </div><!-- /jrpg-cc-wrapper -->
 
     <script>
-// 世界书名自动探测（3.7 改名兼容：新名优先，旧名兜底）
+// 世界书名自动探测（优先当前角色绑定主世界书，彻底兼容 3.9 及后续任意版本）
 async function _iseriaBook() {
   if (window.__iseriaBookName) return window.__iseriaBookName;
-  const _cands = ['伊瑟利亚3.8', '伊瑟利亚大陆3.8', '伊瑟利亚3.7', '伊瑟利亚大陆3.7', '伊瑟利亚3.4', '伊瑟利亚大陆3.6', '伊瑟利亚'];
+  try {
+    if (typeof getCharWorldbookNames === 'function') {
+      const _cb = getCharWorldbookNames('current');
+      const _pri = _cb && (_cb.primary || (Array.isArray(_cb) ? _cb[0] : ''));
+      if (_pri) {
+        const _e = await getWorldbook(_pri);
+        if (Array.isArray(_e) && _e.length) { window.__iseriaBookName = _pri; return _pri; }
+      }
+    }
+  } catch (_err) {}
+  const _cands = ['伊瑟利亚3.9', '伊瑟利亚大陆3.9', '伊瑟利亚3.8', '伊瑟利亚大陆3.8', '伊瑟利亚3.7', '伊瑟利亚大陆3.7', '伊瑟利亚3.4', '伊瑟利亚大陆3.6', '伊瑟利亚'];
   for (const _n of _cands) {
     try { const _e = await getWorldbook(_n); if (Array.isArray(_e) && _e.length) { window.__iseriaBookName = _n; return _n; } } catch (_err) {}
   }
-  window.__iseriaBookName = '伊瑟利亚3.8';
+  window.__iseriaBookName = '伊瑟利亚3.9';
   return window.__iseriaBookName;
 }
 
