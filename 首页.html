@@ -1398,6 +1398,13 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                     <option value="__APOC_HUNTER__" style="display:none;" class="apocalypse-preset">🏹 猎人·残缺神射命格（终焉纪元IF线）</option>
                     <option value="__APOC_WARRIOR__" style="display:none;" class="apocalypse-preset">⚔ 战士·残缺勇者命格（终焉纪元IF线）</option>
                     <option value="__APOC_UNDYING__" style="display:none;" class="apocalypse-preset">🫀 不死人·本源战斗人偶（终焉纪元IF线）</option>
+                    <!-- ===== 前传DLC历史预设（默认隐藏） ===== -->
+                    <option value="__PREQUEL_CRUSADER__" style="display:none;" class="prequel-preset">⚔️ 圣殿西征见习骑士（前传·东征军侧）</option>
+                    <option value="__PREQUEL_EISEN__" style="display:none;" class="prequel-preset">🛡️ 艾森铁冠先驱骑士（前传·西境抵抗侧）</option>
+                    <option value="__PREQUEL_VAAL__" style="display:none;" class="prequel-preset">⚙️ 瓦尔七塔行会匠师（前传·自由城邦侧）</option>
+                    <option value="__PREQUEL_PIRATE__" style="display:none;" class="prequel-preset">🏴‍☠️ 自由港私掠船手 / 佣兵（前传·城邦独立战）</option>
+                    <option value="__PREQUEL_PRIEST__" style="display:none;" class="prequel-preset">📜 西境旧神护教神官（前传·多神护教侧）</option>
+                    <option value="__PREQUEL_MERCHANT__" style="display:none;" class="prequel-preset">💰 南境抗税商队押运人（前传·双线游走）</option>
                 </select>
                 <textarea class="jrpg-cc-textarea" id="cc-identity" placeholder="在此详细描述你的身份背景。可以完全自定义，写你想写的任何内容..."></textarea>
 
@@ -1442,6 +1449,12 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                         <option value="泥牙灵·格罗什" data-desc="农耕、后勤与生存韧性之神。湿润灰褐色光芒从土地渗出，汗国的粮仓守护者。">泥牙灵·格罗什 (猪族·农耕与后勤)</option>
                     <optgroup label="大炎龙朝诸神" id="dayan-faith-group" style="display:none;">
                         <option value="炎祖·瓦尔格里姆" data-desc="大炎龙朝唯一的国教信仰，由真龙残魂被信仰凝聚后升格为神格的特殊存在。掌管龙炎、支配与血脉，通过龙脉系统持续干涉物质世界。">炎祖·瓦尔格里姆 (龙炎/支配/血脉)</option>
+                    </optgroup>
+                    <optgroup label="西境原生弱神（前传DLC限定）" id="prequel-faith-group" style="display:none;">
+                        <option value="麦穗圣母·塞蕾娅" data-desc="丰饶、耕作与修道院赈济之弱神（布伦纳河谷国教）。神池浅薄却庇护万千农夫与孤儿；圣光西征中麦田与神龛首当其冲被焚毁。">麦穗圣母·塞蕾娅 (丰饶与农耕·布伦纳国教)</option>
+                        <option value="炉灰圣座·赫斯塔" data-desc="壁炉、锻造与石墙城防之弱神（瓦尔河谷工匠行会守护神）。教义主张劳作即祷告、城墙即圣体；遭教会斥为拜火邪祟。">炉灰圣座·赫斯塔 (行会与城防·瓦尔工匠主神)</option>
+                        <option value="界碑之主·塔尔文" data-desc="疆界、成文法典与骑士血誓之弱神（卡斯蒂尔关隘诸侯共奉）。神殿兼作皇家公证所与国际仲裁庭，遇违誓者石碑渗血警示。">界碑之主·塔尔文 (疆界与誓约·关隘诸侯)</option>
+                        <option value="星晷之神·伊芙琳" data-desc="观星历法、内河航运与归途守望之弱神（诺德维克海运小王国守护神）。温和包容，护佑水手、旅人与流亡学者。">星晷之神·伊芙琳 (星图与归航·诺德维克)</option>
                     </optgroup>
                 </select>
 
@@ -1560,6 +1573,21 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                         <option value="绝弃冰原·霜死龙巡逻航线">霜死龙巡逻航线 (龙裔灭绝巡狩区)</option>
                         <option value="深海领域·潮汐岛表面哨站">潮汐岛表面哨站 (教廷名义控制区/海妖实际自治)</option>
                         <option value="莫尔加纳·潮息带外缘前哨">莫尔加纳·潮息带外缘 (魔兽前哨/传送法阵终端)</option>
+                    </optgroup>
+                    <!-- ===== 前传DLC专属地点（默认隐藏） ===== -->
+                    <optgroup label="西境诸王国（前传·圣光西征）" id="prequel-locations-west" style="display:none;">
+                        <option value="艾森公国·铁冠城">铁冠城 (艾森公国都城/巴尔迦斯断剑大教堂)</option>
+                        <option value="瓦尔河谷·七塔自由城">七塔自由城 (瓦尔工匠行会自治城/符文石墙)</option>
+                        <option value="布伦纳王国·金穗城">金穗城 (布伦纳河谷王都/麦穗修道院总院)</option>
+                        <option value="卡斯蒂尔·誓约石桥">誓约石桥 (东西商路要隘/塔尔文界碑神殿)</option>
+                        <option value="诺德维克伯国·白塔港">白塔港 (北湖海运要港/伊芙琳观星高塔)</option>
+                    </optgroup>
+                    <optgroup label="南境自由港与东征军（前传·城邦独立战）" id="prequel-locations-south" style="display:none;">
+                        <option value="南境自由港·梅萨利亚">梅萨利亚自由港 (《自由港宪章》核心/抗税起义发源地)</option>
+                        <option value="南境自由港·费里亚">费里亚造船港 (私掠舰队船坞/海商补给基地)</option>
+                        <option value="南境自由港·红灯塔渔村">红灯塔渔村 (早期自由法师观测塔雏形/偷渡接应点)</option>
+                        <option value="阿尔比恩南境·林登税关要塞">林登税关要塞 (温彻斯特征税公爵总督府)</option>
+                        <option value="阿尔比恩王国·白崖东征大营">白崖东征大营 (圣光东征军集结出发地/审讯所)</option>
                     </optgroup>
                     <!-- 大炎龙朝地区（由DLC控制） -->
                                     <optgroup label="附属小世界（裂隙降临）">
@@ -2890,6 +2918,20 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
                     </div>
                     <div id="underground-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(90,70,50,0.05); border:1px dashed #5a4632; border-radius:4px; font-size:12px; color:#3a2c1a; max-height:220px; overflow-y:auto; line-height:1.5;"></div>
                 </div>
+                <!-- ====== ⚔️ 前传 DLC 开关（圣光西征 & 城邦独立战） ====== -->
+                <div style="margin-top:24px; padding:16px; background:rgba(139,69,19,0.08); border:2px solid #7c4a1d; border-radius:8px;" id="prequel-dlc-panel">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#7c4a1d;">⚔️ 前传：西征与独立战</label>
+                        <span class="jrpg-dlc-badge" style="background:#7c4a1d;">大型历史 DLC</span>
+                        <span style="font-size:11px; color:#6d5c44;">圣光历845年·中世纪早期。奥尔德南帝国建立前四百年、第三次魔王降世前五十年：圣光西征与南境城邦独立战双线连环爆发。</span>
+                    </div>
+                    <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" id="enable-prequel-dlc" style="width:18px; height:18px;">
+                        <label for="enable-prequel-dlc" style="font-weight:bold; font-size:14px; color:#7c4a1d; cursor:pointer;">启用前传 DLC（双线历史剧本）</label>
+                        <span style="font-size:11px; color:#6d5c44;">勾选后切换至圣光历845年历史版图，解锁西境多神小王国/南境自由港地点、4位西境原生弱神、6个历史身份预设，并同步前传世界书条目。</span>
+                    </div>
+                    <div id="prequel-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(139,69,19,0.05); border:1px dashed #7c4a1d; border-radius:4px; font-size:12px; color:#4a3623; max-height:240px; overflow-y:auto; line-height:1.5;"></div>
+                </div>
 
             </div>
 
@@ -2930,7 +2972,7 @@ async function _iseriaBook() {
   return window.__iseriaBookName;
 }
 
-window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;window.toggleApocalypseDLC=toggleApocalypseDLC;window.toggleMainQuestEntry=toggleMainQuestEntry;window.submitCC=submitCC;window.copyResult=copyResult;window.applyPreset=applyPreset;window.changeAttr=changeAttr;window.changeAlloc=changeAlloc;window.onLevelChange=onLevelChange;window.updateRaceBonus=updateRaceBonus;window.updateBlessingDetail=updateBlessingDetail;window.updateEraDetail=updateEraDetail;window.checkFaithAndRace=checkFaithAndRace;window.checkLocationAndClass=checkLocationAndClass;window.switchEquipTab=switchEquipTab;window.clearInventory=clearInventory;window.calcStats=calcStats;window.updateClass=updateClass;window.selectHeroSpirit=selectHeroSpirit;window.toggleNpcEdit=toggleNpcEdit;window.toggleNpcDetail=toggleNpcDetail;
+window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;window.toggleApocalypseDLC=toggleApocalypseDLC;window.togglePrequelDLC=togglePrequelDLC;window.toggleMainQuestEntry=toggleMainQuestEntry;window.submitCC=submitCC;window.copyResult=copyResult;window.applyPreset=applyPreset;window.changeAttr=changeAttr;window.changeAlloc=changeAlloc;window.onLevelChange=onLevelChange;window.updateRaceBonus=updateRaceBonus;window.updateBlessingDetail=updateBlessingDetail;window.updateEraDetail=updateEraDetail;window.checkFaithAndRace=checkFaithAndRace;window.checkLocationAndClass=checkLocationAndClass;window.switchEquipTab=switchEquipTab;window.clearInventory=clearInventory;window.calcStats=calcStats;window.updateClass=updateClass;window.selectHeroSpirit=selectHeroSpirit;window.toggleNpcEdit=toggleNpcEdit;window.toggleNpcDetail=toggleNpcDetail;
 
         // ============================================================
         //  全局状态
@@ -4328,6 +4370,13 @@ if (val === '__DEMON__') {
             if (val === '__APOC_WARRIOR__') { applyApocalypsePreset('warrior'); return; }
             if (val === '__APOC_MESSIAH__') { applyApocalypseMessiahPreset(); return; }
             if (val === '__APOC_UNDYING__') { applyUndyingPreset(); return; }
+            // ===== 前传DLC预设 =====
+            if (val === '__PREQUEL_CRUSADER__') { applyPrequelPreset('crusader'); return; }
+            if (val === '__PREQUEL_EISEN__') { applyPrequelPreset('eisen'); return; }
+            if (val === '__PREQUEL_VAAL__') { applyPrequelPreset('vaal'); return; }
+            if (val === '__PREQUEL_PIRATE__') { applyPrequelPreset('pirate'); return; }
+            if (val === '__PREQUEL_PRIEST__') { applyPrequelPreset('priest'); return; }
+            if (val === '__PREQUEL_MERCHANT__') { applyPrequelPreset('merchant'); return; }
             document.getElementById('cc-identity').value = val;
             document.getElementById('cc-identity-preset').selectedIndex = 0;
         }
@@ -7562,7 +7611,7 @@ function applyUndyingPreset() {
                 // 剧本优先：剧本锁定的紧张度覆盖时期下拉的档位值
                 try {
                     var _scT = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
-                    if (_scT) { tension = Number(_scT.tension) || tension; era = izScenarioTier(tension); }
+                    if (_scT && !prequelDlcEnabled && !apocalypseDlcEnabled) { tension = Number(_scT.tension) || tension; era = izScenarioTier(tension); }
                 } catch (e) {}
 
                 // 把紧张度写入指定作用域的 stat_data.$flags
@@ -10099,7 +10148,7 @@ function switchEquipTab(tab) {
             var eraSel = document.getElementById('cc-era');
             var era = eraSel.value || "暗流期";
             var eraTension = eraSel.options[eraSel.selectedIndex].getAttribute('data-tension') || "35";
-            try { var _scE = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scE) { eraTension = String(_scE.tension); era = izScenarioTier(_scE.tension); } } catch (e) {}
+            try { var _scE = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (_scE && !prequelDlcEnabled && !apocalypseDlcEnabled) { eraTension = String(_scE.tension); era = izScenarioTier(_scE.tension); } } catch (e) {}
             // 提交时再次联动写入 $flags.紧张度（确保最终值与所选时期一致）
             try { if (typeof syncEraToTension === 'function') syncEraToTension(); } catch (e) { console.warn('[首页] 提交联动紧张度失败:', e); }
 
@@ -10457,6 +10506,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       }
                       
                       mvuData.stat_data = stat;
+                      try { var _pqCb = document.getElementById('enable-prequel-dlc'); if (_pqCb && _pqCb.checked && mvuData.stat_data.世界) { mvuData.stat_data.世界.日期 = '圣光历845年1月1日'; mvuData.stat_data.世界.前传开启 = true; mvuData.stat_data.世界.剧本 = { 名称: '前传：西征与独立战', 起始年: 845, 紧张度基线: parseInt(eraTension, 10) || 55, 简介: '圣光历845年：圣光西征与南境城邦独立战双线爆发。' }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量');
                   } catch (e) {
@@ -10468,10 +10518,10 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                                       var scenarioStr = '';
             try {
                 var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
-                if (_scn2) scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '') + "\n大事件走向：\n  - " + (_scn2.events || []).join("\n  - ");
+                if (prequelDlcEnabled) { scenarioStr = "\n\n【剧本·前传：圣光西征与城邦独立战（圣光历845年开局）】\n当前为圣光历845年（帝国尚未建立、第三次魔王尚未降世、新大陆乌尔坎尚未发现）。圣光西征与南境城邦独立战争双线连环爆发：西境为中世纪早期多神小王国，南境自由港抗税独立切入王国后勤。"; } else if (_scn2) scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '') + "\n大事件走向：\n  - " + (_scn2.events || []).join("\n  - ");
             } catch (e) {}
 var msgText =
-                  "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
+                  "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + (function(){ var _pq = document.getElementById('enable-prequel-dlc'); return _pq && _pq.checked ? "玩家已启用大型历史DLC「前传：西征与独立战」（圣光历845年）：严禁出现奥尔德南帝国、合众城邦总盟、乌尔坎新大陆与1497年人物，严格遵守中世纪早期封建诸侯与自由港起义设定，并确保 世界.日期=圣光历845年1月1日 与 世界.前传开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
                   "的场景氛围与所见所闻）。注意，若是婴儿开局，请描绘初生时的感知。]\n\n【角色信息】\n姓名：" +
                 charName + "\n性别：" + gender + "\n年龄：" + age + "\n种族：" + race + "\n身份背景：" + identity +
                 "\n\n【战斗数据】\n总等级：Lv." + lvl + "\n职业分布：" + jobStr + "\n信仰：" + faith + "\n魔力回路：" + circuitNames[circuitLevel] + (function(){
@@ -10845,6 +10895,7 @@ var msgText =
             $('#enable-dayan-dlc').on('change', function () { toggleDayanDLC(this.checked); });
             $('#enable-apocalypse-dlc').on('change', function () { toggleApocalypseDLC(this.checked); });
             $('#enable-underground-dlc').on('change', function () { toggleUndergroundDLC(this.checked); });
+            $('#enable-prequel-dlc').on('change', function () { togglePrequelDLC(this.checked); });
             // 初始状态强制同步：未开启 DLC 时把 IF线地点分组从 DOM 移除（手机端原生选择器不遵守 display:none）
             if (!$('#enable-apocalypse-dlc').prop('checked')) toggleApocalypseLocations(false);
             $('#include-quest').on('change', function () { toggleMainQuestEntry(this.checked); });
@@ -11624,6 +11675,7 @@ var msgText =
 
         async function toggleApocalypseDLC(enable, skipFilter) {
             apocalypseDlcEnabled = enable;
+            if (enable) { try { var _pqCb0 = document.getElementById('enable-prequel-dlc'); if (_pqCb0 && _pqCb0.checked) { _pqCb0.checked = false; togglePrequelDLC(false, true); } } catch (e) {} }
             // ★ IF 线标志：供紧张度脚本识别（豁免"终局保底85"）与纪元触发器门禁读取
             try {
                 if (typeof getVariables === 'function' && typeof replaceVariables === 'function') {
@@ -12112,6 +12164,267 @@ var msgText =
         // DLC 开关
         window.toggleMeimeiDLC = toggleMeimeiDLC;
         window.toggleDayanDLC = toggleDayanDLC;
+        
+        // ============================================================
+        //  ⚔️ 前传 DLC：圣光西征与城邦独立战（圣光历845年）
+        // ============================================================
+        var prequelDlcEnabled = false;
+        var prequelPresetData = {
+            crusader: {
+                className: '圣骑士',
+                faith: '圣光神·索利昂',
+                loc: '阿尔比恩王国·白崖东征大营',
+                lvl: 2,
+                identity: '圣光历845年，你是阿尔比恩王国与圣光教会联合东征军的见习圣殿骑士。你刚刚完成白崖圣坛授剑仪式，随东征大军跨过格洛斯特关隘，亲眼目睹传教圣战如何在火光与废墟间推进——一边是枢机主教推行的“受洗保冠”怀柔策，一边是即将被抽调南下平叛的紧急军令。'
+            },
+            eisen: {
+                className: '骑士',
+                faith: '战争之主·巴尔迦斯',
+                loc: '艾森公国·铁冠城',
+                lvl: 2,
+                identity: '圣光历845年，你是艾森公国军功世家出身的青年骑士。面对步步紧逼的圣光东征军，艾森重骑兵在战神巴尔迦斯的断剑战旗下寸步不让；即便城头不得不挂起虚与委蛇的圣光白旗，你们家族在军营深处依然以鲜血拭剑。'
+            },
+            vaal: {
+                className: '炼金术士',
+                faith: '炉灰圣座·赫斯塔',
+                loc: '瓦尔河谷·七塔自由城',
+                lvl: 2,
+                identity: '圣光历845年，你是瓦尔河谷七塔自由城工匠行会的青年匠师。你在炉灰圣座·赫斯塔的烟囱圣殿前立誓守城，凭借水车锻造、复合重弩与初阶炼金火油抵御圣殿骑士团的日夜强攻，却被东征军斥为“渎神工匠”。'
+            },
+            pirate: {
+                className: '盗贼',
+                faith: '海潮母神·玛瑞尔',
+                loc: '南境自由港·梅萨利亚',
+                lvl: 2,
+                identity: '圣光历845年，红灯塔下焚毁王室税关的火光尚未熄灭。你曾是受尽南境大贵族“海盐与船桅税”盘剥的自由港水手兼雇佣兵，如今加入了自由港私掠舰队，在海潮母神的祝福下劫掠王国运税船、切断东征军的后勤命脉。'
+            },
+            priest: {
+                className: '牧师',
+                faith: '麦穗圣母·塞蕾娅',
+                loc: '布伦纳王国·金穗城',
+                lvl: 2,
+                identity: '圣光历845年，你是布伦纳河谷麦穗修道院的年轻神官。东征军的铁蹄与异端审判庭的火把已经逼近粮仓腹地，圣母塞蕾娅的信仰之池日渐干涸，世袭贵族却暗中准备改宗保冠——你必须决定是护送圣物西逃，还是为守住最后一座麦田圣所而战。'
+            },
+            merchant: {
+                className: '侦察兵',
+                faith: '星晷之神·伊芙琳',
+                loc: '卡斯蒂尔·誓约石桥',
+                lvl: 2,
+                identity: '圣光历845年，你是一名游走于南境自由港与西境诸侯关隘之间的武装商队押运人。你在白塔港仰望星晷之神的星图出海，又穿过誓约石桥向被围困的西境城邦偷运铁料、粮食与情报——在这个两场战争连环引爆的年代，每一份情报与每一桶火油都能改写战局。'
+            }
+        };
+
+        function applyPrequelPreset(type) {
+            var data = prequelPresetData[type];
+            if (!data) return;
+            var cb = document.getElementById('enable-prequel-dlc');
+            if (cb && !cb.checked) {
+                cb.checked = true;
+                togglePrequelDLC(true);
+            }
+            var classSel = document.getElementById('cc-class');
+            if (classSel) classSel.value = data.className;
+            var lvlEl = document.getElementById('cc-level');
+            if (lvlEl) { lvlEl.value = data.lvl || 2; onLevelChange(); }
+            var idEl = document.getElementById('cc-identity');
+            if (idEl) idEl.value = data.identity;
+            togglePrequelFaiths(true);
+            var faithSel = document.getElementById('cc-faith');
+            if (faithSel && data.faith) faithSel.value = data.faith;
+            togglePrequelLocations(true);
+            var locSel = document.getElementById('cc-location');
+            if (locSel && data.loc) locSel.value = data.loc;
+            var eraSel = document.getElementById('cc-era');
+            if (eraSel) { eraSel.value = '动荡期'; updateEraDetail(); }
+            updateClass();
+            calcStats();
+            if (typeof checkFaithAndRace === 'function') checkFaithAndRace();
+            alert('⚔️ 前传DLC历史预设已激活！\n时代锚点：圣光历845年（西征与独立战双线并起）\n降临地点：' + data.loc + '\n灵魂信仰：' + data.faith);
+        }
+        window.applyPrequelPreset = applyPrequelPreset;
+
+        function togglePrequelDesc(enable) {
+            var descDiv = document.getElementById('prequel-dlc-desc');
+            if (!descDiv) return;
+            descDiv.style.display = enable ? 'block' : 'none';
+            if (enable) {
+                descDiv.innerHTML = '──────── ⚔️ 前传：圣光西征与城邦独立战（圣光历845年） ────────<br>'
+                    + '<b>时代位置</b>：阿尔比恩王国建国百余年（700年建国）、奥尔德南帝国建立前四百余年（1300年建国）、第三次魔王「残壳·伊莉丝」降世前五十年（897年降世）。<br>'
+                    + '<b>双线连环因果</b>：<br>'
+                    + '1️⃣ <b>第二次圣光西征（西部诸王国与城邦）</b>：圣光教廷联合阿尔比恩王室与东境新锐贵族，向尚未统一的西境中世纪小王国（艾森公国、瓦尔自由城邦、布伦纳王国、卡斯蒂尔关隘诸侯、诺德维克伯国）发动传教战争；并以「受洗保冠」《西境圣誓》分化诸侯，唯艾森与瓦尔死战抗衡。<br>'
+                    + '2️⃣ <b>城邦独立战争（东南沿海自由港）</b>：王国为填补西征长期军费黑洞，将南境海岸「海盐与船桅税」包租给南境大贵族，逼反梅萨利亚、费里亚等自由港；初代海商、私掠舰队与自由雇佣兵签下《自由港宪章》，切断王国海上补给线，迫使东征主力骑士团回师南下，从而在客观上保全了西境诸小国未被吞并。<br>'
+                    + '<b>西境原生弱神</b>：解锁 麦穗圣母·塞蕾娅 / 炉灰圣座·赫斯塔 / 界碑之主·塔尔文 / 星晷之神·伊芙琳 四位中世纪地方国教弱神（带完整信仰神术）。';
+            }
+        }
+
+        function togglePrequelPresets(show) {
+            var opts = document.querySelectorAll('.prequel-preset');
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].style.display = show ? '' : 'none';
+                opts[i].disabled = !show;
+            }
+            try {
+                var sel = document.getElementById('cc-identity-preset');
+                if (sel && !show && sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].classList.contains('prequel-preset')) {
+                    sel.selectedIndex = 0;
+                }
+            } catch (e) {}
+        }
+
+        function togglePrequelFaiths(show) {
+            var faithSel = document.getElementById('cc-faith');
+            if (!faithSel) return;
+            if (!window.__prequelFaithGroup) {
+                window.__prequelFaithGroup = document.getElementById('prequel-faith-group');
+            }
+            var pqGroup = window.__prequelFaithGroup;
+            if (pqGroup) {
+                if (show) {
+                    if (!pqGroup.parentNode) faithSel.appendChild(pqGroup);
+                    pqGroup.style.display = '';
+                    pqGroup.disabled = false;
+                    pqGroup.querySelectorAll('option').forEach(function (o) { o.disabled = false; });
+                } else {
+                    if (pqGroup.parentNode) {
+                        var curVal = faithSel.value;
+                        var isPqVal = false;
+                        pqGroup.querySelectorAll('option').forEach(function (o) { if (o.value === curVal) isPqVal = true; });
+                        pqGroup.parentNode.removeChild(pqGroup);
+                        if (isPqVal) faithSel.value = '无信仰';
+                    }
+                }
+            }
+            // 圣光历845年尚未发现乌尔坎新大陆且齿轮先知尚未诞生：隐藏不合时代的信仰分组
+            var hideLabels = ['新大陆诸神'];
+            var hideValues = ['齿轮先知·墨彻尔'];
+            faithSel.querySelectorAll('optgroup').forEach(function (g) {
+                if (g.id === 'prequel-faith-group') return;
+                if (hideLabels.indexOf(g.label) !== -1) {
+                    g.style.display = show ? 'none' : '';
+                    g.disabled = show;
+                    g.querySelectorAll('option').forEach(function (o) { o.disabled = show; });
+                }
+            });
+            faithSel.querySelectorAll('option').forEach(function (o) {
+                if (hideValues.indexOf(o.value) !== -1) {
+                    o.style.display = show ? 'none' : '';
+                    o.disabled = show;
+                }
+            });
+            if (show) {
+                var cur = faithSel.options[faithSel.selectedIndex];
+                if (cur && cur.disabled) faithSel.value = '无信仰';
+            }
+        }
+
+        function togglePrequelLocations(show) {
+            var locSel = document.getElementById('cc-location');
+            if (!locSel) return;
+            if (!window.__prequelLocGroups) {
+                var _wg = document.getElementById('prequel-locations-west');
+                var _sg = document.getElementById('prequel-locations-south');
+                if (_wg && _sg) window.__prequelLocGroups = [_wg, _sg];
+            }
+            var pqGroups = window.__prequelLocGroups || [];
+            if (!window.__prequelLocStore) window.__prequelLocStore = [];
+            if (show) {
+                pqGroups.forEach(function (g) {
+                    if (!g.parentNode) locSel.appendChild(g);
+                    g.style.display = '';
+                });
+                // 前传模式下隐藏1497版人类/新大陆地点，保留前传地点（同时保留矮人/精灵/兽人/翼民/海妖/龙裔/小世界可选? 为保持整洁移除1497帝国/城邦/新大陆/IF线组）
+                var hideModernLabels = ['奥尔德南帝国', '阿尔比恩王国', '卡兰蒂亚合众城邦', '乌尔坎 (新大陆)', '莫尔加纳 (魔潮区域)', '终焉纪元·火种据点（IF线）', '终焉纪元·教廷辖区（IF线）'];
+                Array.prototype.slice.call(locSel.querySelectorAll('optgroup')).forEach(function (g) {
+                    if (g.id === 'prequel-locations-west' || g.id === 'prequel-locations-south') return;
+                    if (hideModernLabels.indexOf(g.label) !== -1) {
+                        if (g.parentNode) {
+                            g.__pqAnchor = g.nextSibling;
+                            locSel.removeChild(g);
+                            window.__prequelLocStore.push(g);
+                        }
+                        g.style.display = 'none';
+                    }
+                });
+                var curOpt = locSel.options[locSel.selectedIndex];
+                if (!curOpt || curOpt.disabled || !curOpt.parentNode) locSel.value = '';
+            } else {
+                var valBefore = locSel.value;
+                var wasPq = false;
+                pqGroups.forEach(function (g) {
+                    g.querySelectorAll('option').forEach(function (o) { if (o.value === valBefore) wasPq = true; });
+                    if (g.parentNode) locSel.removeChild(g);
+                    g.style.display = 'none';
+                });
+                if (valBefore && wasPq) locSel.value = '';
+                for (var ri = window.__prequelLocStore.length - 1; ri >= 0; ri--) {
+                    var rg = window.__prequelLocStore[ri];
+                    if (!rg.parentNode) {
+                        var anchor = rg.__pqAnchor;
+                        if (anchor && anchor.parentNode === locSel) locSel.insertBefore(rg, anchor);
+                        else locSel.appendChild(rg);
+                    }
+                    rg.style.display = '';
+                }
+                window.__prequelLocStore = [];
+            }
+        }
+
+        async function togglePrequelDLC(enable, skipFilter) {
+            prequelDlcEnabled = !!enable;
+            // 若启用前传，自动关闭终焉纪元IF线（两者时代互斥）
+            if (enable) {
+                try {
+                    var apCb = document.getElementById('enable-apocalypse-dlc');
+                    if (apCb && apCb.checked) {
+                        apCb.checked = false;
+                        if (typeof toggleApocalypseDLC === 'function') await toggleApocalypseDLC(false, true);
+                    }
+                } catch (e) {}
+            }
+            try {
+                if (typeof getVariables === 'function' && typeof replaceVariables === 'function') {
+                    var _cv = getVariables({ type: 'chat' }) || {};
+                    if (enable) { _cv['前传DLC'] = true; } else { delete _cv['前传DLC']; }
+                    replaceVariables(_cv, { type: 'chat' });
+                }
+            } catch (e) { console.warn('⚠ 前传DLC标志写入失败:', e); }
+            togglePrequelDesc(enable);
+            togglePrequelPresets(enable);
+            togglePrequelFaiths(enable);
+            togglePrequelLocations(enable);
+            if (enable) {
+                try {
+                    var eraSel = document.getElementById('cc-era');
+                    if (eraSel) { eraSel.value = '动荡期'; updateEraDetail(); }
+                } catch (e) {}
+            }
+            if (!skipFilter) {
+                try {
+                    var wbName = await _iseriaBook();
+                    var allEntries = await getWorldbook(wbName);
+                    var prequelExtraGods = ['神明/麦穗圣母·塞蕾娅', '神明/炉灰圣座·赫斯塔', '神明/界碑之主·塔尔文', '神明/星晷之神·伊芙琳'];
+                    var changed = false;
+                    if (allEntries && Array.isArray(allEntries)) {
+                        for (var i = 0; i < allEntries.length; i++) {
+                            var entry = allEntries[i];
+                            if (!entry || !entry.name) continue;
+                            if (entry.name.startsWith('[DLC]前传/') || prequelExtraGods.indexOf(entry.name) !== -1) {
+                                if (entry.enabled !== enable) {
+                                    entry.enabled = enable;
+                                    changed = true;
+                                }
+                            }
+                        }
+                        if (changed) await replaceWorldbook(wbName, allEntries);
+                        console.log('✅ 前传 DLC 世界书条目已' + (enable ? '启用' : '禁用'));
+                    }
+                } catch (e) {
+                    console.warn('⚠ 同步前传 DLC 世界书条目失败:', e);
+                }
+            }
+        }
+        window.togglePrequelDLC = togglePrequelDLC;
+
         window.toggleApocalypseDLC = toggleApocalypseDLC;
         window.toggleApocalypseWorldbookFilter = toggleApocalypseWorldbookFilter;
         window.toggleMainQuestEntry = toggleMainQuestEntry;
@@ -12178,6 +12491,7 @@ var msgText =
             toggleDayanDLC(false);
             // 初始化时传入 skipFilter=true，不触发终焉纪元世界书模糊过滤（防止自动启用含关键词的其他条目）
             toggleApocalypseDLC(false, true);
+            togglePrequelDLC(false, true);
             // 确保动态关键词控制器相关条目（含终焉纪元DLC条目）在首页初始化时保持关闭状态
             initDynamicKeywordDisabledEntries();
         })();

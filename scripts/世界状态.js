@@ -110,11 +110,19 @@
     if (arr.length > 8) arr.splice(0, arr.length - 8);
   }
 
-  // 判断当前是否处于终焉纪元 IF 线（与紧张度脚本同口径：聊天变量）
+  // 判断当前是否处于终焉纪元 IF 线或前传 DLC（与紧张度脚本同口径：聊天变量）
   function isIfLine() {
     try {
       const chatVars = getVariables({ type: 'chat' });
       return !!(chatVars && chatVars['终焉纪元IF线']);
+    } catch (e) { return false; }
+  }
+  function isPrequelLine() {
+    try {
+      const chatVars = getVariables({ type: 'chat' });
+      if (chatVars && chatVars['前传DLC']) return true;
+      const m = window.Mvu && window.Mvu.getMvuData && window.Mvu.getMvuData({ type: 'chat' });
+      return !!(m && m.stat_data && m.stat_data.世界 && m.stat_data.世界.前传开启);
     } catch (e) { return false; }
   }
 
@@ -182,7 +190,7 @@
     try {
       const statData = rawVariables?.stat_data;
       if (!statData || !statData.世界) return;
-      if (isIfLine()) return; // IF 线：主线状态机停用（世界态势由终焉纪元条目负责）
+      if (isIfLine() || isPrequelLine()) return; // IF 线 / 前传 DLC：1497 主线据点状态机停用
 
       if (!statData.$flags) statData.$flags = {};
       const flags = statData.$flags;

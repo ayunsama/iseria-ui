@@ -8778,21 +8778,30 @@ var TRT_TECH = {
             }
             if (!_wb) return;
             try { sessionStorage.setItem(_ck, '1'); } catch (e2) {}
-            var _ifOn = false;
+            var _ifOn = false, _pqOn = false;
             for (var j = 0; j < _wb.length; j++) {
                 var _n = _wb[j].name || '';
-                if (_n.indexOf('[DLC]魔王胜利IF线') === 0 && _wb[j].enabled) { _ifOn = true; break; }
+                if (!_wb[j].enabled) continue;
+                if (_n.indexOf('[DLC]魔王胜利IF线') === 0) _ifOn = true;
+                if (_n.indexOf('[DLC]前传/') === 0) _pqOn = true;
             }
             var _cv = getVariables({ type: 'chat' }) || {};
+            var _cvDirty = false;
             if (_ifOn && !_cv['终焉纪元IF线']) {
-                _cv['终焉纪元IF线'] = true;
-                replaceVariables(_cv, { type: 'chat' });
+                _cv['终焉纪元IF线'] = true; _cvDirty = true;
                 console.info('[IF线] 检测到终焉纪元DLC条目启用，已补写「终焉纪元IF线」标志');
             } else if (!_ifOn && _cv['终焉纪元IF线']) {
-                delete _cv['终焉纪元IF线'];
-                replaceVariables(_cv, { type: 'chat' });
+                delete _cv['终焉纪元IF线']; _cvDirty = true;
                 console.info('[IF线] 终焉纪元DLC条目未启用，已清除「终焉纪元IF线」标志');
             }
+            if (_pqOn && !_cv['前传DLC']) {
+                _cv['前传DLC'] = true; _cvDirty = true;
+                console.info('[前传DLC] 检测到前传DLC条目启用，已补写「前传DLC」标志');
+            } else if (!_pqOn && _cv['前传DLC']) {
+                delete _cv['前传DLC']; _cvDirty = true;
+                console.info('[前传DLC] 前传DLC条目未启用，已清除「前传DLC」标志');
+            }
+            if (_cvDirty) replaceVariables(_cv, { type: 'chat' });
         } catch (e) { try { console.warn('[IF线] 标志补写失败:', e); } catch (e2) {} }
     })();
     </script>

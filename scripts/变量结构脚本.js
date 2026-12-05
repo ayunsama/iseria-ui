@@ -292,7 +292,11 @@ const Schema = z.object({
       }).prefault({})).prefault({})
     }).prefault({}),
     // 追踪记录（AI 可见可写，按「变量更新规则·追踪记录」insert 流水账；状态栏只读显示）
-    追踪记录: z.record(z.string().describe('记录ID（如 20260827-1432-01）'), 追踪记录条).prefault({})
+    追踪记录: z.record(z.string().describe('记录ID（如 20260827-1432-01）'), 追踪记录条).prefault({}),
+    // 可选扩展门标/剧本信息（不启用时不占默认结构）
+    前传开启: z.boolean().optional(),
+    剧本: z.object({ 名称: str(''), 起始年: safeNum(1497), 紧张度基线: safeNum(35), 简介: str('') }).passthrough().optional(),
+    地下国度: z.object({ 开启: z.boolean().optional(), 起义: z.boolean().optional(), 魔潮: z.boolean().optional() }).passthrough().optional()
   }).prefault({}),
   主角: z.object({
     基础信息: z.object({
