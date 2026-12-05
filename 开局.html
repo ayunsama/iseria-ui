@@ -12772,7 +12772,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       mvuData.stat_data = stat;
                       try { if (mvuData.stat_data.世界) { var _ifY = ''; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; var _pqCb = document.getElementById('enable-prequel-dlc'); if (!_ifY && _pqCb && _pqCb.checked) { var _pqScObj = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { year: 880 }; _ifY = '圣光历' + (_pqScObj.year || 880) + '年'; mvuData.stat_data.世界.前传开启 = true; } } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
-                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (prequelDlcEnabled && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: '前传：西征与独立战', 起始年: 880, 紧张度基线: parseInt(eraTension, 10) || 55, 简介: '圣光历880年中世纪早期：圣光西征与南境城邦独立战双线爆发。' }; } else if (_scn && mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '' }; } } catch (e) {}
+                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (apocalypseDlcEnabled && mvuData.stat_data.世界) { var _apScW = (window.IZ_APOC_SCENARIOS && window.IZ_APOC_SCENARIOS[window.__izActiveApocSc || 'apDespair']) || { name: '终焉纪元', year: 1800, tension: 100, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _apScW.name, 起始年: _apScW.year || 1800, 紧张度基线: _apScW.tension || 100, 简介: _apScW.intro || '' }; } else if (prequelDlcEnabled && mvuData.stat_data.世界) { var _pqScW = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { name: '前传：西征与独立战', year: 880, tension: 55, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _pqScW.name, 起始年: _pqScW.year || 880, 紧张度基线: parseInt(eraTension, 10) || _pqScW.tension || 55, 简介: _pqScW.intro || '' }; } else if (_scn && mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '' }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
@@ -12785,10 +12785,18 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             try {
                 var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
                 var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
-                if (prequelDlcEnabled) { scenarioStr = "\n\n【剧本·前传：圣光西征与城邦独立战（圣光历880年开局）】\n当前为圣光历880年（帝国尚未建立、第三次魔王尚未降世、新大陆乌尔坎尚未发现）。圣光西征与南境城邦独立战争双线连环爆发：西境为中世纪早期多神小王国，南境自由港抗税独立切入王国后勤。"; } else if (_scn2) scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】" + "\n" + (_scn2.intro || '');
+                if (apocalypseDlcEnabled) {
+                    var _apSc = (window.IZ_APOC_SCENARIOS && window.IZ_APOC_SCENARIOS[window.__izActiveApocSc || 'apDespair']) || { name: '终焉纪元·铁幕绝望期', year: 1800, tension: 100, intro: '圣光历1800年，魔王奥姆尼斯封神三百年，世界沦为神圣渊印帝国铁幕牧场，火种组织在暗处挣扎求存。' };
+                    scenarioStr = "\n\n【剧本·" + _apSc.name + "（圣光历" + (_apSc.year || 1800) + "年开局）】\n" + (_apSc.intro || '');
+                } else if (prequelDlcEnabled) {
+                    var _pqSc = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { name: '前传：圣光西征与城邦独立战', year: 880, intro: '当前为圣光历880年（帝国尚未建立、第三次魔王尚未降世、新大陆乌尔坎尚未发现）。圣光西征与南境城邦独立战争双线连环爆发。' };
+                    scenarioStr = "\n\n【剧本·" + _pqSc.name + "（圣光历" + (_pqSc.year || 880) + "年开局）】\n" + (_pqSc.intro || '');
+                } else if (_scn2) {
+                    scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '');
+                }
             } catch (e) {}
 var msgText =
-                  "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + (function(){ var _pq = document.getElementById('enable-prequel-dlc'); return _pq && _pq.checked ? "玩家已启用大型历史DLC「前传：西征与独立战」（圣光历880年）：严禁出现奥尔德南帝国、合众城邦总盟、乌尔坎新大陆与1497年人物，严格遵守中世纪早期封建诸侯与自由港起义设定，并确保 世界.日期=圣光历880年1月1日 与 世界.前传开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
+                  "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + (function(){ var _pq = document.getElementById('enable-prequel-dlc'); return _pq && _pq.checked ? "玩家已启用大型历史DLC「前传：西征与独立战」（圣光历880年）：严禁出现奥尔德南帝国、合众城邦总盟、乌尔坎新大陆与1497年人物，严格遵守中世纪早期封建诸侯与自由港起义设定，并确保 世界.日期=圣光历" + (((window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || {}).year || 880) + "年1月1日 与 世界.前传开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
                   "的场景氛围与所见所闻）。注意，若是婴儿开局，请描绘初生时的感知。]\n\n【角色信息】\n姓名：" +
                 charName + "\n性别：" + gender + "\n年龄：" + age + "\n种族：" + race + "\n身份背景：" + identity +
 "\n\n【战斗数据】\n总等级：Lv." + lvl + "\n职业分布：" + jobStr + "\n信仰：" + faith + "\n魔力回路：" + circuitNames[circuitLevel] + (function(){
@@ -16644,5 +16652,49 @@ var msgText =
 
 </script>
 <!-- ISERIA_V39_DLC_JS_END -->
+<!-- ISERIA_V391_SPIRIT_FILTER_START -->
+<script>
+/* ===== ✨ 3.9.1 前传英灵时代过滤（隐藏未诞生的四代魔女/四代圣女/三代魔王英灵） ===== */
+(function () {
+  window.togglePrequelSpirits = function (show) {
+    var hideInPrequel = ['spirit-card-satira', 'spirit-card-sophia', 'spirit-card-iris'];
+    var apOn = !!(document.getElementById('enable-apocalypse-dlc') && document.getElementById('enable-apocalypse-dlc').checked);
+    if (apOn) return;
+    for (var i = 0; i < hideInPrequel.length; i++) {
+      var el = document.getElementById(hideInPrequel[i]);
+      if (el) el.style.display = show ? 'none' : '';
+    }
+    if (show) {
+      var checked = document.querySelector('#spirit-grid input[name="hero-spirit"]:checked');
+      if (checked) {
+        var card = checked.closest('.jrpg-spirit-card');
+        if (card && hideInPrequel.indexOf(card.id) !== -1) {
+          var noneRadio = document.querySelector('#spirit-card-none input[type="radio"]');
+          if (noneRadio) {
+            noneRadio.checked = true;
+            if (typeof selectHeroSpirit === 'function') selectHeroSpirit(noneRadio);
+          }
+        }
+      }
+    }
+  };
+  var _prevPqDlc = window.togglePrequelDLC;
+  if (typeof _prevPqDlc === 'function') {
+    window.togglePrequelDLC = async function (enable, skipFilter) {
+      var r = await _prevPqDlc.apply(this, arguments);
+      try { window.togglePrequelSpirits(!!enable); } catch (e) {}
+      return r;
+    };
+  }
+  setTimeout(function () {
+    try {
+      var pqOn = !!(document.getElementById('enable-prequel-dlc') && document.getElementById('enable-prequel-dlc').checked);
+      window.togglePrequelSpirits(pqOn);
+    } catch (e) {}
+  }, 500);
+})();
+
+</script>
+<!-- ISERIA_V391_SPIRIT_FILTER_END -->
 </body>
 </html>
