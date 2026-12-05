@@ -1717,7 +1717,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     </optgroup>
                     <optgroup label="西境原生弱神（前传DLC限定）" id="prequel-faith-group" style="display:none;">
                         <option value="麦穗圣母·塞蕾娅" data-desc="三位一体圣洁女神（少女·春芽赐福 / 圣母·夏穗丰饶 / 暮妪·秋实安息），布伦纳王国国教。以圣杯与金麦冠冕向虔信者降下恩赐与圣洁护佑。">麦穗圣母·塞蕾娅 (三位一体圣洁女神·丰饶与恩赐)</option>
-                        <option value="圣烬骑士·赫斯塔" data-desc="身披暗金重铠、执剑守望城垣与文明火种的骑士守护弱神（瓦尔自由城邦主神）。受骑士团、守军与公民共同敬仰，教廷却斥其与圣光争辉。">圣烬骑士·赫斯塔 (城防骑士与文明圣火·瓦尔主神)</option>
+                        <option value="沉默骑士·赫斯塔" data-desc="身披磨损却洁净的朴素铁甲、沉默按剑守望城墙的骑士弱神（瓦尔自由城邦主神）。朴实而受全城守军与公民敬重，在城垣之上静默庇护众生。">沉默骑士·赫斯塔 (沉默骑士与城墙守望·瓦尔主神)</option>
                         <option value="界碑之主·塔尔文" data-desc="疆界、成文法典与骑士血誓之弱神（卡斯蒂尔关隘诸侯共奉）。神殿兼作皇家公证所与国际仲裁庭，遇违誓者石碑渗血警示。">界碑之主·塔尔文 (疆界与誓约·关隘诸侯)</option>
                         <option value="星晷之神·伊芙琳" data-desc="观星历法、内河航运与归途守望之弱神（诺德维克海运小王国守护神）。温和包容，护佑水手、旅人与流亡学者。">星晷之神·伊芙琳 (星图与归航·诺德维克)</option>
                     </optgroup>
@@ -3221,12 +3221,12 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                         <label class="jrpg-cc-label" style="margin:0; font-size:16px; color:#7c4a1d;">⚔️ 前传：西征与独立战</label>
                         <span class="jrpg-dlc-badge" style="background:#7c4a1d;">大型历史 DLC</span>
-                        <span style="font-size:11px; color:#6d5c44;">圣光历845年·中世纪早期。奥尔德南帝国建立前四百年、第三次魔王降世前五十年：圣光西征与南境城邦独立战双线连环爆发。</span>
+                        <span style="font-size:11px; color:#6d5c44;">圣光历880年·中世纪早期。奥尔德南帝国建立前四百年、第三次魔王降世前十七年：圣光西征尾声、南境城邦独立战，直至897年第三代勇者小队讨伐魔王伊莉丝。</span>
                     </div>
                     <div style="margin-top:12px; display:flex; align-items:center; gap:12px;">
                         <input type="checkbox" id="enable-prequel-dlc" style="width:18px; height:18px;">
                         <label for="enable-prequel-dlc" style="font-weight:bold; font-size:14px; color:#7c4a1d; cursor:pointer;">启用前传 DLC（双线历史剧本）</label>
-                        <span style="font-size:11px; color:#6d5c44;">勾选后切换至圣光历845年历史版图，解锁西境多神小王国/南境自由港地点、4位西境原生弱神、6个历史身份预设，并同步前传世界书条目。</span>
+                        <span style="font-size:11px; color:#6d5c44;">勾选后切换至圣光历880年历史版图，解锁西境多神小王国/南境自由港地点、4位西境原生弱神、6个历史身份预设，并同步前传世界书条目。</span>
                     </div>
                     <div id="prequel-dlc-desc" style="display:none; margin-top:12px; padding:10px; background:rgba(139,69,19,0.05); border:1px dashed #7c4a1d; border-radius:4px; font-size:12px; color:#4a3623; max-height:240px; overflow-y:auto; line-height:1.5;"></div>
                 </div>
@@ -12142,9 +12142,9 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       }
                       
                       mvuData.stat_data = stat;
-                      try { if (mvuData.stat_data.世界) { var _ifY = ''; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; var _pqCb = document.getElementById('enable-prequel-dlc'); if (!_ifY && _pqCb && _pqCb.checked) { _ifY = '圣光历845年'; mvuData.stat_data.世界.前传开启 = true; } } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; } } catch (e) {}
+                      try { if (mvuData.stat_data.世界) { var _ifY = ''; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; var _pqCb = document.getElementById('enable-prequel-dlc'); if (!_ifY && _pqCb && _pqCb.checked) { _ifY = '圣光历880年'; mvuData.stat_data.世界.前传开启 = true; } } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
-                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (prequelDlcEnabled && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: '前传：西征与独立战', 起始年: 845, 紧张度基线: parseInt(eraTension, 10) || 55, 简介: '圣光历845年中世纪早期：圣光西征与南境城邦独立战双线爆发。' }; } else if (_scn && mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '' }; } } catch (e) {}
+                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (prequelDlcEnabled && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: '前传：西征与独立战', 起始年: 880, 紧张度基线: parseInt(eraTension, 10) || 55, 简介: '圣光历880年中世纪早期：圣光西征与南境城邦独立战双线爆发。' }; } else if (_scn && mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '' }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
@@ -12157,10 +12157,10 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             try {
                 var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
                 var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
-                if (prequelDlcEnabled) { scenarioStr = "\n\n【剧本·前传：圣光西征与城邦独立战（圣光历845年开局）】\n当前为圣光历845年（帝国尚未建立、第三次魔王尚未降世、新大陆乌尔坎尚未发现）。圣光西征与南境城邦独立战争双线连环爆发：西境为中世纪早期多神小王国，南境自由港抗税独立切入王国后勤。"; } else if (_scn2) scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】" + "\n" + (_scn2.intro || '');
+                if (prequelDlcEnabled) { scenarioStr = "\n\n【剧本·前传：圣光西征与城邦独立战（圣光历880年开局）】\n当前为圣光历880年（帝国尚未建立、第三次魔王尚未降世、新大陆乌尔坎尚未发现）。圣光西征与南境城邦独立战争双线连环爆发：西境为中世纪早期多神小王国，南境自由港抗税独立切入王国后勤。"; } else if (_scn2) scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】" + "\n" + (_scn2.intro || '');
             } catch (e) {}
 var msgText =
-                  "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + (function(){ var _pq = document.getElementById('enable-prequel-dlc'); return _pq && _pq.checked ? "玩家已启用大型历史DLC「前传：西征与独立战」（圣光历845年）：严禁出现奥尔德南帝国、合众城邦总盟、乌尔坎新大陆与1497年人物，严格遵守中世纪早期封建诸侯与自由港起义设定，并确保 世界.日期=圣光历845年1月1日 与 世界.前传开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
+                  "[系统指令：玩家已完成角色创建。" + (includeQuest ? "当前主线为序章。" : "") + (function(){ var _ug = document.getElementById('enable-underground-dlc'); return _ug && _ug.checked ? "玩家已启用DLC「地下国度」（鼠人王国奈兹格拉德，门标已由系统写入）：请在初始化变量中确保 世界.地下国度.开启=true。" : ""; })() + (function(){ var _pq = document.getElementById('enable-prequel-dlc'); return _pq && _pq.checked ? "玩家已启用大型历史DLC「前传：西征与独立战」（圣光历880年）：严禁出现奥尔德南帝国、合众城邦总盟、乌尔坎新大陆与1497年人物，严格遵守中世纪早期封建诸侯与自由港起义设定，并确保 世界.日期=圣光历880年1月1日 与 世界.前传开启=true。" : ""; })() + "请作为GM，根据以下设定生成一段开场白（包含主角降临" + loc +
                   "的场景氛围与所见所闻）。注意，若是婴儿开局，请描绘初生时的感知。]\n\n【角色信息】\n姓名：" +
                 charName + "\n性别：" + gender + "\n年龄：" + age + "\n种族：" + race + "\n身份背景：" + identity +
 "\n\n【战斗数据】\n总等级：Lv." + lvl + "\n职业分布：" + jobStr + "\n信仰：" + faith + "\n魔力回路：" + circuitNames[circuitLevel] + (function(){
@@ -14440,7 +14440,7 @@ var msgText =
         window.toggleDayanDLC = toggleDayanDLC;
         
         // ============================================================
-        //  ⚔️ 前传 DLC：圣光西征与城邦独立战（圣光历845年）
+        //  ⚔️ 前传 DLC：圣光西征与城邦独立战（圣光历880年）
         // ============================================================
         var prequelDlcEnabled = false;
         var prequelPresetData = {
@@ -14449,42 +14449,42 @@ var msgText =
                 faith: '圣光神·索利昂',
                 loc: '阿尔比恩王国·白崖东征大营',
                 lvl: 2,
-                identity: '圣光历845年，你是阿尔比恩王国与圣光教会联合东征军的见习圣殿骑士。你刚刚完成白崖圣坛授剑仪式，随东征大军跨过格洛斯特关隘，亲眼目睹传教圣战如何在火光与废墟间推进——一边是枢机主教推行的“受洗保冠”怀柔策，一边是即将被抽调南下平叛的紧急军令。'
+                identity: '圣光历880年，你是阿尔比恩王国与圣光教会联合东征军的见习圣殿骑士。你刚刚完成白崖圣坛授剑仪式，随东征大军跨过格洛斯特关隘，亲眼目睹传教圣战如何在火光与废墟间推进——一边是枢机主教推行的“受洗保冠”怀柔策，一边是即将被抽调南下平叛的紧急军令。'
             },
             eisen: {
                 className: '骑士',
                 faith: '战争之主·巴尔迦斯',
                 loc: '艾森公国·铁冠城',
                 lvl: 2,
-                identity: '圣光历845年，你是艾森公国军功世家出身的青年骑士。面对步步紧逼的圣光东征军，艾森重骑兵在战神巴尔迦斯的断剑战旗下寸步不让；即便城头不得不挂起虚与委蛇的圣光白旗，你们家族在军营深处依然以鲜血拭剑。'
+                identity: '圣光历880年，你是艾森公国军功世家出身的青年骑士。面对步步紧逼的圣光东征军，艾森重骑兵在战神巴尔迦斯的断剑战旗下寸步不让；即便城头不得不挂起虚与委蛇的圣光白旗，你们家族在军营深处依然以鲜血拭剑。'
             },
             vaal: {
                 className: '炼金术士',
-                faith: '圣烬骑士·赫斯塔',
+                faith: '沉默骑士·赫斯塔',
                 loc: '瓦尔河谷·七塔自由城',
                 lvl: 2,
-                identity: '圣光历845年，你是瓦尔河谷七塔自由城工匠行会的青年匠师。你在圣烬骑士·赫斯塔的持剑圣像前按剑立誓，凭借水车锻造、复合重弩与初阶炼金火油抵御圣殿骑士团的日夜强攻，却被东征军斥为“渎神工匠”。'
+                identity: '圣光历880年，你是瓦尔河谷七塔自由城工匠行会的青年匠师。你在沉默骑士·赫斯塔的铁甲圣像前按剑立誓，凭借水车锻造、复合重弩与初阶炼金火油抵御圣殿骑士团的日夜强攻，却被东征军斥为“渎神工匠”。'
             },
             pirate: {
                 className: '盗贼',
                 faith: '海潮母神·玛瑞尔',
                 loc: '南境自由港·梅萨利亚',
                 lvl: 2,
-                identity: '圣光历845年，红灯塔下焚毁王室税关的火光尚未熄灭。你曾是受尽南境大贵族“海盐与船桅税”盘剥的自由港水手兼雇佣兵，如今加入了自由港私掠舰队，在海潮母神的祝福下劫掠王国运税船、切断东征军的后勤命脉。'
+                identity: '圣光历880年，红灯塔下焚毁王室税关的火光尚未熄灭。你曾是受尽南境大贵族“海盐与船桅税”盘剥的自由港水手兼雇佣兵，如今加入了自由港私掠舰队，在海潮母神的祝福下劫掠王国运税船、切断东征军的后勤命脉。'
             },
             priest: {
                 className: '牧师',
                 faith: '麦穗圣母·塞蕾娅',
                 loc: '布伦纳王国·金穗城',
                 lvl: 2,
-                identity: '圣光历845年，你是布伦纳河谷麦穗修道院的年轻神官。东征军的铁蹄与异端审判庭的火把已经逼近粮仓腹地，圣母塞蕾娅的信仰之池日渐干涸，世袭贵族却暗中准备改宗保冠——你必须决定是护送圣物西逃，还是为守住最后一座麦田圣所而战。'
+                identity: '圣光历880年，你是布伦纳河谷麦穗修道院的年轻神官。东征军的铁蹄与异端审判庭的火把已经逼近粮仓腹地，圣母塞蕾娅的信仰之池日渐干涸，世袭贵族却暗中准备改宗保冠——你必须决定是护送圣物西逃，还是为守住最后一座麦田圣所而战。'
             },
             merchant: {
                 className: '侦察兵',
                 faith: '星晷之神·伊芙琳',
                 loc: '卡斯蒂尔·誓约石桥',
                 lvl: 2,
-                identity: '圣光历845年，你是一名游走于南境自由港与西境诸侯关隘之间的武装商队押运人。你在白塔港仰望星晷之神的星图出海，又穿过誓约石桥向被围困的西境城邦偷运铁料、粮食与情报——在这个两场战争连环引爆的年代，每一份情报与每一桶火油都能改写战局。'
+                identity: '圣光历880年，你是一名游走于南境自由港与西境诸侯关隘之间的武装商队押运人。你在白塔港仰望星晷之神的星图出海，又穿过誓约石桥向被围困的西境城邦偷运铁料、粮食与情报——在这个两场战争连环引爆的年代，每一份情报与每一桶火油都能改写战局。'
             }
         };
 
@@ -14513,7 +14513,7 @@ var msgText =
             updateClass();
             calcStats();
             if (typeof checkFaithAndRace === 'function') checkFaithAndRace();
-            alert('⚔️ 前传DLC历史预设已激活！\n时代锚点：圣光历845年（西征与独立战双线并起）\n降临地点：' + data.loc + '\n灵魂信仰：' + data.faith);
+            alert('⚔️ 前传DLC历史预设已激活！\n时代锚点：圣光历880年（西征与独立战双线并起）\n降临地点：' + data.loc + '\n灵魂信仰：' + data.faith);
         }
         window.applyPrequelPreset = applyPrequelPreset;
 
@@ -14522,12 +14522,12 @@ var msgText =
             if (!descDiv) return;
             descDiv.style.display = enable ? 'block' : 'none';
             if (enable) {
-                descDiv.innerHTML = '──────── ⚔️ 前传：圣光西征与城邦独立战（圣光历845年） ────────<br>'
-                    + '<b>时代位置</b>：阿尔比恩王国建国百余年（700年建国）、奥尔德南帝国建立前四百余年（1300年建国）、第三次魔王「残壳·伊莉丝」降世前五十年（897年降世）。<br>'
+                descDiv.innerHTML = '──────── ⚔️ 前传：圣光西征与城邦独立战（圣光历880年） ────────<br>'
+                    + '<b>时代位置</b>：阿尔比恩王国建国百余年（700年建国）、奥尔德南帝国建立前四百余年（1300年建国）、第三次魔王「残壳·伊莉丝」降世前十七年（897年降世，可一路游玩至讨伐魔王阶段）。<br>'
                     + '<b>双线连环因果</b>：<br>'
                     + '1️⃣ <b>第二次圣光西征（西部诸王国与城邦）</b>：圣光教廷联合阿尔比恩王室与东境新锐贵族，向尚未统一的西境中世纪小王国（艾森公国、瓦尔自由城邦、布伦纳王国、卡斯蒂尔关隘诸侯、诺德维克伯国）发动传教战争；并以「受洗保冠」《西境圣誓》分化诸侯，唯艾森与瓦尔死战抗衡。<br>'
                     + '2️⃣ <b>城邦独立战争（东南沿海自由港）</b>：王国为填补西征长期军费黑洞，将南境海岸「海盐与船桅税」包租给南境大贵族，逼反梅萨利亚、费里亚等自由港；初代海商、私掠舰队与自由雇佣兵签下《自由港宪章》，切断王国海上补给线，迫使东征主力骑士团回师南下，从而在客观上保全了西境诸小国未被吞并。<br>'
-                    + '<b>西境原生弱神</b>：解锁 麦穗圣母·塞蕾娅（三位一体）/ 圣烬骑士·赫斯塔 / 界碑之主·塔尔文 / 星晷之神·伊芙琳 四位西境原生弱神（带完整信仰神术）。';
+                    + '<b>西境原生弱神</b>：解锁 麦穗圣母·塞蕾娅（三位一体）/ 沉默骑士·赫斯塔 / 界碑之主·塔尔文 / 星晷之神·伊芙琳 四位西境原生弱神（带完整信仰神术）。';
             }
         }
 
@@ -14568,7 +14568,7 @@ var msgText =
                     }
                 }
             }
-            // 圣光历845年尚未发现乌尔坎新大陆且齿轮先知尚未诞生：隐藏不合时代的信仰分组
+            // 圣光历880年尚未发现乌尔坎新大陆且齿轮先知尚未诞生：隐藏不合时代的信仰分组
             var hideLabels = ['新大陆诸神'];
             var hideValues = ['齿轮先知·墨彻尔'];
             faithSel.querySelectorAll('optgroup').forEach(function (g) {
@@ -14676,7 +14676,7 @@ var msgText =
                 try {
                     var wbName = await _iseriaBook();
                     var allEntries = await getWorldbook(wbName);
-                    var prequelExtraGods = ['神明/麦穗圣母·塞蕾娅', '神明/圣烬骑士·赫斯塔', '神明/界碑之主·塔尔文', '神明/星晷之神·伊芙琳'];
+                    var prequelExtraGods = ['神明/麦穗圣母·塞蕾娅', '神明/沉默骑士·赫斯塔', '神明/界碑之主·塔尔文', '神明/星晷之神·伊芙琳'];
                     var changed = false;
                     if (allEntries && Array.isArray(allEntries)) {
                         for (var i = 0; i < allEntries.length; i++) {
