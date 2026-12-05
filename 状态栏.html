@@ -1236,6 +1236,7 @@
                         await Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                         // 刷新头像显示
                         populateCharacterData();
+                if ($('#var-editor-inline').is(':visible')) { try { refreshEditorView(); } catch (e3) {} }
                         toastr?.success?.('头像已更新！');
                     } catch (err) {
                         console.error('头像上传失败:', err);
@@ -1453,13 +1454,18 @@
                 return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#f1c40f;">✧ ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.神术栏.' + k + '" title="删除该神术">🗑</button><span>Lv.' + (v.等级 || 0) + skillUpgradeSuffix('神术栏', k, v.等级) + '</span></div><div class="jrpg-item-desc">MP消耗: ' + (v.消耗MP || 0) + ' | ' + (v.描述 || '') + '</div></div>';
             }, '未信仰神明');
             renderRecord($('#list-blessings'), _.get(all, 'stat_data.主角.资产与能力.加护', {}), function(k, v) {
-                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#a8792f;">🌟 ' + k + '</span><span>Lv.' + (v.等级 || 0) + '</span></div><div class="jrpg-item-desc">' + (v.描述 || '') + '</div></div>';
+                var isObj = v && typeof v === 'object';
+                var lvHtml = isObj ? 'Lv.<span class="jrpg-edit-val" data-path="主角.资产与能力.加护.' + escapeAttr(k) + '.等级">' + (v.等级 || 1) + '</span>' : '';
+                var descHtml = isObj ? '<span class="jrpg-edit-val" data-path="主角.资产与能力.加护.' + escapeAttr(k) + '.描述">' + (v.描述 || '（点击编辑描述）') + '</span>' : '<span class="jrpg-edit-val" data-path="主角.资产与能力.加护.' + escapeAttr(k) + '">' + String(v || '') + '</span>';
+                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#a8792f;">🌟 ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.加护.' + escapeAttr(k) + '" title="删除该加护">🗑</button><span>' + lvHtml + '</span></div><div class="jrpg-item-desc">' + descHtml + '</div></div>';
             }, '无加护');
             renderRecord($('#list-authorities'), _.get(all, 'stat_data.主角.资产与能力.权能', {}), function(k, v) {
-                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a6a2f;">👑 ' + k + '</span></div><div class="jrpg-item-desc">' + (v.描述 || '') + '</div></div>';
+                var isObj = v && typeof v === 'object';
+                var descHtml = isObj ? '<span class="jrpg-edit-val" data-path="主角.资产与能力.权能.' + escapeAttr(k) + '.描述">' + (v.描述 || '（点击编辑描述）') + '</span>' : '<span class="jrpg-edit-val" data-path="主角.资产与能力.权能.' + escapeAttr(k) + '">' + String(v || '') + '</span>';
+                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a6a2f;">👑 ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.权能.' + escapeAttr(k) + '" title="删除该权能">🗑</button></div><div class="jrpg-item-desc">' + descHtml + '</div></div>';
             }, '无权能');
             renderRecord($('#list-ultimates'), _.get(all, 'stat_data.主角.资产与能力.奥义', {}), function(k, v) {
-                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a3a32;">🔥 ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.奥义.' + k + '" title="删除该奥义">🗑</button></div><div class="jrpg-item-desc">SP消耗: ' + (v.消耗SP || 0) + ' | MP消耗: ' + (v.消耗MP || 0) + ' | ' + (v.描述 || '') + '</div></div>';
+                return '<div class="jrpg-list-item"><div class="jrpg-item-header"><span style="color:#8a3a32;">🔥 ' + k + '</span><button class="jrpg-del-tag" data-del-path="主角.资产与能力.奥义.' + escapeAttr(k) + '" title="删除该奥义">🗑</button></div><div class="jrpg-item-desc">SP消耗: <span class="jrpg-edit-val" data-path="主角.资产与能力.奥义.' + escapeAttr(k) + '.消耗SP">' + (v.消耗SP || 0) + '</span> | MP消耗: <span class="jrpg-edit-val" data-path="主角.资产与能力.奥义.' + escapeAttr(k) + '.消耗MP">' + (v.消耗MP || 0) + '</span> | <span class="jrpg-edit-val" data-path="主角.资产与能力.奥义.' + escapeAttr(k) + '.描述">' + (v.描述 || '') + '</span></div></div>';
             }, '无奥义');
 
             /* ================= 任务 ================= */
@@ -6062,6 +6068,64 @@ var TRT_TECH = {
                 toggleEditMode();
             });
 
+            // ★ 全量变量树编辑器（上帝模式：覆盖加护/权能/奥义/技能/物品/英灵/同伴/NPC/世界等全部 stat_data）
+            window.__vtAllSections = [
+                { label: '🌐 全部', path: '' },
+                { label: '🌟 加护', path: '主角.资产与能力.加护' },
+                { label: '👑 权能', path: '主角.资产与能力.权能' },
+                { label: '🔥 奥义', path: '主角.资产与能力.奥义' },
+                { label: '⚔️ 主角状态', path: '主角.基础状态' },
+                { label: '🎒 资产能力', path: '主角.资产与能力' },
+                { label: '📋 任务', path: '主角.任务' },
+                { label: '⚡ 英灵', path: '英灵' },
+                { label: '🤝 同伴', path: '同伴' },
+                { label: '👥 主要NPC', path: '主要NPC' },
+                { label: '🐾 契约兽', path: '契约兽' },
+                { label: '🌍 世界', path: '世界' },
+                { label: '🏰 家族', path: '家族' },
+                { label: '🏪 产业', path: '产业' },
+                { label: '🚩 $flags', path: '$flags' }
+            ];
+            if (typeof vtSections !== 'undefined' && Array.isArray(vtSections)) {
+                vtSections.length = 0;
+                window.__vtAllSections.forEach(function(it){ vtSections.push(it); });
+            }
+            $('#btn-open-vartree').on('click', function() {
+                if (typeof Mvu === 'undefined') return alert('MVU框架未初始化');
+                var $panel = $('#var-editor-inline');
+                if ($panel.is(':visible')) { $panel.slideUp(150); return; }
+                try {
+                    var mvuData = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+                    editorDataCopy = JSON.parse(JSON.stringify(mvuData.stat_data || {}));
+                    editorOriginalCopy = JSON.parse(JSON.stringify(mvuData.stat_data || {}));
+                } catch (e) { return alert('读取变量失败：' + e.message); }
+                vtCurrentSection = '';
+                renderVtNav();
+                refreshEditorView();
+                $panel.slideDown(150);
+            });
+            $('#vt-btn-add-root').on('click', function() {
+                if (!editorDataCopy) return;
+                var basePath = vtCurrentSection || '';
+                var targetObj = basePath ? _.get(editorDataCopy, basePath) : editorDataCopy;
+                if (targetObj === undefined || targetObj === null) {
+                    if (basePath) { _.set(editorDataCopy, basePath, {}); targetObj = _.get(editorDataCopy, basePath); }
+                    else return;
+                }
+                var isArr = Array.isArray(targetObj);
+                var newKey = isArr ? targetObj.length : prompt('要在 [' + (basePath || 'stat_data根目录') + '] 下新增键，请输入名称：');
+                if (newKey === null || (!isArr && String(newKey).trim() === '')) return;
+                var typeStr = prompt('选择新增类型：\n1. 文本/数字\n2. 对象（如加护/权能/技能/物品等）\n3. 列表(数组)\n请输入 1、2 或 3：', '2');
+                var newVal = '';
+                if (typeStr === '2') newVal = { 描述: '' };
+                else if (typeStr === '3') newVal = [];
+                else if (typeStr === '1') newVal = prompt('输入初始值：', '') || '';
+                else return;
+                if (isArr) targetObj.push(newVal);
+                else targetObj[String(newKey).trim()] = newVal;
+                vtCommitWriteback();
+            });
+
             $('#btn-close-editor').on('click', function() {
                 $('#var-editor-inline').slideUp(150);
                 editorDataCopy = null;
@@ -8434,6 +8498,18 @@ var TRT_TECH = {
                 var type = prompt('状态类型（增益/减益/中性，默认中性）：') || '中性';
                 if (['增益', '减益', '中性'].indexOf(type) === -1) type = '中性';
                 newVal = { 描述: desc, 类型: type };
+            } else if (path.indexOf('加护') !== -1) {
+                var bLv = Number(prompt('加护等级（默认 1）：', '1')) || 1;
+                var bDesc = prompt('加护效果描述：') || '';
+                newVal = { 等级: bLv, 描述: bDesc };
+            } else if (path.indexOf('权能') !== -1) {
+                var aDesc = prompt('权能效果描述：') || '';
+                newVal = { 描述: aDesc };
+            } else if (path.indexOf('奥义') !== -1) {
+                var uSp = Number(prompt('SP消耗（默认 20）：', '20')) || 0;
+                var uMp = Number(prompt('MP消耗（默认 0）：', '0')) || 0;
+                var uDesc = prompt('奥义效果描述：') || '';
+                newVal = { 消耗SP: uSp, 消耗MP: uMp, 描述: uDesc };
             }
             _.set(editorDataCopy, path + '.' + name.trim(), newVal);
             vtCommitWriteback();
@@ -8911,7 +8987,25 @@ var TRT_TECH = {
     </script>
     <div class="jrpg-status-wrapper">
         <!-- 全局修改按钮 -->
-        <button id="btn-open-editor" class="jrpg-global-edit-btn" title="上帝模式：任意增删改世界变量">⚙️ 全局修改器</button>
+        <div style="position:absolute;top:10px;right:12px;display:flex;gap:6px;z-index:20;">
+            <button id="btn-open-editor" class="jrpg-global-edit-btn" style="position:static;" title="修改模式：点击界面数值/条目就地增删改">⚙️ 修改模式</button>
+            <button id="btn-open-vartree" class="jrpg-global-edit-btn" style="position:static;background:linear-gradient(135deg,#3a5a40,#2d4732);border-color:#8ab17d;" title="上帝模式全量变量树：可修改、新增、删除 stat_data 中任意一处（含加护/权能/NPC/英灵/世界等）">🌳 全量变量树</button>
+        </div>
+        <div id="var-editor-inline" style="display:none;margin:8px 0 12px;padding:12px;border-radius:10px;background:rgba(252,247,235,0.97);border:2px solid #8a6a2f;box-shadow:0 8px 24px rgba(0,0,0,0.22);position:relative;z-index:25;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;border-bottom:1px solid rgba(138,106,47,0.3);padding-bottom:6px;">
+                <strong style="color:#5d4322;font-size:13.5px;">🌳 全量变量树编辑器（上帝模式 · 任意位置增删改，即时写回）</strong>
+                <div style="display:flex;gap:6px;">
+                    <button id="vt-btn-add-root" type="button" style="padding:3px 9px;font-size:11.5px;border:1px solid #4a7c44;background:#e8f5e9;color:#2e5a29;border-radius:5px;cursor:pointer;font-weight:bold;">➕ 在当前分区新增</button>
+                    <button id="btn-close-editor" type="button" style="padding:3px 10px;font-size:11.5px;border:1px solid #8a3a32;background:#fbe9e7;color:#8a3a32;border-radius:5px;cursor:pointer;font-weight:bold;">✕ 收起</button>
+                </div>
+            </div>
+            <div id="vt-nav" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;"></div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <input id="vt-search" type="text" placeholder="🔍 搜索任意键名或数值（如：加护、权能、HP、艾莉卡、货币）..." style="flex:1;padding:5px 9px;border:1px solid #b89b6a;border-radius:6px;font-size:12px;background:#fff;color:#3a2c15;">
+                <button id="vt-search-clear" type="button" style="padding:4px 10px;border:1px solid #b89b6a;background:#f4ead5;color:#5d4322;border-radius:6px;font-size:11.5px;cursor:pointer;">清空</button>
+            </div>
+            <div id="var-tree-container" style="max-height:420px;overflow-y:auto;padding:4px 2px;font-size:12px;"></div>
+        </div>
 
         <div class="jrpg-world-bar"><span>📅 <span id="val-world-date">-</span></span><span>⏱ <span id="val-world-time">-</span></span><span>🌤 <span id="val-world-weather">-</span></span><span>📍 <span id="val-world-location">-</span></span><span>⚡ <span id="val-world-tension">-</span></span></div>
         <div class="jrpg-profile-header"><div class="jrpg-profile-info"><span class="jrpg-profile-name">冒险者档案</span><div class="jrpg-profile-sub"><span id="val-race">-</span> | <span id="val-gender">-</span> | <span id="val-age">0</span>岁 | 位阶: <span id="val-tier" class="jrpg-comp-tier">普通</span> | 公会等级: <strong id="val-adv-rank">F</strong></div></div><div class="jrpg-profile-money"></div></div>
@@ -8964,7 +9058,7 @@ var TRT_TECH = {
             <div class="jrpg-box">
                 <div class="jrpg-box-title">🧬 资质</div>
                 <div class="jrpg-list" id="talent-display"><div class="jrpg-list-empty">—</div></div>
-            </div><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">🌟 加护</div><div class="jrpg-list" id="list-blessings"><div class="jrpg-list-empty">无加护</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">👑 权能</div><div class="jrpg-list" id="list-authorities"><div class="jrpg-list-empty">无权能</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">🔥 奥义</div><div class="jrpg-list" id="list-ultimates"><div class="jrpg-list-empty">无奥义</div></div></div></div></div></div>
+            </div><div class="jrpg-grid-2col"><div><div class="jrpg-box"><div class="jrpg-box-title">🌟 加护 <button class="edit-add-btn" data-add-path="主角.资产与能力.加护" title="新增加护">＋新增</button></div><div class="jrpg-list" id="list-blessings"><div class="jrpg-list-empty">无加护</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">👑 权能 <button class="edit-add-btn" data-add-path="主角.资产与能力.权能" title="新增权能">＋新增</button></div><div class="jrpg-list" id="list-authorities"><div class="jrpg-list-empty">无权能</div></div></div></div><div><div class="jrpg-box"><div class="jrpg-box-title">🔥 奥义 <button class="edit-add-btn" data-add-path="主角.资产与能力.奥义" title="新增奥义">＋新增</button></div><div class="jrpg-list" id="list-ultimates"><div class="jrpg-list-empty">无奥义</div></div></div></div></div></div>
 
         <!-- 成长与技能：统一由「升级分配」承载属性/职业/技能树学习，避免与旧版职业技能树冲突 -->
         <div id="tab-growth" class="jrpg-tab-content">
