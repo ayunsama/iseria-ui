@@ -1,17 +1,19 @@
 // @ts-nocheck —— 酒馆运行时脚本 + 浏览器独立沙盒双兼容
 /**
- * 伊瑟利亚 · 叙事减负自动化脚本 (v2.0 · 原生渲染层无缝融合版)
+ * 伊瑟利亚 · 叙事减负自动化脚本 (v2.1 · 原生渲染层无缝融合版：战斗/检定/休息/国战/生产)
  *
- * 核心设计（零重复 UI，100% 复用原版 88KB「战斗结算面板」与「变量折叠」）：
+ * 核心设计（零重复 UI，100% 复用原版「战斗结算面板」「国战渲染」「生产结算前端」「变量折叠」）：
  *   1. 原地回填（In-Place Backfill）：
- *      - AI 只需在 <战斗结算> / <检定结算> 内写极简占位公式：
+ *      - 战斗/检定/生产：
  *          @roll(角色, 属性, DC=18, 加值=0)
  *          @dmg(攻击者, 目标, 3d10+6, 暴击=false, 抗性=1)
  *          @cost(角色, MP=18, SP=5, 铜盾=0)
- *      - 或在正文末尾吐一行休整指令：
+ *      - 国战/城战策略伤害（彻底摆脱旧 d6 骰子池与手算战损）：
+ *          @war(2d6+2, 判定=成功, 尺度=千人, 敌兵=60)
+ *      - 短休/长休：
  *          <休息结算 类型="短休|长休" 天数="1" 目标="全队|主角"/>
  *      - 脚本自动真掷骰、按 stat_data 查属性修正与位阶倍率、同步扣血/扣蓝/回血/推日期，
- *        并将结果**原地回填为原版「战斗结算面板」的标准 | 键: 值 | 语法**！
+ *        并将结果**原地回填为原生前端面板的标准 | 键: 值 | 语法**！
  *   2. 后台边界守护（静默零侵入）：
  *      - 自动钳制主角与同伴 HP/MP/SP 至 [0, 最大]，货币与经验非负取整；
  *      - 自动校准圣光历非法日期（30日/月、12月/年自动进位）；
@@ -318,6 +320,42 @@
       }
       summary.push(`${atkName}→${defName}:-${finalDmg}`);
       return `${isCrit ? '★暴击 ' : ''}${rolled.detail} = ${rolled.total} × ${rk.name}倍率(${rk.mult})${resist !== 1 ? ` × 抗性(${resist})` : ''} = 【${finalDmg} 点伤害】${hpTag}`;
+    });
+
+    // 4.5 @war(2d6+2, 判定=成功, 尺度=千人, 敌兵=60) → 国战/城战策略伤害真随机结算并原地回填
+    text = text.replace(/@war\(([^)]+)\)/g, function (_, argStr) {
+      changed = true;
+      const { positional, named } = parseCallArgs(argStr);
+      const formula = named['骰式'] || positional[0] || '2d6';
+      const outcome = String(named['判定'] || positional[1] || '成功').trim();
+      const scaleRaw = String(named['尺度'] || named['单位'] || positional[2] || '千人').trim();
+      const enemyTroops = parseFloat(named['敌兵'] || named['目标兵力'] || positional[3] || '0') || 0;
+      const isSmall = /十|城战|10/.test(scaleRaw);
+
+      function fmtTroops(pts) {
+        if (isSmall) return `${pts * 10} 人`;
+        return pts >= 10 ? `${(pts / 10).toFixed(1).replace(/\.0$/, '')} 万兵力` : `${pts * 1000} 兵力`;
+      }
+
+      if (outcome.includes('大失败')) {
+        const back = rollFormula('1d6', false, rng);
+        summary.push(`国战大失败反噬:-${back.total}`);
+        return `✘大失败反噬 ${back.detail} = 【己方反噬损失 ${fmtTroops(back.total)}｜己方士气 -5】`;
+      }
+      if (outcome.includes('失败')) {
+        summary.push('国战策略失败:0');
+        return `判定失败 → 【无策略战损（攻势受挫）】`;
+      }
+      const isCrit = outcome.includes('大成功');
+      const rolled = rollFormula(formula, false, rng);
+      const totalPts = isCrit ? rolled.total * 2 : rolled.total;
+      let moraleNote = '';
+      if (enemyTroops > 0 && totalPts >= enemyTroops / 5) {
+        const drop = isCrit ? 10 : Math.min(10, Math.max(5, Math.round((totalPts / enemyTroops) * 25)));
+        moraleNote = `｜重创≥1/5，敌方士气 -${drop}`;
+      }
+      summary.push(`国战策略伤害:${totalPts}(${isSmall ? '十人' : '千人'})`);
+      return `${isCrit ? '★大成功 ' : ''}${rolled.detail} = ${rolled.total}${isCrit ? ' × 2' : ''} = 【${totalPts} 点（折合 ${fmtTroops(totalPts)}${moraleNote}）】`;
     });
 
     // 5. 执行边界守护（若消息含战斗结算或显式指定 tickRound 则顺便推进状态回合）
