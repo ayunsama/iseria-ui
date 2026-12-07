@@ -657,10 +657,18 @@
       if (_busy) return;
       _busy = true;
       try {
-        const msgs = typeof root.getChatMessages === 'function' ? root.getChatMessages(-12) : [];
-        const last = msgs && msgs.length ? msgs[msgs.length - 1] : null;
+        const lastArr = typeof root.getChatMessages === 'function' ? root.getChatMessages(-1) : [];
+        const last = lastArr && lastArr.length ? lastArr[lastArr.length - 1] : null;
         if (!last || !last.message) return;
-        const historyTexts = msgs.length > 1 ? msgs.slice(0, -1).map(m => m.message || '') : [];
+        let historyTexts = [];
+        try {
+          const lastId = Number(last.message_id);
+          if (!isNaN(lastId) && lastId > 0 && typeof root.getChatMessages === 'function') {
+            const startId = Math.max(0, lastId - 12);
+            const histMsgs = root.getChatMessages(`${startId}-${lastId - 1}`) || [];
+            historyTexts = histMsgs.map(m => m.message || '');
+          }
+        } catch (_he) {}
 
         let sd = statDataOverride;
         let fullChatVars = null;
