@@ -451,7 +451,7 @@
     });
 
     // 2. @roll(主角, 力量, DC=18, 加值=0, 位阶=可选, 简洁=可选)
-    text = replaceBalancedCall(text, 'roll', function (argStr, callIdx) {
+    text = replaceBalancedCall(text, 'roll', function (argStr, beforeCtx) {
       changed = true;
       const { positional, named } = parseCallArgs(argStr);
       const actorName = named['角色'] || positional[0] || '主角';
@@ -468,7 +468,7 @@
       const outcome = d20 === 20 ? '大成功' : (d20 === 1 ? '大失败' : (total >= dc ? '成功' : '失败'));
       summary.push(`${actorName} ${statKey}检定:${total}/${dc}(${outcome})`);
 
-      const prevCtx = text.slice(Math.max(0, callIdx - 28), callIdx);
+      const prevCtx = String(beforeCtx || '').slice(-28);
       const isBrief = /^(true|1|是)$/i.test(String(named['简洁'] || '')) || /豁免/.test(prevCtx);
       if (isBrief) {
         const natNote = d20 === 20 ? '(自然20)' : (d20 === 1 ? '(自然1)' : '');
