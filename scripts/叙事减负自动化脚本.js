@@ -238,17 +238,52 @@
     return { positional, named };
   }
 
-  function getActor(sd, name) {
-    if (!sd) return null;
-    const n = String(name || '').trim();
-    if (!n || n === '主角' || (sd.主角 && sd.主角.基础信息 && sd.主角.基础信息.姓名 === n)) {
-      return sd.主角 || null;
+  function parseInlineActors(texts) {
+    const map = {};
+    const list = Array.isArray(texts) ? texts : [texts];
+    for (const raw of list) {
+      const s = String(raw || '');
+      const re = /<(enemy_data|npc_data)>([\s\S]*?)<\/\1>/gi;
+      let m;
+      while ((m = re.exec(s)) !== null) {
+        const block = m[2];
+        const nameM = block.match(/\[(?:名称|姓名)\s*\|\s*([^\]]+)\]/);
+        if (!nameM) continue;
+        const name = nameM[1].trim();
+        const rankM = block.match(/\[(?:等阶|位阶)\s*\|\s*([^\]]+)\]/);
+        const rank = rankM ? rankM[1].trim() : '普通';
+        const attrs = {};
+        const attrLineM = block.match(/\[属性\s*\|([^\]]+)\]/);
+        if (attrLineM) {
+          for (const k of ['力量', '敏捷', '体质', '智力', '感知', '魅力']) {
+            const km = attrLineM[1].match(new RegExp(`${k}\\s*[:：]?\\s*(\\d+)`));
+            if (km) attrs[k] = parseInt(km[1], 10);
+          }
+        }
+        map[name] = { 等阶: rank, 基础属性: attrs, _isInline: true };
+      }
     }
-    if (sd.同伴 && sd.同伴[n]) return sd.同伴[n];
-    // 兼容模糊前缀匹配（例如 简称 匹配 全名）
-    if (sd.同伴 && typeof sd.同伴 === 'object') {
-      for (const k of Object.keys(sd.同伴)) {
-        if (k === n || k.startsWith(n) || n.startsWith(k)) return sd.同伴[k];
+    return map;
+  }
+
+  function getActor(sd, name, inlineActors) {
+    const n = String(name || '').trim();
+    if (sd) {
+      if (!n || n === '主角' || (sd.主角 && sd.主角.基础信息 && sd.主角.基础信息.姓名 === n)) {
+        return sd.主角 || null;
+      }
+      if (sd.同伴 && sd.同伴[n]) return sd.同伴[n];
+      // 兼容模糊前缀匹配（例如 简称 匹配 全名）
+      if (sd.同伴 && typeof sd.同伴 === 'object') {
+        for (const k of Object.keys(sd.同伴)) {
+          if (k === n || k.startsWith(n) || n.startsWith(k)) return sd.同伴[k];
+        }
+      }
+    }
+    if (inlineActors && n) {
+      if (inlineActors[n]) return inlineActors[n];
+      for (const k of Object.keys(inlineActors)) {
+        if (k === n || k.startsWith(n) || n.startsWith(k)) return inlineActors[k];
       }
     }
     return null;
@@ -336,6 +371,7 @@
     let changed = false;
     const summary = [];
     let lastComputedDmg = null;
+    const inlineActors = parseInlineActors([...(options.historyTexts || []), text]);
 
     // 1. <休息结算 类型="短休|长休" 天数="1" 目标="全队|主角"/>
     text = text.replace(/<休息结算\s+([^>]*?)\/?\s*>/g, function (_, attrStr) {
@@ -389,10 +425,11 @@
       const statKey = named['属性'] || positional[1] || '力量';
       const dc = parseInt(named['DC'] || named['难度'] || positional[2] || '12', 10) || 12;
       const extra = parseInt(named['加值'] || positional[3] || '0', 10) || 0;
-      const actor = getActor(sd, actorName);
+      const actor = getActor(sd, actorName, inlineActors);
       const statVal = (actor && actor.基础属性 && actor.基础属性[statKey]) ?? 10;
       const sMod = attrMod(statVal);
-      const rk = getRankInfo(actor && actor.等阶);
+      const rankOverride = named['位阶'] || named['等阶'] || positional[4];
+      const rk = getRankInfo(rankOverride || (actor && actor.等阶));
       const d20 = Math.floor(rng() * 20) + 1;
       const total = d20 + sMod + rk.bonus + extra;
       const outcome = d20 === 20 ? '大成功' : (d20 === 1 ? '大失败' : (total >= dc ? '成功' : '失败'));
@@ -446,15 +483,16 @@
       const isCrit = /^(true|1|是|暴击)$/i.test(String(named['暴击'] || positional[3] || ''));
       const resist = Number.isFinite(Number(named['抗性'])) ? Number(named['抗性']) : 1;
 
-      const attacker = getActor(sd, atkName);
-      const rk = getRankInfo(attacker && attacker.等阶);
+      const attacker = getActor(sd, atkName, inlineActors);
+      const rankOverride = named['位阶'] || named['等阶'] || positional[5];
+      const rk = getRankInfo(rankOverride || (attacker && attacker.等阶));
       const rolled = rollFormula(formula, isCrit, rng);
       const finalDmg = Math.max(0, Math.round(rolled.total * rk.mult * resist));
       lastComputedDmg = finalDmg;
 
       let hpTag = '';
-      const defender = getActor(sd, defName);
-      if (defender && defender.基础状态 && defender.基础状态.HP) {
+      const defender = getActor(sd, defName, inlineActors);
+      if (defender && !defender._isInline && defender.基础状态 && defender.基础状态.HP) {
         const b = defender.基础状态.HP, p = b.当前;
         b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
         hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}）`;
@@ -553,9 +591,10 @@
       if (_busy) return;
       _busy = true;
       try {
-        const msgs = typeof root.getChatMessages === 'function' ? root.getChatMessages(-1) : [];
-        const last = msgs && msgs[0];
+        const msgs = typeof root.getChatMessages === 'function' ? root.getChatMessages(-6) : [];
+        const last = msgs && msgs.length ? msgs[msgs.length - 1] : null;
         if (!last || !last.message) return;
+        const historyTexts = msgs.length > 1 ? msgs.slice(0, -1).map(m => m.message || '') : [];
 
         let sd = statDataOverride;
         let fullChatVars = null;
@@ -569,7 +608,7 @@
         const hasMacro = HAS_MACRO_RE.test(last.message);
         if (!hasMacro && !statDataOverride) return;
 
-        const res = rewriteMessageWithResults(sd || {}, last.message);
+        const res = rewriteMessageWithResults(sd || {}, last.message, { historyTexts });
         if (res.changed && typeof root.setChatMessages === 'function') {
           await root.setChatMessages([{ message_id: last.message_id, message: res.text }], { refresh: 'affected' });
           if (shouldSyncVars && fullChatVars && sd && typeof root.replaceVariables === 'function') {
