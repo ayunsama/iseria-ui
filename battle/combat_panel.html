@@ -452,7 +452,7 @@
             background: linear-gradient(90deg, transparent, currentColor, transparent); opacity: .55;
         }
 
-        /* 1) 领域 / 奥义 (ph-domain)：同心法阵水印 + 结界双框 + 属性光晕呼吸 */
+        /* 1) 领域 / 奥义 (ph-domain) */
         .phase-block.ph-domain {
             position: relative; overflow: hidden;
             border: 1.5px solid var(--phase, #b8422a);
@@ -493,7 +493,7 @@
         }
         .phase-block.ph-domain .tier-crest-bar { color: var(--phase, #b8422a); }
 
-        /* 2) 权能 (ph-authority)：鎏金神权双框 + 四角圣徽 + 圣光流金扫光 */
+        /* 2) 权能 (ph-authority) */
         .phase-block.ph-authority {
             position: relative; overflow: hidden;
             border: 2px double #c49220;
@@ -535,7 +535,7 @@
         }
         .phase-block.ph-authority .tier-crest-bar { color: #9a6c10; }
 
-        /* 3) 法则 (ph-law)：星盘坐标网格 + 公理刻碑双线 + 星辉扫描线 */
+        /* 3) 法则 (ph-law) */
         .phase-block.ph-law {
             position: relative; overflow: hidden;
             border: 1.5px solid color-mix(in srgb, var(--phase, #3a488a) 72%, #2a2438);
@@ -625,31 +625,61 @@
         }
 
         /* =========================================================
-         * 敌方 / Boss 生命条 (enemy-hp-strip)
+         * 敌方 / Boss 生命条 + 异常状态徽章 + 状态驱动血条变色
          * ========================================================= */
         .enemy-hp-strip {
+            --hp-border: rgba(154, 46, 38, .38);
+            --hp-bg: linear-gradient(180deg, rgba(140, 32, 26, .08), rgba(110, 26, 20, .04));
+            --hp-fill: linear-gradient(90deg, #8e1b18 0%, #c83228 58%, #e45740 100%);
+            --hp-trail: linear-gradient(90deg, #f5b962, #ffdf9a);
+            --hp-text: #6e1c16;
             margin: 2px 0 11px;
             padding: 8px 12px 9px;
             border-radius: 5px;
-            border: 1px solid rgba(154, 46, 38, .38);
-            background: linear-gradient(180deg, rgba(140, 32, 26, .08), rgba(110, 26, 20, .04));
+            border: 1px solid var(--hp-border);
+            background: var(--hp-bg);
             box-shadow: inset 0 1px 0 rgba(255, 248, 232, .55), 0 2px 6px rgba(90, 24, 18, .08);
+            transition: border-color .25s, background .25s;
         }
         .enemy-hp-head {
             display: flex; align-items: center; justify-content: space-between;
-            gap: 8px; flex-wrap: wrap; margin-bottom: 5px; font-size: 0.86em;
+            gap: 6px 10px; flex-wrap: wrap; margin-bottom: 6px; font-size: 0.86em;
         }
         .enemy-hp-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-        .enemy-hp-icon { color: #a82620; font-size: 0.95em; flex-shrink: 0; }
-        .enemy-hp-name { font-weight: 700; color: #5c1a14; letter-spacing: .5px; }
+        .enemy-hp-icon { color: var(--hp-text); font-size: 0.95em; flex-shrink: 0; }
+        .enemy-hp-name { font-weight: 700; color: #5c1a14; letter-spacing: .4px; }
         .enemy-hp-rank {
             font-size: 0.78em; padding: 0 6px; border-radius: 3px;
             background: rgba(154, 46, 38, .12); border: 1px solid rgba(154, 46, 38, .34);
             color: #7c2218; font-weight: 700;
         }
+        .enemy-hp-right {
+            display: flex; align-items: center; justify-content: flex-end;
+            gap: 6px 8px; flex-wrap: wrap; margin-left: auto;
+        }
+        .enemy-status-list {
+            display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+        }
+        .enemy-st-chip {
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 1px 6px; border-radius: 999px; font-size: 0.78em; font-weight: 700;
+            line-height: 1.35; border: 1px solid currentColor;
+            background: rgba(255, 252, 245, .72);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+        }
+        .enemy-st-chip.st-poison { color: #246b34; border-color: rgba(36, 107, 52, .48); background: rgba(46, 152, 68, .14); }
+        .enemy-st-chip.st-bleed  { color: #8c0d1b; border-color: rgba(140, 13, 27, .48); background: rgba(176, 20, 36, .14); }
+        .enemy-st-chip.st-frost  { color: #1d5b8c; border-color: rgba(29, 91, 140, .48); background: rgba(48, 132, 198, .14); }
+        .enemy-st-chip.st-burn   { color: #b53a0c; border-color: rgba(181, 58, 12, .48); background: rgba(230, 88, 24, .14); }
+        .enemy-st-chip.st-wither { color: #5b257a; border-color: rgba(91, 37, 122, .50); background: rgba(114, 48, 152, .14); }
+        .enemy-st-chip.st-shock  { color: #8f6808; border-color: rgba(143, 104, 8, .50); background: rgba(212, 162, 28, .16); }
+        .enemy-st-chip.st-holy   { color: #96680a; border-color: rgba(150, 104, 10, .48); background: rgba(224, 178, 44, .18); }
+        .enemy-st-chip.st-debuff { color: #7a4618; border-color: rgba(122, 70, 24, .45); background: rgba(176, 104, 36, .13); }
+
         .enemy-hp-nums {
-            display: flex; align-items: center; gap: 6px;
-            font-variant-numeric: tabular-nums; font-weight: 700; color: #6e1c16;
+            display: inline-flex; align-items: center; gap: 5px;
+            font-variant-numeric: tabular-nums; font-weight: 700; color: var(--hp-text);
+            white-space: nowrap;
         }
         .enemy-hp-pct { font-size: 0.86em; opacity: .78; }
         .enemy-hp-delta {
@@ -658,38 +688,124 @@
             box-shadow: 0 1px 4px rgba(182, 36, 30, .35);
         }
         .enemy-hp-track {
-            position: relative; height: 10px; border-radius: 999px; overflow: hidden;
+            position: relative; height: 11px; border-radius: 999px; overflow: hidden;
             background: rgba(66, 28, 22, .18);
-            border: 1px solid rgba(128, 42, 34, .34);
+            border: 1px solid var(--hp-border);
             box-shadow: inset 0 1px 3px rgba(0, 0, 0, .24);
         }
         .enemy-hp-trail {
             position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
-            background: linear-gradient(90deg, #f5b962, #ffdf9a);
+            background: var(--hp-trail);
             transition: width .75s cubic-bezier(.22, 1, .36, 1) .15s;
         }
         .enemy-hp-fill {
             position: relative; height: 100%; border-radius: 999px;
-            background: linear-gradient(90deg, #8e1b18 0%, #c83228 58%, #e45740 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 220, 200, .45);
+            background: var(--hp-fill);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38);
             transition: width .42s cubic-bezier(.22, 1, .36, 1);
         }
-        .enemy-hp-strip.is-low .enemy-hp-fill {
-            background: linear-gradient(90deg, #6e0d0d 0%, #b81414 55%, #ff3b2f 100%);
-            animation: lowHpPulse 1.4s ease-in-out infinite;
+        /* 生命值上限削减：右侧锁血斜纹暗区 */
+        .enemy-hp-cut {
+            position: absolute; right: 0; top: 0; bottom: 0;
+            background: repeating-linear-gradient(-45deg, rgba(64, 24, 88, .52) 0 4px, rgba(28, 12, 42, .72) 4px 8px);
+            border-left: 1.5px solid rgba(156, 82, 189, .85);
+            pointer-events: none;
         }
+
+        /* 状态驱动血条配色变体 */
+        .enemy-hp-strip.tone-poison {
+            --hp-border: rgba(38, 128, 56, .46);
+            --hp-bg: linear-gradient(180deg, rgba(42, 138, 60, .10), rgba(32, 108, 46, .04));
+            --hp-fill: linear-gradient(90deg, #1d5c2b 0%, #389646 56%, #68cc62 100%);
+            --hp-trail: linear-gradient(90deg, #a8e878, #d9ffaa);
+            --hp-text: #1f5c2c;
+        }
+        .enemy-hp-strip.tone-poison .enemy-hp-delta { background: #297a38; }
+
+        .enemy-hp-strip.tone-bleed {
+            --hp-border: rgba(138, 12, 26, .48);
+            --hp-bg: linear-gradient(180deg, rgba(138, 12, 26, .11), rgba(96, 10, 20, .05));
+            --hp-fill: repeating-linear-gradient(-45deg, rgba(255,255,255,.10) 0 6px, transparent 6px 12px), linear-gradient(90deg, #54050c 0%, #99101e 55%, #cf2335 100%);
+            --hp-trail: linear-gradient(90deg, #e86b78, #ffb3ba);
+            --hp-text: #7a0c18;
+        }
+        .enemy-hp-strip.tone-bleed .enemy-hp-delta { background: #8f0e1c; }
+
+        .enemy-hp-strip.tone-frost {
+            --hp-border: rgba(36, 106, 162, .46);
+            --hp-bg: linear-gradient(180deg, rgba(42, 124, 186, .10), rgba(30, 92, 146, .04));
+            --hp-fill: linear-gradient(90deg, #1b4f78 0%, #3482bd 56%, #74c2ee 100%);
+            --hp-trail: linear-gradient(90deg, #a6ddf8, #ddf4ff);
+            --hp-text: #1c537d;
+        }
+        .enemy-hp-strip.tone-frost .enemy-hp-delta { background: #266ea6; }
+
+        .enemy-hp-strip.tone-burn {
+            --hp-border: rgba(196, 68, 16, .46);
+            --hp-bg: linear-gradient(180deg, rgba(214, 78, 22, .10), rgba(168, 52, 14, .04));
+            --hp-fill: linear-gradient(90deg, #8f200c 0%, #d95218 54%, #ff9a36 100%);
+            --hp-trail: linear-gradient(90deg, #ffd166, #fff0b8);
+            --hp-text: #9e320c;
+        }
+        .enemy-hp-strip.tone-burn .enemy-hp-delta { background: #c44412; }
+
+        .enemy-hp-strip.tone-wither {
+            --hp-border: rgba(102, 42, 138, .48);
+            --hp-bg: linear-gradient(180deg, rgba(108, 44, 148, .11), rgba(68, 26, 98, .05));
+            --hp-fill: repeating-linear-gradient(135deg, rgba(255,255,255,.09) 0 5px, transparent 5px 10px), linear-gradient(90deg, #35144a 0%, #682a8c 56%, #9b52c4 100%);
+            --hp-trail: linear-gradient(90deg, #c794eb, #ebd4ff);
+            --hp-text: #511f70;
+        }
+        .enemy-hp-strip.tone-wither .enemy-hp-delta { background: #642688; }
+
+        .enemy-hp-strip.tone-shock {
+            --hp-border: rgba(176, 132, 18, .48);
+            --hp-bg: linear-gradient(180deg, rgba(198, 148, 24, .11), rgba(148, 108, 16, .04));
+            --hp-fill: linear-gradient(90deg, #7a5808 0%, #c49418 55%, #f5d24c 100%);
+            --hp-trail: linear-gradient(90deg, #fff1a6, #fffbe0);
+            --hp-text: #7c5908;
+        }
+        .enemy-hp-strip.tone-shock .enemy-hp-delta { background: #a87b0e; }
+
+        .enemy-hp-strip.tone-holy {
+            --hp-border: rgba(188, 140, 28, .50);
+            --hp-bg: linear-gradient(180deg, rgba(212, 164, 42, .12), rgba(168, 126, 26, .04));
+            --hp-fill: linear-gradient(90deg, #8c620c 0%, #d49d20 55%, #fae078 100%);
+            --hp-trail: linear-gradient(90deg, #fff4bd, #ffffff);
+            --hp-text: #855c0a;
+        }
+        .enemy-hp-strip.tone-holy .enemy-hp-delta { background: #b58214; }
+
+        .enemy-hp-strip.tone-debuff {
+            --hp-border: rgba(146, 86, 28, .46);
+            --hp-bg: linear-gradient(180deg, rgba(168, 98, 32, .10), rgba(120, 68, 22, .04));
+            --hp-fill: linear-gradient(90deg, #6e3c10 0%, #b36620 56%, #e09644 100%);
+            --hp-trail: linear-gradient(90deg, #f5c682, #ffe8c2);
+            --hp-text: #734014;
+        }
+        .enemy-hp-strip.tone-debuff .enemy-hp-delta { background: #9c5618; }
+
+        .enemy-hp-strip.is-low .enemy-hp-fill { animation: lowHpPulse 1.4s ease-in-out infinite; }
         .enemy-hp-strip.is-dead .enemy-hp-name { text-decoration: line-through; opacity: .72; }
         .enemy-hp-strip.is-dead .enemy-hp-delta { background: #4a3a36; }
-        @keyframes lowHpPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.28); } }
+        @keyframes lowHpPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.26); } }
 
         body.apocalypse .enemy-hp-strip {
-            border-color: rgba(220, 66, 66, .48);
-            background: linear-gradient(180deg, rgba(160, 26, 30, .20), rgba(40, 10, 14, .42));
-            box-shadow: inset 0 1px 0 rgba(255, 160, 160, .14), 0 3px 10px rgba(0, 0, 0, .42);
+            background: linear-gradient(180deg, rgba(44, 16, 22, .52), rgba(22, 10, 14, .64));
+            box-shadow: inset 0 1px 0 rgba(255, 210, 200, .10), 0 3px 10px rgba(0, 0, 0, .42);
         }
-        body.apocalypse .enemy-hp-name, body.apocalypse .enemy-hp-nums { color: #ffd6d0; }
+        body.apocalypse .enemy-hp-name, body.apocalypse .enemy-hp-nums { color: #ffe0da; }
         body.apocalypse .enemy-hp-rank { background: rgba(220, 66, 66, .22); border-color: rgba(240, 96, 96, .45); color: #ffb8b0; }
-        body.apocalypse .enemy-hp-track { background: rgba(0, 0, 0, .52); border-color: rgba(220, 70, 70, .42); }
+        body.apocalypse .enemy-hp-track { background: rgba(0, 0, 0, .54); }
+        body.apocalypse .enemy-st-chip { background: rgba(20, 14, 20, .72); }
+        body.apocalypse .enemy-st-chip.st-poison { color: #7ae884; }
+        body.apocalypse .enemy-st-chip.st-bleed  { color: #ff7888; }
+        body.apocalypse .enemy-st-chip.st-frost  { color: #84d2ff; }
+        body.apocalypse .enemy-st-chip.st-burn   { color: #ffaa66; }
+        body.apocalypse .enemy-st-chip.st-wither { color: #cf96ff; }
+        body.apocalypse .enemy-st-chip.st-shock  { color: #ffe066; }
+        body.apocalypse .enemy-st-chip.st-holy   { color: #ffeb99; }
+        body.apocalypse .enemy-st-chip.st-debuff { color: #f5b978; }
 
     </style>
 </head>
@@ -754,7 +870,6 @@
         }
         function getTypeMeta(text) {
             var t = text || '';
-            // 优先匹配具体属性/流派，让「奥义·冰」「领域·火」「权能·暗影」等类型标签按属性着色区分
             if (/符文/.test(t)) return TYPE_COLORS['符文'];
             if (/塑能|念力|力场/.test(t)) return TYPE_COLORS['塑能'];
             if (/死灵|尸术|灵术|亡灵|冥/.test(t)) return TYPE_COLORS['死灵'];
@@ -770,7 +885,6 @@
             if (/因果|命运|秩序/.test(t)) return TYPE_COLORS['因果'];
             if (/时空|星界|星辰|时间|空间/.test(t)) return TYPE_COLORS['时空'];
             if (/灵魂|生死|生命|自然/.test(t)) return TYPE_COLORS['灵魂'];
-            // 无具体属性时再回退至高阶分类 / 常规战斗与生产类型
             if (/法则|律令|公理|世界律/.test(t)) return TYPE_COLORS['法则'];
             if (/权能|神权|神威|敕令|圣裁/.test(t)) return TYPE_COLORS['权能'];
             if (/奥义|终结技/.test(t)) return TYPE_COLORS['奥义'];
@@ -1041,7 +1155,110 @@
             return html || null;
         }
         
-        // ===== 高阶结算分类（领域/奥义、权能、法则）+ 敌方血条跨楼实时检索 =====
+        // ===== 高阶结算分类（领域/奥义、权能、法则）+ 敌方血条与状态变色系统 =====
+        var ENEMY_STATUS_RULES = [
+            { re: /生命值?(?:上限)?削减|血量(?:上限)?削减|上限削减|凋零|蚀命|诅咒|衰弱|生命汲取|朽坏/, tone: 'wither', icon: '💔', prio: 70 },
+            { re: /中毒|剧毒|猛毒|瘟疫|腐蚀|毒蚀|毒素/, tone: 'poison', icon: '☠', prio: 65 },
+            { re: /流血|裂伤|撕裂|重伤|出血|大出血|创伤/, tone: 'bleed', icon: '🩸', prio: 60 },
+            { re: /迟缓|冰冻|冻结|冰封|霜蚀|寒霜|减速|僵直/, tone: 'frost', icon: '❄', prio: 55 },
+            { re: /灼烧|燃烧|烈焰|炎蚀|焦灼|熔毁|火毒/, tone: 'burn', icon: '🔥', prio: 50 },
+            { re: /麻痹|感电|眩晕|震慑|雷击|瘫痪|定身/, tone: 'shock', icon: '⚡', prio: 45 },
+            { re: /圣灼|净化|裁决|神罚|炽光|烙印/, tone: 'holy', icon: '☀', prio: 40 },
+            { re: /易伤|破甲|脆弱|畏缩|压制|虚弱|失明|沉默|混乱|恐惧|禁疗/, tone: 'debuff', icon: '⚠', prio: 30 }
+        ];
+        function classifyStatus(stText) {
+            var s = String(stText || '').trim();
+            if (!s || /^无$|^正常$|^健康$|^—$|^-$/.test(s)) return null;
+            for (var i = 0; i < ENEMY_STATUS_RULES.length; i++) {
+                if (ENEMY_STATUS_RULES[i].re.test(s)) {
+                    return { label: s, tone: ENEMY_STATUS_RULES[i].tone, icon: ENEMY_STATUS_RULES[i].icon, prio: ENEMY_STATUS_RULES[i].prio };
+                }
+            }
+            return { label: s, tone: 'debuff', icon: '✦', prio: 20 };
+        }
+        function isKnownStatusToken(tok) {
+            var s = String(tok || '').trim();
+            for (var i = 0; i < ENEMY_STATUS_RULES.length; i++) {
+                if (ENEMY_STATUS_RULES[i].re.test(s)) return true;
+            }
+            return false;
+        }
+        function parseStatusList(raw) {
+            if (!raw) return [];
+            var arr = Array.isArray(raw) ? raw : String(raw).split(/[、,，/｜|·•;；]+/);
+            var out = [], seen = {};
+            for (var i = 0; i < arr.length; i++) {
+                var tok = String(arr[i] || '').replace(/^[\[【]|[\]】]$/g, '').trim();
+                if (!tok || /^无$|^正常$|^—$|^-$/.test(tok)) continue;
+                var meta = classifyStatus(tok);
+                if (!meta) continue;
+                var key = tok.replace(/[（(][^）)]*[）)]/g, '').trim();
+                if (seen[key]) continue;
+                seen[key] = true;
+                out.push(meta);
+            }
+            return out;
+        }
+        function mergeStatusLists(baseList, extraList) {
+            var out = [], seen = {};
+            function addAll(list) {
+                if (!Array.isArray(list)) return;
+                for (var i = 0; i < list.length; i++) {
+                    var item = typeof list[i] === 'string' ? classifyStatus(list[i]) : list[i];
+                    if (!item || !item.label) continue;
+                    var key = item.label.replace(/[（(][^）)]*[）)]/g, '').trim();
+                    if (seen[key]) {
+                        // 用更新的标签（例如带最新剩余轮数）覆盖
+                        out[seen[key] - 1] = item;
+                    } else {
+                        out.push(item);
+                        seen[key] = out.length;
+                    }
+                }
+            }
+            addAll(baseList);
+            addAll(extraList);
+            return out;
+        }
+        function detectToneFromDamage(dmgText) {
+            var s = String(dmgText || '');
+            if (!s) return null;
+            if (/毒|瘟疫|腐蚀/.test(s)) return 'poison';
+            if (/流血|裂伤|撕裂|出血/.test(s)) return 'bleed';
+            if (/冰|寒|霜|冻/.test(s)) return 'frost';
+            if (/火|炎|焰|灼|焚/.test(s)) return 'burn';
+            if (/凋零|暗影|虚空|死灵|灵魂|生命削减|诅咒|因果/.test(s)) return 'wither';
+            if (/雷|电|霆/.test(s)) return 'shock';
+            if (/神圣|圣光|太阳|烈阳|真实伤害/.test(s)) return 'holy';
+            return null;
+        }
+        function replaceFullWidthSafe(str) {
+            // 全角冒号转半角；括号内的全角「｜」保留（避免把「苍狼大父（神明投影｜流血）」误拆成两列）
+            var depth = 0, out = '';
+            for (var i = 0; i < str.length; i++) {
+                var ch = str[i];
+                if (ch === '（' || ch === '(') { depth++; out += ch; }
+                else if (ch === '）' || ch === ')') { if (depth > 0) depth--; out += ch; }
+                else if (ch === '：') out += ':';
+                else if (ch === '｜') out += (depth > 0 ? '·' : '|');
+                else out += ch;
+            }
+            return out;
+        }
+        function extractInlineStatusesFromText(text) {
+            var s = String(text || '');
+            var found = [];
+            // 识别 [流血] / 【中毒】 等方括号标注，且过滤“消散/解除/净化”的词
+            var br = /[\[【]([^\[\]【】\r\n]{1,14})[\]】]/g, m;
+            while ((m = br.exec(s)) !== null) {
+                var tok = m[1].trim();
+                var after = s.slice(m.index + m[0].length, m.index + m[0].length + 12);
+                if (/消散|解除|净化|移除|免疫|抵抗/.test(after)) continue;
+                if (isKnownStatusToken(tok)) found.push(tok);
+            }
+            if (/生命值?(?:上限)?削减|血量(?:上限)?削减/.test(s) && !found.some(function(x){ return /生命|血量/.test(x); })) found.push('生命值削减');
+            return parseStatusList(found);
+        }
         function detectApexTier(title, typeVal, actionVal) {
             var all = (title || '') + ' ' + (typeVal || '') + ' ' + (actionVal || '');
             if (/法则|律令|公理|世界律/.test(all)) return 'law';
@@ -1052,24 +1269,44 @@
         function normalizeActorKey(name) {
             return String(name || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[\s·•・]/g, '').trim().toLowerCase();
         }
-        function splitDisplayAndRank(name) {
+        function splitDisplayRankAndStatuses(name) {
             var s = String(name || '').trim();
             var m = s.match(/^(.+?)[（(]([^）)]+)[）)]$/);
-            if (m) return { display: m[1].trim(), tag: m[2].trim() };
-            return { display: s, tag: '' };
+            if (!m) return { display: s, tag: '', statuses: [] };
+            var inner = m[2].trim();
+            var parts = inner.split(/[、,，/｜|·•;；]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+            var ranks = [], sts = [];
+            for (var i = 0; i < parts.length; i++) {
+                if (isKnownStatusToken(parts[i])) sts.push(parts[i]);
+                else ranks.push(parts[i]);
+            }
+            return { display: m[1].trim(), tag: ranks.join('·'), statuses: parseStatusList(sts) };
         }
         function collectEnemyHpIndex() {
             var idx = {};
-            function put(name, cur, max, rank, oldCur) {
-                if (!name || !(max > 0)) return;
+            function put(name, cur, max, rank, oldCur, statuses, hpCutPct) {
+                if (!name) return;
+                var parsed = splitDisplayRankAndStatuses(name);
                 var key = normalizeActorKey(name);
                 if (!key) return;
-                idx[key] = { name: name, cur: Math.max(0, Math.min(cur, max)), max: max, rank: rank || (idx[key] && idx[key].rank) || '', oldCur: oldCur };
+                var prev = idx[key] || { name: parsed.display, cur: 0, max: 0, rank: '', statuses: [] };
+                var nextMax = (max > 0) ? max : prev.max;
+                var nextCur = (max > 0) ? Math.max(0, Math.min(cur, nextMax)) : prev.cur;
+                var mergedSt = mergeStatusLists(prev.statuses, mergeStatusLists(parsed.statuses, parseStatusList(statuses)));
+                idx[key] = {
+                    name: name,
+                    cur: nextCur,
+                    max: nextMax,
+                    rank: rank || parsed.tag || prev.rank || '',
+                    oldCur: oldCur != null ? oldCur : prev.oldCur,
+                    statuses: mergedSt,
+                    hpCutPct: hpCutPct != null ? hpCutPct : prev.hpCutPct
+                };
             }
             if (window.__COMBAT_ENEMIES__ && typeof window.__COMBAT_ENEMIES__ === 'object') {
                 Object.keys(window.__COMBAT_ENEMIES__).forEach(function(k) {
                     var e = window.__COMBAT_ENEMIES__[k];
-                    if (e && e.max > 0) put(e.name || k, e.cur, e.max, e.rank, e.oldCur);
+                    if (e && e.max > 0) put(e.name || k, e.cur, e.max, e.rank, e.oldCur, e.statuses, e.hpCutPct);
                 });
             }
             var msgs = [];
@@ -1093,13 +1330,15 @@
                     var nm = blk.match(/\[姓名\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:姓名|名称)[：:]\s*([^\r\n|]+)/);
                     var hp = blk.match(/\[HP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i) || blk.match(/HP\s*[：:]?\s*(\d+)\s*\/\s*(\d+)/i);
                     var rk = blk.match(/\[位阶\s*\|\s*([^\]|]+)\]/i) || blk.match(/位阶[：:]\s*([^\r\n|]+)/);
-                    if (nm && hp) put(nm[1].trim(), parseInt(hp[1], 10), parseInt(hp[2], 10), rk ? rk[1].trim() : '');
+                    var st = blk.match(/\[状态\s*\|\s*([^\]|]+)\]/i) || blk.match(/状态[：:]\s*([^\r\n|]+)/);
+                    if (nm && hp) put(nm[1].trim(), parseInt(hp[1], 10), parseInt(hp[2], 10), rk ? rk[1].trim() : '', null, st ? st[1].trim() : '');
                 }
                 var rowRe = /\|\s*角色\s*[：:]\s*([^|\r\n]+?)\s*\|([^\r\n]+)/g, rm;
                 while ((rm = rowRe.exec(txt)) !== null) {
                     var hp2 = rm[2].match(/HP\s*[：:]\s*(?:\d+\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
                     var rk2 = rm[2].match(/位阶\s*[：:]\s*([^|\r\n]+)/);
-                    if (hp2) put(rm[1].trim(), parseInt(hp2[1], 10), parseInt(hp2[2], 10), rk2 ? rk2[1].trim() : '');
+                    var st2 = rm[2].match(/状态\s*[：:]\s*([^|\r\n]+)/);
+                    if (hp2) put(rm[1].trim(), parseInt(hp2[1], 10), parseInt(hp2[2], 10), rk2 ? rk2[1].trim() : '', null, st2 ? st2[1].trim() : '');
                 }
                 var dmgRe = /[（(]([^（）()\r\n]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/g, dm;
                 while ((dm = dmgRe.exec(txt)) !== null) {
@@ -1115,25 +1354,49 @@
             var pct = Math.round((cur / max) * 100);
             var oldPct = (info.oldCur != null && info.oldCur > cur) ? Math.min(100, Math.round((info.oldCur / max) * 100)) : pct;
             var delta = (info.oldCur != null && info.oldCur > cur) ? (info.oldCur - cur) : 0;
-            var parts = splitDisplayAndRank(info.name);
-            var badge = info.rank || parts.tag;
-            var cls = 'enemy-hp-strip' + (cur <= 0 ? ' is-dead' : (pct <= 25 ? ' is-low' : ''));
+            var parsed = splitDisplayRankAndStatuses(info.name);
+            var badge = info.rank || parsed.tag;
+            var statuses = mergeStatusLists(parsed.statuses, info.statuses || []);
+            // 决定血条颜色主题：优先采用本回合触发的伤害/新状态色调，其次取敌方身上最高优先级异常状态
+            var tone = info.dmgTone || null;
+            if (!tone && statuses.length) {
+                var best = statuses[0];
+                for (var si = 1; si < statuses.length; si++) {
+                    if ((statuses[si].prio || 0) > (best.prio || 0)) best = statuses[si];
+                }
+                tone = best.tone;
+            }
+            // 若存在「生命值削减」状态，在血条右端展示锁血斜纹暗区
+            var hasWitherCut = statuses.some(function(s){ return /生命值?(?:上限)?削减|血量(?:上限)?削减|上限削减/.test(s.label); });
+            var cutPct = info.hpCutPct != null ? info.hpCutPct : (hasWitherCut ? Math.min(28, Math.max(12, 100 - pct)) : 0);
+            var statusHtml = '';
+            if (statuses.length) {
+                statusHtml = '<div class="enemy-status-list">' + statuses.map(function(st) {
+                    return '<span class="enemy-st-chip st-' + st.tone + '">' + st.icon + ' ' + st.label + '</span>';
+                }).join('') + '</div>';
+            }
+            var leadIcon = cur <= 0 ? '☠' : (tone === 'poison' ? '☠' : (tone === 'frost' ? '❄' : (tone === 'burn' ? '🔥' : (tone === 'wither' ? '💔' : (tone === 'shock' ? '⚡' : (tone === 'holy' ? '☀' : '🩸'))))));
+            var cls = 'enemy-hp-strip' + (tone ? ' tone-' + tone : '') + (cur <= 0 ? ' is-dead' : (pct <= 25 ? ' is-low' : ''));
             return '<div class="' + cls + '">' +
                 '<div class="enemy-hp-head">' +
                     '<div class="enemy-hp-left">' +
-                        '<span class="enemy-hp-icon">' + (cur <= 0 ? '☠' : '🩸') + '</span>' +
-                        '<span class="enemy-hp-name">' + parts.display + '</span>' +
+                        '<span class="enemy-hp-icon">' + leadIcon + '</span>' +
+                        '<span class="enemy-hp-name">' + parsed.display + '</span>' +
                         (badge ? '<span class="enemy-hp-rank">' + badge + '</span>' : '') +
                     '</div>' +
-                    '<div class="enemy-hp-nums">' +
-                        '<span>HP ' + cur + ' / ' + max + '</span>' +
-                        '<span class="enemy-hp-pct">(' + pct + '%)</span>' +
-                        (delta > 0 ? '<span class="enemy-hp-delta">-' + delta + '</span>' : (cur <= 0 ? '<span class="enemy-hp-delta">已击破</span>' : '')) +
+                    '<div class="enemy-hp-right">' +
+                        statusHtml +
+                        '<div class="enemy-hp-nums">' +
+                            '<span>HP ' + cur + ' / ' + max + '</span>' +
+                            '<span class="enemy-hp-pct">(' + pct + '%)</span>' +
+                            (delta > 0 ? '<span class="enemy-hp-delta">-' + delta + '</span>' : (cur <= 0 ? '<span class="enemy-hp-delta">已击破</span>' : '')) +
+                        '</div>' +
                     '</div>' +
                 '</div>' +
                 '<div class="enemy-hp-track">' +
                     '<div class="enemy-hp-trail" style="width:' + oldPct + '%"></div>' +
                     '<div class="enemy-hp-fill" style="width:' + pct + '%"></div>' +
+                    (cutPct > 0 ? '<div class="enemy-hp-cut" style="width:' + cutPct + '%"></div>' : '') +
                 '</div>' +
             '</div>';
         }
@@ -1154,16 +1417,19 @@
             var blockApex = [];
             var blockEnemyHp = [];
             var blockTarget = [];
+            var blockStatuses = [];
+            var blockDmgTone = [];
             var enemyHpIndex = SETTINGS.enemyHpBar !== false ? collectEnemyHpIndex() : {};
             var scanIdx = -1;
             lines.forEach(function(line, li) {
                 var st = line.trim();
-                if (SETTINGS.fullWidth) st = st.replace(/：/g, ':').replace(/｜/g, '|');
+                if (SETTINGS.fullWidth) st = replaceFullWidthSafe(st);
                 if (/^\{.+\}$/.test(st)) {
                     if (li === 0 && /^[【\{](战斗结算|检定结算|升级结算|生产结算)[】\}]$/.test(st)) return;
                     scanIdx++;
                     blockElems[scanIdx] = SETTINGS.flowStyle ? detectElement(st) : null;
                     blockApex[scanIdx] = detectApexTier(st, '', '');
+                    blockStatuses[scanIdx] = [];
                     return;
                 }
                 if (scanIdx < 0) return;
@@ -1177,12 +1443,39 @@
                     if (ap1 && !blockApex[scanIdx]) blockApex[scanIdx] = ap1;
                 }
                 var am = st.match(/(?:^|\|)\s*动作\s*:\s*([^\|]+)/);
-                if (am && !blockApex[scanIdx]) {
-                    var ap2 = detectApexTier('', '', am[1]);
-                    if (ap2) blockApex[scanIdx] = ap2;
+                if (am) {
+                    if (!blockApex[scanIdx]) {
+                        var ap2 = detectApexTier('', '', am[1]);
+                        if (ap2) blockApex[scanIdx] = ap2;
+                    }
+                    var actSt = extractInlineStatusesFromText(am[1]);
+                    if (actSt.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], actSt);
                 }
                 var tgm = st.match(/(?:^|\|)\s*目标\s*:\s*([^\|]+)/);
-                if (tgm && !blockTarget[scanIdx]) blockTarget[scanIdx] = tgm[1].trim();
+                if (tgm && !blockTarget[scanIdx]) {
+                    blockTarget[scanIdx] = tgm[1].trim();
+                    var tgParsed = splitDisplayRankAndStatuses(blockTarget[scanIdx]);
+                    if (tgParsed.statuses.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], tgParsed.statuses);
+                }
+                // 显式敌方状态行：| 敌方状态: 流血、中毒、迟缓 | 或 | 目标状态: ... |
+                var estm = st.match(/(?:^|\|)\s*(?:敌方状态|目标状态|敌人状态|异常状态)\s*:\s*([^\|]+)/);
+                if (estm) {
+                    blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], parseStatusList(estm[1]));
+                }
+                // 附加状态 / 效果行中施加给敌方的状态（忽略“消散/解除”）
+                var astm = st.match(/(?:^|\|)\s*(?:附加状态|效果)\s*:\s*([^\|]+)/);
+                if (astm) {
+                    var inlSt = extractInlineStatusesFromText(astm[1]);
+                    if (inlSt.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], inlSt);
+                }
+                // 伤害行：捕获敌方血量扣减 + 伤害属性色调
+                var dmgField = st.match(/(?:^|\|)\s*伤害\s*:\s*([^\|]+)/);
+                if (dmgField) {
+                    var dt = detectToneFromDamage(dmgField[1]);
+                    if (dt) blockDmgTone[scanIdx] = dt;
+                    var dmgSt = extractInlineStatusesFromText(dmgField[1]);
+                    if (dmgSt.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], dmgSt);
+                }
                 var dm = st.match(/[（(]([^（）()\r\n]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/);
                 if (dm) {
                     blockEnemyHp[scanIdx] = { name: dm[1].trim(), oldCur: parseInt(dm[2], 10), cur: parseInt(dm[3], 10), max: parseInt(dm[4], 10) };
@@ -1200,7 +1493,7 @@
             var blockIdx = -1;
             lines.forEach(function(line) {
                 var t = line.trim();
-                if (SETTINGS.fullWidth) t = t.replace(/｜/g, '|').replace(/：/g, ':');
+                if (SETTINGS.fullWidth) t = replaceFullWidthSafe(t);
                 if (t === '') return;
                 // 卷首题头：仅第一行若为「战斗结算/检定结算/升级结算」（{} 或 【】 形式）才作为整卷标题
                 if (firstLine && !hasTitle) {
@@ -1234,20 +1527,36 @@
                         var eInfo = blockEnemyHp[blockIdx] || null;
                         var tName = blockTarget[blockIdx] || (eInfo && eInfo.name) || '';
                         var nk = normalizeActorKey(tName);
-                        if (!eInfo && nk && enemyHpIndex[nk]) {
-                            eInfo = Object.assign({}, enemyHpIndex[nk], { name: tName });
+                        var histEnemy = (nk && enemyHpIndex[nk]) ? enemyHpIndex[nk] : null;
+                        if (!eInfo && histEnemy) {
+                            eInfo = Object.assign({}, histEnemy, { name: tName });
                         } else if (eInfo) {
-                            var spT = splitDisplayAndRank(tName);
+                            var spT = splitDisplayRankAndStatuses(tName);
                             eInfo = Object.assign({}, eInfo, {
-                                rank: eInfo.rank || spT.tag || (nk && enemyHpIndex[nk] && enemyHpIndex[nk].rank) || ''
+                                rank: eInfo.rank || spT.tag || (histEnemy && histEnemy.rank) || ''
                             });
                         }
-                        if (eInfo) html += renderEnemyHpStrip(eInfo);
+                        if (eInfo) {
+                            var mergedStatuses = mergeStatusLists(histEnemy ? histEnemy.statuses : [], blockStatuses[blockIdx] || []);
+                            eInfo = Object.assign({}, eInfo, {
+                                statuses: mergedStatuses,
+                                dmgTone: blockDmgTone[blockIdx] || null
+                            });
+                            // 将本回合最新状态与残血回写至内存索引，同楼后续区块自动延续状态！
+                            if (nk) {
+                                enemyHpIndex[nk] = Object.assign({}, histEnemy || {}, {
+                                    name: eInfo.name, cur: eInfo.cur, max: eInfo.max,
+                                    rank: eInfo.rank, statuses: mergedStatuses
+                                });
+                            }
+                            html += renderEnemyHpStrip(eInfo);
+                        }
                     }
                     return;
                 }
                 if (t.indexOf('|') !== -1) {
-                    t = t.replace(/：/g, ':').replace(/｜/g, '|');
+                    t = replaceFullWidthSafe(t);
+                    if (SETTINGS.enemyHpBar !== false && /^\|\s*(?:敌方状态|目标状态|敌人状态)\s*:[^|]+\|?$/.test(t)) return;
                     var clean = t.replace(/^\|\s*/, '').replace(/\s*\|?\s*$/, '');
                     // 独立成行的「vs 防御/DC 数值」（AI 拆行多段掷骰的尾巴）→ 渲染为目标标签
                     var vsM = clean.match(/^vs\s*(防御|DC|难度)\s*:?\s*(\d+)/i);
@@ -1343,7 +1652,6 @@
                                     return;
                                 }
                                 }
-                                // 效果/结算文本若已由顶部敌方血条展示同目标扣血，去掉尾部重复括号 HP 记录
                                 if (SETTINGS.enemyHpBar !== false && blockIdx >= 0 && blockEnemyHp[blockIdx]) {
                                     var efHpM = value.match(/[（(]([^（）()]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/);
                                     if (efHpM && normalizeActorKey(blockEnemyHp[blockIdx].name) === normalizeActorKey(efHpM[1])) {
