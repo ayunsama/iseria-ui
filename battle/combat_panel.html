@@ -175,11 +175,46 @@
         .type-tag { font-weight: 800; }
         /* 资源条 */
         .res-tag { position: relative; overflow: hidden; padding: 0; }
-        .res-fill { position: absolute; left: 0; top: 0; bottom: 0; }
-        .res-text { position: relative; display: inline-block; padding: 2px 10px; z-index: 1; }
+        .res-fill { position: absolute; left: 0; top: 0; bottom: 0; transition: width .85s cubic-bezier(.22, 1, .36, 1); }
+        .res-text { position: relative; display: inline-block; padding: 2px 10px; z-index: 2; }
         .res-tag.tag-hp .res-fill { background: rgba(154,31,31,.30); }
         .res-tag.tag-mp .res-fill { background: rgba(31,58,122,.28); }
         .res-tag.tag-sp .res-fill { background: rgba(31,106,58,.28); }
+        .res-tag.is-heal.tag-hp {
+            border-color: rgba(38, 138, 72, .52);
+            color: #16592d;
+            background: linear-gradient(180deg, rgba(44, 172, 92, .16), rgba(32, 128, 68, .05));
+            box-shadow: 0 0 8px rgba(46, 184, 98, .18);
+        }
+        .res-tag.is-heal.tag-hp .res-fill {
+            background: linear-gradient(90deg, rgba(34, 136, 72, .34), rgba(62, 198, 112, .44));
+        }
+        .res-tag.is-heal::after {
+            content: '';
+            position: absolute; top: 0; bottom: 0; left: -45%; width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
+            animation: healResShimmer 1.35s ease-out .15s 1 forwards;
+            pointer-events: none; z-index: 1;
+        }
+        .res-heal-gain {
+            position: absolute; top: 0; bottom: 0;
+            background: linear-gradient(90deg, rgba(84, 224, 134, .42), rgba(186, 255, 210, .62));
+            box-shadow: 0 0 8px rgba(84, 224, 134, .45);
+            transition: width .85s cubic-bezier(.22, 1, .36, 1), opacity .6s ease .95s;
+            pointer-events: none; z-index: 1;
+        }
+        .res-heal-gain.settled { opacity: .28; }
+        .heal-delta-badge {
+            display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 3px;
+            background: #267a44; color: #f6fff8; font-size: .82em; font-weight: 700;
+            box-shadow: 0 1px 4px rgba(38, 122, 68, .35);
+            animation: healBadgePop .48s cubic-bezier(.2, 1.4, .4, 1) both;
+        }
+        @keyframes healResShimmer { from { left: -45%; } to { left: 120%; } }
+        @keyframes healBadgePop {
+            0% { opacity: 0; transform: translateY(4px) scale(.85); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
         /* ===== 角色状态盒：每个角色一个小灰框，内含名字 + HP/MP/SP 数值 ===== */
         .char-box { display: inline-block; vertical-align: middle; padding: 1px 7px; margin: 1px 3px 1px 0; border: 1px solid #5a4030; border-radius: 3px; background: linear-gradient(135deg, #e4d8c6, #d6c6b2); color: #241208; box-shadow: inset 0 1px 2px rgba(80,50,30,.14); max-width: 100%; font-size: .86em; line-height: 1.55; }
         .char-box .char-name { font-weight: 700; margin-right: 4px; white-space: nowrap; }
@@ -339,6 +374,16 @@
         body.apocalypse .res-tag.tag-hp .res-fill { background: rgba(176,42,58,.35); }
         body.apocalypse .res-tag.tag-mp .res-fill { background: rgba(74,106,224,.32); }
         body.apocalypse .res-tag.tag-sp .res-fill { background: rgba(42,192,122,.32); }
+        body.apocalypse .res-tag.is-heal.tag-hp { border-color: rgba(62, 212, 126, .56); color: #b8ffd6; background: linear-gradient(180deg, rgba(32, 138, 78, .30), rgba(20, 88, 50, .14)); }
+        body.apocalypse .res-tag.is-heal.tag-hp .res-fill { background: linear-gradient(90deg, rgba(38, 168, 92, .45), rgba(88, 232, 146, .55)); }
+        body.apocalypse .enemy-hp-strip.tone-heal {
+            --hp-border: rgba(62, 208, 122, .46);
+            --hp-bg: linear-gradient(180deg, rgba(24, 112, 62, .24), rgba(14, 64, 36, .14));
+            --hp-fill: linear-gradient(90deg, #1b7843 0%, #2eb868 55%, #66eba0 100%);
+            --hp-trail: linear-gradient(90deg, #8ef7ba, #dcffeb);
+            --hp-text: #a4f5c6;
+        }
+        body.apocalypse .enemy-hp-strip.tone-heal .enemy-hp-name { color: #b8ffd6; }
         body.apocalypse .char-box { background: linear-gradient(135deg, #2a1826, #1c0f1a); border-color: #5a3a52; color: #d8c0d0; box-shadow: inset 0 0 8px rgba(0,0,0,.4); }
         body.apocalypse .char-box .res-mini { background: rgba(0,0,0,.35); }
         body.apocalypse .char-box .res-mini.hp { color: #ff8a9a; }
@@ -788,6 +833,33 @@
         .enemy-hp-strip.is-low .enemy-hp-fill { animation: lowHpPulse 1.4s ease-in-out infinite; }
         .enemy-hp-strip.is-dead .enemy-hp-name { text-decoration: line-through; opacity: .72; }
         .enemy-hp-strip.is-dead .enemy-hp-delta { background: #4a3a36; }
+        .enemy-hp-strip.tone-heal {
+            --hp-border: rgba(36, 138, 72, .48);
+            --hp-bg: linear-gradient(180deg, rgba(44, 168, 92, .12), rgba(32, 122, 68, .04));
+            --hp-fill: linear-gradient(90deg, #1d6d3b 0%, #2ea658 55%, #5ad983 100%);
+            --hp-trail: linear-gradient(90deg, #98f5b8, #d8ffe4);
+            --hp-text: #1b5c33;
+        }
+        .enemy-hp-strip.tone-heal .enemy-hp-name { color: #19542e; }
+        .enemy-hp-strip.tone-heal .enemy-hp-delta { background: #267a44; }
+        .enemy-hp-strip.is-heal .enemy-hp-fill {
+            transition: width .92s cubic-bezier(.22, 1, .36, 1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), 0 0 10px rgba(72, 212, 124, .35);
+        }
+        .enemy-hp-strip.is-heal .enemy-hp-delta.is-heal {
+            animation: healBadgePop .48s cubic-bezier(.2, 1.4, .4, 1) both;
+        }
+        .enemy-hp-heal-gain {
+            position: absolute; top: 0; bottom: 0; border-radius: 0 999px 999px 0;
+            background: linear-gradient(90deg, rgba(96, 236, 146, .75), rgba(214, 255, 228, .92), rgba(96, 236, 146, .75));
+            background-size: 200% 100%;
+            box-shadow: 0 0 12px rgba(108, 240, 156, .65);
+            transition: width .92s cubic-bezier(.22, 1, .36, 1), opacity .65s ease 1.05s;
+            animation: healGainSweep 1.2s ease-out .1s 1 forwards;
+            pointer-events: none; z-index: 2;
+        }
+        .enemy-hp-heal-gain.settled { opacity: 0; }
+        @keyframes healGainSweep { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
         @keyframes lowHpPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.26); } }
 
         body.apocalypse .enemy-hp-strip {
@@ -1085,20 +1157,38 @@
             if (has(/^(施法者|法术|魔法)$/)) return '✧';
             if (has(/^(检定项目|掷骰|死亡豁免)$/)) return '⚄';
             if (has(/伤害/)) return '💥';
+            if (has(/治疗|治愈|恢复|回复|回血/)) return '💚';
             if (has(/^资源消耗$/)) return '💠';
             return '';
         }
-        // 资源条：把 "45/45" 渲染成按比例填充的色条
+        // 资源条：把 "45/45" 或 "30→45/45" 渲染成按比例填充的色条（支持治疗上升动画）
         function resBar(key, value, cls) {
+            var dm = value.match(/^(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)$/);
+            if (dm) {
+                var oldV = parseInt(dm[1], 10), curV = parseInt(dm[2], 10), maxV = parseInt(dm[3], 10);
+                var rt = key.toLowerCase();
+                var delta = curV - oldV;
+                var badge = delta > 0 ? '<span class="heal-delta-badge">+' + delta + '</span>' : '';
+                return '<span class="kv"><span class="key">' + key + '</span>' + buildDeltaBar(rt, value, curV, maxV, oldV) + badge + '</span> ';
+            }
             var m = value.match(/^(\d+)\s*\/\s*(\d+)$/);
             if (!m) return null;
             var cur = parseInt(m[1], 10), max = parseInt(m[2], 10);
             var pct = max > 0 ? Math.min(100, Math.round(cur / max * 100)) : 0;
             return '<span class="kv"><span class="key">' + key + '</span><span class="tag ' + cls + ' res-tag"><i class="res-fill" style="width:' + pct + '%"></i><span class="res-text">' + value + '</span></span></span> ';
         }
-        function buildDeltaBar(resType, label, cur, max) {
+        function buildDeltaBar(resType, label, cur, max, oldCur) {
             var pct = max > 0 ? Math.min(100, Math.max(0, Math.round(cur / max * 100))) : 0;
-            return '<span class="tag tag-' + resType + ' res-tag" style="min-width:150px;"><i class="res-fill" style="width:' + pct + '%"></i><span class="res-text">' + label + '</span></span> ';
+            var isHeal = oldCur != null && !isNaN(oldCur) && cur > oldCur;
+            var fromPct = isHeal ? Math.min(pct, Math.max(0, Math.round(oldCur / max * 100))) : pct;
+            var gainPct = isHeal ? Math.max(0, pct - fromPct) : 0;
+            var fillAttr = isHeal
+                ? 'style="width:' + fromPct + '%" data-target-width="' + pct + '%"'
+                : 'style="width:' + pct + '%"';
+            var gainEl = isHeal && gainPct > 0
+                ? '<i class="res-heal-gain" style="left:' + fromPct + '%;width:0%" data-gain-width="' + gainPct + '%"></i>'
+                : '';
+            return '<span class="tag tag-' + resType + ' res-tag' + (isHeal ? ' is-heal' : '') + '" style="min-width:150px;"><i class="res-fill" ' + fillAttr + '></i>' + gainEl + '<span class="res-text">' + label + '</span></span> ';
         }
         // 角色状态解析：把「名字 HP x/y MP x/y SP x/y ...」渲染为一个灰色小框（名字 + 各资源数值）
         // 例：行人 HP 23/23 MP 12/23 / 巨型穴居鼠A/B/C HP 8/8
@@ -1501,8 +1591,11 @@
             var cur = Math.max(0, Math.min(info.cur, info.max));
             var max = info.max;
             var pct = Math.round((cur / max) * 100);
-            var oldPct = (info.oldCur != null && info.oldCur > cur) ? Math.min(100, Math.round((info.oldCur / max) * 100)) : pct;
             var delta = (info.oldCur != null && info.oldCur !== cur) ? (cur - info.oldCur) : 0;
+            var isHeal = delta > 0;
+            var fromPct = isHeal ? Math.min(pct, Math.max(0, Math.round((info.oldCur / max) * 100))) : pct;
+            var oldPct = (info.oldCur != null && info.oldCur > cur) ? Math.min(100, Math.round((info.oldCur / max) * 100)) : pct;
+            var healGainPct = isHeal ? Math.max(0, pct - fromPct) : 0;
             var parsed = splitDisplayRankAndStatuses(info.name);
             var badge = info.rank || parsed.tag;
             var statuses = mergeStatusLists(parsed.statuses, info.statuses || []);
@@ -1514,6 +1607,7 @@
                 }
                 tone = best.tone;
             }
+            if (!tone && isHeal) tone = 'heal';
             var hasWitherCut = statuses.some(function(s){ return /生命值?(?:上限)?削减|血量(?:上限)?削减|上限削减/.test(s.label); });
             var cutPct = info.hpCutPct != null ? info.hpCutPct : (hasWitherCut ? Math.min(28, Math.max(12, 100 - pct)) : 0);
             var statusHtml = '';
@@ -1522,11 +1616,17 @@
                     return '<span class="enemy-st-chip st-' + st.tone + '">' + st.icon + ' ' + st.label + '</span>';
                 }).join('') + '</div>';
             }
-            var leadIcon = cur <= 0 ? '☠' : (tone === 'poison' ? '☠' : (tone === 'frost' ? '❄' : (tone === 'burn' ? '🔥' : (tone === 'wither' ? '💔' : (tone === 'shock' ? '⚡' : (tone === 'holy' ? '☀' : '🩸'))))));
-            var cls = 'enemy-hp-strip' + (tone ? ' tone-' + tone : '') + (cur <= 0 ? ' is-dead' : (pct <= 25 ? ' is-low' : ''));
+            var leadIcon = cur <= 0 ? '☠' : (isHeal ? '✚' : (tone === 'poison' ? '☠' : (tone === 'frost' ? '❄' : (tone === 'burn' ? '🔥' : (tone === 'wither' ? '💔' : (tone === 'shock' ? '⚡' : (tone === 'holy' ? '☀' : '🩸')))))));
+            var cls = 'enemy-hp-strip' + (tone ? ' tone-' + tone : '') + (isHeal ? ' is-heal' : '') + (cur <= 0 ? ' is-dead' : (pct <= 25 ? ' is-low' : ''));
             var deltaBadge = delta < 0 ? ('<span class="enemy-hp-delta">' + delta + '</span>')
                 : (delta > 0 ? ('<span class="enemy-hp-delta is-heal">+' + delta + '</span>')
                 : (cur <= 0 ? '<span class="enemy-hp-delta">已击破</span>' : ''));
+            var fillAttr = isHeal
+                ? 'style="width:' + fromPct + '%" data-target-width="' + pct + '%"'
+                : 'style="width:' + pct + '%"';
+            var gainHtml = (isHeal && healGainPct > 0)
+                ? '<div class="enemy-hp-heal-gain" style="left:' + fromPct + '%;width:0%" data-gain-width="' + healGainPct + '%"></div>'
+                : '';
             return '<div class="' + cls + '">' +
                 '<div class="enemy-hp-head">' +
                     '<div class="enemy-hp-left">' +
@@ -1545,7 +1645,8 @@
                 '</div>' +
                 '<div class="enemy-hp-track">' +
                     '<div class="enemy-hp-trail" style="width:' + oldPct + '%"></div>' +
-                    '<div class="enemy-hp-fill" style="width:' + pct + '%"></div>' +
+                    '<div class="enemy-hp-fill" ' + fillAttr + '></div>' +
+                    gainHtml +
                     (cutPct > 0 ? '<div class="enemy-hp-cut" style="width:' + cutPct + '%"></div>' : '') +
                 '</div>' +
             '</div>';
@@ -1808,17 +1909,25 @@
                             if (tmeta) {
                                 rowHtml += '<span class="kv"><span class="key">' + key + '</span><span class="tag type-tag" style="border-color:' + tmeta.c + ';color:' + tmeta.c + ';background:linear-gradient(180deg,' + hexA(tmeta.c, .14) + ',' + hexA(tmeta.c, .03) + ');">' + tmeta.i + ' ' + value + '</span></span> ';
                             } else {
-                                if (/伤害/.test(key)) {
-                                var dmgHpM = value.match(/[（(]([^（）()]+?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/i);
-                                if (dmgHpM) {
-                                    var dmgMain = value.replace(dmgHpM[0], '').trim();
-                                    var topEnemy = blockIdx >= 0 ? blockEnemyHp[blockIdx] : null;
-                                    var dupTop = SETTINGS.enemyHpBar !== false && topEnemy && isSameActor(topEnemy.name, dmgHpM[1]);
-                                    rowHtml += '<span class="kv"><span class="key">' + key + '</span><span class="' + cls + '">' + dmgMain + '</span>' +
-                                        (dupTop ? '' : buildDeltaBar('hp', '♥ ' + dmgHpM[1].trim() + ' HP ' + dmgHpM[2] + '→' + dmgHpM[3] + '/' + dmgHpM[4], parseInt(dmgHpM[3], 10), parseInt(dmgHpM[4], 10))) +
-                                        '</span> ';
-                                    return;
-                                }
+                                if (/伤害|治疗|治愈|恢复|回复|回血|效果|状态变更|附加状态|生命/.test(key)) {
+                                    var lineDeltas = parseHpDeltasFromLine(value).filter(function(d){ return !d.isNet; });
+                                    if (lineDeltas.length) {
+                                        var mainTxt = value;
+                                        lineDeltas.forEach(function(d){ mainTxt = mainTxt.replace(d.rawMatch, ''); });
+                                        mainTxt = mainTxt.trim();
+                                        var topEnemy = blockIdx >= 0 ? blockEnemyHp[blockIdx] : null;
+                                        var barsHtml = '';
+                                        lineDeltas.forEach(function(d) {
+                                            var dupTop = SETTINGS.enemyHpBar !== false && topEnemy && isSameActor(topEnemy.name, d.alias);
+                                            if (dupTop) return;
+                                            var isHealDelta = d.cur > d.oldCur;
+                                            var iconPrefix = isHealDelta ? '✚ ' : '♥ ';
+                                            var deltaBadge = isHealDelta ? '<span class="heal-delta-badge">+' + (d.cur - d.oldCur) + '</span>' : '';
+                                            barsHtml += buildDeltaBar('hp', iconPrefix + d.alias + ' HP ' + d.oldCur + '→' + d.cur + '/' + d.max, d.cur, d.max, d.oldCur) + deltaBadge;
+                                        });
+                                        rowHtml += '<span class="kv"><span class="key">' + key + '</span>' + (mainTxt ? '<span class="' + cls + '">' + mainTxt + '</span>' : '') + barsHtml + '</span> ';
+                                        return;
+                                    }
                                 }
                                 if (SETTINGS.enemyHpBar !== false && blockIdx >= 0 && blockEnemyHp[blockIdx]) {
                                     var efHpM = value.match(/[（(]([^（）()]+?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/i);
@@ -1826,16 +1935,19 @@
                                         value = value.replace(efHpM[0], '').trim();
                                     }
                                 }
-                            if (/^资源消耗$/.test(key) && /(?:HP|MP|SP)\s*-\d+/i.test(value)) {
+                            if (/^(?:资源消耗|资源恢复|治疗|恢复|回复|回血)$/.test(key) && /(?:HP|MP|SP)\s*[+\-]\d+/i.test(value)) {
                                 var parts = value.split(/\s*[，,]\s*/);
                                 var resBarsHtml = '';
                                 var allMatched = true;
                                 parts.forEach(function(pt) {
-                                    var rm = pt.match(/^(HP|MP|SP)\s*(-\d+)(?:（(\d+)(?:→|->)(\d+)\/(\d+)）)?$/i);
+                                    var rm = pt.match(/^(HP|MP|SP)\s*([+\-]\d+)(?:（(\d+)(?:→|->)(\d+)\/(\d+)）)?$/i);
                                     if (!rm) { allMatched = false; return; }
                                     var rt = rm[1].toLowerCase();
                                     if (rm[4] && rm[5]) {
-                                        resBarsHtml += buildDeltaBar(rt, rm[1].toUpperCase() + ' ' + rm[2] + '（' + rm[3] + '→' + rm[4] + '/' + rm[5] + '）', parseInt(rm[4], 10), parseInt(rm[5], 10));
+                                        var oVal = parseInt(rm[3], 10), cVal = parseInt(rm[4], 10), mVal = parseInt(rm[5], 10);
+                                        var isPositive = cVal > oVal;
+                                        var badge = isPositive ? '<span class="heal-delta-badge">+' + (cVal - oVal) + '</span>' : '';
+                                        resBarsHtml += buildDeltaBar(rt, rm[1].toUpperCase() + ' ' + rm[2] + '（' + rm[3] + '→' + rm[4] + '/' + rm[5] + '）', cVal, mVal, oVal) + badge;
                                     } else {
                                         resBarsHtml += '<span class="tag tag-' + rt + '">' + pt + '</span> ';
                                     }
@@ -1913,6 +2025,26 @@
             if (inBlock) html += '</div>';
             html += '<div class="scroll-footer"><span class="foot-orn">─ ✦ ─</span><span>' + (isApocalypse ? '魔潮吞没至此' : '记录至此 · 冒险者公会') + '</span><span class="foot-orn">─ ✦ ─</span><span class="foot-seal">' + (isApocalypse ? '魔' : '印') + '</span></div>';
             contentDiv.innerHTML = html;
+            animateHealBars(contentDiv);
+        }
+        function animateHealBars(root) {
+            if (!root) return;
+            var targets = root.querySelectorAll('[data-target-width], [data-gain-width]');
+            if (!targets.length) return;
+            var raf = window.requestAnimationFrame || function(cb){ return setTimeout(cb, 16); };
+            raf(function() {
+                raf(function() {
+                    targets.forEach(function(el) {
+                        var tw = el.getAttribute('data-target-width');
+                        if (tw != null) el.style.width = tw;
+                        var gw = el.getAttribute('data-gain-width');
+                        if (gw != null) {
+                            el.style.width = gw;
+                            setTimeout(function(){ el.classList.add('settled'); }, 1000);
+                        }
+                    });
+                });
+            });
         }
         function init() {
             try {
