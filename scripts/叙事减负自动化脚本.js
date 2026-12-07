@@ -721,4 +721,104 @@
       }
     } catch (_te) {}
   }
+
+  // ============================================================================
+  // 正文美化持久化补丁 (v4.0 · 宿主 DOM 跨楼层实时同步 + localStorage 永久记忆)
+  // ============================================================================
+  (function initParchmentPersistence() {
+    try {
+      const hostWin = (typeof window !== 'undefined' && window.parent && window.parent !== window && window.parent.document)
+        ? window.parent
+        : (typeof window !== 'undefined' ? window : null);
+      if (!hostWin || !hostWin.document) return;
+      if (hostWin.__ISERIA_PARCHMENT_PERSIST_V4__) return;
+      hostWin.__ISERIA_PARCHMENT_PERSIST_V4__ = true;
+
+      const doc = hostWin.document;
+      const LS_THEME = 'pt_theme';
+      const LS_FONT = 'pt_font';
+
+      function readPref(key, fallback) {
+        try { return hostWin.localStorage.getItem(key) || fallback; } catch (_) { return fallback; }
+      }
+      function writePref(key, val) {
+        try { hostWin.localStorage.setItem(key, val); } catch (_) {}
+      }
+
+      function applyToNode(el, theme, font) {
+        if (!el || el.nodeType !== 1) return;
+        if (theme) {
+          if (el.getAttribute('data-pt-theme') !== theme) el.setAttribute('data-pt-theme', theme);
+          const r = el.querySelector('input[name="pt-theme"][value="' + theme + '"]');
+          if (r && !r.checked) r.checked = true;
+        }
+        if (font) {
+          if (el.getAttribute('data-pt-font') !== font) el.setAttribute('data-pt-font', font);
+          const f = el.querySelector('input[name="pt-font"][value="' + font + '"]');
+          if (f && !f.checked) f.checked = true;
+        }
+      }
+
+      function syncAll(themeOverride, fontOverride) {
+        const theme = themeOverride || readPref(LS_THEME, '');
+        const font = fontOverride || readPref(LS_FONT, '');
+        if (!theme && !font) return;
+        const nodes = doc.querySelectorAll('[data-parchment]');
+        for (let i = 0; i < nodes.length; i++) applyToNode(nodes[i], theme, font);
+      }
+
+      // 1. 监听任意楼层右上角 ⚙ 面板的主题 / 字号切换 → 持久化并即时同步全楼层
+      doc.addEventListener('change', function (e) {
+        const t = e && e.target;
+        if (!t || t.tagName !== 'INPUT') return;
+        if (!t.closest || !t.closest('[data-parchment]')) return;
+        if (t.name === 'pt-theme' && t.value) {
+          writePref(LS_THEME, t.value);
+          syncAll(t.value, null);
+        } else if (t.name === 'pt-font' && t.value) {
+          writePref(LS_FONT, t.value);
+          syncAll(null, t.value);
+        }
+      }, true);
+
+      // 2. 监听 #chat DOM 新增消息（新回复、滑动切换、刷新重载）自动回放持久化偏好
+      let _raf = null;
+      function scheduleSync() {
+        if (_raf) return;
+        _raf = hostWin.requestAnimationFrame(function () {
+          _raf = null;
+          syncAll();
+        });
+      }
+      const chatRoot = doc.getElementById('chat') || doc.body;
+      if (chatRoot && typeof hostWin.MutationObserver === 'function') {
+        const mo = new hostWin.MutationObserver(function (muts) {
+          for (let i = 0; i < muts.length; i++) {
+            if (muts[i].addedNodes && muts[i].addedNodes.length) {
+              scheduleSync();
+              break;
+            }
+          }
+        });
+        mo.observe(chatRoot, { childList: true, subtree: true });
+      }
+
+      // 3. 挂钩酒馆渲染事件兜底 + 首次启动立即同步
+      try {
+        const ev = root.tavern_events || {};
+        [ev.CHAT_CHANGED, ev.CHARACTER_MESSAGE_RENDERED, ev.USER_MESSAGE_RENDERED, ev.MESSAGE_UPDATED, ev.MESSAGE_SWIPED]
+          .filter(Boolean)
+          .forEach(function (evName) {
+            if (typeof root.eventOn === 'function') {
+              root.eventOn(evName, function () { setTimeout(syncAll, 80); });
+            }
+          });
+      } catch (_evErr) {}
+
+      syncAll();
+      setTimeout(syncAll, 350);
+    } catch (pe) {
+      console.warn('[正文美化持久化补丁 v4.0]', pe);
+    }
+  })();
 })(typeof globalThis !== 'undefined' ? globalThis : window);
