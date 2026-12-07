@@ -282,6 +282,19 @@
           map[name]._inlineHp = { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) };
         }
       }
+      // 3. 解析历史楼层已回填的（目标 HP A→B/Max），跨轮无缝接续残血
+      const histHpRe = /（([^（）\r\n]+?)\s+HP\s+\d+\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)）/g;
+      let hm;
+      while ((hm = histHpRe.exec(s)) !== null) {
+        const name = hm[1].trim();
+        const cur = parseInt(hm[2], 10);
+        const max = parseInt(hm[3], 10);
+        if (!map[name]) {
+          map[name] = { 等阶: '普通', 基础属性: {}, _inlineHp: { 当前: cur, 最大: max }, _isInline: true };
+        } else {
+          map[name]._inlineHp = { 当前: cur, 最大: max };
+        }
+      }
     }
     return map;
   }
@@ -637,7 +650,7 @@
       if (_busy) return;
       _busy = true;
       try {
-        const msgs = typeof root.getChatMessages === 'function' ? root.getChatMessages(-6) : [];
+        const msgs = typeof root.getChatMessages === 'function' ? root.getChatMessages(-12) : [];
         const last = msgs && msgs.length ? msgs[msgs.length - 1] : null;
         if (!last || !last.message) return;
         const historyTexts = msgs.length > 1 ? msgs.slice(0, -1).map(m => m.message || '') : [];
