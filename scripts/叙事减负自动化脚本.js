@@ -243,6 +243,7 @@
     const list = Array.isArray(texts) ? texts : [texts];
     for (const raw of list) {
       const s = String(raw || '');
+      // 1. 解析 <enemy_data> / <npc_data>
       const re = /<(enemy_data|npc_data)>([\s\S]*?)<\/\1>/gi;
       let m;
       while ((m = re.exec(s)) !== null) {
@@ -260,7 +261,26 @@
             if (km) attrs[k] = parseInt(km[1], 10);
           }
         }
-        map[name] = { 等阶: rank, 基础属性: attrs, _isInline: true };
+        const hpM = block.match(/\[HP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i);
+        const hp = hpM ? { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) } : null;
+        map[name] = { 等阶: rank, 基础属性: attrs, _inlineHp: hp, _isInline: true };
+      }
+      // 2. 解析战况总览中的 | 角色: xxx | 位阶: xxx | HP: a/b |
+      const rowRe = /\|\s*角色\s*[:：]\s*([^|\r\n]+)\|([^\r\n]+)/g;
+      let rm;
+      while ((rm = rowRe.exec(s)) !== null) {
+        const name = rm[1].trim();
+        const rest = rm[2];
+        const rkM = rest.match(/位阶\s*[:：]\s*([^|\r\n]+)/);
+        const hpM = rest.match(/HP\s*[:：]\s*(\d+)\s*\/\s*(\d+)/i);
+        if (!map[name]) {
+          map[name] = { 等阶: rkM ? rkM[1].trim() : '普通', 基础属性: {}, _inlineHp: null, _isInline: true };
+        } else if (rkM && (!map[name].等阶 || map[name].等阶 === '普通')) {
+          map[name].等阶 = rkM[1].trim();
+        }
+        if (hpM) {
+          map[name]._inlineHp = { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) };
+        }
       }
     }
     return map;
@@ -516,6 +536,10 @@
       const defender = getActor(sd, defName, inlineActors);
       if (defender && !defender._isInline && defender.基础状态 && defender.基础状态.HP) {
         const b = defender.基础状态.HP, p = b.当前;
+        b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
+        hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}）`;
+      } else if (defender && defender._inlineHp) {
+        const b = defender._inlineHp, p = b.当前;
         b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
         hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}）`;
       }
