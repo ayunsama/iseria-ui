@@ -33,7 +33,7 @@
     '神话': { bonus: 5, mult: 2.8 }
   };
 
-  const HAS_MACRO_RE = /@(?:roll|dmg|cost|war|hp|mp|sp)\(|<休息结算\s+/i;
+  const HAS_MACRO_RE = /@(?:roll|init|dmg|cost|war|hp|mp|sp)\(|<休息结算\s+/i;
 
   function getRankInfo(rankStr) {
     const k = String(rankStr || '普通').trim();
@@ -437,28 +437,50 @@
       return `d20(${d20}) + ${statKey}修正(${sMod >= 0 ? '+' + sMod : sMod}) + ${rk.name}位阶(+${rk.bonus})${extra ? ` + 加值(${extra >= 0 ? '+' + extra : extra})` : ''} = ${total} vs DC${dc} → 【${outcome}】`;
     });
 
+    // 2.5 @init(主角, 加值=0, 位阶=可选) —— 纯先攻数值掷骰（无 DC 检定）
+    text = replaceBalancedCall(text, 'init', function (argStr) {
+      changed = true;
+      const { positional, named } = parseCallArgs(argStr);
+      const actorName = named['角色'] || positional[0] || '主角';
+      const extra = parseInt(named['加值'] || positional[1] || '0', 10) || 0;
+      const actor = getActor(sd, actorName, inlineActors);
+      const agiVal = (actor && actor.基础属性 && actor.基础属性['敏捷']) ?? 10;
+      const aMod = attrMod(agiVal);
+      const rankOverride = named['位阶'] || named['等阶'] || positional[2];
+      const rk = getRankInfo(rankOverride || (actor && actor.等阶));
+      const d20 = Math.floor(rng() * 20) + 1;
+      const total = d20 + aMod + rk.bonus + extra;
+      summary.push(`${actorName}先攻:${total}`);
+      return `d20(${d20}) + 敏捷修正(${aMod >= 0 ? '+' + aMod : aMod}) + ${rk.name}位阶(+${rk.bonus})${extra ? ` + 加值(${extra >= 0 ? '+' + extra : extra})` : ''} = ${total}`;
+    });
+
     // 3. @cost(主角, MP=18, SP=5, 铜盾=0)
     text = replaceBalancedCall(text, 'cost', function (argStr) {
       changed = true;
       const { positional, named } = parseCallArgs(argStr);
       const actorName = named['角色'] || positional[0] || '主角';
-      const actor = getActor(sd, actorName);
+      const actor = getActor(sd, actorName, inlineActors);
       const out = [];
-      if (actor && actor.基础状态) {
-        for (const k of ['HP', 'MP', 'SP']) {
-          const v = parseInt(named[k] || '0', 10) || 0;
-          if (v && actor.基础状态[k]) {
-            const b = actor.基础状态[k], p = b.当前;
-            b.当前 = clamp(b.当前 - v, 0, b.最大);
-            out.push(`${k} -${v}（${p}→${b.当前}/${b.最大}）`);
-          }
+      for (const k of ['HP', 'MP', 'SP']) {
+        const v = parseInt(named[k] || '0', 10) || 0;
+        if (!v) continue;
+        if (actor && actor.基础状态 && actor.基础状态[k]) {
+          const b = actor.基础状态[k], p = b.当前;
+          b.当前 = clamp(b.当前 - v, 0, b.最大);
+          out.push(`${k} -${v}（${p}→${b.当前}/${b.最大}）`);
+        } else {
+          out.push(`${k} -${v}`);
         }
       }
       const coin = parseInt(named['铜盾'] || named['货币'] || '0', 10) || 0;
-      if (coin && sd && sd.主角 && sd.主角.资产与能力) {
-        const p = sd.主角.资产与能力.货币 || 0;
-        sd.主角.资产与能力.货币 = Math.max(0, p - coin);
-        out.push(`铜盾 -${coin}（余额 ${sd.主角.资产与能力.货币}）`);
+      if (coin) {
+        if (sd && sd.主角 && sd.主角.资产与能力 && (!actor || actor === sd.主角)) {
+          const p = sd.主角.资产与能力.货币 || 0;
+          sd.主角.资产与能力.货币 = Math.max(0, p - coin);
+          out.push(`铜盾 -${coin}（余额 ${sd.主角.资产与能力.货币}）`);
+        } else {
+          out.push(`铜盾 -${coin}`);
+        }
       }
       summary.push(`${actorName}消耗:${out.join(',')}`);
       return out.length ? out.join('，') : '无消耗';
