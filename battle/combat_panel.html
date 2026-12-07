@@ -410,8 +410,34 @@
         body.apocalypse .rank-神话 { background: linear-gradient(180deg, rgba(200,40,60,.4), rgba(120,20,40,.2)); border-color: #ff2a4a; color: #ffd0d8; text-shadow: 0 0 10px rgba(255,42,74,.7); box-shadow: 0 0 10px rgba(255,42,74,.5); }
     
         /* =========================================================
+         * 统一左侧图标轨道对齐（修复换行串行与不同图标宽度错位）
+         * ========================================================= */
+        .data-row {
+            position: relative;
+            padding: 5px 6px 5px 34px !important;
+            align-items: center;
+        }
+        .data-row > .row-icon {
+            position: absolute;
+            left: 7px;
+            top: 5px;
+            width: 22px;
+            height: 1.75em;
+            margin: 0 !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92em;
+            line-height: 1;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
          * 专属高阶结算 UI：领域（奥义）/ 权能 / 法则 + 属性双维染色
          * ========================================================= */
+        .phase-block.elem-ice { --phase:#2e72a8; --wash:linear-gradient(135deg, rgba(46,114,168,.14), rgba(46,114,168,.04)); --edge:rgba(46,114,168,.38); }
+        .phase-block.elem-fire { --phase:#b83a28; --wash:linear-gradient(135deg, rgba(184,58,40,.14), rgba(184,58,40,.04)); --edge:rgba(184,58,40,.38); }
         .phase-block.elem-astral { --phase:#3a488a; --wash:linear-gradient(135deg, rgba(58,72,138,.14), rgba(58,72,138,.04)); --edge:rgba(58,72,138,.38); }
         .phase-block.elem-soul { --phase:#2d6a6a; --wash:linear-gradient(135deg, rgba(45,106,106,.14), rgba(45,106,106,.04)); --edge:rgba(45,106,106,.38); }
         .phase-block.elem-physical { --phase:#9a3b2a; --wash:linear-gradient(135deg, rgba(154,59,42,.12), rgba(154,59,42,.03)); --edge:rgba(154,59,42,.34); }
@@ -546,7 +572,7 @@
         }
         .phase-block.ph-law .tier-crest-bar { color: var(--phase, #3a488a); }
 
-        /* 终焉纪元暗色模式兼容（领域 / 权能 / 法则） */
+        /* 终焉纪元暗色模式兼容 */
         body.apocalypse .phase-block.ph-domain {
             background:
                 radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--phase, #d8523a) 28%, transparent), transparent 62%),
@@ -718,9 +744,9 @@
         var TYPE_COLORS = {
             '武技': { c: '#9a3b2a', i: '⚔' }, '战技': { c: '#a06020', i: '⚒' }, '魔法': { c: '#2a4a8a', i: '✧' }, '神术': { c: '#b8892a', i: '☀' },
             '火': { c: '#c0392b', i: '🔥' }, '水': { c: '#1f5fa8', i: '💧' }, '风': { c: '#2e8b74', i: '🌪️' },
-            '雷': { c: '#c9a227', i: '⚡' }, '冰': { c: '#6a9ac0', i: '❄️' }, '土': { c: '#9a7a3a', i: '⛰️' },
+            '雷': { c: '#c9a227', i: '⚡' }, '冰': { c: '#2e72a8', i: '❄️' }, '土': { c: '#9a7a3a', i: '⛰️' },
             '符文': { c: '#3a5a4a', i: '✳️' }, '塑能': { c: '#4a3a6a', i: '✹' }, '死灵': { c: '#5a3a4a', i: '💀' }, '召唤': { c: '#4a3a6a', i: '✶' }, '暗能': { c: '#3a2a3a', i: '🌑' },
-            '锻造': { c: '#8a4a1a', i: '🔨' }, '炼金': { c: '#2f6a4a', i: '⚗️' }, '工艺': { c: '#7a5a2a', i: '🛠' }, '领域': { c: '#b8422a', i: '❖' }, '奥义': { c: '#b8422a', i: '✦' }, '权能': { c: '#c49220', i: '👑' }, '法则': { c: '#3a488a', i: '⚖' }, '物理': { c: '#9a3b2a', i: '⚔' }, '时空': { c: '#3a488a', i: '⏳' }, '因果': { c: '#4a3a8a', i: '∞' }, '灵魂': { c: '#2d6a6a', i: '💠' }
+            '锻造': { c: '#8a4a1a', i: '🔨' }, '炼金': { c: '#2f6a4a', i: '⚗️' }, '工艺': { c: '#7a5a2a', i: '🛠' }, '领域': { c: '#b8422a', i: '❖' }, '奥义': { c: '#b8422a', i: '✦' }, '权能': { c: '#c49220', i: '👑' }, '法则': { c: '#3a488a', i: '⚖' }, '物理': { c: '#8c3b2a', i: '⚔' }, '时空': { c: '#3a488a', i: '⏳' }, '因果': { c: '#4c3a8a', i: '∞' }, '灵魂': { c: '#2a7268', i: '💠' }
         };
         function hexA(hex, a) {
             var n = parseInt(hex.slice(1), 16);
@@ -728,30 +754,30 @@
         }
         function getTypeMeta(text) {
             var t = text || '';
+            // 优先匹配具体属性/流派，让「奥义·冰」「领域·火」「权能·暗影」等类型标签按属性着色区分
+            if (/符文/.test(t)) return TYPE_COLORS['符文'];
+            if (/塑能|念力|力场/.test(t)) return TYPE_COLORS['塑能'];
+            if (/死灵|尸术|灵术|亡灵|冥/.test(t)) return TYPE_COLORS['死灵'];
+            if (/召唤|契约/.test(t)) return TYPE_COLORS['召唤'];
+            if (/暗能|暗影|虚空|深渊/.test(t)) return TYPE_COLORS['暗能'];
+            if (/神术|圣光|太阳|烈阳|圣辉|信仰|光系/.test(t)) return TYPE_COLORS['神术'];
+            if (/火|炎|焰|焚|灼/.test(t)) return TYPE_COLORS['火'];
+            if (/冰|寒|霜|冻|雪/.test(t)) return TYPE_COLORS['冰'];
+            if (/水|潮|浪|涛|海/.test(t)) return TYPE_COLORS['水'];
+            if (/风|岚|飓/.test(t)) return TYPE_COLORS['风'];
+            if (/雷|电|霆/.test(t)) return TYPE_COLORS['雷'];
+            if (/土|岩|沙/.test(t)) return TYPE_COLORS['土'];
+            if (/因果|命运|秩序/.test(t)) return TYPE_COLORS['因果'];
+            if (/时空|星界|星辰|时间|空间/.test(t)) return TYPE_COLORS['时空'];
+            if (/灵魂|生死|生命|自然/.test(t)) return TYPE_COLORS['灵魂'];
+            // 无具体属性时再回退至高阶分类 / 常规战斗与生产类型
             if (/法则|律令|公理|世界律/.test(t)) return TYPE_COLORS['法则'];
             if (/权能|神权|神威|敕令|圣裁/.test(t)) return TYPE_COLORS['权能'];
-            if (/领域|奥义|结界|终结技/.test(t)) return TYPE_COLORS['领域'];
-            if (/时空|星界/.test(t)) return TYPE_COLORS['时空'];
-            if (/因果|命运/.test(t)) return TYPE_COLORS['因果'];
-            if (/灵魂|生死/.test(t)) return TYPE_COLORS['灵魂'];
-            if (/符文/.test(t)) return TYPE_COLORS['符文'];
-            if (/塑能/.test(t)) return TYPE_COLORS['塑能'];
-            if (/死灵|尸术|灵术|亡灵/.test(t)) return TYPE_COLORS['死灵'];
-            if (/召唤/.test(t)) return TYPE_COLORS['召唤'];
-            if (/暗能|暗影|虚空/.test(t)) return TYPE_COLORS['暗能'];
-            if (/神术|圣光|信仰/.test(t)) return TYPE_COLORS['神术'];
-            if (/魔法|术式|术士/.test(t)) {
-                if (/火/.test(t)) return TYPE_COLORS['火'];
-                if (/水/.test(t)) return TYPE_COLORS['水'];
-                if (/风/.test(t)) return TYPE_COLORS['风'];
-                if (/雷/.test(t)) return TYPE_COLORS['雷'];
-                if (/冰/.test(t)) return TYPE_COLORS['冰'];
-                if (/土|岩/.test(t)) return TYPE_COLORS['土'];
-                return TYPE_COLORS['魔法'];
-            }
+            if (/奥义|终结技/.test(t)) return TYPE_COLORS['奥义'];
+            if (/领域|结界/.test(t)) return TYPE_COLORS['领域'];
+            if (/魔法|术式|术士/.test(t)) return TYPE_COLORS['魔法'];
             if (/战技/.test(t)) return TYPE_COLORS['战技'];
-            if (/武技|剑|斩|劈|锤|弓|枪|拳/.test(t)) return TYPE_COLORS['武技'];
-            // 生产体系：锻造 / 炼金 / 工艺（附魔、制作）
+            if (/物理|武技|剑|斩|劈|锤|弓|枪|拳/.test(t)) return TYPE_COLORS['物理'];
             if (/锻造|打造|铁匠|熔炼|淬火|铸/.test(t)) return TYPE_COLORS['锻造'];
             if (/炼金|药剂|蒸馏|调配|魔药|药水|毒剂/.test(t)) return TYPE_COLORS['炼金'];
             if (/工艺|制作|制造|附魔|工坊|木工|缝纫/.test(t)) return TYPE_COLORS['工艺'];
@@ -762,19 +788,19 @@
         function detectElement(text) {
             var t = text || '';
             if (/符文/.test(t)) return 'rune';
-            if (/塑能/.test(t)) return 'kinesis';
-            if (/死灵|尸术|灵术|亡灵/.test(t)) return 'necro';
-            if (/召唤/.test(t)) return 'summon';
-            if (/暗能|暗影|虚空/.test(t)) return 'void';
-            if (/神术|圣光|信仰|光系/.test(t)) return 'holy';
-            if (/火/.test(t)) return 'fire';
-            if (/冰/.test(t)) return 'ice';
-            if (/水/.test(t)) return 'water';
-            if (/风/.test(t)) return 'wind';
-            if (/雷/.test(t)) return 'thunder';
-            if (/土|岩/.test(t)) return 'earth';
-            if (/时空|因果|星界|命运|秩序/.test(t)) return 'astral';
-            if (/灵魂|生死|生命/.test(t)) return 'soul';
+            if (/塑能|念力|力场/.test(t)) return 'kinesis';
+            if (/死灵|尸术|灵术|亡灵|冥/.test(t)) return 'necro';
+            if (/召唤|契约/.test(t)) return 'summon';
+            if (/暗能|暗影|虚空|深渊/.test(t)) return 'void';
+            if (/神术|圣光|太阳|烈阳|圣辉|信仰|光系/.test(t)) return 'holy';
+            if (/火|炎|焰|焚|灼/.test(t)) return 'fire';
+            if (/冰|寒|霜|冻|雪/.test(t)) return 'ice';
+            if (/水|潮|浪|涛|海/.test(t)) return 'water';
+            if (/风|岚|飓/.test(t)) return 'wind';
+            if (/雷|电|霆/.test(t)) return 'thunder';
+            if (/土|岩|沙/.test(t)) return 'earth';
+            if (/时空|因果|星界|星辰|命运|秩序/.test(t)) return 'astral';
+            if (/灵魂|生死|生命|自然/.test(t)) return 'soul';
             if (/物理|斩击|钝击|穿刺|武技/.test(t)) return 'physical';
             if (/魔法|术/.test(t)) return 'arcane';
             return null;
@@ -1040,14 +1066,12 @@
                 if (!key) return;
                 idx[key] = { name: name, cur: Math.max(0, Math.min(cur, max)), max: max, rank: rank || (idx[key] && idx[key].rank) || '', oldCur: oldCur };
             }
-            // 0. 外部/预览页直接注入的敌方血量表
             if (window.__COMBAT_ENEMIES__ && typeof window.__COMBAT_ENEMIES__ === 'object') {
                 Object.keys(window.__COMBAT_ENEMIES__).forEach(function(k) {
                     var e = window.__COMBAT_ENEMIES__[k];
                     if (e && e.max > 0) put(e.name || k, e.cur, e.max, e.rank, e.oldCur);
                 });
             }
-            // 1. 扫描聊天记录中的 <enemy_data> / {战况总览} / 历史伤害回填（从旧到新覆盖为最新值）
             var msgs = [];
             try {
                 if (typeof getChatMessages === 'function') {
@@ -1159,7 +1183,6 @@
                 }
                 var tgm = st.match(/(?:^|\|)\s*目标\s*:\s*([^\|]+)/);
                 if (tgm && !blockTarget[scanIdx]) blockTarget[scanIdx] = tgm[1].trim();
-                // 捕获本区块内的显式敌方/目标血量变动或残血
                 var dm = st.match(/[（(]([^（）()\r\n]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/);
                 if (dm) {
                     blockEnemyHp[scanIdx] = { name: dm[1].trim(), oldCur: parseInt(dm[2], 10), cur: parseInt(dm[3], 10), max: parseInt(dm[4], 10) };
@@ -1309,15 +1332,24 @@
                                 rowHtml += '<span class="kv"><span class="key">' + key + '</span><span class="tag type-tag" style="border-color:' + tmeta.c + ';color:' + tmeta.c + ';background:linear-gradient(180deg,' + hexA(tmeta.c, .14) + ',' + hexA(tmeta.c, .03) + ');">' + tmeta.i + ' ' + value + '</span></span> ';
                             } else {
                                 if (/伤害/.test(key)) {
-                                var dmgHpM = value.match(/（([^（）]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)）/);
+                                var dmgHpM = value.match(/[（(]([^（）()]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/);
                                 if (dmgHpM) {
                                     var dmgMain = value.replace(dmgHpM[0], '').trim();
+                                    var topEnemy = blockIdx >= 0 ? blockEnemyHp[blockIdx] : null;
+                                    var dupTop = SETTINGS.enemyHpBar !== false && topEnemy && normalizeActorKey(topEnemy.name) === normalizeActorKey(dmgHpM[1]);
                                     rowHtml += '<span class="kv"><span class="key">' + key + '</span><span class="' + cls + '">' + dmgMain + '</span>' +
-                                        buildDeltaBar('hp', '♥ ' + dmgHpM[1].trim() + ' HP ' + dmgHpM[2] + '→' + dmgHpM[3] + '/' + dmgHpM[4], parseInt(dmgHpM[3], 10), parseInt(dmgHpM[4], 10)) +
+                                        (dupTop ? '' : buildDeltaBar('hp', '♥ ' + dmgHpM[1].trim() + ' HP ' + dmgHpM[2] + '→' + dmgHpM[3] + '/' + dmgHpM[4], parseInt(dmgHpM[3], 10), parseInt(dmgHpM[4], 10))) +
                                         '</span> ';
                                     return;
                                 }
-                            }
+                                }
+                                // 效果/结算文本若已由顶部敌方血条展示同目标扣血，去掉尾部重复括号 HP 记录
+                                if (SETTINGS.enemyHpBar !== false && blockIdx >= 0 && blockEnemyHp[blockIdx]) {
+                                    var efHpM = value.match(/[（(]([^（）()]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/);
+                                    if (efHpM && normalizeActorKey(blockEnemyHp[blockIdx].name) === normalizeActorKey(efHpM[1])) {
+                                        value = value.replace(efHpM[0], '').trim();
+                                    }
+                                }
                             if (/^资源消耗$/.test(key) && /(?:HP|MP|SP)\s*-\d+/i.test(value)) {
                                 var parts = value.split(/\s*[，,]\s*/);
                                 var resBarsHtml = '';
