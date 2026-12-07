@@ -625,7 +625,7 @@
         }
 
         /* =========================================================
-         * 敌方 / Boss 生命条 + 异常状态徽章 + 状态驱动血条变色
+         * 敌方 / 目标生命条 + 异常状态徽章 + 状态驱动血条变色
          * ========================================================= */
         .enemy-hp-strip {
             --hp-border: rgba(154, 46, 38, .38);
@@ -687,6 +687,7 @@
             background: #b6241e; color: #fff7e8; font-weight: 700;
             box-shadow: 0 1px 4px rgba(182, 36, 30, .35);
         }
+        .enemy-hp-delta.is-heal { background: #267a44; }
         .enemy-hp-track {
             position: relative; height: 11px; border-radius: 999px; overflow: hidden;
             background: rgba(66, 28, 22, .18);
@@ -704,7 +705,6 @@
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38);
             transition: width .42s cubic-bezier(.22, 1, .36, 1);
         }
-        /* 生命值上限削减：右侧锁血斜纹暗区 */
         .enemy-hp-cut {
             position: absolute; right: 0; top: 0; bottom: 0;
             background: repeating-linear-gradient(-45deg, rgba(64, 24, 88, .52) 0 4px, rgba(28, 12, 42, .72) 4px 8px);
@@ -1155,7 +1155,7 @@
             return html || null;
         }
         
-        // ===== 高阶结算分类（领域/奥义、权能、法则）+ 敌方血条与状态变色系统 =====
+        // ===== 高阶结算分类（领域/奥义、权能、法则）+ 敌方血条即时结算与状态变色系统 =====
         var ENEMY_STATUS_RULES = [
             { re: /生命值?(?:上限)?削减|血量(?:上限)?削减|上限削减|凋零|蚀命|诅咒|衰弱|生命汲取|朽坏/, tone: 'wither', icon: '💔', prio: 70 },
             { re: /中毒|剧毒|猛毒|瘟疫|腐蚀|毒蚀|毒素/, tone: 'poison', icon: '☠', prio: 65 },
@@ -1166,9 +1166,11 @@
             { re: /圣灼|净化|裁决|神罚|炽光|烙印/, tone: 'holy', icon: '☀', prio: 40 },
             { re: /易伤|破甲|脆弱|畏缩|压制|虚弱|失明|沉默|混乱|恐惧|禁疗/, tone: 'debuff', icon: '⚠', prio: 30 }
         ];
+        // 技能/招式前缀黑名单（绝不把 [武技·破甲突刺] 或 [魔法·元素·火·赤莲烬世] 误判为异常状态）
+        var SKILL_PREFIX_RE = /^(?:武技|战技|魔法|术式|法术|奥义|领域|权能|法则|技能|招式|神术)[·•・:：]/;
         function classifyStatus(stText) {
             var s = String(stText || '').trim();
-            if (!s || /^无$|^正常$|^健康$|^—$|^-$/.test(s)) return null;
+            if (!s || /^无$|^正常$|^健康$|^—$|^-$/.test(s) || SKILL_PREFIX_RE.test(s)) return null;
             for (var i = 0; i < ENEMY_STATUS_RULES.length; i++) {
                 if (ENEMY_STATUS_RULES[i].re.test(s)) {
                     return { label: s, tone: ENEMY_STATUS_RULES[i].tone, icon: ENEMY_STATUS_RULES[i].icon, prio: ENEMY_STATUS_RULES[i].prio };
@@ -1178,6 +1180,7 @@
         }
         function isKnownStatusToken(tok) {
             var s = String(tok || '').trim();
+            if (!s || SKILL_PREFIX_RE.test(s)) return false;
             for (var i = 0; i < ENEMY_STATUS_RULES.length; i++) {
                 if (ENEMY_STATUS_RULES[i].re.test(s)) return true;
             }
@@ -1189,7 +1192,7 @@
             var out = [], seen = {};
             for (var i = 0; i < arr.length; i++) {
                 var tok = String(arr[i] || '').replace(/^[\[【]|[\]】]$/g, '').trim();
-                if (!tok || /^无$|^正常$|^—$|^-$/.test(tok)) continue;
+                if (!tok || /^无$|^正常$|^—$|^-$/.test(tok) || SKILL_PREFIX_RE.test(tok)) continue;
                 var meta = classifyStatus(tok);
                 if (!meta) continue;
                 var key = tok.replace(/[（(][^）)]*[）)]/g, '').trim();
@@ -1207,18 +1210,25 @@
                     var item = typeof list[i] === 'string' ? classifyStatus(list[i]) : list[i];
                     if (!item || !item.label) continue;
                     var key = item.label.replace(/[（(][^）)]*[）)]/g, '').trim();
-                    if (seen[key]) {
-                        // 用更新的标签（例如带最新剩余轮数）覆盖
-                        out[seen[key] - 1] = item;
-                    } else {
-                        out.push(item);
-                        seen[key] = out.length;
-                    }
+                    if (seen[key]) out[seen[key] - 1] = item;
+                    else { out.push(item); seen[key] = out.length; }
                 }
             }
             addAll(baseList);
             addAll(extraList);
             return out;
+        }
+        function removeStatusesByText(baseList, text) {
+            if (!Array.isArray(baseList) || !baseList.length || !text) return baseList || [];
+            var s = String(text);
+            return baseList.filter(function(st) {
+                var k = st.label.replace(/[（(][^）)]*[）)]/g, '').trim();
+                if (!k) return true;
+                var esc = k.replace(/[.*+?^$()|[\]\\]/g, '\\function parseAndRender(rawText) {');
+                if (new RegExp('(净化|解除|清除|驱散|移除)[^，。；;\n]{0,8}' + esc).test(s)) return false;
+                if (new RegExp(esc + '[^，。；;\n]{0,8}(消散|解除|净化|清除|移除)').test(s)) return false;
+                return true;
+            });
         }
         function detectToneFromDamage(dmgText) {
             var s = String(dmgText || '');
@@ -1233,7 +1243,6 @@
             return null;
         }
         function replaceFullWidthSafe(str) {
-            // 全角冒号转半角；括号内的全角「｜」保留（避免把「苍狼大父（神明投影｜流血）」误拆成两列）
             var depth = 0, out = '';
             for (var i = 0; i < str.length; i++) {
                 var ch = str[i];
@@ -1245,15 +1254,19 @@
             }
             return out;
         }
-        function extractInlineStatusesFromText(text) {
+        // requireVerb=true 用于「动作:」字段，避免把技能名 [武技·破甲突刺] 当成状态
+        function extractInlineStatusesFromText(text, requireVerb) {
             var s = String(text || '');
             var found = [];
-            // 识别 [流血] / 【中毒】 等方括号标注，且过滤“消散/解除/净化”的词
             var br = /[\[【]([^\[\]【】\r\n]{1,14})[\]】]/g, m;
             while ((m = br.exec(s)) !== null) {
                 var tok = m[1].trim();
+                if (SKILL_PREFIX_RE.test(tok)) continue;
+                var before = s.slice(Math.max(0, m.index - 10), m.index);
                 var after = s.slice(m.index + m[0].length, m.index + m[0].length + 12);
+                if (/净化|解除|清除|驱散|移除/.test(before)) continue;
                 if (/消散|解除|净化|移除|免疫|抵抗/.test(after)) continue;
+                if (requireVerb && !/(?:施加|附加|引燃|造成|赋予|陷入|挂载|触发|附带|刻下)/.test(before)) continue;
                 if (isKnownStatusToken(tok)) found.push(tok);
             }
             if (/生命值?(?:上限)?削减|血量(?:上限)?削减/.test(s) && !found.some(function(x){ return /生命|血量/.test(x); })) found.push('生命值削减');
@@ -1269,6 +1282,69 @@
         function normalizeActorKey(name) {
             return String(name || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[\s·•・]/g, '').trim().toLowerCase();
         }
+        // 智能别名匹配：「投影」匹配「苍狼大父·库图拉（神明投影）」，「布伦丹」匹配「布伦丹·铁砧」
+        function isSameActor(fullName, aliasName) {
+            if (!fullName || !aliasName) return false;
+            var k1 = normalizeActorKey(fullName), k2 = normalizeActorKey(aliasName);
+            if (!k1 || !k2) return false;
+            if (k1 === k2) return true;
+            if (k2.length >= 2 && (k1.indexOf(k2) !== -1 || k2.indexOf(k1) !== -1)) return true;
+            var raw1 = String(fullName).replace(/[\s·•・]/g, '').toLowerCase();
+            var raw2 = String(aliasName).replace(/[\s·•・]/g, '').toLowerCase();
+            if (raw2.length >= 2 && (raw1.indexOf(raw2) !== -1 || raw2.indexOf(raw1) !== -1)) return true;
+            return false;
+        }
+        function findActorKeyInIndex(idx, aliasName, preferredFullName) {
+            if (preferredFullName && isSameActor(preferredFullName, aliasName)) {
+                var pk = normalizeActorKey(preferredFullName);
+                if (pk) return pk;
+            }
+            var direct = normalizeActorKey(aliasName);
+            if (direct && idx[direct]) return direct;
+            var keys = Object.keys(idx);
+            for (var i = 0; i < keys.length; i++) {
+                if (isSameActor(idx[keys[i]].name, aliasName)) return keys[i];
+            }
+            return direct;
+        }
+        // 解析任意括号内的 HP 变动列表（支持无空格「投影HP 407→386/490」、分号多目标「布伦丹HP 99→145/210；维兰HP 142→155/155」）
+        function parseHpDeltasFromLine(lineText) {
+            var out = [];
+            var parensRe = /[（(]([^（）()\r\n]+)[）)]/g, pm;
+            while ((pm = parensRe.exec(String(lineText || ''))) !== null) {
+                var inner = pm[1];
+                var segs = inner.split(/[;；,，]+/);
+                for (var s = 0; s < segs.length; s++) {
+                    var seg = segs[s].trim();
+                    var hm = seg.match(/^(.+?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)$/i);
+                    if (hm) {
+                        out.push({
+                            rawMatch: pm[0],
+                            alias: hm[1].trim(),
+                            oldCur: parseInt(hm[2], 10),
+                            cur: parseInt(hm[3], 10),
+                            max: parseInt(hm[4], 10),
+                            isNet: false
+                        });
+                        continue;
+                    }
+                    // 兼容「投影领域回20HP且受灼烧10HP（净397→407/490）」
+                    var nm = seg.match(/^(?:净|剩余|当前)?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)$/);
+                    if (nm) {
+                        var prefixBefore = String(lineText).slice(Math.max(0, pm.index - 24), pm.index);
+                        out.push({
+                            rawMatch: pm[0],
+                            alias: prefixBefore,
+                            oldCur: parseInt(nm[1], 10),
+                            cur: parseInt(nm[2], 10),
+                            max: parseInt(nm[3], 10),
+                            isNet: true
+                        });
+                    }
+                }
+            }
+            return out;
+        }
         function splitDisplayRankAndStatuses(name) {
             var s = String(name || '').trim();
             var m = s.match(/^(.+?)[（(]([^）)]+)[）)]$/);
@@ -1282,31 +1358,37 @@
             }
             return { display: m[1].trim(), tag: ranks.join('·'), statuses: parseStatusList(sts) };
         }
-        function collectEnemyHpIndex() {
+        // currentRaw 用于在同楼多结算块时精准截断，确保只读取「当前结算块之前」的历史血量与状态
+        function collectEnemyHpIndex(currentRaw) {
             var idx = {};
-            function put(name, cur, max, rank, oldCur, statuses, hpCutPct) {
+            function put(name, cur, max, rank, oldCur, statuses, replaceStatuses, hpCutPct) {
                 if (!name) return;
                 var parsed = splitDisplayRankAndStatuses(name);
                 var key = normalizeActorKey(name);
                 if (!key) return;
-                var prev = idx[key] || { name: parsed.display, cur: 0, max: 0, rank: '', statuses: [] };
+                var prev = idx[key] || { name: name, cur: 0, max: 0, rank: '', statuses: [] };
                 var nextMax = (max > 0) ? max : prev.max;
                 var nextCur = (max > 0) ? Math.max(0, Math.min(cur, nextMax)) : prev.cur;
-                var mergedSt = mergeStatusLists(prev.statuses, mergeStatusLists(parsed.statuses, parseStatusList(statuses)));
+                var nextSt;
+                if (replaceStatuses) {
+                    nextSt = mergeStatusLists(parsed.statuses, parseStatusList(statuses));
+                } else {
+                    nextSt = mergeStatusLists(prev.statuses, mergeStatusLists(parsed.statuses, parseStatusList(statuses)));
+                }
                 idx[key] = {
-                    name: name,
+                    name: prev.name && prev.name.length >= name.length ? prev.name : name,
                     cur: nextCur,
                     max: nextMax,
                     rank: rank || parsed.tag || prev.rank || '',
                     oldCur: oldCur != null ? oldCur : prev.oldCur,
-                    statuses: mergedSt,
+                    statuses: nextSt,
                     hpCutPct: hpCutPct != null ? hpCutPct : prev.hpCutPct
                 };
             }
             if (window.__COMBAT_ENEMIES__ && typeof window.__COMBAT_ENEMIES__ === 'object') {
                 Object.keys(window.__COMBAT_ENEMIES__).forEach(function(k) {
                     var e = window.__COMBAT_ENEMIES__[k];
-                    if (e && e.max > 0) put(e.name || k, e.cur, e.max, e.rank, e.oldCur, e.statuses, e.hpCutPct);
+                    if (e && e.max > 0) put(e.name || k, e.cur, e.max, e.rank, e.oldCur, e.statuses, false, e.hpCutPct);
                 });
             }
             var msgs = [];
@@ -1321,9 +1403,22 @@
                     if (Array.isArray(stChat)) msgs = stChat.slice(-24);
                 } catch (e) {}
             }
-            for (var i = 0; i < msgs.length; i++) {
+            var needle = String(currentRaw || '').trim();
+            var needleShort = needle.length > 48 ? needle.slice(0, 64) : needle;
+            var hitCurrentMsg = false;
+            for (var i = 0; i < msgs.length && !hitCurrentMsg; i++) {
                 var txt = String((msgs[i] && (msgs[i].message || msgs[i].mes)) || '');
                 if (!txt) continue;
+                // 若当前楼层包含本结算块，只扫描本结算块之前的文本，绝不超前读取后续回合的血量！
+                if (needleShort) {
+                    var pos = txt.indexOf(needle);
+                    if (pos === -1) pos = txt.indexOf(needleShort);
+                    if (pos !== -1) {
+                        txt = txt.slice(0, pos);
+                        hitCurrentMsg = true;
+                    }
+                }
+                // 1) <enemy_data> / <npc_data>
                 var emRe = /<(enemy_data|npc_data)>([\s\S]*?)<\/\1>/gi, em;
                 while ((em = emRe.exec(txt)) !== null) {
                     var blk = em[2];
@@ -1331,18 +1426,72 @@
                     var hp = blk.match(/\[HP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i) || blk.match(/HP\s*[：:]?\s*(\d+)\s*\/\s*(\d+)/i);
                     var rk = blk.match(/\[位阶\s*\|\s*([^\]|]+)\]/i) || blk.match(/位阶[：:]\s*([^\r\n|]+)/);
                     var st = blk.match(/\[状态\s*\|\s*([^\]|]+)\]/i) || blk.match(/状态[：:]\s*([^\r\n|]+)/);
-                    if (nm && hp) put(nm[1].trim(), parseInt(hp[1], 10), parseInt(hp[2], 10), rk ? rk[1].trim() : '', null, st ? st[1].trim() : '');
+                    if (nm && hp) put(nm[1].trim(), parseInt(hp[1], 10), parseInt(hp[2], 10), rk ? rk[1].trim() : '', null, st ? st[1].trim() : '', false);
                 }
-                var rowRe = /\|\s*角色\s*[：:]\s*([^|\r\n]+?)\s*\|([^\r\n]+)/g, rm;
-                while ((rm = rowRe.exec(txt)) !== null) {
-                    var hp2 = rm[2].match(/HP\s*[：:]\s*(?:\d+\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
-                    var rk2 = rm[2].match(/位阶\s*[：:]\s*([^|\r\n]+)/);
-                    var st2 = rm[2].match(/状态\s*[：:]\s*([^|\r\n]+)/);
-                    if (hp2) put(rm[1].trim(), parseInt(hp2[1], 10), parseInt(hp2[2], 10), rk2 ? rk2[1].trim() : '', null, st2 ? st2[1].trim() : '');
-                }
-                var dmgRe = /[（(]([^（）()\r\n]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/g, dm;
-                while ((dm = dmgRe.exec(txt)) !== null) {
-                    put(dm[1].trim(), parseInt(dm[3], 10), parseInt(dm[4], 10), '');
+                // 2) 逐个扫描历史 <战斗结算> 区块，精准维护血量、别名映射与每轮状态重置
+                var bRe = /<(?:战斗结算|检定结算)>([\s\S]*?)<\/(?:战斗结算|检定结算)>/g, bm;
+                while ((bm = bRe.exec(txt)) !== null) {
+                    var bTxt = bm[1];
+                    var isOverview = /\{战况总览/.test(bTxt);
+                    var bActor = (bTxt.match(/(?:^|\|)\s*角色\s*[：:]\s*([^|\r\n]+)/m) || [])[1];
+                    var bTarget = (bTxt.match(/(?:^|\|)\s*目标\s*[：:]\s*([^|\r\n]+)/m) || [])[1];
+                    if (bActor) bActor = bActor.trim();
+                    if (bTarget) bTarget = bTarget.trim();
+
+                    // 2a) 战况总览行（权威重置该角色本轮初始血量与状态，例如「状态: 无」会清空上轮旧状态）
+                    var rowRe = /\|\s*角色\s*[：:]\s*([^|\r\n]+?)\s*\|([^\r\n]+)/g, rm;
+                    while ((rm = rowRe.exec(bTxt)) !== null) {
+                        var rName = rm[1].trim();
+                        var rRest = rm[2];
+                        var hp2 = rRest.match(/HP\s*[：:]\s*(?:\d+\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
+                        var rk2 = rRest.match(/位阶\s*[：:]\s*([^|\r\n]+)/);
+                        var st2 = rRest.match(/状态\s*[：:]\s*([^|\r\n]+)/);
+                        if (hp2) {
+                            put(rName, parseInt(hp2[1], 10), parseInt(hp2[2], 10), rk2 ? rk2[1].trim() : '', null, st2 ? st2[1].trim() : '', isOverview && !!st2);
+                        }
+                    }
+
+                    // 2b) 伤害结算 / 效果 / 附加状态 中的血量变动（含无空格别名如 投影HP、布伦丹HP、净397→407/490）
+                    var bLines = bTxt.split(/\r?\n/);
+                    for (var li = 0; li < bLines.length; li++) {
+                        var ln = bLines[li];
+                        var deltas = parseHpDeltasFromLine(ln);
+                        for (var di = 0; di < deltas.length; di++) {
+                            var dObj = deltas[di];
+                            var matchedKey = '';
+                            if (dObj.isNet) {
+                                // 净变动优先匹配前缀提到的角色或本块施动者/目标
+                                matchedKey = findActorKeyInIndex(idx, dObj.alias, null);
+                                if (!idx[matchedKey] && bActor && isSameActor(bActor, dObj.alias)) matchedKey = normalizeActorKey(bActor);
+                                if (!idx[matchedKey] && bTarget && isSameActor(bTarget, dObj.alias)) matchedKey = normalizeActorKey(bTarget);
+                                if (!idx[matchedKey]) {
+                                    // 若前缀含「投影」等字样，尝试匹配 idx 中带「投影」的角色
+                                    var ks = Object.keys(idx);
+                                    for (var ki = 0; ki < ks.length; ki++) {
+                                        if (dObj.alias.indexOf('投影') !== -1 && idx[ks[ki]].name.indexOf('投影') !== -1) { matchedKey = ks[ki]; break; }
+                                    }
+                                }
+                            } else {
+                                matchedKey = findActorKeyInIndex(idx, dObj.alias, bTarget);
+                                if (!idx[matchedKey] && bActor && isSameActor(bActor, dObj.alias)) matchedKey = normalizeActorKey(bActor);
+                            }
+                            if (matchedKey && idx[matchedKey]) {
+                                idx[matchedKey].cur = Math.max(0, Math.min(dObj.cur, dObj.max));
+                                idx[matchedKey].max = dObj.max;
+                            } else if (!dObj.isNet) {
+                                put(bTarget && isSameActor(bTarget, dObj.alias) ? bTarget : dObj.alias, dObj.cur, dObj.max, '', null, '', false);
+                            }
+                        }
+                        // 2c) 历史区块中的状态施加与净化更新
+                        if (/(?:附加状态|效果|敌方状态|目标状态)\s*[：:]/.test(ln)) {
+                            var targetKey = bTarget ? findActorKeyInIndex(idx, bTarget, bTarget) : '';
+                            if (targetKey && idx[targetKey]) {
+                                idx[targetKey].statuses = removeStatusesByText(idx[targetKey].statuses, ln);
+                                var addedSt = extractInlineStatusesFromText(ln, false);
+                                if (addedSt.length) idx[targetKey].statuses = mergeStatusLists(idx[targetKey].statuses, addedSt);
+                            }
+                        }
+                    }
                 }
             }
             return idx;
@@ -1353,11 +1502,10 @@
             var max = info.max;
             var pct = Math.round((cur / max) * 100);
             var oldPct = (info.oldCur != null && info.oldCur > cur) ? Math.min(100, Math.round((info.oldCur / max) * 100)) : pct;
-            var delta = (info.oldCur != null && info.oldCur > cur) ? (info.oldCur - cur) : 0;
+            var delta = (info.oldCur != null && info.oldCur !== cur) ? (cur - info.oldCur) : 0;
             var parsed = splitDisplayRankAndStatuses(info.name);
             var badge = info.rank || parsed.tag;
             var statuses = mergeStatusLists(parsed.statuses, info.statuses || []);
-            // 决定血条颜色主题：优先采用本回合触发的伤害/新状态色调，其次取敌方身上最高优先级异常状态
             var tone = info.dmgTone || null;
             if (!tone && statuses.length) {
                 var best = statuses[0];
@@ -1366,7 +1514,6 @@
                 }
                 tone = best.tone;
             }
-            // 若存在「生命值削减」状态，在血条右端展示锁血斜纹暗区
             var hasWitherCut = statuses.some(function(s){ return /生命值?(?:上限)?削减|血量(?:上限)?削减|上限削减/.test(s.label); });
             var cutPct = info.hpCutPct != null ? info.hpCutPct : (hasWitherCut ? Math.min(28, Math.max(12, 100 - pct)) : 0);
             var statusHtml = '';
@@ -1377,6 +1524,9 @@
             }
             var leadIcon = cur <= 0 ? '☠' : (tone === 'poison' ? '☠' : (tone === 'frost' ? '❄' : (tone === 'burn' ? '🔥' : (tone === 'wither' ? '💔' : (tone === 'shock' ? '⚡' : (tone === 'holy' ? '☀' : '🩸'))))));
             var cls = 'enemy-hp-strip' + (tone ? ' tone-' + tone : '') + (cur <= 0 ? ' is-dead' : (pct <= 25 ? ' is-low' : ''));
+            var deltaBadge = delta < 0 ? ('<span class="enemy-hp-delta">' + delta + '</span>')
+                : (delta > 0 ? ('<span class="enemy-hp-delta is-heal">+' + delta + '</span>')
+                : (cur <= 0 ? '<span class="enemy-hp-delta">已击破</span>' : ''));
             return '<div class="' + cls + '">' +
                 '<div class="enemy-hp-head">' +
                     '<div class="enemy-hp-left">' +
@@ -1389,7 +1539,7 @@
                         '<div class="enemy-hp-nums">' +
                             '<span>HP ' + cur + ' / ' + max + '</span>' +
                             '<span class="enemy-hp-pct">(' + pct + '%)</span>' +
-                            (delta > 0 ? '<span class="enemy-hp-delta">-' + delta + '</span>' : (cur <= 0 ? '<span class="enemy-hp-delta">已击破</span>' : '')) +
+                            deltaBadge +
                         '</div>' +
                     '</div>' +
                 '</div>' +
@@ -1418,8 +1568,9 @@
             var blockEnemyHp = [];
             var blockTarget = [];
             var blockStatuses = [];
+            var blockStatusRemoveText = [];
             var blockDmgTone = [];
-            var enemyHpIndex = SETTINGS.enemyHpBar !== false ? collectEnemyHpIndex() : {};
+            var enemyHpIndex = SETTINGS.enemyHpBar !== false ? collectEnemyHpIndex(rawText) : {};
             var scanIdx = -1;
             lines.forEach(function(line, li) {
                 var st = line.trim();
@@ -1430,6 +1581,7 @@
                     blockElems[scanIdx] = SETTINGS.flowStyle ? detectElement(st) : null;
                     blockApex[scanIdx] = detectApexTier(st, '', '');
                     blockStatuses[scanIdx] = [];
+                    blockStatusRemoveText[scanIdx] = '';
                     return;
                 }
                 if (scanIdx < 0) return;
@@ -1448,7 +1600,8 @@
                         var ap2 = detectApexTier('', '', am[1]);
                         if (ap2) blockApex[scanIdx] = ap2;
                     }
-                    var actSt = extractInlineStatusesFromText(am[1]);
+                    // 动作行严格要求触发动词（避免把 [武技·破甲突刺] 当异常状态）
+                    var actSt = extractInlineStatusesFromText(am[1], true);
                     if (actSt.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], actSt);
                 }
                 var tgm = st.match(/(?:^|\|)\s*目标\s*:\s*([^\|]+)/);
@@ -1457,32 +1610,46 @@
                     var tgParsed = splitDisplayRankAndStatuses(blockTarget[scanIdx]);
                     if (tgParsed.statuses.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], tgParsed.statuses);
                 }
-                // 显式敌方状态行：| 敌方状态: 流血、中毒、迟缓 | 或 | 目标状态: ... |
                 var estm = st.match(/(?:^|\|)\s*(?:敌方状态|目标状态|敌人状态|异常状态)\s*:\s*([^\|]+)/);
                 if (estm) {
                     blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], parseStatusList(estm[1]));
                 }
-                // 附加状态 / 效果行中施加给敌方的状态（忽略“消散/解除”）
                 var astm = st.match(/(?:^|\|)\s*(?:附加状态|效果)\s*:\s*([^\|]+)/);
                 if (astm) {
-                    var inlSt = extractInlineStatusesFromText(astm[1]);
+                    blockStatusRemoveText[scanIdx] += ' ' + astm[1];
+                    var inlSt = extractInlineStatusesFromText(astm[1], false);
                     if (inlSt.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], inlSt);
                 }
-                // 伤害行：捕获敌方血量扣减 + 伤害属性色调
-                var dmgField = st.match(/(?:^|\|)\s*伤害\s*:\s*([^\|]+)/);
+                var dmgField = st.match(/(?:^|\|)\s*(?:伤害结算|伤害)\s*:\s*([^\|]+)/);
                 if (dmgField) {
                     var dt = detectToneFromDamage(dmgField[1]);
                     if (dt) blockDmgTone[scanIdx] = dt;
-                    var dmgSt = extractInlineStatusesFromText(dmgField[1]);
+                    var dmgSt = extractInlineStatusesFromText(dmgField[1], true);
                     if (dmgSt.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], dmgSt);
                 }
-                var dm = st.match(/[（(]([^（）()\r\n]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/);
-                if (dm) {
-                    blockEnemyHp[scanIdx] = { name: dm[1].trim(), oldCur: parseInt(dm[2], 10), cur: parseInt(dm[3], 10), max: parseInt(dm[4], 10) };
-                } else if (!blockEnemyHp[scanIdx]) {
-                    var ehp = st.match(/(?:敌方|目标|敌人)HP\s*:\s*(?:(\d+)\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
-                    if (ehp) {
-                        blockEnemyHp[scanIdx] = { name: blockTarget[scanIdx] || '敌方目标', oldCur: ehp[1] ? parseInt(ehp[1], 10) : null, cur: parseInt(ehp[2], 10), max: parseInt(ehp[3], 10) };
+                // 即时结算：解析本区块内所有带或不带空格的 HP 变动（含「投影HP 407→386/490」「布伦丹HP 166→99/210」）
+                if (!blockEnemyHp[scanIdx]) {
+                    var deltas = parseHpDeltasFromLine(st);
+                    for (var di = 0; di < deltas.length; di++) {
+                        var dObj = deltas[di];
+                        if (dObj.isNet) continue; // 附加状态中的自身净回血不覆盖主目标血条
+                        var bt = blockTarget[scanIdx] || '';
+                        if (!bt || isSameActor(bt, dObj.alias)) {
+                            blockEnemyHp[scanIdx] = {
+                                name: bt || dObj.alias,
+                                aliasMatched: dObj.alias,
+                                oldCur: dObj.oldCur,
+                                cur: dObj.cur,
+                                max: dObj.max
+                            };
+                            break;
+                        }
+                    }
+                    if (!blockEnemyHp[scanIdx]) {
+                        var ehp = st.match(/(?:敌方|目标|敌人)HP\s*:\s*(?:(\d+)\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
+                        if (ehp) {
+                            blockEnemyHp[scanIdx] = { name: blockTarget[scanIdx] || '敌方目标', oldCur: ehp[1] ? parseInt(ehp[1], 10) : null, cur: parseInt(ehp[2], 10), max: parseInt(ehp[3], 10) };
+                        }
                     }
                 }
             });
@@ -1523,26 +1690,27 @@
                     inBlock = true;
                     html += '<div class="phase-marker"><span class="phase-title"><span class="phase-icon">' + dispIcon + '</span>' + name + '<span class="phase-icon">' + dispIcon + '</span></span></div>';
                     if (crestText) html += '<div class="tier-crest-bar">' + crestText + '</div>';
-                    if (SETTINGS.enemyHpBar !== false && !/战况总览|营地长休|短暂休整|生产|锻造|炼金/.test(name)) {
+                    if (SETTINGS.enemyHpBar !== false && !/战况总览|咏唱结算|营地长休|短暂休整|生产|锻造|炼金|战斗结束|生死判定/.test(name)) {
                         var eInfo = blockEnemyHp[blockIdx] || null;
                         var tName = blockTarget[blockIdx] || (eInfo && eInfo.name) || '';
-                        var nk = normalizeActorKey(tName);
+                        var nk = findActorKeyInIndex(enemyHpIndex, tName, tName);
                         var histEnemy = (nk && enemyHpIndex[nk]) ? enemyHpIndex[nk] : null;
-                        if (!eInfo && histEnemy) {
+                        if (!eInfo && histEnemy && !/小队全员|全员|全体/.test(tName)) {
                             eInfo = Object.assign({}, histEnemy, { name: tName });
                         } else if (eInfo) {
                             var spT = splitDisplayRankAndStatuses(tName);
                             eInfo = Object.assign({}, eInfo, {
+                                name: tName || eInfo.name,
                                 rank: eInfo.rank || spT.tag || (histEnemy && histEnemy.rank) || ''
                             });
                         }
                         if (eInfo) {
-                            var mergedStatuses = mergeStatusLists(histEnemy ? histEnemy.statuses : [], blockStatuses[blockIdx] || []);
+                            var baseSt = removeStatusesByText(histEnemy ? histEnemy.statuses : [], blockStatusRemoveText[blockIdx] || '');
+                            var mergedStatuses = mergeStatusLists(baseSt, blockStatuses[blockIdx] || []);
                             eInfo = Object.assign({}, eInfo, {
                                 statuses: mergedStatuses,
                                 dmgTone: blockDmgTone[blockIdx] || null
                             });
-                            // 将本回合最新状态与残血回写至内存索引，同楼后续区块自动延续状态！
                             if (nk) {
                                 enemyHpIndex[nk] = Object.assign({}, histEnemy || {}, {
                                     name: eInfo.name, cur: eInfo.cur, max: eInfo.max,
@@ -1641,11 +1809,11 @@
                                 rowHtml += '<span class="kv"><span class="key">' + key + '</span><span class="tag type-tag" style="border-color:' + tmeta.c + ';color:' + tmeta.c + ';background:linear-gradient(180deg,' + hexA(tmeta.c, .14) + ',' + hexA(tmeta.c, .03) + ');">' + tmeta.i + ' ' + value + '</span></span> ';
                             } else {
                                 if (/伤害/.test(key)) {
-                                var dmgHpM = value.match(/[（(]([^（）()]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/);
+                                var dmgHpM = value.match(/[（(]([^（）()]+?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/i);
                                 if (dmgHpM) {
                                     var dmgMain = value.replace(dmgHpM[0], '').trim();
                                     var topEnemy = blockIdx >= 0 ? blockEnemyHp[blockIdx] : null;
-                                    var dupTop = SETTINGS.enemyHpBar !== false && topEnemy && normalizeActorKey(topEnemy.name) === normalizeActorKey(dmgHpM[1]);
+                                    var dupTop = SETTINGS.enemyHpBar !== false && topEnemy && isSameActor(topEnemy.name, dmgHpM[1]);
                                     rowHtml += '<span class="kv"><span class="key">' + key + '</span><span class="' + cls + '">' + dmgMain + '</span>' +
                                         (dupTop ? '' : buildDeltaBar('hp', '♥ ' + dmgHpM[1].trim() + ' HP ' + dmgHpM[2] + '→' + dmgHpM[3] + '/' + dmgHpM[4], parseInt(dmgHpM[3], 10), parseInt(dmgHpM[4], 10))) +
                                         '</span> ';
@@ -1653,8 +1821,8 @@
                                 }
                                 }
                                 if (SETTINGS.enemyHpBar !== false && blockIdx >= 0 && blockEnemyHp[blockIdx]) {
-                                    var efHpM = value.match(/[（(]([^（）()]+?)\s+HP\s+(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/);
-                                    if (efHpM && normalizeActorKey(blockEnemyHp[blockIdx].name) === normalizeActorKey(efHpM[1])) {
+                                    var efHpM = value.match(/[（(]([^（）()]+?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/i);
+                                    if (efHpM && isSameActor(blockEnemyHp[blockIdx].name, efHpM[1])) {
                                         value = value.replace(efHpM[0], '').trim();
                                     }
                                 }
