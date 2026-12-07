@@ -1601,6 +1601,145 @@ div[style*="dashed"] > div:first-child { color: #6b2e2e !important; letter-spaci
 
 </style>
 <!-- ISERIA_V392_SPIRIT_FRAME_END -->
+<!-- ISERIA_V393_MOBILE_FIT_START -->
+<style>
+/* ===== 📱 3.9.3 移动端与窄屏防溢出深度适配（彻底修复 DLC 卡片向右撑出金框） ===== */
+.jrpg-cc-wrapper,
+.jrpg-tabs-content,
+.jrpg-tab-panel,
+.dlc-group-box,
+.dlc-major-grid,
+.dlc-ext-grid,
+.dlc-scenario-wrap {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+.dlc-major-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)) !important;
+}
+.dlc-ext-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)) !important;
+}
+.dlc-scenario-wrap {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)) !important;
+}
+.dlc-major-grid > *,
+.dlc-ext-grid > *,
+.dlc-scenario-wrap > *,
+.jrpg-grid-2 > *,
+.jrpg-grid-3 > *,
+.jrpg-grid-4 > *,
+.jrpg-attr-grid > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+@media (max-width: 640px) {
+  .jrpg-cc-wrapper {
+    margin: 4px auto !important;
+    padding: 12px 10px 16px !important;
+    border-radius: 10px !important;
+  }
+  .jrpg-cc-wrapper::after {
+    inset: 4px !important;
+    border-radius: 7px !important;
+  }
+  .jrpg-cc-title {
+    font-size: 20px !important;
+    letter-spacing: 5px !important;
+    padding: 10px 6px 8px !important;
+  }
+  .jrpg-cc-title::before,
+  .jrpg-cc-title::after {
+    margin: 0 8px !important;
+    font-size: 14px !important;
+  }
+  .jrpg-status-bar {
+    padding: 7px 8px !important;
+    gap: 6px 12px !important;
+    font-size: 12px !important;
+  }
+  .jrpg-tabs-nav {
+    padding: 4px !important;
+    gap: 4px !important;
+  }
+  .jrpg-tab-label {
+    padding: 6px 6px !important;
+    font-size: 12px !important;
+    min-width: 0 !important;
+  }
+  .jrpg-tabs-content {
+    padding: 10px 8px !important;
+    border-radius: 9px !important;
+  }
+  .jrpg-tab-panel {
+    padding: 8px 6px !important;
+  }
+  .dlc-group-box {
+    margin-top: 12px !important;
+    padding: 10px 8px !important;
+    border-radius: 9px !important;
+  }
+  .dlc-group-hdr {
+    gap: 4px !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 10px !important;
+  }
+  .dlc-group-title {
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+  }
+  .dlc-major-grid,
+  .dlc-ext-grid,
+  .dlc-scenario-wrap,
+  .jrpg-grid-2,
+  .jrpg-grid-3,
+  .jrpg-grid-4,
+  .jrpg-attr-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  #prequel-dlc-panel,
+  #apocalypse-dlc-panel,
+  #meimei-dlc-panel,
+  #dayan-dlc-panel,
+  #underground-dlc-panel {
+    padding: 10px 10px !important;
+    margin-top: 0 !important;
+  }
+  #prequel-dlc-panel > div,
+  #apocalypse-dlc-panel > div,
+  #meimei-dlc-panel > div,
+  #dayan-dlc-panel > div,
+  #underground-dlc-panel > div {
+    flex-wrap: wrap !important;
+    gap: 6px 8px !important;
+    max-width: 100% !important;
+  }
+  #prequel-dlc-panel label,
+  #apocalypse-dlc-panel label,
+  #meimei-dlc-panel label,
+  #dayan-dlc-panel label,
+  #underground-dlc-panel label {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+  .jrpg-opening-presets,
+  .jrpg-quest-card,
+  .jrpg-npc-card,
+  .jrpg-spirit-card,
+  .dlc-sc-card {
+    padding: 8px 9px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+</style>
+<!-- ISERIA_V393_MOBILE_FIT_END -->
 </head>
 <body>
 

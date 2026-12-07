@@ -1,19 +1,21 @@
 // @ts-nocheck —— 酒馆运行时脚本 + 浏览器独立沙盒双兼容
 /**
- * 伊瑟利亚 · 叙事减负自动化脚本 (v2.1 · 原生渲染层无缝融合版：战斗/检定/休息/国战/生产)
+ * 伊瑟利亚 · 叙事减负自动化脚本 (v2.2 · 原生渲染层无缝融合版：战斗/检定/休息/国战/生产)
  *
  * 核心设计（零重复 UI，100% 复用原版「战斗结算面板」「国战渲染」「生产结算前端」「变量折叠」）：
  *   1. 原地回填（In-Place Backfill）：
  *      - 战斗/检定/生产：
  *          @roll(角色, 属性, DC=18, 加值=0)
  *          @dmg(攻击者, 目标, 3d10+6, 暴击=false, 抗性=1)
+ *          @dmg((2d10+6+1d6)*1.8-3)   ← v2.2 兼容自由算术嵌套括号骰式
+ *          @hp(角色名) / @mp(角色名) / @sp(角色名) ← v2.2 实时读取或按本楼伤害自动推算剩余值
  *          @cost(角色, MP=18, SP=5, 铜盾=0)
  *      - 国战/城战策略伤害（彻底摆脱旧 d6 骰子池与手算战损）：
  *          @war(2d6+2, 判定=成功, 尺度=千人, 敌兵=60)
  *      - 短休/长休：
  *          <休息结算 类型="短休|长休" 天数="1" 目标="全队|主角"/>
- *      - 脚本自动真掷骰、按 stat_data 查属性修正与位阶倍率、同步扣血/扣蓝/回血/推日期，
- *        并将结果**原地回填为原生前端面板的标准 | 键: 值 | 语法**！
+ *      - 同时监听 MVU VARIABLE_UPDATE_ENDED 与酒馆 MESSAGE_RECEIVED / GENERATION_ENDED 双通道兜底，
+ *        无论本楼是否触发变量更新，均确保 100% 原地回填，绝不残留任何 @dmg / @hp 源码！
  *   2. 后台边界守护（静默零侵入）：
  *      - 自动钳制主角与同伴 HP/MP/SP 至 [0, 最大]，货币与经验非负取整；
  *      - 自动校准圣光历非法日期（30日/月、12月/年自动进位）；
@@ -30,6 +32,8 @@
     '传说': { bonus: 4, mult: 2.2 },
     '神话': { bonus: 5, mult: 2.8 }
   };
+
+  const HAS_MACRO_RE = /@(?:roll|dmg|cost|war|hp|mp|sp)\(|<休息结算\s+/i;
 
   function getRankInfo(rankStr) {
     const k = String(rankStr || '普通').trim();
@@ -50,35 +54,135 @@
     return Math.min(hi, Math.max(lo, n));
   }
 
-  function rollFormula(expr, isCrit = false, rng = Math.random) {
-    const raw = String(expr || '0').replace(/\s+/g, '');
-    const tokens = raw.match(/[+-]?[^+-]+/g) || [];
-    let total = 0;
-    const parts = [];
-    for (const tok of tokens) {
-      const m = tok.match(/^([+-]?)(\d+)[dD](\d+)$/);
-      if (m) {
-        const sign = m[1] === '-' ? -1 : 1;
-        const cnt = parseInt(m[2], 10) * (isCrit ? 2 : 1);
-        const faces = Math.max(1, parseInt(m[3], 10));
-        let sub = 0;
-        const rolls = [];
-        for (let i = 0; i < cnt; i++) {
-          const r = Math.floor(rng() * faces) + 1;
-          rolls.push(r);
-          sub += r;
-        }
-        total += sign * sub;
-        parts.push(`${sign < 0 ? '-' : ''}${cnt}d${faces}[${rolls.join(',')}]`);
-      } else {
-        const n = parseInt(tok, 10);
-        if (Number.isFinite(n)) {
-          total += n;
-          parts.push(n >= 0 ? `+${n}` : `${n}`);
-        }
+  /**
+   * 括号平衡扫描替换器：安全支持任意层嵌套括号，如 @dmg((2d10+6+1d6)*1.8-3)
+   */
+  function replaceBalancedCall(input, macroName, replacer) {
+    const src = String(input || '');
+    const prefix = '@' + macroName + '(';
+    const prefixLower = prefix.toLowerCase();
+    const srcLower = src.toLowerCase();
+    let out = '';
+    let pos = 0;
+
+    while (pos < src.length) {
+      const idx = srcLower.indexOf(prefixLower, pos);
+      if (idx === -1) {
+        out += src.slice(pos);
+        break;
       }
+      out += src.slice(pos, idx);
+      let depth = 1;
+      let i = idx + prefix.length;
+      while (i < src.length && depth > 0) {
+        const ch = src[i];
+        if (ch === '(' || ch === '（') depth++;
+        else if (ch === ')' || ch === '）') depth--;
+        i++;
+      }
+      if (depth !== 0) {
+        // 未闭合括号，原样跳过避免死循环
+        out += src.slice(idx, idx + prefix.length);
+        pos = idx + prefix.length;
+        continue;
+      }
+      const argStr = src.slice(idx + prefix.length, i - 1);
+      const beforeContext = out;
+      const replaced = replacer(argStr, beforeContext, idx);
+      out += replaced;
+      pos = i;
     }
-    return { total: Math.max(0, total), detail: parts.join(' ').replace(/^\+/, '') };
+    return out;
+  }
+
+  /**
+   * 安全的递归下降算术求值器（支持 + - * / ( ) 与小数，禁止任意代码执行）
+   */
+  function evalMathExpr(expr) {
+    const s = String(expr || '').replace(/\s+/g, '');
+    let p = 0;
+    function parseAddSub() {
+      let left = parseMulDiv();
+      while (p < s.length && (s[p] === '+' || s[p] === '-')) {
+        const op = s[p++];
+        const right = parseMulDiv();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+    function parseMulDiv() {
+      let left = parseUnary();
+      while (p < s.length && (s[p] === '*' || s[p] === '/')) {
+        const op = s[p++];
+        const right = parseUnary();
+        if (op === '*') left *= right;
+        else left = right === 0 ? left : left / right;
+      }
+      return left;
+    }
+    function parseUnary() {
+      if (s[p] === '+') { p++; return parseUnary(); }
+      if (s[p] === '-') { p++; return -parseUnary(); }
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      if (s[p] === '(') {
+        p++;
+        const v = parseAddSub();
+        if (s[p] === ')') p++;
+        return v;
+      }
+      const start = p;
+      while (p < s.length && ((s[p] >= '0' && s[p] <= '9') || s[p] === '.')) p++;
+      if (p === start) return NaN;
+      return parseFloat(s.slice(start, p));
+    }
+    const val = parseAddSub();
+    return Number.isFinite(val) ? val : NaN;
+  }
+
+  /**
+   * 通用骰式与嵌套算术求值：支持 3d10+6 以及 ((2d10+6+1d6)*1.8-3)
+   */
+  function rollFormula(expr, isCrit = false, rng = Math.random) {
+    const normalized = String(expr || '0')
+      .replace(/[（]/g, '(')
+      .replace(/[）]/g, ')')
+      .replace(/[×xX]/g, '*')
+      .replace(/[÷]/g, '/')
+      .replace(/[－—–]/g, '-')
+      .replace(/\s+/g, '');
+
+    let detailExpr = '';
+    let mathExpr = '';
+    const diceRe = /(\d+)[dD](\d+)/g;
+    let lastIndex = 0;
+    let m;
+
+    while ((m = diceRe.exec(normalized)) !== null) {
+      const seg = normalized.slice(lastIndex, m.index);
+      detailExpr += seg;
+      mathExpr += seg;
+      const cnt = Math.min(100, Math.max(1, parseInt(m[1], 10)) * (isCrit ? 2 : 1));
+      const faces = Math.max(1, parseInt(m[2], 10));
+      let sub = 0;
+      const rolls = [];
+      for (let i = 0; i < cnt; i++) {
+        const r = Math.floor(rng() * faces) + 1;
+        rolls.push(r);
+        sub += r;
+      }
+      detailExpr += `${cnt}d${faces}[${rolls.join(',')}]`;
+      mathExpr += String(sub);
+      lastIndex = diceRe.lastIndex;
+    }
+    detailExpr += normalized.slice(lastIndex);
+    mathExpr += normalized.slice(lastIndex);
+
+    const evaluated = evalMathExpr(mathExpr);
+    const total = Number.isFinite(evaluated) ? Math.max(0, Math.round(evaluated)) : 0;
+    const prettyDetail = detailExpr.replace(/\*/g, '×').replace(/\//g, '÷');
+    return { total, rawFloat: evaluated, detail: prettyDetail };
   }
 
   function normalizeDate(dateStr, addDays = 0) {
@@ -103,10 +207,29 @@
     return out;
   }
 
+  /**
+   * 顶层逗号分割参数（不切分括号内部逗号）
+   */
   function parseCallArgs(argStr) {
     const positional = [];
     const named = {};
-    const parts = String(argStr || '').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    const raw = String(argStr || '');
+    const parts = [];
+    let cur = '';
+    let depth = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch === '(' || ch === '（') { depth++; cur += ch; }
+      else if (ch === ')' || ch === '）') { depth = Math.max(0, depth - 1); cur += ch; }
+      else if ((ch === ',' || ch === '，') && depth === 0) {
+        if (cur.trim()) parts.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim()) parts.push(cur.trim());
+
     for (const p of parts) {
       const kv = p.match(/^([\u4e00-\u9fa5A-Za-z0-9_]+)\s*[:=]\s*(.+)$/);
       if (kv) named[kv[1]] = kv[2].replace(/^['"]|['"]$/g, '');
@@ -117,10 +240,17 @@
 
   function getActor(sd, name) {
     if (!sd) return null;
-    if (!name || name === '主角' || (sd.主角 && sd.主角.基础信息 && sd.主角.基础信息.姓名 === name)) {
+    const n = String(name || '').trim();
+    if (!n || n === '主角' || (sd.主角 && sd.主角.基础信息 && sd.主角.基础信息.姓名 === n)) {
       return sd.主角 || null;
     }
-    if (sd.同伴 && sd.同伴[name]) return sd.同伴[name];
+    if (sd.同伴 && sd.同伴[n]) return sd.同伴[n];
+    // 兼容模糊前缀匹配（例如 简称 匹配 全名）
+    if (sd.同伴 && typeof sd.同伴 === 'object') {
+      for (const k of Object.keys(sd.同伴)) {
+        if (k === n || k.startsWith(n) || n.startsWith(k)) return sd.同伴[k];
+      }
+    }
     return null;
   }
 
@@ -205,8 +335,9 @@
     let text = String(rawText || '');
     let changed = false;
     const summary = [];
+    let lastComputedDmg = null;
 
-    // 1. <休息结算 类型="短休|长休" 天数="1" 目标="全队|主角"/> → 直接改写为原版 <战斗结算>{营地休整结算}</战斗结算>
+    // 1. <休息结算 类型="短休|长休" 天数="1" 目标="全队|主角"/>
     text = text.replace(/<休息结算\s+([^>]*?)\/?\s*>/g, function (_, attrStr) {
       changed = true;
       const attrs = parseTagAttrs(attrStr);
@@ -240,7 +371,7 @@
       }
 
       let dateLine = '| 休整耗时: 当日短暂休整 |';
-      if (days > 0 && sd.世界 && sd.世界.日期) {
+      if (days > 0 && sd && sd.世界 && sd.世界.日期) {
         const prev = sd.世界.日期;
         sd.世界.日期 = normalizeDate(prev, days);
         dateLine = `| 日期推进: ${prev} → ${sd.世界.日期}（+${days}天） |`;
@@ -250,8 +381,8 @@
       return `<战斗结算>\n{${type === '长休' ? '营地长休结算' : '短暂休整结算'}}\n${dateLine}${clearLine}\n${lines.join('\n')}\n</战斗结算>`;
     });
 
-    // 2. @roll(主角, 力量, DC=18, 加值=0) → 原地回填标准检定串
-    text = text.replace(/@roll\(([^)]+)\)/g, function (_, argStr) {
+    // 2. @roll(主角, 力量, DC=18, 加值=0)
+    text = replaceBalancedCall(text, 'roll', function (argStr) {
       changed = true;
       const { positional, named } = parseCallArgs(argStr);
       const actorName = named['角色'] || positional[0] || '主角';
@@ -269,8 +400,8 @@
       return `d20(${d20}) + ${statKey}修正(${sMod >= 0 ? '+' + sMod : sMod}) + ${rk.name}位阶(+${rk.bonus})${extra ? ` + 加值(${extra >= 0 ? '+' + extra : extra})` : ''} = ${total} vs DC${dc} → 【${outcome}】`;
     });
 
-    // 3. @cost(主角, MP=18, SP=5, 铜盾=0) → 自动扣资源并原地回填
-    text = text.replace(/@cost\(([^)]+)\)/g, function (_, argStr) {
+    // 3. @cost(主角, MP=18, SP=5, 铜盾=0)
+    text = replaceBalancedCall(text, 'cost', function (argStr) {
       changed = true;
       const { positional, named } = parseCallArgs(argStr);
       const actorName = named['角色'] || positional[0] || '主角';
@@ -287,7 +418,7 @@
         }
       }
       const coin = parseInt(named['铜盾'] || named['货币'] || '0', 10) || 0;
-      if (coin && sd.主角 && sd.主角.资产与能力) {
+      if (coin && sd && sd.主角 && sd.主角.资产与能力) {
         const p = sd.主角.资产与能力.货币 || 0;
         sd.主角.资产与能力.货币 = Math.max(0, p - coin);
         out.push(`铜盾 -${coin}（余额 ${sd.主角.资产与能力.货币}）`);
@@ -296,10 +427,19 @@
       return out.length ? out.join('，') : '无消耗';
     });
 
-    // 4. @dmg(主角, 蚀骨兽卫, 3d10+6, 暴击=false, 抗性=1) → 真掷骰×位阶倍率、自动扣目标HP并原地回填
-    text = text.replace(/@dmg\(([^)]+)\)/g, function (_, argStr) {
+    // 4. @dmg(...) —— 兼容【多参标准模式】与【自由算术嵌套括号骰式模式，如 @dmg((2d10+6+1d6)*1.8-3)】
+    text = replaceBalancedCall(text, 'dmg', function (argStr) {
       changed = true;
       const { positional, named } = parseCallArgs(argStr);
+      const isPureExpr = positional.length === 1 && Object.keys(named).length === 0 && /(?:\d+[dD]\d+|[+\-*/×÷()])/.test(positional[0]);
+
+      if (isPureExpr) {
+        const rolled = rollFormula(positional[0], false, rng);
+        lastComputedDmg = rolled.total;
+        summary.push(`骰式伤害:${rolled.total}`);
+        return `${rolled.detail} = 【${rolled.total} 点伤害】`;
+      }
+
       const atkName = named['攻击者'] || positional[0] || '主角';
       const defName = named['目标'] || positional[1] || '敌方';
       const formula = named['骰式'] || positional[2] || '1d8';
@@ -310,6 +450,7 @@
       const rk = getRankInfo(attacker && attacker.等阶);
       const rolled = rollFormula(formula, isCrit, rng);
       const finalDmg = Math.max(0, Math.round(rolled.total * rk.mult * resist));
+      lastComputedDmg = finalDmg;
 
       let hpTag = '';
       const defender = getActor(sd, defName);
@@ -322,8 +463,8 @@
       return `${isCrit ? '★暴击 ' : ''}${rolled.detail} = ${rolled.total} × ${rk.name}倍率(${rk.mult})${resist !== 1 ? ` × 抗性(${resist})` : ''} = 【${finalDmg} 点伤害】${hpTag}`;
     });
 
-    // 4.5 @war(2d6+2, 判定=成功, 尺度=千人, 敌兵=60) → 国战/城战策略伤害真随机结算并原地回填
-    text = text.replace(/@war\(([^)]+)\)/g, function (_, argStr) {
+    // 4.5 @war(2d6+2, 判定=成功, 尺度=千人, 敌兵=60)
+    text = replaceBalancedCall(text, 'war', function (argStr) {
       changed = true;
       const { positional, named } = parseCallArgs(argStr);
       const formula = named['骰式'] || positional[0] || '2d6';
@@ -358,50 +499,121 @@
       return `${isCrit ? '★大成功 ' : ''}${rolled.detail} = ${rolled.total}${isCrit ? ' × 2' : ''} = 【${totalPts} 点（折合 ${fmtTroops(totalPts)}${moraleNote}）】`;
     });
 
+    // 4.8 @hp(角色名) / @mp(角色名) / @sp(角色名) —— 实时读 stat_data 或按前文原值与本楼伤害自动推算
+    for (const resKey of ['hp', 'mp', 'sp']) {
+      const upperKey = resKey.toUpperCase();
+      text = replaceBalancedCall(text, resKey, function (argStr, beforeContext) {
+        changed = true;
+        const targetName = String(argStr || '').trim().replace(/^['"]|['"]$/g, '');
+        const actor = getActor(sd, targetName);
+        if (actor && actor.基础状态 && actor.基础状态[upperKey]) {
+          const bar = actor.基础状态[upperKey];
+          return `${bar.当前}/${bar.最大}`;
+        }
+        // 敌方/非队内角色兜底：识别紧邻前文的 "HP 227 -> " 并扣除紧邻前文最近一次结算伤害
+        const ctxStr = String(beforeContext || '');
+        const dmgMatches = [...ctxStr.matchAll(/【(\d+)\s*点伤害】/g)];
+        const nearestDmg = dmgMatches.length ? parseInt(dmgMatches[dmgMatches.length - 1][1], 10) : lastComputedDmg;
+        const tail = ctxStr.slice(-80);
+        const prevM = tail.match(new RegExp(`${upperKey}\\s*[:：]?\\s*(\\d+)(?:\\s*\\/\\s*(\\d+))?\\s*(?:->|→|=>)\\s*$`, 'i'));
+        if (prevM) {
+          const prevVal = parseInt(prevM[1], 10);
+          const maxVal = prevM[2] ? parseInt(prevM[2], 10) : null;
+          const nextVal = upperKey === 'HP' && nearestDmg !== null ? Math.max(0, prevVal - nearestDmg) : prevVal;
+          return maxVal !== null ? `${nextVal}/${maxVal}` : `${nextVal}`;
+        }
+        return nearestDmg !== null && upperKey === 'HP' ? `已扣减 ${nearestDmg} 点` : '已同步';
+      });
+    }
+
     // 5. 执行边界守护（若消息含战斗结算或显式指定 tickRound 则顺便推进状态回合）
-    const tickRound = options.tickRound !== undefined ? !!options.tickRound : /<战斗结算|@dmg\(/.test(text);
+    const tickRound = options.tickRound !== undefined ? !!options.tickRound : /<战斗结算|@dmg\(/i.test(text);
     const guardLogs = guardResourcesAndBuffs(sd, { tickRound });
 
     return { text, changed, summary, guardLogs };
   }
 
   root.__iseriaAutoEngine = {
+    version: '2.2',
     RANK_TABLE,
     getRankInfo,
     attrMod,
     rollFormula,
+    evalMathExpr,
     normalizeDate,
     guardResourcesAndBuffs,
     rewriteMessageWithResults
   };
 
-  // 酒馆运行时自动挂载：同时监听 MVU 更新结束与消息回写
-  if (typeof root.waitGlobalInitialized === 'function' && typeof root.eventOn === 'function') {
+  // 酒馆运行时自动挂载：双通道（MVU VARIABLE_UPDATE_ENDED + 酒馆 MESSAGE_RECEIVED / GENERATION_ENDED 兜底）
+  if (typeof root.eventOn === 'function') {
     let _busy = false;
-    (async function initTavernHooks() {
+
+    async function processLatestMessage(statDataOverride, shouldSyncVars) {
+      if (_busy) return;
+      _busy = true;
       try {
-        await root.waitGlobalInitialized('Mvu');
-        if (root.Mvu && root.Mvu.events && root.Mvu.events.VARIABLE_UPDATE_ENDED) {
-          root.eventOn(root.Mvu.events.VARIABLE_UPDATE_ENDED, async function (currentData) {
-            if (_busy || !currentData || !currentData.stat_data) return;
-            _busy = true;
-            try {
-              const msgs = typeof root.getChatMessages === 'function' ? root.getChatMessages(-1) : [];
-              const last = msgs && msgs[0];
-              const res = rewriteMessageWithResults(currentData.stat_data, last ? last.message : '');
-              if (res.changed && last && typeof root.setChatMessages === 'function') {
-                await root.setChatMessages([{ message_id: last.message_id, message: res.text }], { refresh: 'affected' });
-              }
-            } catch (e) {
-              console.error('[叙事减负自动化脚本]', e);
-            } finally {
-              _busy = false;
-            }
-          });
+        const msgs = typeof root.getChatMessages === 'function' ? root.getChatMessages(-1) : [];
+        const last = msgs && msgs[0];
+        if (!last || !last.message) return;
+
+        let sd = statDataOverride;
+        let fullChatVars = null;
+        if (!sd && typeof root.getVariables === 'function') {
+          try {
+            fullChatVars = root.getVariables({ type: 'chat' }) || {};
+            sd = fullChatVars.stat_data || null;
+          } catch (_ve) {}
         }
-      } catch (err) {
-        console.warn('[叙事减负自动化脚本] 初始化跳过:', err);
+
+        const hasMacro = HAS_MACRO_RE.test(last.message);
+        if (!hasMacro && !statDataOverride) return;
+
+        const res = rewriteMessageWithResults(sd || {}, last.message);
+        if (res.changed && typeof root.setChatMessages === 'function') {
+          await root.setChatMessages([{ message_id: last.message_id, message: res.text }], { refresh: 'affected' });
+          if (shouldSyncVars && fullChatVars && sd && typeof root.replaceVariables === 'function') {
+            try {
+              fullChatVars.stat_data = sd;
+              await root.replaceVariables(fullChatVars, { type: 'chat' });
+            } catch (_se) {}
+          }
+        }
+      } catch (e) {
+        console.error('[叙事减负自动化脚本 v2.2]', e);
+      } finally {
+        _busy = false;
       }
-    })();
+    }
+
+    // 通道 1：MVU 变量更新结束（优先同步 stat_data）
+    if (typeof root.waitGlobalInitialized === 'function') {
+      (async function initMvuHook() {
+        try {
+          await root.waitGlobalInitialized('Mvu');
+          if (root.Mvu && root.Mvu.events && root.Mvu.events.VARIABLE_UPDATE_ENDED) {
+            root.eventOn(root.Mvu.events.VARIABLE_UPDATE_ENDED, async function (currentData) {
+              if (!currentData || !currentData.stat_data) return;
+              await processLatestMessage(currentData.stat_data, false);
+            });
+          }
+        } catch (err) {
+          console.warn('[叙事减负自动化脚本 v2.2] MVU 挂钩跳过:', err);
+        }
+      })();
+    }
+
+    // 通道 2：酒馆消息接收 / 生成结束兜底（防本楼无 MVU 更新或延迟导致残留 @dmg/@hp 源码）
+    try {
+      const ev = root.tavern_events || {};
+      const fallbackEvents = [ev.MESSAGE_RECEIVED, ev.GENERATION_ENDED].filter(Boolean);
+      for (const evName of fallbackEvents) {
+        root.eventOn(evName, function () {
+          setTimeout(function () {
+            processLatestMessage(null, true);
+          }, 160);
+        });
+      }
+    } catch (_te) {}
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);
