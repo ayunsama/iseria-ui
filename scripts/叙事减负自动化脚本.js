@@ -450,8 +450,8 @@
       return `<战斗结算>\n{${type === '长休' ? '营地长休结算' : '短暂休整结算'}}\n${dateLine}${clearLine}\n${lines.join('\n')}\n</战斗结算>`;
     });
 
-    // 2. @roll(主角, 力量, DC=18, 加值=0)
-    text = replaceBalancedCall(text, 'roll', function (argStr) {
+    // 2. @roll(主角, 力量, DC=18, 加值=0, 位阶=可选, 简洁=可选)
+    text = replaceBalancedCall(text, 'roll', function (argStr, callIdx) {
       changed = true;
       const { positional, named } = parseCallArgs(argStr);
       const actorName = named['角色'] || positional[0] || '主角';
@@ -467,10 +467,17 @@
       const total = d20 + sMod + rk.bonus + extra;
       const outcome = d20 === 20 ? '大成功' : (d20 === 1 ? '大失败' : (total >= dc ? '成功' : '失败'));
       summary.push(`${actorName} ${statKey}检定:${total}/${dc}(${outcome})`);
+
+      const prevCtx = text.slice(Math.max(0, callIdx - 28), callIdx);
+      const isBrief = /^(true|1|是)$/i.test(String(named['简洁'] || '')) || /豁免/.test(prevCtx);
+      if (isBrief) {
+        const natNote = d20 === 20 ? '(自然20)' : (d20 === 1 ? '(自然1)' : '');
+        return `${total}${natNote} vs DC${dc} → 【${outcome}】`;
+      }
       return `d20(${d20}) + ${statKey}修正(${sMod >= 0 ? '+' + sMod : sMod}) + ${rk.name}位阶(+${rk.bonus})${extra ? ` + 加值(${extra >= 0 ? '+' + extra : extra})` : ''} = ${total} vs DC${dc} → 【${outcome}】`;
     });
 
-    // 2.5 @init(主角, 加值=0, 位阶=可选) —— 纯先攻数值掷骰（无 DC 检定）
+    // 2.5 @init(主角, 加值=0, 位阶=可选) —— 纯先攻数值掷骰（直接输出最终总值）
     text = replaceBalancedCall(text, 'init', function (argStr) {
       changed = true;
       const { positional, named } = parseCallArgs(argStr);
@@ -484,7 +491,7 @@
       const d20 = Math.floor(rng() * 20) + 1;
       const total = d20 + aMod + rk.bonus + extra;
       summary.push(`${actorName}先攻:${total}`);
-      return `d20(${d20}) + 敏捷修正(${aMod >= 0 ? '+' + aMod : aMod}) + ${rk.name}位阶(+${rk.bonus})${extra ? ` + 加值(${extra >= 0 ? '+' + extra : extra})` : ''} = ${total}`;
+      return String(total);
     });
 
     // 3. @cost(主角, MP=18, SP=5, 铜盾=0)
