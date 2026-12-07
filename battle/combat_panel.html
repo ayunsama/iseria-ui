@@ -203,7 +203,7 @@
             transition: width .85s cubic-bezier(.22, 1, .36, 1), opacity .6s ease .95s;
             pointer-events: none; z-index: 1;
         }
-        .res-heal-gain.settled { opacity: .28; }
+        .res-heal-gain.settled { opacity: 0; }
         .heal-delta-badge {
             display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 3px;
             background: #267a44; color: #f6fff8; font-size: .82em; font-weight: 700;
@@ -1448,6 +1448,22 @@
             }
             return { display: m[1].trim(), tag: ranks.join('·'), statuses: parseStatusList(sts) };
         }
+        function getCurrentMesIdFromFrame() {
+            try {
+                var fe = window.frameElement;
+                if (fe && fe.closest) {
+                    var mes = fe.closest('[mesid]');
+                    if (mes) {
+                        var idNum = parseInt(mes.getAttribute('mesid'), 10);
+                        if (!isNaN(idNum)) return idNum;
+                    }
+                }
+            } catch (e) {}
+            return null;
+        }
+        function normalizeBlockNeedle(s) {
+            return String(s || '').replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').trim();
+        }
         // currentRaw 用于在同楼多结算块时精准截断，确保只读取「当前结算块之前」的历史血量与状态
         function collectEnemyHpIndex(currentRaw) {
             var idx = {};
@@ -1481,67 +1497,111 @@
                     if (e && e.max > 0) put(e.name || k, e.cur, e.max, e.rank, e.oldCur, e.statuses, false, e.hpCutPct);
                 });
             }
+            var curMesId = getCurrentMesIdFromFrame();
             var msgs = [];
             try {
                 if (typeof getChatMessages === 'function') {
-                    msgs = getChatMessages('0-{{lastMessageId}}') || [];
+                    if (curMesId != null) {
+                        var startA = Math.max(0, curMesId - 48);
+                        msgs = getChatMessages(startA + '-' + curMesId) || [];
+                    } else {
+                        var lastOne = getChatMessages(-1) || [];
+                        var lastId = (lastOne[0] && lastOne[0].message_id != null) ? parseInt(lastOne[0].message_id, 10) : NaN;
+                        if (!isNaN(lastId) && lastId >= 0) {
+                            msgs = getChatMessages(Math.max(0, lastId - 48) + '-' + lastId) || [];
+                        } else {
+                            var stChatLen = 0;
+                            try {
+                                var sc = window.parent && window.parent.SillyTavern && window.parent.SillyTavern.getContext && window.parent.SillyTavern.getContext().chat;
+                                if (Array.isArray(sc)) stChatLen = sc.length;
+                            } catch (e2) {}
+                            if (stChatLen > 0) msgs = getChatMessages(Math.max(0, stChatLen - 49) + '-' + (stChatLen - 1)) || [];
+                        }
+                    }
                 }
             } catch (e) {}
             if (!msgs.length) {
                 try {
                     var stChat = window.parent && window.parent.SillyTavern && window.parent.SillyTavern.getContext && window.parent.SillyTavern.getContext().chat;
-                    if (Array.isArray(stChat)) msgs = stChat.slice(-24);
+                    if (Array.isArray(stChat)) {
+                        msgs = (curMesId != null && curMesId >= 0) ? stChat.slice(Math.max(0, curMesId - 48), curMesId + 1) : stChat.slice(-48);
+                    }
                 } catch (e) {}
             }
-            var needle = String(currentRaw || '').trim();
+            var needle = normalizeBlockNeedle(currentRaw);
             var needleShort = needle.length > 48 ? needle.slice(0, 64) : needle;
             var hitCurrentMsg = false;
+            var lastMsgIdx = msgs.length - 1;
             for (var i = 0; i < msgs.length && !hitCurrentMsg; i++) {
                 var txt = String((msgs[i] && (msgs[i].message || msgs[i].mes)) || '');
                 if (!txt) continue;
+                var msgNumId = (msgs[i] && (msgs[i].message_id != null ? msgs[i].message_id : msgs[i].id));
+                var isTargetMsg = (curMesId != null && msgNumId != null && Number(msgNumId) === Number(curMesId)) || (curMesId != null && i === lastMsgIdx && msgs.length === curMesId + 1);
                 // 若当前楼层包含本结算块，只扫描本结算块之前的文本，绝不超前读取后续回合的血量！
                 if (needleShort) {
-                    var pos = txt.indexOf(needle);
-                    if (pos === -1) pos = txt.indexOf(needleShort);
-                    if (pos !== -1) {
-                        txt = txt.slice(0, pos);
+                    var txtNorm = normalizeBlockNeedle(txt);
+                    var pos = txt.indexOf(String(currentRaw || '').trim());
+                    if (pos === -1) pos = txtNorm.indexOf(needle);
+                    if (pos === -1) pos = txtNorm.indexOf(needleShort);
+                    if (pos !== -1 && (isTargetMsg || curMesId == null)) {
+                        txt = (txt.indexOf(String(currentRaw || '').trim()) !== -1 ? txt : txtNorm).slice(0, pos);
                         hitCurrentMsg = true;
                     }
                 }
+                if (isTargetMsg) hitCurrentMsg = true;
                 // 1) <enemy_data> / <npc_data>
                 var emRe = /<(enemy_data|npc_data)>([\s\S]*?)<\/\1>/gi, em;
                 while ((em = emRe.exec(txt)) !== null) {
                     var blk = em[2];
-                    var nm = blk.match(/\[姓名\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:姓名|名称)[：:]\s*([^\r\n|]+)/);
+                    var nm = blk.match(/\[(?:姓名|名称)\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:姓名|名称)[：:]\s*([^\r\n|]+)/);
                     var hp = blk.match(/\[HP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i) || blk.match(/HP\s*[：:]?\s*(\d+)\s*\/\s*(\d+)/i);
-                    var rk = blk.match(/\[位阶\s*\|\s*([^\]|]+)\]/i) || blk.match(/位阶[：:]\s*([^\r\n|]+)/);
+                    var rk = blk.match(/\[(?:位阶|等阶)\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:位阶|等阶)[：:]\s*([^\r\n|]+)/);
                     var st = blk.match(/\[状态\s*\|\s*([^\]|]+)\]/i) || blk.match(/状态[：:]\s*([^\r\n|]+)/);
                     if (nm && hp) put(nm[1].trim(), parseInt(hp[1], 10), parseInt(hp[2], 10), rk ? rk[1].trim() : '', null, st ? st[1].trim() : '', false);
                 }
                 // 2) 逐个扫描历史 <战斗结算> 区块，精准维护血量、别名映射与每轮状态重置
                 var bRe = /<(?:战斗结算|检定结算)>([\s\S]*?)<\/(?:战斗结算|检定结算)>/g, bm;
                 while ((bm = bRe.exec(txt)) !== null) {
-                    var bTxt = bm[1];
+                    var bTxt = SETTINGS.fullWidth ? replaceFullWidthSafe(bm[1]) : bm[1];
                     var isOverview = /\{战况总览/.test(bTxt);
                     var bActor = (bTxt.match(/(?:^|\|)\s*角色\s*[：:]\s*([^|\r\n]+)/m) || [])[1];
                     var bTarget = (bTxt.match(/(?:^|\|)\s*目标\s*[：:]\s*([^|\r\n]+)/m) || [])[1];
                     if (bActor) bActor = bActor.trim();
                     if (bTarget) bTarget = bTarget.trim();
 
-                    // 2a) 战况总览行（权威重置该角色本轮初始血量与状态，例如「状态: 无」会清空上轮旧状态）
-                    var rowRe = /\|\s*角色\s*[：:]\s*([^|\r\n]+?)\s*\|([^\r\n]+)/g, rm;
-                    while ((rm = rowRe.exec(bTxt)) !== null) {
-                        var rName = rm[1].trim();
-                        var rRest = rm[2];
-                        var hp2 = rRest.match(/HP\s*[：:]\s*(?:\d+\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
-                        var rk2 = rRest.match(/位阶\s*[：:]\s*([^|\r\n]+)/);
-                        var st2 = rRest.match(/状态\s*[：:]\s*([^|\r\n]+)/);
-                        if (hp2) {
-                            put(rName, parseInt(hp2[1], 10), parseInt(hp2[2], 10), rk2 ? rk2[1].trim() : '', null, st2 ? st2[1].trim() : '', isOverview && !!st2);
+                    // 2a) 战况总览与休整多行角色块（兼容单行与 AI 折为 2~3 行输出的情况，绝不遗漏折行的 HP/状态！）
+                    if (isOverview || /\{(?:营地长休|短暂休整)/.test(bTxt)) {
+                        var roleMatches = [];
+                        var roleHeadRe = /\|\s*角色\s*[：:]\s*([^|\r\n]+)/g, rhm;
+                        while ((rhm = roleHeadRe.exec(bTxt)) !== null) {
+                            roleMatches.push({ name: rhm[1].trim(), start: rhm.index });
+                        }
+                        for (var rmi = 0; rmi < roleMatches.length; rmi++) {
+                            var segEnd = (rmi + 1 < roleMatches.length) ? roleMatches[rmi + 1].start : bTxt.length;
+                            var rSeg = bTxt.slice(roleMatches[rmi].start, segEnd);
+                            var rName = roleMatches[rmi].name;
+                            var hp2 = rSeg.match(/HP\s*[：:]\s*(?:\d+\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
+                            var rk2 = rSeg.match(/位阶\s*[：:]\s*([^|\r\n]+)/);
+                            var st2 = rSeg.match(/状态\s*[：:]\s*([^|\r\n]+)/);
+                            if (hp2) {
+                                put(rName, parseInt(hp2[1], 10), parseInt(hp2[2], 10), rk2 ? rk2[1].trim() : '', null, st2 ? st2[1].trim() : '', isOverview && !!st2);
+                            }
+                        }
+                    } else {
+                        var rowRe = /\|\s*角色\s*[：:]\s*([^|\r\n]+?)\s*\|([^\r\n]+)/g, rm;
+                        while ((rm = rowRe.exec(bTxt)) !== null) {
+                            var rName2 = rm[1].trim();
+                            var rRest2 = rm[2];
+                            var hp3 = rRest2.match(/HP\s*[：:]\s*(?:\d+\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
+                            var rk3 = rRest2.match(/位阶\s*[：:]\s*([^|\r\n]+)/);
+                            var st3 = rRest2.match(/状态\s*[：:]\s*([^|\r\n]+)/);
+                            if (hp3) {
+                                put(rName2, parseInt(hp3[1], 10), parseInt(hp3[2], 10), rk3 ? rk3[1].trim() : '', null, st3 ? st3[1].trim() : '', false);
+                            }
                         }
                     }
 
-                    // 2b) 伤害结算 / 效果 / 附加状态 中的血量变动（含无空格别名如 投影HP、布伦丹HP、净397→407/490）
+                    // 2b) 伤害/治疗/状态变更 中的血量变动（含无空格别名如 投影HP、布伦丹HP、净397→407/490）
                     var bLines = bTxt.split(/\r?\n/);
                     for (var li = 0; li < bLines.length; li++) {
                         var ln = bLines[li];
@@ -1550,12 +1610,10 @@
                             var dObj = deltas[di];
                             var matchedKey = '';
                             if (dObj.isNet) {
-                                // 净变动优先匹配前缀提到的角色或本块施动者/目标
                                 matchedKey = findActorKeyInIndex(idx, dObj.alias, null);
                                 if (!idx[matchedKey] && bActor && isSameActor(bActor, dObj.alias)) matchedKey = normalizeActorKey(bActor);
                                 if (!idx[matchedKey] && bTarget && isSameActor(bTarget, dObj.alias)) matchedKey = normalizeActorKey(bTarget);
                                 if (!idx[matchedKey]) {
-                                    // 若前缀含「投影」等字样，尝试匹配 idx 中带「投影」的角色
                                     var ks = Object.keys(idx);
                                     for (var ki = 0; ki < ks.length; ki++) {
                                         if (dObj.alias.indexOf('投影') !== -1 && idx[ks[ki]].name.indexOf('投影') !== -1) { matchedKey = ks[ki]; break; }
@@ -1570,6 +1628,21 @@
                                 idx[matchedKey].max = dObj.max;
                             } else if (!dObj.isNet) {
                                 put(bTarget && isSameActor(bTarget, dObj.alias) ? bTarget : dObj.alias, dObj.cur, dObj.max, '', null, '', false);
+                            }
+                        }
+                        // 无括号血量更新兜底：如 状态变更: 罗兰 HP 14→2/22 或 目标HP: 14->2/22
+                        if (!deltas.length) {
+                            var flatHpM = ln.match(/(?:状态变更|目标HP|敌方HP|敌人HP|伤害结算|治疗)\s*[:：]\s*([^|:\r\n]*?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)/i);
+                            if (flatHpM) {
+                                var fAlias = flatHpM[1].trim() || bTarget || bActor;
+                                var fk = findActorKeyInIndex(idx, fAlias, bTarget);
+                                var fCur = parseInt(flatHpM[3], 10), fMax = parseInt(flatHpM[4], 10);
+                                if (fk && idx[fk]) {
+                                    idx[fk].cur = Math.max(0, Math.min(fCur, fMax));
+                                    idx[fk].max = fMax;
+                                } else if (fAlias) {
+                                    put(fAlias, fCur, fMax, '', null, '', false);
+                                }
                             }
                         }
                         // 2c) 历史区块中的状态施加与净化更新

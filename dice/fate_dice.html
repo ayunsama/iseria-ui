@@ -241,62 +241,111 @@ html,body{background:transparent;font-family:"Microsoft YaHei","PingFang SC","No
     if(ac.state === 'suspended') ac.resume().catch(function(){});
     return ac;
   }
-  function noiseBuf(ctx, dur){
-    var len = Math.floor(ctx.sampleRate * dur);
+  // 物理冲击尖峰冲激噪声（用于真实硬质树脂骰子接触木质骰盘瞬间）
+  function impactImpulseBuf(ctx, dur, hardness){
+    var len = Math.max(64, Math.floor(ctx.sampleRate * dur));
     var b = ctx.createBuffer(1, len, ctx.sampleRate);
     var d = b.getChannelData(0);
-    for(var i=0;i<len;i++) d[i] = Math.random()*2 - 1;
+    var tau = dur * 0.24;
+    for(var i = 0; i < len; i++){
+      var t = i / ctx.sampleRate;
+      var env = Math.exp(-t / tau);
+      var raw = Math.random() * 2 - 1;
+      // 非线性尖峰脉冲强化硬质撞击瞬态的颗粒感，消除柔和白噪感
+      var spike = Math.sign(raw) * Math.pow(Math.abs(raw), hardness || 0.55);
+      d[i] = spike * env;
+    }
     return b;
   }
-  function diceTap(ctx, t, freq, gainVal, pan){
-    var src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx, 0.055);
-    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(freq, t); bp.Q.value = 6;
-    var g = ctx.createGain(); g.gain.setValueAtTime(gainVal, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-    var p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    src.connect(bp); bp.connect(g);
-    if(p){ p.pan.setValueAtTime(pan, t); g.connect(p); p.connect(ctx.destination); } else g.connect(ctx.destination);
-    src.start(t); src.stop(t + 0.055);
-    var o = ctx.createOscillator(); o.type = 'triangle';
-    o.frequency.setValueAtTime(freq * 0.72, t); o.frequency.exponentialRampToValueAtTime(freq * 0.48, t + 0.045);
-    var og = ctx.createGain(); og.gain.setValueAtTime(gainVal * 0.55, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-    o.connect(og); og.connect(ctx.destination); o.start(t); o.stop(t + 0.05);
+  // 单次真实物理磕碰（高Q共振 + 硬瞬态 + 短阻尼木盘体声，零电子正弦余韵）
+  function diceTap(ctx, t, baseFreq, gainVal, pan, kind){
+    var isClash = kind === 'clash';
+    var jitter = 0.94 + Math.random() * 0.12;
+    var panNode = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    var master = ctx.createGain();
+    master.gain.setValueAtTime(gainVal, t);
+    if(panNode){
+      panNode.pan.setValueAtTime(Math.max(-0.9, Math.min(0.9, pan)), t);
+      master.connect(panNode); panNode.connect(ctx.destination);
+    } else {
+      master.connect(ctx.destination);
+    }
+    // 1. 接触瞬间宽频硬点击（0.2ms极快起音 + 高通干脆“咔”）
+    var cDur = isClash ? 0.016 : 0.012;
+    var cSrc = ctx.createBufferSource(); cSrc.buffer = impactImpulseBuf(ctx, cDur, isClash ? 0.35 : 0.5);
+    var cHp = ctx.createBiquadFilter(); cHp.type = 'highpass'; cHp.frequency.setValueAtTime(isClash ? 1900 : 1200, t);
+    var cGain = ctx.createGain();
+    cGain.gain.setValueAtTime(isClash ? 1.25 : 0.78, t);
+    cGain.gain.exponentialRampToValueAtTime(0.001, t + cDur);
+    cSrc.connect(cHp); cHp.connect(cGain); cGain.connect(master);
+    cSrc.start(t); cSrc.stop(t + cDur + 0.004);
+
+    // 2. 硬质骰体多模态窄带共振（树脂/骨骰非谐波双模态，绝对不用连续振荡器）
+    var modes = isClash ? [2450 * jitter, 4180 * jitter, 6100 * jitter] : [1820 * jitter, 3340 * jitter];
+    modes.forEach(function(mf, idx){
+      var mDur = isClash ? 0.032 : 0.024;
+      var mSrc = ctx.createBufferSource(); mSrc.buffer = impactImpulseBuf(ctx, mDur, 0.48);
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(mf * (baseFreq / 2000), t);
+      bp.Q.setValueAtTime(isClash ? 18 - idx * 2 : 12, t);
+      var mg = ctx.createGain();
+      mg.gain.setValueAtTime(isClash ? (0.85 - idx * 0.16) : (0.65 - idx * 0.18), t);
+      mg.gain.exponentialRampToValueAtTime(0.001, t + mDur);
+      mSrc.connect(bp); bp.connect(mg); mg.connect(master);
+      mSrc.start(t); mSrc.stop(t + mDur + 0.005);
+    });
+
+    // 3. 实木骰盘承重短共振（极短阻尼木板震动，22ms 内收干净）
+    var wDur = isClash ? 0.036 : 0.028;
+    var wSrc = ctx.createBufferSource(); wSrc.buffer = impactImpulseBuf(ctx, wDur, 0.72);
+    var wBp = ctx.createBiquadFilter(); wBp.type = 'bandpass';
+    wBp.frequency.setValueAtTime((isClash ? 390 : 310) * jitter, t);
+    wBp.Q.setValueAtTime(4.8, t);
+    var wg = ctx.createGain();
+    wg.gain.setValueAtTime(isClash ? 0.55 : 0.48, t);
+    wg.gain.exponentialRampToValueAtTime(0.001, t + wDur);
+    wSrc.connect(wBp); wBp.connect(wg); wg.connect(master);
+    wSrc.start(t); wSrc.stop(t + wDur + 0.005);
   }
   function playDiceSfx(){
     try{
       var ctx = getCtx(); if(!ctx) return;
-      var t0 = ctx.currentTime + 0.02;
-      var ws = ctx.createBufferSource(); ws.buffer = noiseBuf(ctx, 0.24);
-      var wf = ctx.createBiquadFilter(); wf.type = 'bandpass'; wf.Q.value = 1.8;
-      wf.frequency.setValueAtTime(520, t0); wf.frequency.exponentialRampToValueAtTime(1650, t0 + 0.11); wf.frequency.exponentialRampToValueAtTime(380, t0 + 0.23);
-      var wg = ctx.createGain(); wg.gain.setValueAtTime(0.001, t0); wg.gain.linearRampToValueAtTime(0.14, t0 + 0.08); wg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.23);
-      ws.connect(wf); wf.connect(wg); wg.connect(ctx.destination); ws.start(t0); ws.stop(t0 + 0.24);
-      diceTap(ctx, t0 + 0.20, 1450, 0.28, -0.55);
-      diceTap(ctx, t0 + 0.23, 1680, 0.26, 0.55);
-      diceTap(ctx, t0 + 0.36, 1920, 0.22, -0.35);
-      diceTap(ctx, t0 + 0.39, 2150, 0.20, 0.35);
+      var t0 = ctx.currentTime + 0.015;
+      // 离手瞬间极短促空气与指腹磨砂掠过声
+      var swSrc = ctx.createBufferSource(); swSrc.buffer = impactImpulseBuf(ctx, 0.13, 0.9);
+      var swBp = ctx.createBiquadFilter(); swBp.type = 'bandpass'; swBp.Q.value = 1.6;
+      swBp.frequency.setValueAtTime(750, t0); swBp.frequency.exponentialRampToValueAtTime(2100, t0 + 0.11);
+      var swGain = ctx.createGain();
+      swGain.gain.setValueAtTime(0.001, t0); swGain.gain.linearRampToValueAtTime(0.09, t0 + 0.04); swGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+      swSrc.connect(swBp); swBp.connect(swGain); swGain.connect(ctx.destination);
+      swSrc.start(t0); swSrc.stop(t0 + 0.13);
+
+      // 第一阶段：两颗 D12 分左右砸入实木骰盘并滚动翻磕
+      diceTap(ctx, t0 + 0.16, 1750, 0.44, -0.58, 'tray');
+      diceTap(ctx, t0 + 0.20, 1940, 0.42,  0.58, 'tray');
+      diceTap(ctx, t0 + 0.28 + Math.random() * 0.015, 2080, 0.28, -0.44, 'tray');
+      diceTap(ctx, t0 + 0.31 + Math.random() * 0.015, 2240, 0.27,  0.44, 'tray');
+      diceTap(ctx, t0 + 0.39 + Math.random() * 0.015, 2150, 0.24, -0.28, 'tray');
+      diceTap(ctx, t0 + 0.43 + Math.random() * 0.015, 2320, 0.22,  0.26, 'tray');
+      diceTap(ctx, t0 + 0.51, 1980, 0.18, -0.14, 'tray');
+      diceTap(ctx, t0 + 0.54, 2120, 0.17,  0.14, 'tray');
+
+      // 第二阶段 (0.62s)：双骰正面硬碰！双声部 8ms 错峰清脆硬撞 + 碎片感散射，绝无低频电子“咚”
       var tc = t0 + 0.62;
-      diceTap(ctx, tc, 2850, 0.55, 0);
-      diceTap(ctx, tc + 0.012, 4200, 0.42, 0);
-      var sub = ctx.createOscillator(); sub.type = 'sine';
-      sub.frequency.setValueAtTime(145, tc); sub.frequency.exponentialRampToValueAtTime(42, tc + 0.26);
-      var sg = ctx.createGain(); sg.gain.setValueAtTime(0.42, tc); sg.gain.exponentialRampToValueAtTime(0.001, tc + 0.28);
-      sub.connect(sg); sg.connect(ctx.destination); sub.start(tc); sub.stop(tc + 0.29);
-      diceTap(ctx, t0 + 0.85, 1600, 0.16, -0.6);
-      diceTap(ctx, t0 + 0.92, 1380, 0.14, 0.6);
-      var tv = t0 + 1.02;
-      var notes = H > D ? [587.33, 880.00, 1174.66] : (D > H ? [146.83, 207.65, 349.23] : [293.66, 440.00]);
-      var wave = H > D ? 'triangle' : 'sawtooth';
-      notes.forEach(function(freq, i){
-        var o = ctx.createOscillator(); o.type = wave;
-        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = H > D ? 3600 : 900;
-        var g = ctx.createGain();
-        var st = tv + i * 0.065;
-        o.frequency.setValueAtTime(freq, st);
-        g.gain.setValueAtTime(0.001, st);
-        g.gain.linearRampToValueAtTime(H > D ? 0.11 : 0.13, st + 0.025);
-        g.gain.exponentialRampToValueAtTime(0.0008, st + (H > D ? 0.85 : 1.05));
-        o.connect(lp); lp.connect(g); g.connect(ctx.destination);
-        o.start(st); o.stop(st + 1.1);
+      diceTap(ctx, tc,         2350, 0.92, -0.04, 'clash');
+      diceTap(ctx, tc + 0.008, 2750, 0.72,  0.05, 'clash');
+      diceTap(ctx, tc + 0.029, 1900, 0.32,  0.00, 'tray');
+
+      // 第三阶段：撞飞后各自的重力阻尼弹跳滚翻，间隔收敛，音量渐弱至完全停稳
+      var leftBounces  = [0.71, 0.80, 0.88, 0.94, 0.99];
+      var rightBounces = [0.73, 0.83, 0.92, 0.98, 1.04];
+      leftBounces.forEach(function(dt, i){
+        var vol = 0.34 * Math.pow(0.64, i);
+        diceTap(ctx, t0 + dt + (Math.random() - 0.5) * 0.01, 1850 + i * 95, vol, -0.28 - i * 0.08, i === 0 ? 'clash' : 'tray');
+      });
+      rightBounces.forEach(function(dt, i){
+        var vol = 0.32 * Math.pow(0.64, i);
+        diceTap(ctx, t0 + dt + (Math.random() - 0.5) * 0.01, 2050 + i * 85, vol,  0.28 + i * 0.08, i === 0 ? 'clash' : 'tray');
       });
     }catch(e){}
   }
