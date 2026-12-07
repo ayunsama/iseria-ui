@@ -858,6 +858,53 @@
             animation: healGainSweep 1.2s ease-out .1s 1 forwards;
             pointer-events: none; z-index: 2;
         }
+        /* ===== 群体攻击 / 群体治疗 多目标独立血条组 ===== */
+        .enemy-hp-group {
+            margin: 2px 0 11px;
+            padding: 7px 9px 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(154, 46, 38, .28);
+            background: linear-gradient(180deg, rgba(168, 52, 42, .05), rgba(140, 40, 32, .02));
+            box-shadow: inset 0 1px 0 rgba(255, 248, 232, .45);
+        }
+        .enemy-hp-group.is-heal-group {
+            border-color: rgba(36, 138, 72, .34);
+            background: linear-gradient(180deg, rgba(44, 168, 92, .06), rgba(32, 122, 68, .02));
+        }
+        .enemy-hp-group-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; margin: 0 2px 6px; padding-bottom: 4px;
+            border-bottom: 1px dashed rgba(154, 46, 38, .24);
+            font-size: 0.76em; font-weight: 700; letter-spacing: 1px; color: #7a2a20;
+        }
+        .enemy-hp-group.is-heal-group .enemy-hp-group-head {
+            border-bottom-color: rgba(36, 138, 72, .26);
+            color: #1f6639;
+        }
+        .enemy-hp-group .enemy-hp-strip {
+            margin: 0 0 6px;
+            padding: 6px 10px 7px;
+        }
+        .enemy-hp-group .enemy-hp-strip:last-child { margin-bottom: 0; }
+        .enemy-hp-group .enemy-hp-head { margin-bottom: 4px; font-size: 0.84em; }
+        .enemy-hp-group .enemy-hp-track { height: 9px; }
+        body.apocalypse .enemy-hp-group {
+            border-color: rgba(180, 56, 78, .34);
+            background: linear-gradient(180deg, rgba(92, 22, 42, .24), rgba(40, 12, 24, .14));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+        }
+        body.apocalypse .enemy-hp-group.is-heal-group {
+            border-color: rgba(62, 208, 122, .36);
+            background: linear-gradient(180deg, rgba(20, 88, 52, .22), rgba(12, 48, 28, .14));
+        }
+        body.apocalypse .enemy-hp-group-head {
+            border-bottom-color: rgba(180, 56, 78, .28);
+            color: #e6a8b4;
+        }
+        body.apocalypse .enemy-hp-group.is-heal-group .enemy-hp-group-head {
+            border-bottom-color: rgba(62, 208, 122, .28);
+            color: #9af0be;
+        }
         .enemy-hp-heal-gain.settled { opacity: 0; }
         @keyframes healGainSweep { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
         @keyframes lowHpPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.26); } }
@@ -1314,7 +1361,7 @@
             return baseList.filter(function(st) {
                 var k = st.label.replace(/[（(][^）)]*[）)]/g, '').trim();
                 if (!k) return true;
-                var esc = k.replace(/[.*+?^$()|[\]\\]/g, '\\function parseAndRender(rawText) {');
+                var esc = k.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
                 if (new RegExp('(净化|解除|清除|驱散|移除)[^，。；;\n]{0,8}' + esc).test(s)) return false;
                 if (new RegExp(esc + '[^，。；;\n]{0,8}(消散|解除|净化|清除|移除)').test(s)) return false;
                 return true;
@@ -1371,6 +1418,55 @@
         }
         function normalizeActorKey(name) {
             return String(name || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[\s·•・]/g, '').trim().toLowerCase();
+        }
+        function isGenericGroupTarget(name) {
+            var s = String(name || '').trim();
+            if (!s) return true;
+            return /(?:小队全员|全员|全体|所有人|全覆盖|半径\d|范围内|友方全体|敌方全体|全部目标|周围目标|全场)/.test(s);
+        }
+        // 安全拆分多目标列表（例如「加雷斯·兰斯洛特、伊莲娜·索菲亚」→ 两个独立目标，绝不拆分中点 · 或括号内说明）
+        function splitTargetNames(rawTarget) {
+            var s = String(rawTarget || '').trim();
+            if (!s) return [];
+            var parts = [], buf = '', depth = 0;
+            for (var i = 0; i < s.length; i++) {
+                var ch = s[i];
+                if (ch === '（' || ch === '(') { depth++; buf += ch; continue; }
+                if (ch === '）' || ch === ')') { if (depth > 0) depth--; buf += ch; continue; }
+                if (depth === 0 && (ch === '、' || ch === ',' || ch === '，' || ch === ';' || ch === '；' || ch === '&' || ch === '+' || ch === '／' || ch === '/')) {
+                    if (buf.trim()) parts.push(buf.trim());
+                    buf = '';
+                    continue;
+                }
+                if (depth === 0 && (ch === '与' || ch === '和' || ch === '及')) {
+                    var prevOk = buf.trim().length >= 2;
+                    var rest = s.slice(i + 1).trim();
+                    if (prevOk && rest.length >= 2) {
+                        parts.push(buf.trim());
+                        buf = '';
+                        continue;
+                    }
+                }
+                buf += ch;
+            }
+            if (buf.trim()) parts.push(buf.trim());
+            var out = [], seen = {};
+            for (var j = 0; j < parts.length; j++) {
+                var p = parts[j].replace(/^(?:目标|受击者|敌方|友方)\s*[:：]?\s*/, '').trim();
+                if (!p || isGenericGroupTarget(p)) continue;
+                var k = normalizeActorKey(p);
+                if (!k || seen[k]) continue;
+                seen[k] = true;
+                out.push(p);
+            }
+            return out;
+        }
+        function matchTargetFromRaw(rawTarget, aliasName) {
+            var targets = splitTargetNames(rawTarget);
+            for (var i = 0; i < targets.length; i++) {
+                if (isSameActor(targets[i], aliasName)) return targets[i];
+            }
+            return '';
         }
         // 智能别名匹配：「投影」匹配「苍狼大父·库图拉（神明投影）」，「布伦丹」匹配「布伦丹·铁砧」
         function isSameActor(fullName, aliasName) {
@@ -1620,38 +1716,45 @@
                                     }
                                 }
                             } else {
-                                matchedKey = findActorKeyInIndex(idx, dObj.alias, bTarget);
+                                var matchedTargetName = matchTargetFromRaw(bTarget, dObj.alias);
+                                matchedKey = findActorKeyInIndex(idx, dObj.alias, matchedTargetName || null);
                                 if (!idx[matchedKey] && bActor && isSameActor(bActor, dObj.alias)) matchedKey = normalizeActorKey(bActor);
                             }
                             if (matchedKey && idx[matchedKey]) {
                                 idx[matchedKey].cur = Math.max(0, Math.min(dObj.cur, dObj.max));
                                 idx[matchedKey].max = dObj.max;
                             } else if (!dObj.isNet) {
-                                put(bTarget && isSameActor(bTarget, dObj.alias) ? bTarget : dObj.alias, dObj.cur, dObj.max, '', null, '', false);
+                                var resolvedHistName = matchTargetFromRaw(bTarget, dObj.alias) || dObj.alias;
+                                put(resolvedHistName, dObj.cur, dObj.max, '', null, '', false);
                             }
                         }
                         // 无括号血量更新兜底：如 状态变更: 罗兰 HP 14→2/22 或 目标HP: 14->2/22
                         if (!deltas.length) {
                             var flatHpM = ln.match(/(?:状态变更|目标HP|敌方HP|敌人HP|伤害结算|治疗)\s*[:：]\s*([^|:\r\n]*?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)/i);
                             if (flatHpM) {
-                                var fAlias = flatHpM[1].trim() || bTarget || bActor;
-                                var fk = findActorKeyInIndex(idx, fAlias, bTarget);
+                                var fSingleTarget = splitTargetNames(bTarget);
+                                var fAlias = flatHpM[1].trim() || (fSingleTarget.length === 1 ? fSingleTarget[0] : '') || bActor;
+                                var fMatchedTarget = matchTargetFromRaw(bTarget, fAlias);
+                                var fk = findActorKeyInIndex(idx, fAlias, fMatchedTarget || null);
                                 var fCur = parseInt(flatHpM[3], 10), fMax = parseInt(flatHpM[4], 10);
                                 if (fk && idx[fk]) {
                                     idx[fk].cur = Math.max(0, Math.min(fCur, fMax));
                                     idx[fk].max = fMax;
                                 } else if (fAlias) {
-                                    put(fAlias, fCur, fMax, '', null, '', false);
+                                    put(fMatchedTarget || fAlias, fCur, fMax, '', null, '', false);
                                 }
                             }
                         }
                         // 2c) 历史区块中的状态施加与净化更新
                         if (/(?:附加状态|效果|敌方状态|目标状态)\s*[：:]/.test(ln)) {
-                            var targetKey = bTarget ? findActorKeyInIndex(idx, bTarget, bTarget) : '';
-                            if (targetKey && idx[targetKey]) {
-                                idx[targetKey].statuses = removeStatusesByText(idx[targetKey].statuses, ln);
-                                var addedSt = extractInlineStatusesFromText(ln, false);
-                                if (addedSt.length) idx[targetKey].statuses = mergeStatusLists(idx[targetKey].statuses, addedSt);
+                            var histTargets = splitTargetNames(bTarget);
+                            if (histTargets.length === 1) {
+                                var targetKey = findActorKeyInIndex(idx, histTargets[0], histTargets[0]);
+                                if (targetKey && idx[targetKey]) {
+                                    idx[targetKey].statuses = removeStatusesByText(idx[targetKey].statuses, ln);
+                                    var addedSt = extractInlineStatusesFromText(ln, false);
+                                    if (addedSt.length) idx[targetKey].statuses = mergeStatusLists(idx[targetKey].statuses, addedSt);
+                                }
                             }
                         }
                     }
@@ -1739,12 +1842,27 @@
             var blockElems = [];
             var blockTypeSet = [];
             var blockApex = [];
-            var blockEnemyHp = [];
+            var blockEnemyHps = [];
             var blockTarget = [];
             var blockStatuses = [];
             var blockStatusRemoveText = [];
             var blockDmgTone = [];
             var enemyHpIndex = SETTINGS.enemyHpBar !== false ? collectEnemyHpIndex(rawText) : {};
+            function upsertBlockHp(bIdx, item) {
+                if (!item || !(item.max > 0)) return;
+                if (!blockEnemyHps[bIdx]) blockEnemyHps[bIdx] = [];
+                var arr = blockEnemyHps[bIdx];
+                for (var i = 0; i < arr.length; i++) {
+                    if (isSameActor(arr[i].name, item.name) || (item.aliasMatched && isSameActor(arr[i].name, item.aliasMatched))) {
+                        arr[i].cur = item.cur;
+                        arr[i].max = item.max;
+                        if (arr[i].oldCur == null && item.oldCur != null) arr[i].oldCur = item.oldCur;
+                        if (item.name && item.name.length > arr[i].name.length) arr[i].name = item.name;
+                        return;
+                    }
+                }
+                arr.push(item);
+            }
             var scanIdx = -1;
             lines.forEach(function(line, li) {
                 var st = line.trim();
@@ -1754,6 +1872,7 @@
                     scanIdx++;
                     blockElems[scanIdx] = SETTINGS.flowStyle ? detectElement(st) : null;
                     blockApex[scanIdx] = detectApexTier(st, '', '');
+                    blockEnemyHps[scanIdx] = [];
                     blockStatuses[scanIdx] = [];
                     blockStatusRemoveText[scanIdx] = '';
                     return;
@@ -1781,8 +1900,11 @@
                 var tgm = st.match(/(?:^|\|)\s*目标\s*:\s*([^\|]+)/);
                 if (tgm && !blockTarget[scanIdx]) {
                     blockTarget[scanIdx] = tgm[1].trim();
-                    var tgParsed = splitDisplayRankAndStatuses(blockTarget[scanIdx]);
-                    if (tgParsed.statuses.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], tgParsed.statuses);
+                    var tgList = splitTargetNames(blockTarget[scanIdx]);
+                    if (tgList.length === 1) {
+                        var tgParsed = splitDisplayRankAndStatuses(tgList[0]);
+                        if (tgParsed.statuses.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], tgParsed.statuses);
+                    }
                 }
                 var estm = st.match(/(?:^|\|)\s*(?:敌方状态|目标状态|敌人状态|异常状态)\s*:\s*([^\|]+)/);
                 if (estm) {
@@ -1801,32 +1923,48 @@
                     var dmgSt = extractInlineStatusesFromText(dmgField[1], true);
                     if (dmgSt.length) blockStatuses[scanIdx] = mergeStatusLists(blockStatuses[scanIdx], dmgSt);
                 }
-                // 即时结算：解析本区块内所有带或不带空格的 HP 变动（含「投影HP 407→386/490」「布伦丹HP 166→99/210」）
-                if (!blockEnemyHp[scanIdx]) {
-                    var deltas = parseHpDeltasFromLine(st);
-                    for (var di = 0; di < deltas.length; di++) {
-                        var dObj = deltas[di];
-                        if (dObj.isNet) continue; // 附加状态中的自身净回血不覆盖主目标血条
-                        var bt = blockTarget[scanIdx] || '';
-                        if (!bt || isSameActor(bt, dObj.alias)) {
-                            blockEnemyHp[scanIdx] = {
-                                name: bt || dObj.alias,
-                                aliasMatched: dObj.alias,
-                                oldCur: dObj.oldCur,
-                                cur: dObj.cur,
-                                max: dObj.max
-                            };
-                            break;
-                        }
-                    }
-                    if (!blockEnemyHp[scanIdx]) {
-                        var ehp = st.match(/(?:敌方|目标|敌人)HP\s*:\s*(?:(\d+)\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
-                        if (ehp) {
-                            blockEnemyHp[scanIdx] = { name: blockTarget[scanIdx] || '敌方目标', oldCur: ehp[1] ? parseInt(ehp[1], 10) : null, cur: parseInt(ehp[2], 10), max: parseInt(ehp[3], 10) };
-                        }
+                // 即时结算：全量收集本区块内所有受击/受疗目标的 HP 变动（完整支持 AOE 群体多目标独立血条）
+                var deltas = parseHpDeltasFromLine(st);
+                var btRaw = blockTarget[scanIdx] || '';
+                var btList = splitTargetNames(btRaw);
+                for (var di = 0; di < deltas.length; di++) {
+                    var dObj = deltas[di];
+                    if (dObj.isNet) continue; // 附加状态中的自身净回血不覆盖主目标血条
+                    var matchedSingle = matchTargetFromRaw(btRaw, dObj.alias);
+                    // 命中以下任一条件即纳入顶部血条：匹配到目标列表之一 / 目标为空 / 目标为群体泛指 / 当前行是伤害结算相关行
+                    var isRelevant = !btList.length || !!matchedSingle || /(?:伤害结算|伤害|点伤害|暴击|治疗|治愈|恢复|回血|状态变更)/.test(st);
+                    if (isRelevant) {
+                        var histKey = findActorKeyInIndex(enemyHpIndex, dObj.alias, matchedSingle || null);
+                        var resolvedName = matchedSingle || (histKey && enemyHpIndex[histKey] ? enemyHpIndex[histKey].name : dObj.alias);
+                        upsertBlockHp(scanIdx, {
+                            name: resolvedName,
+                            aliasMatched: dObj.alias,
+                            oldCur: dObj.oldCur,
+                            cur: dObj.cur,
+                            max: dObj.max
+                        });
                     }
                 }
+                var ehp = st.match(/(?:敌方|目标|敌人)HP\s*:\s*(?:(\d+)\s*(?:→|->)\s*)?(\d+)\s*\/\s*(\d+)/i);
+                if (ehp) {
+                    var fallbackName = (btList.length === 1 ? btList[0] : (btList[0] || (!isGenericGroupTarget(btRaw) ? btRaw : '') || '敌方目标'));
+                    upsertBlockHp(scanIdx, {
+                        name: fallbackName,
+                        oldCur: ehp[1] ? parseInt(ehp[1], 10) : null,
+                        cur: parseInt(ehp[2], 10),
+                        max: parseInt(ehp[3], 10)
+                    });
+                }
             });
+            function isCoveredByTopHpBars(bIdx, aliasName) {
+                if (SETTINGS.enemyHpBar === false || bIdx < 0) return false;
+                var arr = blockEnemyHps[bIdx];
+                if (!arr || !arr.length) return false;
+                for (var i = 0; i < arr.length; i++) {
+                    if (isSameActor(arr[i].name, aliasName)) return true;
+                }
+                return false;
+            }
             var html = '';
             var inBlock = false;
             var hasTitle = false;
@@ -1865,25 +2003,43 @@
                     html += '<div class="phase-marker"><span class="phase-title"><span class="phase-icon">' + dispIcon + '</span>' + name + '<span class="phase-icon">' + dispIcon + '</span></span></div>';
                     if (crestText) html += '<div class="tier-crest-bar">' + crestText + '</div>';
                     if (SETTINGS.enemyHpBar !== false && !/战况总览|咏唱结算|营地长休|短暂休整|生产|锻造|炼金|战斗结束|生死判定/.test(name)) {
-                        var eInfo = blockEnemyHp[blockIdx] || null;
-                        var tName = blockTarget[blockIdx] || (eInfo && eInfo.name) || '';
-                        var nk = findActorKeyInIndex(enemyHpIndex, tName, tName);
-                        var histEnemy = (nk && enemyHpIndex[nk]) ? enemyHpIndex[nk] : null;
-                        if (!eInfo && histEnemy && !/小队全员|全员|全体/.test(tName)) {
-                            eInfo = Object.assign({}, histEnemy, { name: tName });
-                        } else if (eInfo) {
-                            var spT = splitDisplayRankAndStatuses(tName);
-                            eInfo = Object.assign({}, eInfo, {
-                                name: tName || eInfo.name,
-                                rank: eInfo.rank || spT.tag || (histEnemy && histEnemy.rank) || ''
+                        var rawList = (blockEnemyHps[blockIdx] || []).slice();
+                        var targetNames = splitTargetNames(blockTarget[blockIdx] || '');
+                        // 若目标列表里有具体角色但本块未写显式 HP 变动（如未命中/豁免免伤），按独立角色从历史索引补全
+                        targetNames.forEach(function(tn) {
+                            var already = rawList.some(function(item){ return isSameActor(item.name, tn); });
+                            if (already) return;
+                            var tnk = findActorKeyInIndex(enemyHpIndex, tn, tn);
+                            var tHist = (tnk && enemyHpIndex[tnk]) ? enemyHpIndex[tnk] : null;
+                            if (tHist && tHist.max > 0) {
+                                rawList.push(Object.assign({}, tHist, { name: tn, oldCur: null }));
+                            }
+                        });
+                        // 若有多个目标，按 targetNames 声明顺序稳定排序，其余保留出现顺序
+                        if (rawList.length > 1 && targetNames.length > 1) {
+                            rawList.sort(function(a, b) {
+                                var ia = targetNames.findIndex(function(tn){ return isSameActor(tn, a.name); });
+                                var ib = targetNames.findIndex(function(tn){ return isSameActor(tn, b.name); });
+                                if (ia === -1) ia = 999;
+                                if (ib === -1) ib = 999;
+                                return ia - ib;
                             });
                         }
-                        if (eInfo) {
+                        var isMultiTarget = rawList.length > 1;
+                        var renderedInfos = [];
+                        rawList.forEach(function(eRaw) {
+                            var nk = findActorKeyInIndex(enemyHpIndex, eRaw.name, eRaw.name);
+                            var histEnemy = (nk && enemyHpIndex[nk]) ? enemyHpIndex[nk] : null;
+                            var spT = splitDisplayRankAndStatuses(eRaw.name);
                             var baseSt = removeStatusesByText(histEnemy ? histEnemy.statuses : [], blockStatusRemoveText[blockIdx] || '');
-                            var mergedStatuses = mergeStatusLists(baseSt, blockStatuses[blockIdx] || []);
-                            eInfo = Object.assign({}, eInfo, {
+                            var mergedStatuses = isMultiTarget
+                                ? mergeStatusLists(baseSt, spT.statuses)
+                                : mergeStatusLists(baseSt, blockStatuses[blockIdx] || []);
+                            var eInfo = Object.assign({}, eRaw, {
+                                name: eRaw.name,
+                                rank: eRaw.rank || spT.tag || (histEnemy && histEnemy.rank) || '',
                                 statuses: mergedStatuses,
-                                dmgTone: blockDmgTone[blockIdx] || null
+                                dmgTone: (eRaw.oldCur != null && eRaw.cur > eRaw.oldCur) ? 'heal' : (blockDmgTone[blockIdx] || null)
                             });
                             if (nk) {
                                 enemyHpIndex[nk] = Object.assign({}, histEnemy || {}, {
@@ -1891,7 +2047,24 @@
                                     rank: eInfo.rank, statuses: mergedStatuses
                                 });
                             }
-                            html += renderEnemyHpStrip(eInfo);
+                            renderedInfos.push(eInfo);
+                        });
+                        // 把最终渲染列表写回 blockEnemyHps，供正文行内精准去重
+                        blockEnemyHps[blockIdx] = renderedInfos;
+                        if (renderedInfos.length === 1) {
+                            html += renderEnemyHpStrip(renderedInfos[0]);
+                        } else if (renderedInfos.length > 1) {
+                            var allHeal = renderedInfos.every(function(it){ return it.oldCur != null && it.cur > it.oldCur; });
+                            var anyDmg = renderedInfos.some(function(it){ return it.oldCur != null && it.cur < it.oldCur; });
+                            var grpTitle = allHeal
+                                ? ('✚ 群体恢复结算 · ' + renderedInfos.length + ' 名目标')
+                                : (anyDmg ? ('❖ 群体目标结算 · ' + renderedInfos.length + ' 名受击者') : ('❖ 多目标战况 · ' + renderedInfos.length + ' 名目标'));
+                            html += '<div class="enemy-hp-group' + (allHeal ? ' is-heal-group' : '') + '">';
+                            html += '<div class="enemy-hp-group-head"><span>' + grpTitle + '</span><span>独立血条</span></div>';
+                            renderedInfos.forEach(function(info) {
+                                html += renderEnemyHpStrip(info);
+                            });
+                            html += '</div>';
                         }
                     }
                     return;
@@ -1988,11 +2161,9 @@
                                         var mainTxt = value;
                                         lineDeltas.forEach(function(d){ mainTxt = mainTxt.replace(d.rawMatch, ''); });
                                         mainTxt = mainTxt.trim();
-                                        var topEnemy = blockIdx >= 0 ? blockEnemyHp[blockIdx] : null;
                                         var barsHtml = '';
                                         lineDeltas.forEach(function(d) {
-                                            var dupTop = SETTINGS.enemyHpBar !== false && topEnemy && isSameActor(topEnemy.name, d.alias);
-                                            if (dupTop) return;
+                                            if (isCoveredByTopHpBars(blockIdx, d.alias)) return;
                                             var isHealDelta = d.cur > d.oldCur;
                                             var iconPrefix = isHealDelta ? '✚ ' : '♥ ';
                                             var deltaBadge = isHealDelta ? '<span class="heal-delta-badge">+' + (d.cur - d.oldCur) + '</span>' : '';
@@ -2002,11 +2173,13 @@
                                         return;
                                     }
                                 }
-                                if (SETTINGS.enemyHpBar !== false && blockIdx >= 0 && blockEnemyHp[blockIdx]) {
-                                    var efHpM = value.match(/[（(]([^（）()]+?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)[）)]/i);
-                                    if (efHpM && isSameActor(blockEnemyHp[blockIdx].name, efHpM[1])) {
-                                        value = value.replace(efHpM[0], '').trim();
-                                    }
+                                if (SETTINGS.enemyHpBar !== false && blockIdx >= 0 && blockEnemyHps[blockIdx] && blockEnemyHps[blockIdx].length) {
+                                    var efDeltas = parseHpDeltasFromLine(value).filter(function(d){ return !d.isNet; });
+                                    efDeltas.forEach(function(d) {
+                                        if (isCoveredByTopHpBars(blockIdx, d.alias)) {
+                                            value = value.replace(d.rawMatch, '').trim();
+                                        }
+                                    });
                                 }
                             if (/^(?:资源消耗|资源恢复|治疗|恢复|回复|回血)$/.test(key) && /(?:HP|MP|SP)\s*[+\-]\d+/i.test(value)) {
                                 var parts = value.split(/\s*[，,]\s*/);
@@ -2034,6 +2207,15 @@
                             }
                         } else {
                             var fragment = pair.trim();
+                            // 续行（如 AOE 第二条伤害「8d10[...] = 【44 点伤害】（伊莲娜·索菲亚 HP 103→59/135）」）剥离已上顶部独立血条的括号尾巴
+                            if (SETTINGS.enemyHpBar !== false && blockIdx >= 0 && blockEnemyHps[blockIdx] && blockEnemyHps[blockIdx].length) {
+                                var fragDeltas = parseHpDeltasFromLine(fragment).filter(function(d){ return !d.isNet; });
+                                fragDeltas.forEach(function(d) {
+                                    if (isCoveredByTopHpBars(blockIdx, d.alias)) {
+                                        fragment = fragment.replace(d.rawMatch, '').trim();
+                                    }
+                                });
+                            }
                             // 掷骰片段（第X次 d20(...) = ...）→ 骰子标签
                             var rollF = fragment.match(/^(?:第?\s*\d+\s*次\s*[:：]?\s*)?d\d+\s*[（(]/i);
                             if (rollF) { rowHtml += '<span class="tag tag-dice">' + fragment + '</span> '; return; }
