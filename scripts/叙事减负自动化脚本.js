@@ -929,4 +929,186 @@
       console.warn('[正文美化持久化补丁 v4.0]', pe);
     }
   })();
+
+  // ============================================================================
+  // 时空印记（时空存档·读档全局常驻补丁 v2.4）
+  // 直接挂载至宿主 document，不依赖状态栏 iframe 是否展开，开局/任意楼层点击即时生效
+  // ============================================================================
+  (function initSaveSlotPatch() {
+    try {
+      const hostWin = (typeof window !== 'undefined' && window.parent && window.parent !== window && window.parent.document)
+        ? window.parent
+        : (typeof window !== 'undefined' ? window : null);
+      if (!hostWin || !hostWin.document) return;
+      const doc = hostWin.document;
+      if (doc.__ISERIA_SAVE_PATCH_V24__) return;
+      doc.__ISERIA_SAVE_PATCH_V24__ = true;
+
+      // 优先使用 JS-Slash-Runner 脚本沙盒注入的全局 API，回退 hostWin.TavernHelper
+      function api() {
+        const th = hostWin.TavernHelper || (hostWin.top && hostWin.top.TavernHelper) || (root && root.TavernHelper) || {};
+        return {
+          getVars: (typeof root.getVariables === 'function' ? root.getVariables : th.getVariables),
+          setVars: (typeof root.insertOrAssignVariables === 'function' ? root.insertOrAssignVariables : th.insertOrAssignVariables),
+          getMsgs: (typeof root.getChatMessages === 'function' ? root.getChatMessages : th.getChatMessages),
+          delMsgs: (typeof root.deleteChatMessages === 'function' ? root.deleteChatMessages : th.deleteChatMessages),
+          getLastId: (typeof root.getLastMessageId === 'function' ? root.getLastMessageId : th.getLastMessageId),
+          toast: (typeof root.toastr !== 'undefined' ? root.toastr : (hostWin.toastr || th.toastr || null)),
+        };
+      }
+
+      function floorOf(el) {
+        let cur = el, guard = 0;
+        while (cur && cur !== doc.body && guard++ < 200) {
+          const m = cur.getAttribute && (cur.getAttribute('mesid') || cur.getAttribute('message_id') || cur.getAttribute('mes'));
+          if (m !== null && m !== undefined && m !== '') {
+            const n = parseInt(m, 10);
+            if (!isNaN(n)) return n;
+          }
+          cur = cur.parentNode;
+        }
+        return null;
+      }
+
+      async function getSlots() {
+        try {
+          const a = api();
+          if (!a.getVars) return {};
+          const v = await Promise.resolve(a.getVars({ type: 'chat' }));
+          return (v && v.isuria_save_slots && typeof v.isuria_save_slots === 'object') ? v.isuria_save_slots : {};
+        } catch (_) { return {}; }
+      }
+
+      async function setSlots(slots) {
+        try {
+          const a = api();
+          if (!a.setVars) return false;
+          await Promise.resolve(a.setVars({ isuria_save_slots: slots }, { type: 'chat' }));
+          return true;
+        } catch (_) { return false; }
+      }
+
+      function dateOfFloor(floor) {
+        try {
+          const a = api();
+          if (!a.getMsgs) return '';
+          const ctx = a.getMsgs(floor);
+          const arr = Array.isArray(ctx) ? ctx : (ctx && typeof ctx === 'object' ? Object.values(ctx) : []);
+          const mes = arr.length ? String((arr[0] && (arr[0].message ?? arr[0].mes)) || '') : String((ctx && ctx.message) || '');
+          const m = mes.match(/圣光历\d+年(?:\s*\d+月)?(?:\s*\d+日)?/);
+          return m ? m[0] : '';
+        } catch (_) { return ''; }
+      }
+
+      async function refreshAllSaveBars() {
+        const boxes = doc.querySelectorAll('[data-iz-savebar]');
+        if (!boxes.length) return;
+        const slots = await getSlots();
+        for (let i = 0; i < boxes.length; i++) {
+          const box = boxes[i];
+          const spans = box.querySelectorAll('[data-iz-info]');
+          for (let s = 0; s < spans.length; s++) {
+            const parts = [];
+            for (let k = 1; k <= 3; k++) {
+              const sl = slots[k];
+              parts.push('存' + k + ':' + (sl ? ('楼' + sl.floor + (sl.date ? '·' + sl.date : '')) : '空'));
+            }
+            spans[s].textContent = parts.join('　');
+          }
+          const btns = box.querySelectorAll('[data-iz-load]');
+          for (let b = 0; b < btns.length; b++) {
+            const sl2 = slots[btns[b].getAttribute('data-iz-load')];
+            btns[b].style.opacity = sl2 ? '1' : '.42';
+          }
+        }
+      }
+
+      doc.addEventListener('click', async function (ev) {
+        let t = ev.target;
+        while (t && t !== doc.body && !(t.getAttribute && (t.getAttribute('data-iz-save') || t.getAttribute('data-iz-load')))) {
+          t = t.parentNode;
+        }
+        if (!t || t === doc.body) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+
+        const a = api();
+        const bar = t.closest ? t.closest('[data-iz-savebar]') : null;
+        const floor = floorOf(bar || t);
+        if (floor === null) {
+          if (a.toast) a.toast.warning('未能定位当前楼层号', '时空印记');
+          return;
+        }
+
+        const sv = t.getAttribute('data-iz-save');
+        if (sv) {
+          const slots = await getSlots();
+          slots[sv] = { floor: floor, date: dateOfFloor(floor), snippet: '' };
+          const ok = await setSlots(slots);
+          if (ok) {
+            if (a.toast) a.toast.success('已刻录时空印记：第 ' + floor + ' 楼', '时空印记');
+            await refreshAllSaveBars();
+          } else {
+            if (a.toast) a.toast.error('存档写入失败（变量接口不可用）', '时空印记');
+          }
+          return;
+        }
+
+        const ld = t.getAttribute('data-iz-load');
+        if (ld) {
+          const slots = await getSlots();
+          const sl = slots && slots[ld];
+          if (!sl || sl.floor === undefined) {
+            if (a.toast) a.toast.info('该印记槽位为空，请先点击「存' + ld + '」', '时空印记');
+            return;
+          }
+          let latest = a.getLastId ? a.getLastId() : null;
+          if (latest === null && a.getMsgs) {
+            try {
+              const lastArr = a.getMsgs(-1);
+              if (lastArr && lastArr[0] && lastArr[0].message_id != null) latest = Number(lastArr[0].message_id);
+            } catch (_) {}
+          }
+          if (latest === null || latest <= sl.floor) {
+            if (a.toast) a.toast.info('当前已在第 ' + sl.floor + ' 楼或更早，无需回溯', '时空印记');
+            return;
+          }
+          const msg = '读档将回溯至 第 ' + sl.floor + ' 楼' + (sl.date ? '（' + sl.date + '）' : '') + '，其后的 ' + (latest - sl.floor) + ' 楼剧情将被删除。确定回溯吗？';
+          if (!hostWin.confirm(msg)) return;
+          if (!a.delMsgs) {
+            if (a.toast) a.toast.error('当前客户端未开放 deleteChatMessages 接口', '时空印记');
+            return;
+          }
+          try {
+            const ids = [];
+            for (let f2 = sl.floor + 1; f2 <= latest; f2++) ids.push(f2);
+            await Promise.resolve(a.delMsgs(ids));
+            if (a.toast) a.toast.success('时空已回溯至 第 ' + sl.floor + ' 楼', '时空印记');
+          } catch (e2) {
+            if (a.toast) a.toast.error('读档失败: ' + (e2 && e2.message || e2), '时空印记');
+          }
+        }
+      }, true);
+
+      try {
+        const st = doc.createElement('style');
+        st.textContent = '[data-iz-savebar],[data-iz-savebar] *{pointer-events:auto !important;}[data-iz-savebar] [data-iz-save],[data-iz-savebar] [data-iz-load]{cursor:pointer !important;}';
+        (doc.head || doc.documentElement).appendChild(st);
+      } catch (_) {}
+
+      const chatRoot = doc.getElementById('chat') || doc.body;
+      if (chatRoot && typeof hostWin.MutationObserver === 'function') {
+        let _sRaf = null;
+        const mo2 = new hostWin.MutationObserver(function () {
+          if (_sRaf) return;
+          _sRaf = hostWin.requestAnimationFrame(function () { _sRaf = null; refreshAllSaveBars(); });
+        });
+        mo2.observe(chatRoot, { childList: true, subtree: true });
+      }
+      refreshAllSaveBars();
+      setTimeout(refreshAllSaveBars, 600);
+    } catch (se) {
+      console.warn('[时空印记补丁 v2.4]', se);
+    }
+  })();
 })(typeof globalThis !== 'undefined' ? globalThis : window);
