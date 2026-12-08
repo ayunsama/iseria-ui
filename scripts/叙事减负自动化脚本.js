@@ -610,27 +610,31 @@
       const finalDmg = Math.max(0, Math.round(rolled.total * rk.mult * resist));
       lastComputedDmg = finalDmg;
 
-      let hpTag = '';
-      const defender = getActor(sd, defName, inlineActors);
-      const isAllyDef = isAllyActor(sd, defName, defender);
-      if (defender && !defender._isInline && defender.基础状态 && defender.基础状态.HP) {
-        const b = defender.基础状态.HP, p = b.当前;
-        b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
-        let zeroSuffix = '';
-        if (b.当前 <= 0) {
-          zeroSuffix = (finalDmg - p >= b.最大 && b.最大 > 0) ? ' · 瞬间死亡' : ' · 濒死昏迷';
+      const defTargets = splitTargetList(defName);
+      const hpTags = [];
+      for (const dt of (defTargets.length ? defTargets : [defName])) {
+        const defender = getActor(sd, dt, inlineActors);
+        const isAllyDef = isAllyActor(sd, dt, defender);
+        if (defender && !defender._isInline && defender.基础状态 && defender.基础状态.HP) {
+          const b = defender.基础状态.HP, p = b.当前;
+          b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
+          let zeroSuffix = '';
+          if (b.当前 <= 0) {
+            zeroSuffix = (finalDmg - p >= b.最大 && b.最大 > 0) ? ' · 瞬间死亡' : ' · 濒死昏迷';
+          }
+          hpTags.push(`${dt} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}`);
+        } else if (defender && defender._inlineHp) {
+          const b = defender._inlineHp, p = b.当前;
+          b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
+          let zeroSuffix = '';
+          if (b.当前 <= 0) {
+            if (isAllyDef) zeroSuffix = (finalDmg - p >= b.最大 && b.最大 > 0) ? ' · 瞬间死亡' : ' · 濒死昏迷';
+            else zeroSuffix = ' · 已击破';
+          }
+          hpTags.push(`${dt} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}`);
         }
-        hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}）`;
-      } else if (defender && defender._inlineHp) {
-        const b = defender._inlineHp, p = b.当前;
-        b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
-        let zeroSuffix = '';
-        if (b.当前 <= 0) {
-          if (isAllyDef) zeroSuffix = (finalDmg - p >= b.最大 && b.最大 > 0) ? ' · 瞬间死亡' : ' · 濒死昏迷';
-          else zeroSuffix = ' · 已击破';
-        }
-        hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}）`;
       }
+      const hpTag = hpTags.length ? `（${hpTags.join('；')}）` : '';
       summary.push(`${atkName}→${defName}:-${finalDmg}`);
       return `${isCrit ? '★暴击 ' : ''}${rolled.detail} = ${rolled.total} × ${rk.name}倍率(${rk.mult})${resist !== 1 ? ` × 抗性(${resist})` : ''} = 【${finalDmg} 点伤害】${hpTag}`;
     });

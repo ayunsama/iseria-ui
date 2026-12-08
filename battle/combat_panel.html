@@ -1696,8 +1696,8 @@
                     }
                 }
                 if (isTargetMsg) hitCurrentMsg = true;
-                // 1) <enemy_data> / <npc_data>
-                var emRe = /<(enemy_data|npc_data)>([\s\S]*?)<\/\1>/gi, em;
+                // 1) <enemy_data> / <npc_data> / <友军数据> / <敌方数据> / <召唤物数据>
+                var emRe = /<(enemy_data|npc_data|友军数据|敌方数据|召唤物数据)>([\s\S]*?)<\/\1>/gi, em;
                 while ((em = emRe.exec(txt)) !== null) {
                     var blk = em[2];
                     var nm = blk.match(/\[(?:姓名|名称)\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:姓名|名称)[：:]\s*([^\r\n|]+)/);
