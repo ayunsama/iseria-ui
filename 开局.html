@@ -12971,7 +12971,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       }
                       
                       mvuData.stat_data = stat;
-                      try { if (mvuData.stat_data.世界) { var _ifY = ''; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; var _pqCb = document.getElementById('enable-prequel-dlc'); if (!_ifY && _pqCb && _pqCb.checked) { var _pqScObj = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { year: 880 }; _ifY = '圣光历' + (_pqScObj.year || 880) + '年'; mvuData.stat_data.世界.前传开启 = true; } } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; } } catch (e) {}
+                      try { if (mvuData.stat_data.世界) { var _ifY = ''; var _pqOn = false; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; var _pqCb = document.getElementById('enable-prequel-dlc'); if (!_ifY && _pqCb && _pqCb.checked) { var _pqScObj = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { year: 880 }; _ifY = '圣光历' + (_pqScObj.year || 880) + '年'; mvuData.stat_data.世界.前传开启 = true; _pqOn = true; } else if ('前传开启' in mvuData.stat_data.世界) { mvuData.stat_data.世界.前传开启 = false; } } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; try { if (typeof getVariables === 'function' && typeof replaceVariables === 'function') { var _cvPq = getVariables({ type: 'chat' }) || {}; _cvPq['前传DLC'] = !!_pqOn; replaceVariables(_cvPq, { type: 'chat' }); } } catch (ePq) {} } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
                       try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (apocalypseDlcEnabled && mvuData.stat_data.世界) { var _apScW = (window.IZ_APOC_SCENARIOS && window.IZ_APOC_SCENARIOS[window.__izActiveApocSc || 'apDespair']) || { name: '终焉纪元', year: 1800, tension: 100, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _apScW.name, 起始年: _apScW.year || 1800, 紧张度基线: _apScW.tension || 100, 简介: _apScW.intro || '' }; } else if (prequelDlcEnabled && mvuData.stat_data.世界) { var _pqScW = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { name: '前传：西征与独立战', year: 880, tension: 55, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _pqScW.name, 起始年: _pqScW.year || 880, 紧张度基线: parseInt(eraTension, 10) || _pqScW.tension || 55, 简介: _pqScW.intro || '' }; } else if (_scn && mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '' }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
@@ -14786,7 +14786,7 @@ var msgText =
 
         async function toggleApocalypseDLC(enable, skipFilter) {
             apocalypseDlcEnabled = enable; if (typeof window.__syncCreatorDlcTheme === "function") setTimeout(window.__syncCreatorDlcTheme, 20); /* ap */
-            if (enable) { try { var _pqCb0 = document.getElementById('enable-prequel-dlc'); if (_pqCb0 && _pqCb0.checked) { _pqCb0.checked = false; togglePrequelDLC(false, true); } } catch (e) {} }
+            if (enable) { try { var _pqCb0 = document.getElementById('enable-prequel-dlc'); if (_pqCb0 && _pqCb0.checked) { _pqCb0.checked = false; await togglePrequelDLC(false); } } catch (e) {} }
             // ★ IF 线标志：供紧张度脚本识别（豁免"终局保底85"）与纪元触发器门禁读取
             try {
                 if (typeof getVariables === 'function' && typeof replaceVariables === 'function') {
@@ -15495,7 +15495,7 @@ var msgText =
             try {
                 if (typeof getVariables === 'function' && typeof replaceVariables === 'function') {
                     var _cv = getVariables({ type: 'chat' }) || {};
-                    if (enable) { _cv['前传DLC'] = true; } else { delete _cv['前传DLC']; }
+                    _cv['前传DLC'] = !!enable;
                     replaceVariables(_cv, { type: 'chat' });
                 }
             } catch (e) { console.warn('⚠ 前传DLC标志写入失败:', e); }
@@ -15519,7 +15519,7 @@ var msgText =
                         for (var i = 0; i < allEntries.length; i++) {
                             var entry = allEntries[i];
                             if (!entry || !entry.name) continue;
-                            if (entry.name.startsWith('[DLC]前传/') || prequelExtraGods.indexOf(entry.name) !== -1) {
+                            if (entry.name.startsWith('[DLC]前传/') || entry.name.startsWith('角色/前传·') || prequelExtraGods.indexOf(entry.name) !== -1) {
                                 if (entry.enabled !== enable) {
                                     entry.enabled = enable;
                                     changed = true;
