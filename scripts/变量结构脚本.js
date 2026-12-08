@@ -241,6 +241,9 @@ const Schema = z.object({
     // 四传奇觉醒（AI 可见可写：由剧情决定 true/false；true=已获得命格。
     // EJS 切换规则：紧张度 >85 或 四传奇觉醒.角色名 = true → 输出「获得命格后」，否则「获得命格前」）
     四传奇觉醒: z.record(z.string().describe('传奇名'), z.boolean()).prefault({}),
+    // 神明信仰池（稀疏存储：平时不注册，仅当剧情使某神信仰池发生增减时写入新总值；
+    // 三档阈值：弱神 < 500 ｜ 常神 500~2999 ｜ 强神 ≥ 3000）
+    神明池: z.record(z.string().describe('神明正名'), z.coerce.number()).prefault({}),
     // 世界见闻：世界整体概况 + 各国现状与外交 + 外部局势 + 平行时空 + 各地动态新闻
     世界见闻: z.object({
       世界概况: str(''),
