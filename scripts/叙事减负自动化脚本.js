@@ -1015,6 +1015,20 @@
             }
             spans[s].textContent = parts.join('　');
           }
+          for (let k = 1; k <= 3; k++) {
+            const sl = slots[k];
+            const grp = box.querySelector('[data-iz-slot="' + k + '"]');
+            if (grp) grp.classList.toggle('has-save', !!sl);
+            const metaEl = box.querySelector('[data-iz-slot-meta="' + k + '"]');
+            if (metaEl) {
+              if (sl) {
+                const shortDate = String(sl.date || '').replace(/^圣光历\d+年/, '');
+                metaEl.textContent = '楼' + sl.floor + (shortDate ? '·' + shortDate : '');
+              } else {
+                metaEl.textContent = '未刻录';
+              }
+            }
+          }
           const btns = box.querySelectorAll('[data-iz-load]');
           for (let b = 0; b < btns.length; b++) {
             const sl2 = slots[btns[b].getAttribute('data-iz-load')];
