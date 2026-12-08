@@ -8,16 +8,23 @@ window.__iseriaAvatarOf=function(name,isComp){
   var C='https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/avatars/';
   var A=H+'awaken/';
   var spirits=[[/Gemini|吉米妮/i,H+'ai_gemini.png'],[/Claude|克洛德/i,H+'ai_claude.png'],[/ChatGPT|恰特/i,H+'ai_chatgpt.png'],[/艾莉卡/,A+'艾莉卡.png'],[/伊利亚/,A+'伊利亚.png'],[/科里维坦/,A+'科里维坦.png'],[/莉莉丝/,A+'莉莉丝.png'],[/雷恩/,H+'雷恩.png'],[/莎提拉/,H+'莎提拉.png'],[/索菲亚/,H+'索菲亚.png'],[/伊莉丝/,H+'伊莉丝.png'],[/莉耶芙/,H+'莉耶芙.png'],[/莉莉娅/,H+'莉莉娅.png'],[/索利昂/,H+'索利昂.png'],[/阿丝茉德/,H+'阿丝茉德.png'],[/梅贝尔/,H+'梅贝尔.png'],[/爱丽丝·里德尔|混沌蠕行的少女/,H+'爱丽丝·里德尔.png']];
-  var comps=[[/艾莉卡/,'erika'],[/莉莉丝/,'lilith'],[/科里维坦/,'levitan'],[/艾琳/,'erin'],[/塞西莉亚/,'cecilia'],[/五十岚铃|铃/,'suzu'],[/千早/,'chihaya'],[/遥/,'haruka'],[/结衣/,'yui'],[/莉娜/,'lina'],[/伊拉/,'ira'],[/阿奎娅|阿奎亚/,'aquia'],[/黛芙妮/,'daffny'],[/嘟拉/,'dulla'],[/洛伦兹/,'lorenz'],[/米拉/,'mira'],[/皮平/,'pipin'],[/瑟菲/,'sephi'],[/薇娅拉/,'viara'],[/悠真/,'yuzuma'],[/爱丽丝/,'alice'],[/艾莉亚/,'alia_noktia'],[/卡拉克/,'kalak'],[/恩雅/,'enya'],[/卡帕比尔德/,'copper'],[/瓦伦/,'valen'],[/艾伦/,'allen'],[/伊尔莎/,'aira'],[/加百列/,'sera'],[/艾蕾亚/,'eria'],[/凯尔/,'kel'],[/希尔薇娅/,'sylvia'],[/卡拉/,'kara'],[/菲恩/,'finn']];
+  var HAS_THUMB={aquia:1,daffny:1,dulla:1,lorenz:1,mira:1,pipin:1,sephi:1,viara:1,alice:1,alia_noktia:1,lilith:1,erin:1,cecilia:1,kalak:1,enya:1,copper:1,valen:1,allen:1,aira:1,sera:1,eria:1,kel:1,sylvia:1,kara:1,finn:1,ophilia:1};
+  var comps=[[/艾莉卡/,'erika'],[/莉莉丝/,'lilith'],[/科里维坦/,'levitan'],[/艾琳/,'erin'],[/塞西莉亚/,'cecilia'],[/五十岚铃|铃/,'suzu'],[/千早/,'chihaya'],[/遥/,'haruka'],[/结衣/,'yui'],[/莉娜/,'lina'],[/伊拉/,'ira'],[/阿奎娅|阿奎亚/,'aquia'],[/黛芙妮/,'daffny'],[/嘟拉/,'dulla'],[/洛伦兹/,'lorenz'],[/米拉/,'mira'],[/皮平/,'pipin'],[/瑟菲/,'sephi'],[/薇娅拉/,'viara'],[/悠真/,'yuzuma'],[/爱丽丝/,'alice'],[/艾莉亚/,'alia_noktia'],[/卡拉克/,'kalak'],[/恩雅/,'enya'],[/卡帕比尔德/,'copper'],[/瓦伦/,'valen'],[/艾伦/,'allen'],[/伊尔莎/,'aira'],[/加百列/,'sera'],[/艾蕾亚/,'eria'],[/凯尔/,'kel'],[/希尔薇娅/,'sylvia'],[/卡拉/,'kara'],[/菲恩/,'finn'],[/白烬|奥菲莉亚/,'ophilia']];
   if(isComp){
-    if(/伊利亚/.test(n))return {thumb:H+'thumb/awaken/伊利亚.jpg',full:A+'伊利亚.png'};
-    for(var i=0;i<comps.length;i++){if(comps[i][0].test(n))return {thumb:C+'thumb/'+comps[i][1]+'.jpg?v=20261202c',full:C+comps[i][1]+'.png'};}
+    if(/伊利亚/.test(n))return {thumb:H+'thumb/awaken/伊利亚.jpg?v=20261208',full:A+'伊利亚.png?v=20261208'};
+    for(var i=0;i<comps.length;i++){
+      if(comps[i][0].test(n)){
+        var id=comps[i][1];
+        var fullUrl=id==='ophilia'?C+'thumb/ophilia.jpg?v=20261208':C+id+'.png?v=20261208';
+        return {thumb:HAS_THUMB[id]?C+'thumb/'+id+'.jpg?v=20261208':fullUrl,full:fullUrl};
+      }
+    }
     return null;
   }
   for(var j=0;j<spirits.length;j++){
     if(spirits[j][0].test(n)){
       var full=spirits[j][1];
-      return {thumb:full.replace('/heroes/','/heroes/thumb/').replace(/\.png$/,'.jpg'),full:full};
+      return {thumb:full.replace('/heroes/','/heroes/thumb/').replace(/\.png$/,'.jpg')+'?v=20261208',full:full+'?v=20261208'};
     }
   }
   return null;
