@@ -575,6 +575,7 @@ const Schema = z.object({
     年龄成长: safeNum(0),
     // 年龄锚点 & 成长阶段（必须显式声明在 schema 内，否则 Zod strip 会每回合清空锚点导致无法检测跨年成长）
     年龄锚点: safeNum(0),
+    年龄已核对: safeNum(0),
     成长阶段: str(''),
     同伴年龄成长: z.record(z.string(), z.object({
       锚点: safeNum(0),

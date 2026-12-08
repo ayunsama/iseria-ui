@@ -1115,20 +1115,41 @@
     }
     return parseAgeValue(comp.年龄 || _.get(comp, '基础信息.年龄', 0));
   }
-  function findInitialHeroAge() {
+  function sumHeroAttrPoints(actor) {
+    var a = (actor && actor.基础属性) || {};
+    return ['力量', '敏捷', '体质', '智力', '感知', '魅力'].reduce(function (s, k) {
+      return s + (parseInt(a[k], 10) || 0);
+    }, 0);
+  }
+  function expectedLevelAttrPoints(fromLv, toLv) {
+    var f = parseInt(fromLv, 10) || 1;
+    var t = parseInt(toLv, 10) || 1;
+    var pts = 0;
+    for (var lv = f + 1; lv <= t; lv++) pts += isKeyLevel(lv) ? 2 : 1;
+    return pts;
+  }
+  function findInitialHeroSnapshot() {
     try {
-      if (typeof getVariables !== 'function') return 0;
-      for (var mid = 0; mid <= 1; mid++) {
-        var v = getVariables({ type: 'message', message_id: mid });
+      if (typeof getVariables !== 'function') return null;
+      for (var mid = 0; mid <= 20; mid++) {
+        var v = null;
+        try { v = getVariables({ type: 'message', message_id: mid }); } catch (e) { v = null; }
         var sd = v && (v.stat_data || v);
         var h = sd && sd.主角;
         if (h) {
           var a = resolveHeroAge(sd, h);
-          if (a > 0) return a;
+          if (a > 0) {
+            return {
+              startAge: a,
+              startAttrSum: sumHeroAttrPoints(h),
+              startUnalloc: parseInt(_.get(h, '基础属性.未分配点数', 0), 10) || 0,
+              startLv: parseInt(_.get(h, '基础状态.总等级', 1), 10) || 1
+            };
+          }
         }
       }
     } catch (e) {}
-    return 0;
+    return null;
   }
   // 学徒等级上限：任何以「学徒」结尾的职业等级不得超过5
   function clampApprenticeLevels(statData) {
@@ -1196,17 +1217,27 @@
       }
     }
 
-    // 兼容旧档兜底：若此前因 schema 剥离 年龄锚点，导致在开局后已跨年成长（startAge < age）却误把 年龄成长 标满或仍为 0，
-    // 按 0/1 楼起始年龄重算差额并在当前首次补齐遗漏点数（写入 年龄锚点 后永不重复触发）。
-    if (first) {
-      var startAge = findInitialHeroAge();
-      if (startAge > 0 && startAge < age) {
-        var baseIssued = ageGrowthPointsOf(startAge);
-        var unallocNow = parseInt(hero.基础属性 && hero.基础属性.未分配点数, 10) || 0;
-        if (issued <= baseIssued || (issued >= expected && unallocNow < (expected - baseIssued))) {
-          anchor = startAge;
-          issued = baseIssued;
-          first = false;
+    // 兼容旧档兜底（含“锚点缺失”与“旧 bug 已错把 年龄锚点/年龄成长 标满但未实际入账”两种情况）：
+    // 按 0..20 楼首个有效开局年龄与初始总属性重算差额并在当前补齐遗漏点数（写入 年龄已核对 后永不重复触发）。
+    var missingFromAudit = 0;
+    if (first || (issued >= expected && Number(flags.年龄已核对) !== expected)) {
+      var initSnap = findInitialHeroSnapshot();
+      if (initSnap && initSnap.startAge > 0 && initSnap.startAge < age) {
+        var baseIssued = ageGrowthPointsOf(initSnap.startAge);
+        var owedFromStart = Math.max(0, expected - baseIssued);
+        var curLv = parseInt(_.get(hero, '基础状态.总等级', 1), 10) || 1;
+        var curUnallocNow = parseInt(_.get(hero, '基础属性.未分配点数', 0), 10) || 0;
+        var curTotalPts = sumHeroAttrPoints(hero) + curUnallocNow;
+        var lvGain = expectedLevelAttrPoints(initSnap.startLv, curLv);
+        var actualAgePts = Math.max(0, (curTotalPts - (initSnap.startAttrSum + initSnap.startUnalloc)) - lvGain);
+        if (first) {
+          if (issued <= baseIssued || actualAgePts < owedFromStart) {
+            anchor = initSnap.startAge;
+            issued = baseIssued + actualAgePts;
+            first = false;
+          }
+        } else if (actualAgePts < owedFromStart) {
+          missingFromAudit = owedFromStart - actualAgePts;
         }
       }
     }
@@ -1214,16 +1245,13 @@
     if (first) {
       flags.年龄锚点 = age;
       flags.年龄成长 = expected;
+      flags.年龄已核对 = expected;
       if (isManual && typeof toastr !== 'undefined' && toastr.info) {
         toastr.info('🎂 年龄成长已锚定：' + age + '岁（当前基准 ' + expected + '/' + AGE_CAP + ' 点，此后随年龄增长自动发放）');
       }
       return { age: age, expected: expected, issued: expected, delta: 0, first: true, stage: stage, stageChanged: stageChanged };
     }
-    if (age <= anchor && issued >= expected) {
-      flags.年龄锚点 = Math.max(anchor, age);
-      return { age: age, expected: expected, issued: issued, delta: 0, first: false, stage: stage, stageChanged: stageChanged };
-    }
-    var delta = Math.max(0, expected - issued);
+    var delta = Math.max(0, expected - issued, missingFromAudit);
     if (delta > 0) {
       if (!hero.基础属性 || typeof hero.基础属性 !== 'object') hero.基础属性 = {};
       var cur = parseInt(hero.基础属性.未分配点数, 10);
@@ -1232,6 +1260,7 @@
       flags.年龄成长 = expected;
     }
     flags.年龄锚点 = Math.max(anchor, age);
+    flags.年龄已核对 = expected;
     if (typeof toastr !== 'undefined' && toastr.info && (delta > 0 || isManual)) {
       toastr.info(delta > 0
         ? '🎂 年龄成长：' + age + '岁，获得 ' + delta + ' 点未分配属性点（累计 ' + expected + '/' + AGE_CAP + '）'

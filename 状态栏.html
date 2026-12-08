@@ -5175,22 +5175,43 @@ var TRT_TECH = {
             if (a <= 18) return '青年期';
             return '成年';
         }
-        function findFloor0HeroAge() {
+        function sumHeroAttrPoints(actor) {
+            var a = (actor && actor.基础属性) || {};
+            return ['力量', '敏捷', '体质', '智力', '感知', '魅力'].reduce(function (s, k) {
+                return s + (parseInt(a[k], 10) || 0);
+            }, 0);
+        }
+        function expectedLevelAttrPoints(fromLv, toLv) {
+            var f = parseInt(fromLv, 10) || 1;
+            var t = parseInt(toLv, 10) || 1;
+            var pts = 0;
+            for (var lv = f + 1; lv <= t; lv++) pts += (lv === 4 || lv === 8 || lv === 12 || lv === 16 || lv === 20) ? 2 : 1;
+            return pts;
+        }
+        function findInitialHeroSnapshot() {
             try {
-                if (typeof getVariables !== 'function') return 0;
-                for (var mid = 0; mid <= 1; mid++) {
-                    var v = getVariables({ type: 'message', message_id: mid });
+                if (typeof getVariables !== 'function') return null;
+                for (var mid = 0; mid <= 20; mid++) {
+                    var v = null;
+                    try { v = getVariables({ type: 'message', message_id: mid }); } catch (e) { v = null; }
                     var sd = v && (v.stat_data || v);
                     var h = sd && sd.主角;
                     if (h) {
                         var a = parseInt(_.get(h, '基础信息.年龄', 0), 10) || 0;
                         var ca = calcActorAge(h.基础信息 || h);
                         if (ca !== null && ca > a) a = ca;
-                        if (a > 0) return a;
+                        if (a > 0) {
+                            return {
+                                startAge: a,
+                                startAttrSum: sumHeroAttrPoints(h),
+                                startUnalloc: parseInt(_.get(h, '基础属性.未分配点数', 0), 10) || 0,
+                                startLv: parseInt(_.get(h, '基础状态.总等级', 1), 10) || 1
+                            };
+                        }
                     }
                 }
             } catch (e) {}
-            return 0;
+            return null;
         }
         async function applyAgeGrowth(target) {
             target = target || '主角';
@@ -5232,16 +5253,26 @@ var TRT_TECH = {
                 if (!isFinite(issued)) issued = 0;
                 var first = !isFinite(anchor) || anchor <= 0;
 
-                // 兼容旧存档兜底：若之前因旧版 schema 剥离 年龄锚点，导致从起始年龄跨年成长后未实际入账
-                if (first) {
-                    var startAge = findFloor0HeroAge();
-                    if (startAge > 0 && startAge < age) {
-                        var baseIssued = ageGrowthPointsOf(startAge);
-                        var unallocNow = parseInt(_.get(actor, '基础属性.未分配点数', 0), 10) || 0;
-                        if (issued <= baseIssued || (issued >= expected && unallocNow < (expected - baseIssued))) {
-                            anchor = startAge;
-                            issued = baseIssued;
-                            first = false;
+                // 兼容旧档兜底（含“锚点缺失”与“旧 bug 已错把 年龄锚点/年龄成长 标满但未实际入账”两种情况）
+                var missingFromAudit = 0;
+                if (first || (issued >= expected && Number(stat.$flags.年龄已核对) !== expected)) {
+                    var initSnap = findInitialHeroSnapshot();
+                    if (initSnap && initSnap.startAge > 0 && initSnap.startAge < age) {
+                        var baseIssued = ageGrowthPointsOf(initSnap.startAge);
+                        var owedFromStart = Math.max(0, expected - baseIssued);
+                        var curLv = parseInt(_.get(actor, '基础状态.总等级', 1), 10) || 1;
+                        var curUnallocNow = parseInt(_.get(actor, '基础属性.未分配点数', 0), 10) || 0;
+                        var curTotalPts = sumHeroAttrPoints(actor) + curUnallocNow;
+                        var lvGain = expectedLevelAttrPoints(initSnap.startLv, curLv);
+                        var actualAgePts = Math.max(0, (curTotalPts - (initSnap.startAttrSum + initSnap.startUnalloc)) - lvGain);
+                        if (first) {
+                            if (issued <= baseIssued || actualAgePts < owedFromStart) {
+                                anchor = initSnap.startAge;
+                                issued = baseIssued + actualAgePts;
+                                first = false;
+                            }
+                        } else if (actualAgePts < owedFromStart) {
+                            missingFromAudit = owedFromStart - actualAgePts;
                         }
                     }
                 }
@@ -5250,29 +5281,33 @@ var TRT_TECH = {
                 if (first) {
                     stat.$flags.年龄锚点 = age;
                     stat.$flags.年龄成长 = expected;
+                    stat.$flags.年龄已核对 = expected;
                     await persistStatChange(mvuData);
                     msg = '🎂 已为「主角」建立年龄锚点：当前 ' + age + ' 岁（成长阶段：' + (stat.$flags.成长阶段 || '—') + '，基准 ' + expected + '/20 点，后续跨岁将自动补发属性点）。';
                 } else {
-                    delta = Math.max(0, expected - issued);
+                    delta = Math.max(0, expected - issued, missingFromAudit);
                     if (delta > 0) {
                         actor.基础属性 = actor.基础属性 || {};
                         actor.基础属性.未分配点数 = (parseInt(actor.基础属性.未分配点数, 10) || 0) + delta;
                         stat.$flags.年龄成长 = expected;
                     }
                     stat.$flags.年龄锚点 = Math.max(anchor, age);
+                    stat.$flags.年龄已核对 = expected;
                     await persistStatChange(mvuData);
                     var nowUnalloc = parseInt(_.get(actor, '基础属性.未分配点数', 0), 10) || 0;
                     msg = delta > 0
                         ? '🎂 年龄成长结算成功！' + age + ' 岁已补发 +' + delta + ' 点未分配属性点（累计 ' + expected + '/20 点，当前可用未分配属性点：' + nowUnalloc + '）。'
                         : '🎂 年龄成长已同步：当前 ' + age + ' 岁（已发放 ' + stat.$flags.年龄成长 + '/20 点，暂无新增，当前可用未分配属性点：' + nowUnalloc + '）。';
                 }
-                // 同步刷新状态栏主界面数字与同伴渲染
+                // 同步刷新状态栏主界面数字、成长页分配中心与快捷加点行
                 try {
                     $('#val-age').text(age);
                     var _unallocNow = _.get(stat, '主角.基础属性.未分配点数', 0);
                     var _unallocProf = _.get(stat, '主角.基础状态.待分配职业等级', 0);
                     var _totalLv = _.get(stat, '主角.基础状态.总等级', 1);
                     $('#level-info-row').html('<span>总等级: <strong class="jrpg-edit-val" data-path="主角.基础状态.总等级">' + _totalLv + '</strong></span>' + (_unallocNow > 0 ? '<span class="has-points">未分配属性点: <span class="jrpg-edit-val" data-path="主角.基础属性.未分配点数">' + _unallocNow + '</span></span>' : '<span>未分配属性点: <span class="jrpg-edit-val" data-path="主角.基础属性.未分配点数">0</span></span>') + (_unallocProf > 0 ? '<span class="has-points">待分配职业等级: <span class="jrpg-edit-val" data-path="主角.基础状态.待分配职业等级">' + _unallocProf + '</span></span>' : '<span>待分配职业等级: <span class="jrpg-edit-val" data-path="主角.基础状态.待分配职业等级">0</span></span>'));
+                    if (typeof renderAllocCenter === 'function') renderAllocCenter();
+                    if (typeof qaMount === 'function') qaMount();
                 } catch (e) {}
             } else {
                 var cMap = stat.$flags.同伴年龄成长;
