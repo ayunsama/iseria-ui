@@ -1,14 +1,16 @@
 // @ts-nocheck —— 酒馆运行时脚本 + 浏览器独立沙盒双兼容
 /**
- * 伊瑟利亚 · 叙事减负自动化脚本 (v2.2 · 原生渲染层无缝融合版：战斗/检定/休息/国战/生产)
+ * 伊瑟利亚 · 叙事减负自动化脚本 (v2.3 · 原生渲染层无缝融合版：战斗/治疗/检定/休息/国战/生产)
  *
  * 核心设计（零重复 UI，100% 复用原版「战斗结算面板」「国战渲染」「生产结算前端」「变量折叠」）：
  *   1. 原地回填（In-Place Backfill）：
- *      - 战斗/检定/生产：
+ *      - 战斗/治疗/检定/生产：
+ *          @init(角色, 加值=0, 位阶=可选)
  *          @roll(角色, 属性, DC=18, 加值=0)
  *          @dmg(攻击者, 目标, 3d10+6, 暴击=false, 抗性=1)
- *          @dmg((2d10+6+1d6)*1.8-3)   ← v2.2 兼容自由算术嵌套括号骰式
- *          @hp(角色名) / @mp(角色名) / @sp(角色名) ← v2.2 实时读取或按本楼伤害自动推算剩余值
+ *          @dmg((2d10+6+1d6)*1.8-3)   ← 兼容自由算术嵌套括号骰式
+ *          @heal(施法者, 目标或目标列表, 4d8+3, 倍率=1)  ← v2.3 新增治疗自动化（支持群体多目标与0HP濒死复苏）
+ *          @hp(角色名) / @mp(角色名) / @sp(角色名) ← 实时读取或按本楼伤害自动推算剩余值
  *          @cost(角色, MP=18, SP=5, 铜盾=0)
  *      - 国战/城战策略伤害（彻底摆脱旧 d6 骰子池与手算战损）：
  *          @war(2d6+2, 判定=成功, 尺度=千人, 敌兵=60)
@@ -33,7 +35,7 @@
     '神话': { bonus: 5, mult: 2.8 }
   };
 
-  const HAS_MACRO_RE = /@(?:roll|init|dmg|cost|war|hp|mp|sp)\(|<休息结算\s+/i;
+  const HAS_MACRO_RE = /@(?:roll|init|dmg|heal|cost|war|hp|mp|sp)\(|<休息结算\s+/i;
 
   function getRankInfo(rankStr) {
     const k = String(rankStr || '普通').trim();
@@ -263,7 +265,8 @@
         }
         const hpM = block.match(/\[HP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i);
         const hp = hpM ? { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) } : null;
-        map[name] = { 等阶: rank, 基础属性: attrs, _inlineHp: hp, _isInline: true };
+        const isEnemyTag = String(m[1] || '').toLowerCase() === 'enemy_data';
+        map[name] = { 等阶: rank, 基础属性: attrs, _inlineHp: hp, _isInline: true, _isEnemy: isEnemyTag };
       }
       // 2. 解析战况总览中的 | 角色: xxx | 位阶: xxx | HP: a/b |
       const rowRe = /\|\s*角色\s*[:：]\s*([^|\r\n]+)\|([^\r\n]+)/g;
@@ -274,7 +277,7 @@
         const rkM = rest.match(/位阶\s*[:：]\s*([^|\r\n]+)/);
         const hpM = rest.match(/HP\s*[:：]\s*(\d+)\s*\/\s*(\d+)/i);
         if (!map[name]) {
-          map[name] = { 等阶: rkM ? rkM[1].trim() : '普通', 基础属性: {}, _inlineHp: null, _isInline: true };
+          map[name] = { 等阶: rkM ? rkM[1].trim() : '普通', 基础属性: {}, _inlineHp: null, _isInline: true, _isEnemy: false };
         } else if (rkM && (!map[name].等阶 || map[name].等阶 === '普通')) {
           map[name].等阶 = rkM[1].trim();
         }
@@ -282,15 +285,15 @@
           map[name]._inlineHp = { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) };
         }
       }
-      // 3. 解析历史楼层已回填的（目标 HP A→B/Max），跨轮无缝接续残血
-      const histHpRe = /（([^（）\r\n]+?)\s+HP\s+\d+\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)）/g;
+      // 3. 解析历史楼层已回填的（目标 HP A→B/Max [· 濒死昏迷/已击破/濒死复苏]），跨轮无缝接续残血
+      const histHpRe = /[（(]([^（）()\r\n]+?)\s+HP\s+\d+\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)(?:\s*[·•・]\s*[^（）()\r\n]+)?[）)]/g;
       let hm;
       while ((hm = histHpRe.exec(s)) !== null) {
         const name = hm[1].trim();
         const cur = parseInt(hm[2], 10);
         const max = parseInt(hm[3], 10);
         if (!map[name]) {
-          map[name] = { 等阶: '普通', 基础属性: {}, _inlineHp: { 当前: cur, 最大: max }, _isInline: true };
+          map[name] = { 等阶: '普通', 基础属性: {}, _inlineHp: { 当前: cur, 最大: max }, _isInline: true, _isEnemy: false };
         } else {
           map[name]._inlineHp = { 当前: cur, 最大: max };
         }
@@ -320,6 +323,25 @@
       }
     }
     return null;
+  }
+
+  function isAllyActor(sd, name, actorObj) {
+    if (actorObj && !actorObj._isInline) return true;
+    const n = String(name || '').trim();
+    if (!n || !sd) return false;
+    if (n === '主角' || (sd.主角 && sd.主角.基础信息 && sd.主角.基础信息.姓名 === n)) return true;
+    if (sd.同伴 && typeof sd.同伴 === 'object') {
+      for (const k of Object.keys(sd.同伴)) {
+        if (k === n || k.startsWith(n) || n.startsWith(k)) return true;
+      }
+    }
+    return false;
+  }
+
+  function splitTargetList(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return [];
+    return s.split(/[、,，;；&+]|(?<=.{2})[与和及](?=.{2})/).map(x => x.trim()).filter(Boolean);
   }
 
   function getAllActors(sd) {
@@ -554,17 +576,95 @@
 
       let hpTag = '';
       const defender = getActor(sd, defName, inlineActors);
+      const isAllyDef = isAllyActor(sd, defName, defender);
       if (defender && !defender._isInline && defender.基础状态 && defender.基础状态.HP) {
         const b = defender.基础状态.HP, p = b.当前;
         b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
-        hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}）`;
+        let zeroSuffix = '';
+        if (b.当前 <= 0) {
+          zeroSuffix = (finalDmg - p >= b.最大 && b.最大 > 0) ? ' · 瞬间死亡' : ' · 濒死昏迷';
+        }
+        hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}）`;
       } else if (defender && defender._inlineHp) {
         const b = defender._inlineHp, p = b.当前;
         b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
-        hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}）`;
+        let zeroSuffix = '';
+        if (b.当前 <= 0) {
+          if (isAllyDef) zeroSuffix = (finalDmg - p >= b.最大 && b.最大 > 0) ? ' · 瞬间死亡' : ' · 濒死昏迷';
+          else zeroSuffix = ' · 已击破';
+        }
+        hpTag = `（${defName} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}）`;
       }
       summary.push(`${atkName}→${defName}:-${finalDmg}`);
       return `${isCrit ? '★暴击 ' : ''}${rolled.detail} = ${rolled.total} × ${rk.name}倍率(${rk.mult})${resist !== 1 ? ` × 抗性(${resist})` : ''} = 【${finalDmg} 点伤害】${hpTag}`;
+    });
+
+    // 4.2 @heal(施法者, 目标或目标列表, 骰式+修正, 倍率=1, 位阶=可选) —— 治疗自动化（支持单/多目标与 0HP 濒死复苏）
+    text = replaceBalancedCall(text, 'heal', function (argStr) {
+      changed = true;
+      const { positional, named } = parseCallArgs(argStr);
+      const isPureExpr = positional.length === 1 && Object.keys(named).length === 0 && /(?:\d+[dD]\d+|[+\-*/×÷()])/.test(positional[0]);
+      if (isPureExpr) {
+        const rolled = rollFormula(positional[0], false, rng);
+        summary.push(`骰式治疗:+${rolled.total}`);
+        return `${rolled.detail} = 【恢复 ${rolled.total} 点生命】`;
+      }
+
+      let casterName = '';
+      let targetRaw = '';
+      let formula = '1d8';
+      if (positional.length === 2 && !named['施法者'] && !named['目标'] && !named['骰式']) {
+        // 兼容简写：@heal(目标, 4d8)
+        targetRaw = positional[0];
+        formula = positional[1];
+      } else {
+        casterName = named['施法者'] || named['角色'] || positional[0] || '';
+        targetRaw = named['目标'] || positional[1] || casterName || '主角';
+        formula = named['骰式'] || positional[2] || '1d8';
+      }
+
+      let mult = 1;
+      let multLabel = '';
+      if (named['倍率'] !== undefined && Number.isFinite(Number(named['倍率']))) {
+        mult = Number(named['倍率']);
+        if (mult !== 1) multLabel = ` × 倍率(${mult})`;
+      } else if (named['位阶'] || named['等阶']) {
+        const rk = getRankInfo(named['位阶'] || named['等阶']);
+        mult = rk.mult;
+        if (mult !== 1) multLabel = ` × ${rk.name}倍率(${mult})`;
+      }
+
+      // 拆分多目标（若为「全队/小队全员」则展开为全部主角+同伴）
+      let targets = splitTargetList(targetRaw);
+      if (targets.length === 1 && /^(?:小队全员|全队|友方全体|全体|我方全员)$/.test(targets[0])) {
+        const all = getAllActors(sd).map(a => a.name);
+        if (all.length) targets = all;
+      }
+      if (!targets.length) targets = ['主角'];
+
+      const parts = [];
+      for (const tName of targets) {
+        const rolled = rollFormula(formula, false, rng);
+        const finalHeal = Math.max(0, Math.round(rolled.total * mult));
+        let hpTag = '';
+        const targetActor = getActor(sd, tName, inlineActors);
+        if (targetActor && !targetActor._isInline && targetActor.基础状态 && targetActor.基础状态.HP) {
+          const b = targetActor.基础状态.HP, p = b.当前;
+          b.当前 = clamp(b.当前 + finalHeal, 0, b.最大);
+          const reviveNote = (p <= 0 && b.当前 > 0) ? ' · 濒死复苏' : '';
+          hpTag = `（${tName} HP ${p}→${b.当前}/${b.最大}${reviveNote}）`;
+        } else if (targetActor && targetActor._inlineHp) {
+          const b = targetActor._inlineHp, p = b.当前;
+          b.当前 = clamp(b.当前 + finalHeal, 0, b.最大);
+          const reviveNote = (p <= 0 && b.当前 > 0) ? ' · 濒死复苏' : '';
+          hpTag = `（${tName} HP ${p}→${b.当前}/${b.最大}${reviveNote}）`;
+        } else {
+          hpTag = `（${tName} +${finalHeal} HP）`;
+        }
+        summary.push(`治疗→${tName}:+${finalHeal}`);
+        parts.push(`${rolled.detail}${multLabel ? ` = ${rolled.total}${multLabel}` : ''} = 【恢复 ${finalHeal} 点生命】${hpTag}`);
+      }
+      return parts.join(' | ');
     });
 
     // 4.5 @war(2d6+2, 判定=成功, 尺度=千人, 敌兵=60)
@@ -631,14 +731,14 @@
     }
 
     // 5. 执行边界守护（若消息含战斗结算或显式指定 tickRound 则顺便推进状态回合）
-    const tickRound = options.tickRound !== undefined ? !!options.tickRound : /<战斗结算|@dmg\(/i.test(text);
+    const tickRound = options.tickRound !== undefined ? !!options.tickRound : /<战斗结算|@(?:dmg|heal)\(/i.test(text);
     const guardLogs = guardResourcesAndBuffs(sd, { tickRound });
 
     return { text, changed, summary, guardLogs };
   }
 
   root.__iseriaAutoEngine = {
-    version: '2.2',
+    version: '2.3',
     RANK_TABLE,
     getRankInfo,
     attrMod,

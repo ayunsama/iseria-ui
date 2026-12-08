@@ -833,6 +833,19 @@
         .enemy-hp-strip.is-low .enemy-hp-fill { animation: lowHpPulse 1.4s ease-in-out infinite; }
         .enemy-hp-strip.is-dead .enemy-hp-name { text-decoration: line-through; opacity: .72; }
         .enemy-hp-strip.is-dead .enemy-hp-delta { background: #4a3a36; }
+        .enemy-hp-strip.is-dying {
+            --hp-border: rgba(186, 92, 24, .52);
+            --hp-bg: linear-gradient(180deg, rgba(196, 108, 28, .12), rgba(142, 42, 24, .06));
+            --hp-text: #8c3810;
+        }
+        .enemy-hp-strip.is-dying .enemy-hp-name { color: #7c2e0e; }
+        .enemy-hp-strip.is-dying .enemy-hp-delta { background: linear-gradient(135deg, #b85c14, #8c2a14); color: #fff6e6; }
+        body.apocalypse .enemy-hp-strip.is-dying {
+            --hp-border: rgba(232, 134, 52, .54);
+            --hp-bg: linear-gradient(180deg, rgba(140, 62, 18, .28), rgba(80, 26, 16, .16));
+            --hp-text: #ffbe80;
+        }
+        body.apocalypse .enemy-hp-strip.is-dying .enemy-hp-name { color: #ffd4a6; }
         .enemy-hp-strip.tone-heal {
             --hp-border: rgba(36, 138, 72, .48);
             --hp-bg: linear-gradient(180deg, rgba(44, 168, 92, .12), rgba(32, 122, 68, .04));
@@ -1323,9 +1336,25 @@
             }
             return false;
         }
+        function splitOutsideParens(str, sepRe) {
+            var s = String(str || ''), out = [], buf = '', depth = 0;
+            for (var i = 0; i < s.length; i++) {
+                var ch = s[i];
+                if (ch === '（' || ch === '(') { depth++; buf += ch; continue; }
+                if (ch === '）' || ch === ')') { if (depth > 0) depth--; buf += ch; continue; }
+                if (depth === 0 && sepRe.test(ch)) {
+                    if (buf.trim()) out.push(buf.trim());
+                    buf = '';
+                    continue;
+                }
+                buf += ch;
+            }
+            if (buf.trim()) out.push(buf.trim());
+            return out;
+        }
         function parseStatusList(raw) {
             if (!raw) return [];
-            var arr = Array.isArray(raw) ? raw : String(raw).split(/[、,，/｜|·•;；]+/);
+            var arr = Array.isArray(raw) ? raw : splitOutsideParens(String(raw), /[、,，/｜|·•;；]/);
             var out = [], seen = {};
             for (var i = 0; i < arr.length; i++) {
                 var tok = String(arr[i] || '').replace(/^[\[【]|[\]】]$/g, '').trim();
@@ -1493,7 +1522,7 @@
             }
             return direct;
         }
-        // 解析任意括号内的 HP 变动列表（支持无空格「投影HP 407→386/490」、分号多目标「布伦丹HP 99→145/210；维兰HP 142→155/155」）
+        // 解析任意括号内的 HP 变动列表（支持无空格「投影HP 407→386/490」、分号多目标、及「· 濒死昏迷/已击破/濒死复苏/瞬间死亡」状态尾标）
         function parseHpDeltasFromLine(lineText) {
             var out = [];
             var parensRe = /[（(]([^（）()\r\n]+)[）)]/g, pm;
@@ -1502,7 +1531,7 @@
                 var segs = inner.split(/[;；,，]+/);
                 for (var s = 0; s < segs.length; s++) {
                     var seg = segs[s].trim();
-                    var hm = seg.match(/^(.+?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)$/i);
+                    var hm = seg.match(/^(.+?)\s*HP\s*[:：]?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)(?:\s*[·•・]\s*(.+))?$/i);
                     if (hm) {
                         out.push({
                             rawMatch: pm[0],
@@ -1510,12 +1539,13 @@
                             oldCur: parseInt(hm[2], 10),
                             cur: parseInt(hm[3], 10),
                             max: parseInt(hm[4], 10),
+                            zeroTag: hm[5] ? hm[5].trim() : '',
                             isNet: false
                         });
                         continue;
                     }
                     // 兼容「投影领域回20HP且受灼烧10HP（净397→407/490）」
-                    var nm = seg.match(/^(?:净|剩余|当前)?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)$/);
+                    var nm = seg.match(/^(?:净|剩余|当前)?\s*(\d+)\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)(?:\s*[·•・]\s*(.+))?$/);
                     if (nm) {
                         var prefixBefore = String(lineText).slice(Math.max(0, pm.index - 24), pm.index);
                         out.push({
@@ -1524,12 +1554,33 @@
                             oldCur: parseInt(nm[1], 10),
                             cur: parseInt(nm[2], 10),
                             max: parseInt(nm[3], 10),
+                            zeroTag: nm[4] ? nm[4].trim() : '',
                             isNet: true
                         });
                     }
                 }
             }
             return out;
+        }
+        function isAllyActorFromMvu(name) {
+            try {
+                if (!name) return false;
+                var stat = null;
+                if (typeof Mvu !== 'undefined' && Mvu.getMvuData) {
+                    stat = (Mvu.getMvuData({ type: 'message', message_id: 'latest' }) || {}).stat_data;
+                }
+                if (!stat) return false;
+                var heroName = (stat.主角 && stat.主角.基础信息 && stat.主角.基础信息.姓名) || '';
+                if (!heroName && typeof getCurrentPersonaName === 'function') heroName = getCurrentPersonaName() || '';
+                if (heroName && isSameActor(heroName, name)) return true;
+                if (stat.同伴 && typeof stat.同伴 === 'object') {
+                    var ks = Object.keys(stat.同伴);
+                    for (var i = 0; i < ks.length; i++) {
+                        if (isSameActor(ks[i], name)) return true;
+                    }
+                }
+                return false;
+            } catch (e) { return false; }
         }
         function splitDisplayRankAndStatuses(name) {
             var s = String(name || '').trim();
@@ -1792,11 +1843,21 @@
                     return '<span class="enemy-st-chip st-' + st.tone + '">' + st.icon + ' ' + st.label + '</span>';
                 }).join('') + '</div>';
             }
-            var leadIcon = cur <= 0 ? '☠' : (isHeal ? '✚' : (tone === 'poison' ? '☠' : (tone === 'frost' ? '❄' : (tone === 'burn' ? '🔥' : (tone === 'wither' ? '💔' : (tone === 'shock' ? '⚡' : (tone === 'holy' ? '☀' : '🩸')))))));
-            var cls = 'enemy-hp-strip' + (tone ? ' tone-' + tone : '') + (isHeal ? ' is-heal' : '') + (cur <= 0 ? ' is-dead' : (pct <= 25 ? ' is-low' : ''));
-            var deltaBadge = delta < 0 ? ('<span class="enemy-hp-delta">' + delta + '</span>')
-                : (delta > 0 ? ('<span class="enemy-hp-delta is-heal">+' + delta + '</span>')
-                : (cur <= 0 ? '<span class="enemy-hp-delta">已击破</span>' : ''));
+            var isDying = cur <= 0 && !/瞬间死亡|死亡|已击破/.test(info.zeroTag || '') && (info.zeroTag === '濒死昏迷' || isAllyActorFromMvu(info.name) || info.isAlly);
+            var isRevive = isHeal && info.oldCur === 0 && cur > 0;
+            var leadIcon = cur <= 0 ? (isDying ? '⚠' : '☠') : (isHeal ? '✚' : (tone === 'poison' ? '☠' : (tone === 'frost' ? '❄' : (tone === 'burn' ? '🔥' : (tone === 'wither' ? '💔' : (tone === 'shock' ? '⚡' : (tone === 'holy' ? '☀' : '🩸')))))));
+            var cls = 'enemy-hp-strip' + (tone ? ' tone-' + tone : '') + (isHeal ? ' is-heal' : '') + (cur <= 0 ? (isDying ? ' is-dying' : ' is-dead') : (pct <= 25 ? ' is-low' : ''));
+            var deltaBadge = '';
+            if (isRevive) {
+                deltaBadge = '<span class="enemy-hp-delta is-heal">复苏 +' + delta + '</span>';
+            } else if (delta > 0) {
+                deltaBadge = '<span class="enemy-hp-delta is-heal">+' + delta + '</span>';
+            } else if (cur <= 0) {
+                var zeroLabel = info.zeroTag === '瞬间死亡' ? '瞬间死亡' : (isDying ? '濒死昏迷' : '已击破');
+                deltaBadge = (delta < 0 ? ('<span class="enemy-hp-delta">' + delta + '</span>') : '') + '<span class="enemy-hp-delta">' + zeroLabel + '</span>';
+            } else if (delta < 0) {
+                deltaBadge = '<span class="enemy-hp-delta">' + delta + '</span>';
+            }
             var fillAttr = isHeal
                 ? 'style="width:' + fromPct + '%" data-target-width="' + pct + '%"'
                 : 'style="width:' + pct + '%"';
@@ -1941,7 +2002,8 @@
                             aliasMatched: dObj.alias,
                             oldCur: dObj.oldCur,
                             cur: dObj.cur,
-                            max: dObj.max
+                            max: dObj.max,
+                            zeroTag: dObj.zeroTag || ''
                         });
                     }
                 }
@@ -2055,12 +2117,16 @@
                             html += renderEnemyHpStrip(renderedInfos[0]);
                         } else if (renderedInfos.length > 1) {
                             var allHeal = renderedInfos.every(function(it){ return it.oldCur != null && it.cur > it.oldCur; });
+                            var anyHeal = renderedInfos.some(function(it){ return it.oldCur != null && it.cur > it.oldCur; });
                             var anyDmg = renderedInfos.some(function(it){ return it.oldCur != null && it.cur < it.oldCur; });
                             var grpTitle = allHeal
                                 ? ('✚ 群体恢复结算 · ' + renderedInfos.length + ' 名目标')
-                                : (anyDmg ? ('❖ 群体目标结算 · ' + renderedInfos.length + ' 名受击者') : ('❖ 多目标战况 · ' + renderedInfos.length + ' 名目标'));
+                                : (anyDmg && anyHeal
+                                    ? ('❖ 攻疗联动结算 · ' + renderedInfos.length + ' 名目标')
+                                    : (anyDmg ? ('❖ 群体目标结算 · ' + renderedInfos.length + ' 名受击者') : ('❖ 多目标战况 · ' + renderedInfos.length + ' 名目标')));
+                            var grpRight = (anyDmg && anyHeal) ? '伤害 & 治疗独立血条' : '独立血条';
                             html += '<div class="enemy-hp-group' + (allHeal ? ' is-heal-group' : '') + '">';
-                            html += '<div class="enemy-hp-group-head"><span>' + grpTitle + '</span><span>独立血条</span></div>';
+                            html += '<div class="enemy-hp-group-head"><span>' + grpTitle + '</span><span>' + grpRight + '</span></div>';
                             renderedInfos.forEach(function(info) {
                                 html += renderEnemyHpStrip(info);
                             });
