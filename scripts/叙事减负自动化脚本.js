@@ -499,6 +499,42 @@
       return `d20(${d20}) + ${statKey}修正(${sMod >= 0 ? '+' + sMod : sMod}) + ${rk.name}位阶(+${rk.bonus})${extra ? ` + 加值(${extra >= 0 ? '+' + extra : extra})` : ''} = ${total} vs DC${dc} → 【${outcome}】`;
     });
 
+    // 2.1 @roll 结果回填到紧随其后的「判定结果: [待后台回填]」等占位符（含 <检定结算>/<战斗结算>/<生产结算>/<战争结算>）
+    (function backfillRollOutcomes() {
+      const placeholderRe = /((?:判定结果|最终结果|结果)\s*[:：]\s*)(?:[\[【]?\s*(?:待后台回填|待回填|待判定|待结算|待自动回填|待计算)\s*[\]】]?|\[?\s*成功\s*\/\s*失败(?:\s*\/\s*大成功(?:\(自然20\))?\s*\/\s*大失败(?:\(自然1\))?)?\s*\]?)(?=\s*(?:\||$))/g;
+      const lines = text.split('\n');
+      let lastRollLabel = null;
+      let anyUpdated = false;
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i];
+        const rollMatch = line.match(/→\s*【(大成功|大失败|成功|失败)】/);
+        if (rollMatch) {
+          const rawOutcome = rollMatch[1];
+          if (rawOutcome === '大成功' && (/d20\s*\(\s*20\s*\)|自然20/.test(line))) {
+            lastRollLabel = '大成功(自然20)';
+          } else if (rawOutcome === '大失败' && (/d20\s*\(\s*1\s*\)|自然1/.test(line))) {
+            lastRollLabel = '大失败(自然1)';
+          } else {
+            lastRollLabel = rawOutcome;
+          }
+        }
+        if (lastRollLabel) {
+          const replaced = line.replace(placeholderRe, function (_m, prefix) {
+            anyUpdated = true;
+            changed = true;
+            const out = lastRollLabel;
+            lastRollLabel = null;
+            return prefix + out;
+          });
+          if (replaced !== line) lines[i] = replaced;
+        }
+        if (/<\/(?:检定结算|战斗结算|生产结算|战争结算)>/.test(lines[i])) {
+          lastRollLabel = null;
+        }
+      }
+      if (anyUpdated) text = lines.join('\n');
+    })();
+
     // 2.5 @init(主角, 加值=0, 位阶=可选) —— 纯先攻数值掷骰（直接输出最终总值）
     text = replaceBalancedCall(text, 'init', function (argStr) {
       changed = true;
