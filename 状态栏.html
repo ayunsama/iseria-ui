@@ -1308,7 +1308,10 @@
             $('.jrpg-profile-name').text(heroName || '冒险者档案');
             $('#val-race').text(_.get(all, 'stat_data.主角.基础信息.种族', '-') || '-');
             $('#val-gender').text(_.get(all, 'stat_data.主角.基础信息.性别', '-') || '-');
-            $('#val-age').text(_.get(all, 'stat_data.主角.基础信息.年龄', 0));
+            var _heroAgeDisp = parseInt(_.get(all, 'stat_data.主角.基础信息.年龄', 0), 10) || 0;
+            var _heroCalcAge = calcActorAge(_.get(all, 'stat_data.主角.基础信息', {}));
+            if (_heroCalcAge !== null && _heroCalcAge > _heroAgeDisp) _heroAgeDisp = _heroCalcAge;
+            $('#val-age').text(_heroAgeDisp);
             $('#val-adv-rank').text(_.get(all, 'stat_data.主角.基础状态.冒险者等级', 'F'));
 
             // 新增：主角等阶（按总等级推导，符合位阶等级规则）
@@ -5153,6 +5156,153 @@ var TRT_TECH = {
         // 年龄成长系统开关（首页创建器可关）：关闭后不发点
         function ageGrowthEnabled() {
             try { return localStorage.getItem('isuria_age_growth') !== '0'; } catch (e) { return true; }
+        }
+
+        function ageGrowthPointsOf(age) {
+            var a = parseInt(age, 10) || 0;
+            if (a >= 18) return 20;
+            if (a > 12) return 10 + Math.round((a - 12) * 10 / 6);
+            if (a > 5) return 3 + (a - 5);
+            if (a > 1) return Math.round((a - 1) * 0.75);
+            return 0;
+        }
+        function ageStageOf(age) {
+            var a = parseInt(age, 10) || 0;
+            if (a <= 0) return '';
+            if (a <= 3) return '婴儿期';
+            if (a <= 9) return '童年期';
+            if (a <= 14) return '青春期';
+            if (a <= 18) return '青年期';
+            return '成年';
+        }
+        function findFloor0HeroAge() {
+            try {
+                if (typeof getVariables !== 'function') return 0;
+                for (var mid = 0; mid <= 1; mid++) {
+                    var v = getVariables({ type: 'message', message_id: mid });
+                    var sd = v && (v.stat_data || v);
+                    var h = sd && sd.主角;
+                    if (h) {
+                        var a = parseInt(_.get(h, '基础信息.年龄', 0), 10) || 0;
+                        var ca = calcActorAge(h.基础信息 || h);
+                        if (ca !== null && ca > a) a = ca;
+                        if (a > 0) return a;
+                    }
+                }
+            } catch (e) {}
+            return 0;
+        }
+        async function applyAgeGrowth(target) {
+            target = target || '主角';
+            if (!ageGrowthEnabled()) {
+                var offMsg = '年龄成长系统已关闭（可在首页创建器的“年龄成长系统”勾选框重新开启）。';
+                if (window.toastr) toastr.warning(offMsg, '年龄成长');
+                else alert(offMsg);
+                return;
+            }
+            if (typeof Mvu === 'undefined') return alert('MVU 框架未初始化');
+            var mvuData = currentMvuData();
+            var stat = mvuData && mvuData.stat_data;
+            if (!stat) return alert('未读取到角色变量');
+            var actor = allocActor(stat, target);
+            if (!actor) return alert('未找到角色「' + target + '」数据');
+            stat.$flags = stat.$flags || {};
+
+            var age = 0;
+            if (target === '主角') {
+                age = parseInt(_.get(actor, '基础信息.年龄', 0), 10) || 0;
+                var calcA = calcActorAge(actor.基础信息 || actor);
+                if (calcA !== null && calcA > 0) {
+                    if (calcA > age && actor.基础信息) actor.基础信息.年龄 = calcA;
+                    age = Math.max(age, calcA);
+                }
+            } else {
+                var cCalc = calcActorAge(actor);
+                age = (cCalc !== null && cCalc > 0) ? cCalc : (parseInt(actor.年龄 || _.get(actor, '基础信息.年龄', 0), 10) || 0);
+            }
+            if (!age || age <= 0) return alert('未能识别「' + target + '」的有效年龄，请先设置年龄或出生年月日。');
+
+            var expected = ageGrowthPointsOf(age);
+            var delta = 0;
+            var msg = '';
+
+            if (target === '主角') {
+                var anchor = Number(stat.$flags.年龄锚点);
+                var issued = Number(stat.$flags.年龄成长);
+                if (!isFinite(issued)) issued = 0;
+                var first = !isFinite(anchor) || anchor <= 0;
+
+                // 兼容旧存档兜底：若之前因旧版 schema 剥离 年龄锚点，导致从起始年龄跨年成长后未实际入账
+                if (first) {
+                    var startAge = findFloor0HeroAge();
+                    if (startAge > 0 && startAge < age) {
+                        var baseIssued = ageGrowthPointsOf(startAge);
+                        var unallocNow = parseInt(_.get(actor, '基础属性.未分配点数', 0), 10) || 0;
+                        if (issued <= baseIssued || (issued >= expected && unallocNow < (expected - baseIssued))) {
+                            anchor = startAge;
+                            issued = baseIssued;
+                            first = false;
+                        }
+                    }
+                }
+
+                stat.$flags.成长阶段 = ageStageOf(age);
+                if (first) {
+                    stat.$flags.年龄锚点 = age;
+                    stat.$flags.年龄成长 = expected;
+                    await persistStatChange(mvuData);
+                    msg = '🎂 已为「主角」建立年龄锚点：当前 ' + age + ' 岁（成长阶段：' + (stat.$flags.成长阶段 || '—') + '，基准 ' + expected + '/20 点，后续跨岁将自动补发属性点）。';
+                } else {
+                    delta = Math.max(0, expected - issued);
+                    if (delta > 0) {
+                        actor.基础属性 = actor.基础属性 || {};
+                        actor.基础属性.未分配点数 = (parseInt(actor.基础属性.未分配点数, 10) || 0) + delta;
+                        stat.$flags.年龄成长 = expected;
+                    }
+                    stat.$flags.年龄锚点 = Math.max(anchor, age);
+                    await persistStatChange(mvuData);
+                    var nowUnalloc = parseInt(_.get(actor, '基础属性.未分配点数', 0), 10) || 0;
+                    msg = delta > 0
+                        ? '🎂 年龄成长结算成功！' + age + ' 岁已补发 +' + delta + ' 点未分配属性点（累计 ' + expected + '/20 点，当前可用未分配属性点：' + nowUnalloc + '）。'
+                        : '🎂 年龄成长已同步：当前 ' + age + ' 岁（已发放 ' + stat.$flags.年龄成长 + '/20 点，暂无新增，当前可用未分配属性点：' + nowUnalloc + '）。';
+                }
+                // 同步刷新状态栏主界面数字与同伴渲染
+                try {
+                    $('#val-age').text(age);
+                    var _unallocNow = _.get(stat, '主角.基础属性.未分配点数', 0);
+                    var _unallocProf = _.get(stat, '主角.基础状态.待分配职业等级', 0);
+                    var _totalLv = _.get(stat, '主角.基础状态.总等级', 1);
+                    $('#level-info-row').html('<span>总等级: <strong class="jrpg-edit-val" data-path="主角.基础状态.总等级">' + _totalLv + '</strong></span>' + (_unallocNow > 0 ? '<span class="has-points">未分配属性点: <span class="jrpg-edit-val" data-path="主角.基础属性.未分配点数">' + _unallocNow + '</span></span>' : '<span>未分配属性点: <span class="jrpg-edit-val" data-path="主角.基础属性.未分配点数">0</span></span>') + (_unallocProf > 0 ? '<span class="has-points">待分配职业等级: <span class="jrpg-edit-val" data-path="主角.基础状态.待分配职业等级">' + _unallocProf + '</span></span>' : '<span>待分配职业等级: <span class="jrpg-edit-val" data-path="主角.基础状态.待分配职业等级">0</span></span>'));
+                } catch (e) {}
+            } else {
+                var cMap = stat.$flags.同伴年龄成长;
+                if (!cMap || typeof cMap !== 'object') cMap = stat.$flags.同伴年龄成长 = {};
+                var rec = cMap[target] || (cMap[target] = { 锚点: 0, 已发: 0 });
+                if (!rec.锚点 || rec.锚点 <= 0) {
+                    rec.锚点 = age;
+                    rec.已发 = expected;
+                    await persistStatChange(mvuData);
+                    msg = '🎂 已为同伴「' + target + '」建立年龄锚点：当前 ' + age + ' 岁（基准 ' + expected + '/20 点，后续跨岁将自动补发属性点）。';
+                } else {
+                    delta = age > rec.锚点 ? Math.max(0, expected - (Number(rec.已发) || 0)) : 0;
+                    if (delta > 0) {
+                        actor.基础属性 = actor.基础属性 || {};
+                        actor.基础属性.未分配点数 = (parseInt(actor.基础属性.未分配点数, 10) || 0) + delta;
+                        rec.已发 = expected;
+                    }
+                    rec.锚点 = Math.max(rec.锚点, age);
+                    await persistStatChange(mvuData);
+                    var compUnalloc = parseInt(_.get(actor, '基础属性.未分配点数', 0), 10) || 0;
+                    msg = delta > 0
+                        ? '🎂 同伴「' + target + '」年龄成长：' + age + ' 岁补发 +' + delta + ' 点未分配属性点（累计 ' + expected + '/20 点，当前未分配：' + compUnalloc + '）。'
+                        : '🎂 同伴「' + target + '」年龄成长已到位：' + age + ' 岁（已发放 ' + rec.已发 + '/20 点，暂无新增）。';
+                }
+            }
+            if (window.toastr) {
+                if (delta > 0) toastr.success(msg, '年龄成长');
+                else toastr.info(msg, '年龄成长');
+            }
+            alert(msg);
         }
 
         function allocStat() {

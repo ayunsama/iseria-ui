@@ -573,6 +573,13 @@ const Schema = z.object({
     }).prefault({}),
     // 年龄成长累计已发放购点（1-18 岁共 20；$前缀：AI 不可见，状态栏托管；只认发放记录，不干扰升级所得属性点）
     年龄成长: safeNum(0),
+    // 年龄锚点 & 成长阶段（必须显式声明在 schema 内，否则 Zod strip 会每回合清空锚点导致无法检测跨年成长）
+    年龄锚点: safeNum(0),
+    成长阶段: str(''),
+    同伴年龄成长: z.record(z.string(), z.object({
+      锚点: safeNum(0),
+      已发: safeNum(0)
+    }).prefault({})).prefault({}),
     // 追踪记录全量开关（$前缀：AI 不可见；状态栏切换。true=状态变量输出全量流水，false=仅最近 5 条省 token）
     追踪记录全量: z.boolean().prefault(false),
     // NPC事项全量开关（$前缀：AI 不可见；状态栏切换。true=主要NPC时间线全量输出，false=每名NPC仅最近 5 条事项省 token）

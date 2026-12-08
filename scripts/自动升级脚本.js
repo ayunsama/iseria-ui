@@ -1052,10 +1052,13 @@
   // ============================================================
   //  年龄成长（并入成长系统 · 与升级同一条 VARIABLE_UPDATE_ENDED 链）
   //  曲线：1-5岁 +0.75/岁、6-12岁 +1/岁、13-18岁 +10/6每岁，18岁封顶20点
-  //  锚点：$flags.年龄锚点（首次出现只锚定不发点，避免高龄开局补满）
+  //  锚点：$flags.年龄锚点（已在 schema 显式声明，不再被 Zod strip）
   //  水位：$flags.年龄成长 = 已发放点数（高水位只增不减，回档不重复发放）
   // ============================================================
   const AGE_CAP = 20;
+  function isAgeGrowthEnabled() {
+    try { return localStorage.getItem('isuria_age_growth') !== '0'; } catch (e) { return true; }
+  }
   function ageGrowthPointsOf(age) {
     var a = parseInt(age, 10) || 0;
     if (a >= 18) return AGE_CAP;
@@ -1081,6 +1084,52 @@
     var n = parseInt(m[0], 10);
     return (n > 0 && n < 300) ? n : 0;
   }
+  function parseEraYMD(str) {
+    var m = String(str || '').match(/(\d{3,4})年\s*(\d{1,2})?月?\s*(\d{1,2})?日?/);
+    if (!m) return null;
+    return { y: parseInt(m[1], 10), mo: parseInt(m[2] || 1, 10), d: parseInt(m[3] || 1, 10) };
+  }
+  function resolveHeroAge(statData, hero) {
+    var numAge = parseAgeValue(_.get(hero, '基础信息.年龄', 0));
+    var birth = parseEraYMD(_.get(hero, '基础信息.出生年月日', ''));
+    var now = parseEraYMD(_.get(statData, '世界.日期', ''));
+    if (birth && now) {
+      var age = now.y - birth.y;
+      if (now.mo < birth.mo || (now.mo === birth.mo && now.d < birth.d)) age -= 1;
+      age = Math.max(0, age);
+      if (age > 0) {
+        if (hero.基础信息 && age > numAge) hero.基础信息.年龄 = age;
+        return Math.max(age, numAge);
+      }
+    }
+    return numAge;
+  }
+  function resolveCompanionAge(statData, comp) {
+    if (!comp || typeof comp !== 'object') return 0;
+    var birth = parseEraYMD(comp.出生年月日);
+    var now = parseEraYMD(_.get(statData, '世界.日期', ''));
+    if (birth && now) {
+      var age = now.y - birth.y;
+      if (now.mo < birth.mo || (now.mo === birth.mo && now.d < birth.d)) age -= 1;
+      return Math.max(0, age);
+    }
+    return parseAgeValue(comp.年龄 || _.get(comp, '基础信息.年龄', 0));
+  }
+  function findInitialHeroAge() {
+    try {
+      if (typeof getVariables !== 'function') return 0;
+      for (var mid = 0; mid <= 1; mid++) {
+        var v = getVariables({ type: 'message', message_id: mid });
+        var sd = v && (v.stat_data || v);
+        var h = sd && sd.主角;
+        if (h) {
+          var a = resolveHeroAge(sd, h);
+          if (a > 0) return a;
+        }
+      }
+    } catch (e) {}
+    return 0;
+  }
   // 学徒等级上限：任何以「学徒」结尾的职业等级不得超过5
   function clampApprenticeLevels(statData) {
     var jobs = statData && statData.主角 && statData.主角.基础状态 && statData.主角.基础状态.职业信息;
@@ -1095,11 +1144,39 @@
   }
 
   // 返回 { age, expected, issued, delta, first } 或 null（无角色/无年龄）
-  function settleAgeGrowth(statData, isManual) {
-    if (!statData || !statData.主角) return null;
+  function settleAgeGrowth(statData, isManual, targetName) {
+    if (!statData) return null;
+    if (targetName && targetName !== '主角') {
+      var comp = statData.同伴 && statData.同伴[targetName];
+      if (!comp || typeof comp !== 'object') return null;
+      if (!isAgeGrowthEnabled()) return null;
+      var cAge = resolveCompanionAge(statData, comp);
+      if (!cAge) return null;
+      var cFlags = statData.$flags || (statData.$flags = {});
+      var map = cFlags.同伴年龄成长;
+      if (!map || typeof map !== 'object') map = cFlags.同伴年龄成长 = {};
+      var rec = map[targetName] || (map[targetName] = { 锚点: 0, 已发: 0 });
+      var cExpected = ageGrowthPointsOf(cAge);
+      if (!rec.锚点 || rec.锚点 <= 0) {
+        rec.锚点 = cAge;
+        rec.已发 = cExpected;
+        return { age: cAge, expected: cExpected, issued: cExpected, delta: 0, first: true };
+      }
+      var cDelta = cAge > rec.锚点 ? Math.max(0, cExpected - (Number(rec.已发) || 0)) : 0;
+      if (cDelta > 0) {
+        if (!comp.基础属性 || typeof comp.基础属性 !== 'object') comp.基础属性 = {};
+        comp.基础属性.未分配点数 = (parseInt(comp.基础属性.未分配点数, 10) || 0) + cDelta;
+        rec.已发 = cExpected;
+      }
+      rec.锚点 = Math.max(rec.锚点, cAge);
+      return { age: cAge, expected: cExpected, issued: rec.已发, delta: cDelta, first: false };
+    }
+
+    if (!statData.主角) return null;
     var hero = statData.主角;
     clampApprenticeLevels(statData);
-    var age = parseAgeValue(_.get(hero, '基础信息.年龄', 0));
+    if (!isAgeGrowthEnabled()) return null;
+    var age = resolveHeroAge(statData, hero);
     if (!age) return null;
     var flags = statData.$flags;
     if (!flags || typeof flags !== 'object') flags = statData.$flags = {};
@@ -1114,20 +1191,35 @@
     if (stage && prevStage !== stage) {
       flags.成长阶段 = stage;
       stageChanged = true;
-      // 首次锚定（如开局创建高龄/成年角色并选定职业时）静默记录阶段，不弹出「进入成年」提示
       if (!first && prevStage && typeof toastr !== 'undefined' && toastr.info) {
         toastr.info('🌱 成长阶段：进入' + stage + '（' + age + '岁）');
       }
     }
 
+    // 兼容旧档兜底：若此前因 schema 剥离 年龄锚点，导致在开局后已跨年成长（startAge < age）却误把 年龄成长 标满或仍为 0，
+    // 按 0/1 楼起始年龄重算差额并在当前首次补齐遗漏点数（写入 年龄锚点 后永不重复触发）。
     if (first) {
-      // 首次：只锚定，不补历史（开局年龄视为已含成长）
+      var startAge = findInitialHeroAge();
+      if (startAge > 0 && startAge < age) {
+        var baseIssued = ageGrowthPointsOf(startAge);
+        var unallocNow = parseInt(hero.基础属性 && hero.基础属性.未分配点数, 10) || 0;
+        if (issued <= baseIssued || (issued >= expected && unallocNow < (expected - baseIssued))) {
+          anchor = startAge;
+          issued = baseIssued;
+          first = false;
+        }
+      }
+    }
+
+    if (first) {
       flags.年龄锚点 = age;
       flags.年龄成长 = expected;
+      if (isManual && typeof toastr !== 'undefined' && toastr.info) {
+        toastr.info('🎂 年龄成长已锚定：' + age + '岁（当前基准 ' + expected + '/' + AGE_CAP + ' 点，此后随年龄增长自动发放）');
+      }
       return { age: age, expected: expected, issued: expected, delta: 0, first: true, stage: stage, stageChanged: stageChanged };
     }
     if (age <= anchor && issued >= expected) {
-      // 未增长 或 回档：不动（高水位只增不减）
       flags.年龄锚点 = Math.max(anchor, age);
       return { age: age, expected: expected, issued: issued, delta: 0, first: false, stage: stage, stageChanged: stageChanged };
     }
@@ -1153,14 +1245,21 @@
     await waitGlobalInitialized('Mvu');
     eventOn(Mvu.events.COMMAND_PARSED, gatePointSpending);
     eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, handleJobUpgrade);
-    // 年龄成长：与升级同一条事件链（被动静默结算）
+    // 年龄成长：与升级同一条事件链（被动静默结算主角与同伴）
     eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, function (raw) {
-      try { if (raw && raw.stat_data) settleAgeGrowth(raw.stat_data, false); } catch (e) { console.warn('[年龄成长] 结算失败:', e); }
+      try {
+        if (raw && raw.stat_data) {
+          settleAgeGrowth(raw.stat_data, false, '主角');
+          if (raw.stat_data.同伴 && typeof raw.stat_data.同伴 === 'object') {
+            Object.keys(raw.stat_data.同伴).forEach(function (cn) { settleAgeGrowth(raw.stat_data, false, cn); });
+          }
+        }
+      } catch (e) { console.warn('[年龄成长] 结算失败:', e); }
     });
     // 状态栏「年龄成长」按钮：楼层级快照手动结算
-    eventOn('年龄成长_手动处理', function () {
+    eventOn('年龄成长_手动处理', function (targetName) {
       updateVariablesWith(function (variables) {
-        try { if (variables && variables.stat_data) settleAgeGrowth(variables.stat_data, true); } catch (e) { console.warn('[年龄成长] 手动结算失败:', e); }
+        try { if (variables && variables.stat_data) settleAgeGrowth(variables.stat_data, true, targetName || '主角'); } catch (e) { console.warn('[年龄成长] 手动结算失败:', e); }
         return variables;
       }, { type: 'message', message_id: -1 });
     });

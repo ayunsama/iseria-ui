@@ -12608,6 +12608,13 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       stat.主角.基础信息.种族 = race;
                       stat.主角.基础信息.性别 = gender;
                       stat.主角.基础信息.年龄 = parseInt(age) || 0;
+                      stat.$flags = stat.$flags || {};
+                      if (stat.主角.基础信息.年龄 > 0) {
+                        var _a0 = stat.主角.基础信息.年龄;
+                        stat.$flags.年龄锚点 = _a0;
+                        stat.$flags.年龄成长 = _a0 >= 18 ? 20 : (_a0 > 12 ? 10 + Math.round((_a0 - 12) * 10 / 6) : (_a0 > 5 ? 3 + (_a0 - 5) : (_a0 > 1 ? Math.round((_a0 - 1) * 0.75) : 0)));
+                        stat.$flags.成长阶段 = _a0 <= 3 ? '婴儿期' : (_a0 <= 9 ? '童年期' : (_a0 <= 14 ? '青春期' : (_a0 <= 18 ? '青年期' : '成年')));
+                      }
                       stat.主角.基础信息.魔力回路 = stat.主角.基础信息.魔力回路 || {};
                       // 魔力回路品阶：仅当本页显式选择过、或存档无有效品阶时才写入，防止「再次生成」用默认值覆盖存档中的已有回路
                       if (circuitDirty) {
