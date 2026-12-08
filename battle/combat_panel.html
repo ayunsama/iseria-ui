@@ -1696,14 +1696,14 @@
                     }
                 }
                 if (isTargetMsg) hitCurrentMsg = true;
-                // 1) <enemy_data> / <npc_data> / <友军数据> / <敌方数据> / <召唤物数据>
-                var emRe = /<(enemy_data|npc_data|友军数据|敌方数据|召唤物数据)>([\s\S]*?)<\/\1>/gi, em;
+                // 1) 全部中英文建档标签
+                var emRe = /<(enemy_data|npc_data|ally_data|summon_data|contract_data|cluster_data|友军数据|敌方数据|召唤物数据|契约兽数据|集群数据)>([\s\S]*?)<\/\1>/gi, em;
                 while ((em = emRe.exec(txt)) !== null) {
                     var blk = em[2];
-                    var nm = blk.match(/\[(?:姓名|名称)\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:姓名|名称)[：:]\s*([^\r\n|]+)/);
+                    var nm = blk.match(/\[(?:姓名|名称)\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:^|[\n|])\s*(?:姓名|名称|单位)[：:]\s*([^\r\n|\]]+)/);
                     var hp = blk.match(/\[HP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i) || blk.match(/HP\s*[：:]?\s*(\d+)\s*\/\s*(\d+)/i);
-                    var rk = blk.match(/\[(?:位阶|等阶)\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:位阶|等阶)[：:]\s*([^\r\n|]+)/);
-                    var st = blk.match(/\[状态\s*\|\s*([^\]|]+)\]/i) || blk.match(/状态[：:]\s*([^\r\n|]+)/);
+                    var rk = blk.match(/\[(?:个体等阶|位阶|等阶)\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:^|[\n|])\s*(?:个体等阶|位阶|等阶)[：:]\s*([^\r\n|\]]+)/);
+                    var st = blk.match(/\[状态\s*\|\s*([^\]|]+)\]/i) || blk.match(/(?:^|[\n|])\s*状态[：:]\s*([^\r\n|\]]+)/);
                     if (nm && hp) put(nm[1].trim(), parseInt(hp[1], 10), parseInt(hp[2], 10), rk ? rk[1].trim() : '', null, st ? st[1].trim() : '', false);
                 }
                 // 2) 逐个扫描历史 <战斗结算> 区块，精准维护血量、别名映射与每轮状态重置

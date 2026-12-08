@@ -245,19 +245,19 @@
     const list = Array.isArray(texts) ? texts : [texts];
     for (const raw of list) {
       const s = String(raw || '');
-      // 1. 解析 <enemy_data> / <npc_data> / <友军数据> / <敌方数据> / <召唤物数据>
-      const re = /<(enemy_data|npc_data|ally_data|summon_data|友军数据|敌方数据|召唤物数据)>([\s\S]*?)<\/\1>/gi;
+      // 1. 解析全部中英文正文建档标签
+      const re = /<(enemy_data|npc_data|ally_data|summon_data|contract_data|cluster_data|友军数据|敌方数据|召唤物数据|契约兽数据|集群数据)>([\s\S]*?)<\/\1>/gi;
       let m;
       while ((m = re.exec(s)) !== null) {
         const tag = String(m[1] || '').toLowerCase();
         const block = m[2];
-        const nameM = block.match(/\[(?:名称|姓名)\s*\|\s*([^\]]+)\]/) || block.match(/(?:^|\n)\s*(?:名称|姓名|单位)\s*[:：]\s*([^\r\n|]+)/);
+        const nameM = block.match(/\[(?:名称|姓名)\s*\|\s*([^\]]+)\]/) || block.match(/(?:^|[\n|])\s*(?:名称|姓名|单位)\s*[:：]\s*([^\r\n|\]]+)/);
         if (!nameM) continue;
         const name = nameM[1].trim();
-        const rankM = block.match(/\[(?:等阶|位阶)\s*\|\s*([^\]]+)\]/) || block.match(/(?:^|\n)\s*(?:等阶|位阶)\s*[:：]\s*([^\r\n|]+)/);
+        const rankM = block.match(/\[(?:个体等阶|等阶|位阶)\s*\|\s*([^\]]+)\]/) || block.match(/(?:^|[\n|])\s*(?:个体等阶|等阶|位阶)\s*[:：]\s*([^\r\n|\]]+)/);
         const rank = rankM ? rankM[1].trim() : '普通';
         const attrs = {};
-        const attrLineM = block.match(/\[属性\s*\|([^\]]+)\]/) || block.match(/(?:^|\n)\s*属性\s*[:：]\s*([^\r\n]+)/);
+        const attrLineM = block.match(/\[属性\s*\|([^\]]+)\]/) || block.match(/(?:^|[\n|])\s*属性\s*[:：]\s*([^\r\n\]]+)/);
         const attrSearch = attrLineM ? attrLineM[1] : block;
         for (const k of ['力量', '敏捷', '体质', '智力', '感知', '魅力']) {
           const km = attrSearch.match(new RegExp(`${k}\\s*[:：]?\\s*(\\d+)`));
@@ -265,7 +265,7 @@
         }
         const hpM = block.match(/\[HP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i) || block.match(/HP\s*[:：]?\s*(\d+)\s*\/\s*(\d+)/i);
         const hp = hpM ? { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) } : null;
-        const isEnemyTag = tag === 'enemy_data' || tag === '敌方数据';
+        const isEnemyTag = tag === 'enemy_data' || tag === 'cluster_data' || tag === '敌方数据' || tag === '集群数据';
         map[name] = { 等阶: rank, 基础属性: attrs, _inlineHp: hp, _isInline: true, _isEnemy: isEnemyTag };
       }
       // 2. 解析战况总览中的 | 角色: xxx | 位阶: xxx | HP: a/b |
