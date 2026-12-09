@@ -5067,9 +5067,9 @@ var TRT_TECH = {
             html += '目标：<b>' + (target === '主角' ? '主角' : escHtml(target)) + '</b> | 当前主职业：<b>' + escHtml(mainJob || '无') + '</b><br>';
             html += '当前属性：' + ATTR_CN.map(function (k) { return k + ' ' + attrs[k]; }).join(' / ');
             html += '</div><div style="max-height:46vh;overflow-y:auto;">';
-            // 未成年：提供学徒拜师入口（剧情中拜师后由此转职）
+            // 未成年：提供学徒拜师入口（剧情中拜师后由此转职；忽略「无职业」占位键）
             var _ageModal = parseInt(_.get(actor, '基础信息.年龄', 0), 10) || 0;
-            var _hasJob = Object.keys(jobInfo).length > 0;
+            var _hasJob = Object.keys(jobInfo).some(function (k) { return k && k !== '无职业' && k !== '$meta'; });
             if (_ageModal > 0 && _ageModal < 16 && !_hasJob) {
                 html += '<div style="margin:10px 0 4px;font-size:12px;font-weight:bold;color:#5a7a3a;border-bottom:1px dashed #5a7a3a55;padding-bottom:3px;letter-spacing:1px;">🌱 学徒（未成年·拜师）</div>';
                 ['战士学徒','骑士学徒','猎人学徒','斥候学徒','法师学徒','德鲁伊学徒','神官学徒','魔剑士学徒','驭械术士学徒'].forEach(function (job) {
