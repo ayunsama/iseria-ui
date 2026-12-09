@@ -3880,33 +3880,38 @@ window.toggleMeimeiDLC=toggleMeimeiDLC;window.toggleDayanDLC=toggleDayanDLC;wind
             }
         }
 
-        var questEntryNames = ['主线推进协议', '主线任务管理器'];
+        var questEntryAliasGroups = [
+            ['[主线推进协议]', '主线推进协议'],
+            ['[主线任务管理器]', '主线任务管理器']
+        ];
 
-        async function ensureQuestEntry(wbName, entryName, enabled) {
-            const entries = await getWorldbook(wbName);
-            let target = entries.find(e => e.name === entryName);
-            if (!target) {
-                await createWorldbookEntries(wbName, [{
-                    name: entryName,
-                    enabled: enabled,
-                    content: '',
-                    strategy: { type: 'constant', keys: [], keys_secondary: { logic: 'and_any', keys: [] }, scan_depth: 'same_as_global' },
-                    position: { type: 'before_character_definition', role: 'system', depth: 0, order: 0 },
-                    probability: 100,
-                    recursion: { prevent_incoming: false, prevent_outgoing: false, delay_until: null },
-                    effect: { sticky: null, cooldown: null, delay: null }
-                }]);
-                console.log(`✅ 已自动创建“${entryName}”条目`);
-            } else {
-                target.enabled = enabled;
-                await replaceWorldbook(wbName, entries.map(e => e.name === entryName ? target : e));
+        async function ensureQuestEntry(wbName, aliases, enabled) {
+            const rawEntries = await getWorldbook(wbName);
+            const entries = Array.isArray(rawEntries) ? rawEntries : [];
+            const matchAlias = e => aliases.includes(e && e.name);
+            const nonEmptyTargets = entries.filter(e => matchAlias(e) && String(e.content || '').trim().length > 0);
+            if (nonEmptyTargets.length > 0) {
+                // 若既有带正文的真条目，又有旧开局器误创建的 0 词符空壳条目，顺手清掉空壳
+                const updated = entries
+                    .filter(e => !(matchAlias(e) && String(e.content || '').trim().length === 0))
+                    .map(e => matchAlias(e) ? Object.assign({}, e, { enabled: enabled }) : e);
+                await replaceWorldbook(wbName, updated);
+                return;
             }
+            const fallback = entries.find(matchAlias);
+            if (fallback) {
+                fallback.enabled = enabled;
+                await replaceWorldbook(wbName, entries);
+                return;
+            }
+            console.warn(`⚠ 未找到主线条目 (${aliases.join(' / ')})，已跳过新建空白条目`);
         }
 
         async function toggleMainQuestEntry(checked) {
             try {
-                for (const name of questEntryNames) {
-                    await ensureQuestEntry((await _iseriaBook()), name, checked);
+                const wbName = await _iseriaBook();
+                for (const aliases of questEntryAliasGroups) {
+                    await ensureQuestEntry(wbName, aliases, checked);
                 }
                 console.log(`✅ 主线相关条目已${checked ? '启用' : '禁用'}`);
             } catch (e) {
