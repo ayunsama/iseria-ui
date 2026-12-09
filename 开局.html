@@ -1994,6 +1994,11 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                             <div class="sc-meta">1496 · 暗流期<span class="sc-tension">紧张度 40</span></div>
                             <div class="sc-line">两镇三领一夜被传送百里：裂隙与解释权争夺</div>
                         </div>
+                        <div class="scenario-card" data-sc="custom" onclick="izApplyScenario('custom')">
+                            <div class="sc-name">🕰️ 自定义时间线</div>
+                            <div class="sc-meta">1400–1498 · 自由开局<span class="sc-tension" style="background:#4b6b4a;">不锁紧张度</span></div>
+                            <div class="sc-line">不套用预设剧本：自由输入任意年份（如转生早年开局），由《纪元触发器》自然推进</div>
+                        </div>
                     </div>
                                         <!-- ISERIA_V39_DLC_SCENARIOS_START -->
 
@@ -2043,6 +2048,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
                         <span>开局年份：</span>
                         <input type="number" id="iz-start-year" min="1400" max="1498" step="1" value="1497"
                                style="width:100px;padding:4px 8px;border:1px solid #8b6b4a;border-radius:6px;background:#fdf6e3;color:#3a2c15;font-weight:bold;font-size:14px;"
+                               oninput="izOnStartYearInput(this.value)"
                                onchange="izSaveStartYear(this.value)">
                         <span style="opacity:.85;">年（1400–1498；越早魔王降临越远，默认1497）</span>
                     </div>
@@ -5934,25 +5940,70 @@ var IZ_SCENARIOS = {
   'jiaoTu': { name: '焦土前夜', year: 1498, tension: 65, intro: '圣光历1498年，时钟塔解封了那份被压了三年的推演：第五次魔王降世，已进入倒计时。七席连夜表决，讨伐军的框架在绝密中搭建，各国开始寻访那些“只存在于传说里的人”。边境的难民说着同一件事——莫尔加纳的云不再散了。这是战争前最后的平静：酒馆里还有人唱歌，但每个人都听得见远处的鼓声。你将站在焦土的前夜：是加入讨伐、逃亡南方、趁乱崛起，还是……走向魔潮本身？' },
   'xiJing': { name: '西境大转移', year: 1496, tension: 40, intro: '圣光历1496年初夏，一道无声的白光掠过西境。两座镇子、三片男爵领连同土地上的人畜在一夜之间从地图上消失，又在百里外的荒原上原样出现——房屋倾斜、井水倒流，有人坚称自己看见了被"拉长"的瞬间。王国把这叫"大转移"，教会说这是"神罚"，时钟塔的测量师在焦土上画出了第一张空间裂隙图。被转移的人一夜之间失去了领主、税册和国籍；冒险者、投机者、教会调查团与王国的封疆官同时涌向那片土地。你是被转移者、救援者、调查员，还是趁乱摸进无人看管的男爵领的拾荒者？' }
 };
+/**
+ * 获取当前生效的预设剧本；处于自定义时间线（无预设剧本）时返回 null。
+ * 若本地缓存的开局年份与所存剧本年份不一致（例如玩家手动改过年份或旧缓存残留），同样自动视作自定义时间线。
+ */
 function izCurrentScenario() {
   try {
     var k = localStorage.getItem('iseria_scenario');
-    if (k && IZ_SCENARIOS[k]) return IZ_SCENARIOS[k];
+    if (k === 'custom' || k === 'none') return null;
+    var sc = (k && IZ_SCENARIOS[k]) ? IZ_SCENARIOS[k] : IZ_SCENARIOS['bianGe'];
+    var curYear = izStartYear();
+    if (sc && curYear !== sc.year) return null;
+    return sc;
   } catch (e) {}
   return IZ_SCENARIOS['bianGe'];
+}
+/** 根据年份查询对应的百年历史时局梗概文本 */
+function izGetEraBriefForYear(y) {
+  y = parseInt(y, 10) || 1497;
+  for (var i = 0; i < IZ_ERA_BRIEF.length; i++) {
+    if (y >= IZ_ERA_BRIEF[i].from && y <= IZ_ERA_BRIEF[i].to) return IZ_ERA_BRIEF[i].txt;
+  }
+  return '';
 }
 function izScenarioTier(t) {
   t = Number(t) || 0;
   return t <= 20 ? '平静期' : (t <= 40 ? '暗流期' : (t <= 60 ? '动荡期' : (t <= 80 ? '危机期' : '决战期')));
 }
 function izApplyScenario(key, silent) {
+  /* 支持主动切换到“自定义时间线（无预设剧本）” */
+  if (key === 'custom' || key === 'none') {
+    try { localStorage.setItem('iseria_scenario', 'custom'); } catch (e) {}
+    var yrEl = document.getElementById('iz-start-year');
+    var curY = izStartYear();
+    if (silent) {
+      try {
+        var storedY = parseInt(localStorage.getItem('iseria_start_year'), 10);
+        if (storedY >= 1400 && storedY <= 1498) curY = storedY;
+      } catch (e) {}
+    }
+    if (yrEl) yrEl.value = curY;
+    var allCards = document.querySelectorAll('.scenario-card');
+    for (var ci = 0; ci < allCards.length; ci++) {
+      allCards[ci].classList.toggle('sc-active', allCards[ci].getAttribute('data-sc') === 'custom');
+    }
+    var customNote = document.getElementById('scenario-tension-note');
+    if (customNote) customNote.innerHTML = '🔓 自由时间线：紧张度由下方「世界时期」自由控制，不套用预设剧本';
+    try {
+      var eraSelC = document.getElementById('cc-era');
+      var dispEraC = document.getElementById('disp-era');
+      if (eraSelC && dispEraC) dispEraC.innerText = eraSelC.value || '暗流期';
+      if (!silent && typeof syncEraToTension === 'function') syncEraToTension();
+    } catch (e) { console.warn('[首页] 自定义时间线同步时期出错:', e); }
+    izUpdateEraBrief();
+    if (!silent && window.toastr) window.toastr.success('已切换为自定义时间线（圣光历' + curY + '年·无预设剧本）', '🕰️');
+    return;
+  }
+
   var sc = IZ_SCENARIOS[key];
   if (!sc) return;
   try { localStorage.setItem('iseria_scenario', key); } catch (e) {}
   var yr = document.getElementById('iz-start-year');
   if (yr) {
     yr.value = sc.year;
-    if (!silent) { try { izSaveStartYear(sc.year); } catch (e) {} }
+    try { izSaveStartYear(sc.year, true); } catch (e) {}
   }
   var cards = document.querySelectorAll('.scenario-card');
   for (var i = 0; i < cards.length; i++) {
@@ -5979,6 +6030,7 @@ function izApplyScenario(key, silent) {
 }
 window.izApplyScenario = izApplyScenario;
 window.izCurrentScenario = izCurrentScenario;
+window.izGetEraBriefForYear = izGetEraBriefForYear;
 
 function izUpdateEraBrief() {
   var el = document.getElementById('iz-era-brief');
@@ -5991,41 +6043,97 @@ function izUpdateEraBrief() {
     el.innerHTML = html;
     return;
   }
-  var y = parseInt(document.getElementById('iz-start-year').value, 10) || 1497;
-  var past = [], future = [];
+  var yrEl = document.getElementById('iz-start-year');
+  var y = parseInt(yrEl ? yrEl.value : '', 10);
+  if (!(y >= 1400 && y <= 1498)) y = izStartYear();
+  var past = [], cur = null, future = [];
   for (var i = 0; i < IZ_ERA_BRIEF.length; i++) {
     var e = IZ_ERA_BRIEF[i];
     var seg = '【' + e.from + (e.to !== e.from ? '-' + e.to : '') + '年】' + e.txt;
-    if (e.to < y) past.push(seg); else future.push(seg);
+    if (e.to < y) past.push(seg);
+    else if (e.from <= y && y <= e.to) cur = seg;
+    else future.push(seg);
   }
-  var html = '';
-  if (past.length) html += '<div style="color:#7a6a4d;"><b>往事：</b>' + past[past.length - 1] + '</div>';
-  for (var j = 0; j < future.length; j++) {
-    html += '<div style="color:#4a3623;' + (j === 0 ? 'font-weight:bold;' : 'opacity:.85;') + '">' + future[j] + '</div>';
+  var html = '<div style="color:#4b6b4a;"><b>模式：</b>自定义时间线（圣光历' + y + '年开局 · 无预设剧本）</div>';
+  if (cur) {
+    html += '<div style="color:#3a2c15;margin:4px 0 6px;line-height:1.8;font-size:12px;background:rgba(75,107,74,.08);border-left:3px solid #4b6b4a;padding:6px 10px;border-radius:0 4px 4px 0;font-weight:bold;">当前时代：' + cur + '</div>';
   }
-  if (!html) html = '<div style="opacity:.7">该年份暂无记录——史书尚待书写。</div>';
+  if (past.length) html += '<div style="color:#7a6a4d;font-size:12px;"><b>往事：</b>' + past[past.length - 1] + '</div>';
+  if (future.length) {
+    html += '<div style="color:#6d5c44;font-size:11.5px;margin-top:4px;"><b>后续脉络：</b>' + future.slice(0, 2).join('；') + (future.length > 2 ? '…' : '') + '</div>';
+  }
+  html += '<div style="color:#8a7a66;margin-top:6px;font-size:11px;">当前不套用任何预设剧本，开局指令与《纪元触发器》将严格以圣光历' + y + '年为起点自然推进。</div>';
   el.innerHTML = html;
 }
 document.getElementById('iz-start-year').addEventListener('change', izUpdateEraBrief);
 setTimeout(izUpdateEraBrief, 600);
-setTimeout(function () { try { izApplyScenario(localStorage.getItem('iseria_scenario') || 'bianGe', true); } catch (e) {} }, 700);
+setTimeout(function () {
+  try {
+    var savedSc = localStorage.getItem('iseria_scenario') || 'bianGe';
+    var savedYr = parseInt(localStorage.getItem('iseria_start_year'), 10);
+    if (savedSc === 'custom' || savedSc === 'none') {
+      izApplyScenario('custom', true);
+    } else if (IZ_SCENARIOS[savedSc] && savedYr >= 1400 && savedYr <= 1498 && savedYr !== IZ_SCENARIOS[savedSc].year) {
+      /* 若上次缓存的自定义年份与剧本年份不一致，自动按自定义时间线恢复，避免回弹覆盖 */
+      izApplyScenario('custom', true);
+    } else {
+      izApplyScenario(IZ_SCENARIOS[savedSc] ? savedSc : 'bianGe', true);
+    }
+  } catch (e) {}
+}, 700);
 
 // ── 自定义开局年份（默认1497；写入 世界.日期 供 AI/纪元触发器遵守）──
 function izStartYear() {
   try {
+    var yrEl = document.getElementById('iz-start-year');
+    if (yrEl) {
+      var iv = parseInt(yrEl.value, 10);
+      if (iv >= 1400 && iv <= 1498) return iv;
+    }
     var v = parseInt(localStorage.getItem('iseria_start_year'), 10);
     if (v >= 1400 && v <= 1498) return v;
   } catch (e) {}
   return 1497;
 }
-function izSaveStartYear(v) {
+/** 实时输入年份时的即时响应：输入为合法四位数年份（1400–1498）立即同步并解绑冲突剧本 */
+function izOnStartYearInput(v) {
+  var n = parseInt(v, 10);
+  if (n >= 1400 && n <= 1498) {
+    izSaveStartYear(n, false, true);
+  }
+}
+/** 提交前强制把输入框当前年份同步入缓存并校正剧本绑定状态 */
+function izSyncStartYearFromInput() {
+  var yrEl = document.getElementById('iz-start-year');
+  if (!yrEl) return;
+  var n = parseInt(yrEl.value, 10);
+  if (n >= 1400 && n <= 1498) {
+    izSaveStartYear(n, false, true);
+  }
+}
+function izSaveStartYear(v, fromScenario, silentToast) {
   var n = parseInt(v, 10);
   if (!(n >= 1400 && n <= 1498)) { n = 1497; var el = document.getElementById('iz-start-year'); if (el) el.value = 1497; }
   try { localStorage.setItem('iseria_start_year', String(n)); } catch (e) {}
   var sp = document.getElementById('iz-yr-longju');
   if (sp) sp.textContent = izYearStr();
-  if (window.toastr) window.toastr.success('开局年份已设为 圣光历' + n + ' 年', '🕰️');
+  /* 玩家手动修改年份且与当前选中剧本年份不一致时，自动解除预设剧本绑定切入自由时间线 */
+  if (!fromScenario) {
+    var curKey = '';
+    try { curKey = localStorage.getItem('iseria_scenario') || 'bianGe'; } catch (e) {}
+    var curSc = IZ_SCENARIOS[curKey];
+    if (curKey !== 'custom' && (!curSc || curSc.year !== n)) {
+      izApplyScenario('custom', true);
+      if (!silentToast && window.toastr) window.toastr.success('开局年份已设为圣光历' + n + '年（已自动切为自定义时间线，不套用预设剧本）', '🕰️');
+      return;
+    }
+    izUpdateEraBrief();
+    if (!silentToast && window.toastr) window.toastr.success('开局年份已设为 圣光历' + n + ' 年', '🕰️');
+  }
 }
+window.izOnStartYearInput = izOnStartYearInput;
+window.izSyncStartYearFromInput = izSyncStartYearFromInput;
+window.izSaveStartYear = izSaveStartYear;
 function izYearStr() { return '圣光历' + izStartYear() + '年'; }
 (function () { var sp = document.getElementById('iz-yr-longju'); if (sp) sp.textContent = izYearStr(); })();
 
@@ -12392,6 +12500,7 @@ function switchEquipTab(tab) {
             var lvl = parseInt(document.getElementById('cc-level').value) || 1;
             var faith = document.getElementById('cc-faith').value || "无信仰";
 
+            try { if (typeof izSyncStartYearFromInput === 'function') izSyncStartYearFromInput(); } catch (e) {}
             var eraSel = document.getElementById('cc-era');
             var era = eraSel.value || "暗流期";
             var eraTension = eraSel.options[eraSel.selectedIndex].getAttribute('data-tension') || "35";
@@ -12980,7 +13089,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       mvuData.stat_data = stat;
                       try { if (mvuData.stat_data.世界) { var _ifY = ''; var _pqOn = false; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; var _pqCb = document.getElementById('enable-prequel-dlc'); if (!_ifY && _pqCb && _pqCb.checked) { var _pqScObj = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { year: 880 }; _ifY = '圣光历' + (_pqScObj.year || 880) + '年'; mvuData.stat_data.世界.前传开启 = true; _pqOn = true; } else if ('前传开启' in mvuData.stat_data.世界) { mvuData.stat_data.世界.前传开启 = false; } } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; try { if (typeof getVariables === 'function' && typeof replaceVariables === 'function') { var _cvPq = getVariables({ type: 'chat' }) || {}; _cvPq['前传DLC'] = !!_pqOn; replaceVariables(_cvPq, { type: 'chat' }); } } catch (ePq) {} } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
-                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (apocalypseDlcEnabled && mvuData.stat_data.世界) { var _apScW = (window.IZ_APOC_SCENARIOS && window.IZ_APOC_SCENARIOS[window.__izActiveApocSc || 'apDespair']) || { name: '终焉纪元', year: 1800, tension: 100, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _apScW.name, 起始年: _apScW.year || 1800, 紧张度基线: _apScW.tension || 100, 简介: _apScW.intro || '' }; } else if (prequelDlcEnabled && mvuData.stat_data.世界) { var _pqScW = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { name: '前传：西征与独立战', year: 880, tension: 55, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _pqScW.name, 起始年: _pqScW.year || 880, 紧张度基线: parseInt(eraTension, 10) || _pqScW.tension || 55, 简介: _pqScW.intro || '' }; } else if (_scn && mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '' }; } } catch (e) {}
+                      try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (apocalypseDlcEnabled && mvuData.stat_data.世界) { var _apScW = (window.IZ_APOC_SCENARIOS && window.IZ_APOC_SCENARIOS[window.__izActiveApocSc || 'apDespair']) || { name: '终焉纪元', year: 1800, tension: 100, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _apScW.name, 起始年: _apScW.year || 1800, 紧张度基线: _apScW.tension || 100, 简介: _apScW.intro || '' }; } else if (prequelDlcEnabled && mvuData.stat_data.世界) { var _pqScW = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { name: '前传：西征与独立战', year: 880, tension: 55, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _pqScW.name, 起始年: _pqScW.year || 880, 紧张度基线: parseInt(eraTension, 10) || _pqScW.tension || 55, 简介: _pqScW.intro || '' }; } else if (_scn && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '' }; } else if (mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; var _iyBrief = (typeof izGetEraBriefForYear === 'function') ? izGetEraBriefForYear(_iy) : ''; mvuData.stat_data.世界.剧本 = { 名称: '自定义时间线', 起始年: _iy, 紧张度基线: parseInt(eraTension, 10) || 25, 简介: _iyBrief || ('圣光历' + _iy + '年自由时间线开局（无预设剧本）') }; } } catch (e) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
@@ -12989,18 +13098,26 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
               }
 
               // ----- 构建完整消息 -----
-                                      var scenarioStr = '';
+            var scenarioStr = '';
+            var openingDateStr = '';
             try {
-                var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
                 var _scn2 = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null;
                 if (apocalypseDlcEnabled) {
                     var _apSc = (window.IZ_APOC_SCENARIOS && window.IZ_APOC_SCENARIOS[window.__izActiveApocSc || 'apDespair']) || { name: '终焉纪元·铁幕绝望期', year: 1800, tension: 100, intro: '圣光历1800年，魔王奥姆尼斯封神三百年，世界沦为神圣渊印帝国铁幕牧场，火种组织在暗处挣扎求存。' };
+                    openingDateStr = '圣光历' + (_apSc.year || 1800) + '年1月1日';
                     scenarioStr = "\n\n【剧本·" + _apSc.name + "（圣光历" + (_apSc.year || 1800) + "年开局）】\n" + (_apSc.intro || '');
                 } else if (prequelDlcEnabled) {
                     var _pqSc = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { name: '前传：圣光西征与城邦独立战', year: 880, intro: '当前为圣光历880年（帝国尚未建立、第三次魔王尚未降世、新大陆乌尔坎尚未发现）。圣光西征与南境城邦独立战争双线连环爆发。' };
+                    openingDateStr = '圣光历' + (_pqSc.year || 880) + '年1月1日';
                     scenarioStr = "\n\n【剧本·" + _pqSc.name + "（圣光历" + (_pqSc.year || 880) + "年开局）】\n" + (_pqSc.intro || '');
                 } else if (_scn2) {
+                    openingDateStr = '圣光历' + _scn2.year + '年1月1日';
                     scenarioStr = "\n\n【剧本·" + _scn2.name + "（圣光历" + _scn2.year + "年开局）】\n" + (_scn2.intro || '');
+                } else {
+                    var _customYr = (typeof izStartYear === 'function') ? izStartYear() : 1497;
+                    var _customEraTxt = (typeof izGetEraBriefForYear === 'function') ? izGetEraBriefForYear(_customYr) : '';
+                    openingDateStr = '圣光历' + _customYr + '年1月1日';
+                    scenarioStr = "\n\n【自定义时间线开局（圣光历" + _customYr + "年 · 无预设剧本）】\n当前开局年份为圣光历" + _customYr + "年1月1日（玩家自定义时间线，不套用变革纪/新陆初晓等预设剧本，请严格以圣光历" + _customYr + "年为当前时间锚点展开剧情，切勿擅自跳至其他预设剧本年份）。" + (_customEraTxt ? "\n时代背景参考：" + _customEraTxt : "");
                 }
             } catch (e) {}
 var msgText =
@@ -13025,7 +13142,7 @@ var msgText =
                 multiBlessStr +
                 legendStr +
                 hybridWorldInfo +
-                "\n\n【初始状态】\n世界时期：" + era + " (紧张度" + eraTension + "/100，已由首页直接写入 $flags.紧张度，脚本托管，你无需也无法修改)\n降临地点：" + loc + "\n同行伙伴：\n" +
+                "\n\n【初始状态】\n" + (openingDateStr ? "开局日期：" + openingDateStr + "\n" : "") + "世界时期：" + era + " (紧张度" + eraTension + "/100，已由首页直接写入 $flags.紧张度，脚本托管，你无需也无法修改)\n降临地点：" + loc + "\n同行伙伴：\n" +
                 companionStr + "\n指引英灵：" + spiritStr + "\n携带装备：" + invStr + scenarioStr;
 
             if (includeQuest && currentQuest) {
