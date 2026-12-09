@@ -19,9 +19,9 @@
     // 手机网络对单一 jsDelivr 域常不可达（DNS 污染/限流），此前图片加载失败=整个地图空白且无任何提示；
     // 现逐镜像回退（cdn→fastly→testingcf，与卡内加载器同款镜像序列），全部失败时窗口内给出可点击重试的提示
     const MAP_MIRRORS = [
-        'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/maps/',
-        'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/maps/',
-        'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/maps/',
+        'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@64c8a42/maps/',
+        'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@64c8a42/maps/',
+        'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@64c8a42/maps/',
     ];
     function loadMapImg(imgEl, key, onDone) {
         let i = 0;
