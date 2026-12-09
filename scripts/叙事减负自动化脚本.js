@@ -958,8 +958,16 @@
               if (!c) continue;
               if (c.role === 'user' && String(c.content || '').trim()) hasUser = true;
               const txt = String(c.content || '');
-              if (txt.indexOf('【回合骰值表') !== -1) hasTableAlready = true;
-              if (txt.indexOf('[检定协议]') !== -1 || txt.indexOf('[战斗协议]') !== -1) hasRuleOrTable = true;
+              if (txt.indexOf('d20: #1=') !== -1 && txt.indexOf('d12: #1=') !== -1) hasTableAlready = true;
+              if (txt.indexOf('[检定协议]') !== -1 || txt.indexOf('[战斗协议]') !== -1 || txt.indexOf('<enemy_data>') !== -1 || txt.indexOf('战况总览') !== -1) hasRuleOrTable = true;
+            }
+            if (!hasRuleOrTable) {
+              try {
+                const vars = typeof root.getAllVariables === 'function' ? root.getAllVariables() : null;
+                if (vars && vars.stat_data && vars.stat_data.$flags && vars.stat_data.$flags.战斗快照 && vars.stat_data.$flags.战斗快照.active) {
+                  hasRuleOrTable = true;
+                }
+              } catch (_ve) {}
             }
             if (!hasUser || !hasRuleOrTable || hasTableAlready) return;
 
@@ -985,13 +993,15 @@
             } catch (_e) {}
 
             const fmt = (arr) => arr.map((v, i) => '#' + (i + 1) + '=' + v).join(', ');
-            chat.push({
+            const insertIdx = Math.max(1, chat.length - 1);
+            chat.splice(insertIdx, 0, {
               role: 'system',
               content: [
-                '【回合骰值表·先算后写（必须严格对齐）】',
-                '以下为本轮后台预掷的真随机骰池。你在动笔写每一段正文与 <战斗结算>/<检定结算> 前，必须先按顺位预读对应骰值并心算结果（d20 + 属性修正 + 位阶加成 + 加值 vs DC），确认命中/失败、伤害与目标剩余HP后，再写该段正文叙事！',
-                '- 顺序对齐：@init 与 @roll 依次消耗 d20（#1, #2...）；@dmg/@heal/@war 依次消耗对应面数骰（如 1d8 消耗 d8 #1）。未命中时不输出 @dmg，也不消耗伤害骰。',
-                '- 禁止割裂：若心算结果为失败/未命中，正文必须描写失手/被格挡；若累计伤害已使某单位 HP <= 0（已击破），本轮后续段落严禁再安排该单位出手或写其攻击叙事！',
+                '【回合骰值表·后台真随机骰池】',
+                '以下为本轮后台预掷的真随机骰池（与生成后脚本面板回填 100% 使用同一批顺位数值）。你在写每一段正文与 <战斗结算>/<检定结算> 前，必须先按顺位预读骰值心算结果：',
+                '1. 顺位对齐：@init 与 @roll 依次消耗 d20（#1, #2...）；@dmg/@heal/@war 依次消耗对应面数骰（如 1d8 消耗 d8 #1）。',
+                '2. 命中与暴击：若 d20 + 属性修正 + 位阶加成 + 加值 < DC（且非自然20），正文必须描写失手/被格挡，且不得输出 @dmg（不消耗伤害骰）；若 d20=20，@dmg 必须写 暴击=true！',
+                '3. 击破即停（禁止死后出手）：若前一段攻击的预读伤害已使目标当前 HP <= 0（已击破），本轮后续段落严禁再安排该单位出手、写攻击正文/台词或输出攻击 <战斗结算>，必须直接跳过进入下一存活角色回合！',
                 'd20: ' + fmt(pool.d20),
                 'd12: ' + fmt(pool.d12),
                 'd10: ' + fmt(pool.d10),
