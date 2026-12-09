@@ -12701,9 +12701,11 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
             }
 
               // ----- 自动写入 MVU 变量 -----
+              var _builtProtagonistForSave = null;
               if (typeof Mvu !== 'undefined') {
                   try {
                       var mvuData = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+                      if (!mvuData || typeof mvuData !== 'object') mvuData = {};
                       var stat = mvuData.stat_data || {};
                       
                       // 初始化世界
@@ -12722,7 +12724,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                         var _a0 = stat.主角.基础信息.年龄;
                         if (!stat.主角.基础信息.出生年月日) {
                           var _dm0 = String((stat.世界 && stat.世界.日期) || '').match(/(\d{3,4})年\s*(\d{1,2})?月?\s*(\d{1,2})?日?/);
-                          var _sy0 = _dm0 ? parseInt(_dm0[1], 10) : (typeof prequelEnabled !== 'undefined' && prequelEnabled ? 880 : 1497);
+                          var _sy0 = _dm0 ? parseInt(_dm0[1], 10) : (typeof prequelEnabled !== 'undefined' && prequelEnabled ? 880 : (typeof izStartYear === 'function' ? izStartYear() : 1497));
                           var _sm0 = (_dm0 && _dm0[2]) ? parseInt(_dm0[2], 10) : 1;
                           var _sd0 = (_dm0 && _dm0[3]) ? parseInt(_dm0[3], 10) : 1;
                           stat.主角.基础信息.出生年月日 = '圣光历' + Math.max(1, _sy0 - _a0) + '年' + _sm0 + '月' + _sd0 + '日';
@@ -13090,11 +13092,36 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       try { if (mvuData.stat_data.世界) { var _ifY = ''; var _pqOn = false; try { var _apCb = document.getElementById('enable-apocalypse-dlc'); if (_apCb && _apCb.checked) _ifY = '圣光历1800年'; var _pqCb = document.getElementById('enable-prequel-dlc'); if (!_ifY && _pqCb && _pqCb.checked) { var _pqScObj = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { year: 880 }; _ifY = '圣光历' + (_pqScObj.year || 880) + '年'; mvuData.stat_data.世界.前传开启 = true; _pqOn = true; } else if ('前传开启' in mvuData.stat_data.世界) { mvuData.stat_data.世界.前传开启 = false; } } catch (e0) {} mvuData.stat_data.世界.日期 = (_ifY || izYearStr()) + '1月1日'; try { if (typeof getVariables === 'function' && typeof replaceVariables === 'function') { var _cvPq = getVariables({ type: 'chat' }) || {}; _cvPq['前传DLC'] = !!_pqOn; replaceVariables(_cvPq, { type: 'chat' }); } } catch (ePq) {} } } catch (e) {}
                       try { var _ugCb = document.getElementById('enable-underground-dlc'); if (_ugCb && _ugCb.checked) { mvuData.stat_data.世界.地下国度 = mvuData.stat_data.世界.地下国度 || {}; mvuData.stat_data.世界.地下国度.开启 = true; } } catch (e) {}
                       try { var _scn = (typeof izCurrentScenario === 'function') ? izCurrentScenario() : null; if (apocalypseDlcEnabled && mvuData.stat_data.世界) { var _apScW = (window.IZ_APOC_SCENARIOS && window.IZ_APOC_SCENARIOS[window.__izActiveApocSc || 'apDespair']) || { name: '终焉纪元', year: 1800, tension: 100, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _apScW.name, 起始年: _apScW.year || 1800, 紧张度基线: _apScW.tension || 100, 简介: _apScW.intro || '' }; } else if (prequelDlcEnabled && mvuData.stat_data.世界) { var _pqScW = (window.IZ_PREQUEL_SCENARIOS && window.IZ_PREQUEL_SCENARIOS[window.__izActivePrequelSc || 'pqWest']) || { name: '前传：西征与独立战', year: 880, tension: 55, intro: '' }; mvuData.stat_data.世界.剧本 = { 名称: _pqScW.name, 起始年: _pqScW.year || 880, 紧张度基线: parseInt(eraTension, 10) || _pqScW.tension || 55, 简介: _pqScW.intro || '' }; } else if (_scn && mvuData.stat_data.世界) { mvuData.stat_data.世界.剧本 = { 名称: _scn.name, 起始年: _scn.year, 紧张度基线: _scn.tension, 简介: _scn.intro || '' }; } else if (mvuData.stat_data.世界) { var _iy = (typeof izStartYear === 'function') ? izStartYear() : 1497; var _iyBrief = (typeof izGetEraBriefForYear === 'function') ? izGetEraBriefForYear(_iy) : ''; mvuData.stat_data.世界.剧本 = { 名称: '自定义时间线', 起始年: _iy, 紧张度基线: parseInt(eraTension, 10) || 25, 简介: _iyBrief || ('圣光历' + _iy + '年自由时间线开局（无预设剧本）') }; } } catch (e) {}
+                      try {
+                          _builtProtagonistForSave = protagonistDeepClone(stat.主角);
+                          if (typeof collectHomeFormSnapshot === 'function') {
+                              _builtProtagonistForSave._homeForm = collectHomeFormSnapshot();
+                          }
+                          window.__izLastBuiltProtagonist = _builtProtagonistForSave;
+                      } catch (eSnap) {}
                       Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
+                      // 同步写入 chat 级主角数据，防楼层异步延迟或状态栏读取作用域不一致
+                      try {
+                          if (typeof updateVariablesWith === 'function' && stat.主角) {
+                              var _chatProtag = protagonistDeepClone(stat.主角);
+                              updateVariablesWith(function (variables) {
+                                  if (!variables || typeof variables !== 'object') variables = {};
+                                  if (!variables.stat_data || typeof variables.stat_data !== 'object') variables.stat_data = {};
+                                  variables.stat_data.主角 = _chatProtag;
+                                  return variables;
+                              }, { type: 'chat' });
+                          }
+                      } catch (eChatSync) {}
                       console.log('✅ 已自动将角色数据写入 MVU 变量（开局日期 ' + (mvuData.stat_data.世界 ? mvuData.stat_data.世界.日期 : '?') + '）');
                   } catch (e) {
                       console.error('自动写入 MVU 变量失败:', e);
                   }
+              }
+              if (!_builtProtagonistForSave && typeof buildProtagonistFromForm === 'function') {
+                  try {
+                      _builtProtagonistForSave = buildProtagonistFromForm();
+                      window.__izLastBuiltProtagonist = _builtProtagonistForSave;
+                  } catch (eSnap2) {}
               }
 
               // ----- 构建完整消息 -----
@@ -13169,15 +13196,15 @@ var msgText =
                 alert('✅ 角色数据已生成！请点击“一键复制”按钮，然后粘贴到聊天输入框发送。');
             }
 
-            // 签订契约后：询问是否把这份主角数据存进角色卡（跨聊天可恢复），用美化弹窗而非系统 confirm
+            // 签订契约后：询问是否把这份主角数据存进角色卡（跨聊天可恢复），直接传入刚构建的完整快照避免异步竞态存空档
             try {
                 if (typeof saveProtagonistData === 'function') {
                     if (typeof showHomeConfirm === 'function') {
                         showHomeConfirm('保存主角数据', '要不要把这份主角数据存进角色卡？\n\n保存后换聊天页也能随时恢复。', '保存').then(function (yes) {
-                            if (yes) saveProtagonistData();
+                            if (yes) saveProtagonistData(true, _builtProtagonistForSave);
                         });
                     } else if (window.confirm('要不要把这份主角数据存进角色卡？\n\n保存后换聊天页也能随时恢复。')) {
-                        saveProtagonistData();
+                        saveProtagonistData(true, _builtProtagonistForSave);
                     }
                 }
             } catch (saveErr) { console.warn('[首页] 签订契约后询问存储失败:', saveErr); }
@@ -13198,17 +13225,217 @@ var msgText =
             return JSON.parse(JSON.stringify(obj));
         }
 
+        /** 判断一份主角数据是否为有效非空主角（拦截 [initvar] 初始空壳：未命名 + HP 0/0） */
+        function isMeaningfulProtagonist(p) {
+            if (!p || typeof p !== 'object') return false;
+            try {
+                var nm = String(_.get(p, '基础信息.姓名') || _.get(p, '基础信息.昵称') || '').trim();
+                var hpMax = Number(_.get(p, '基础状态.HP.最大') || 0);
+                var jobs = _.get(p, '基础状态.职业信息') || {};
+                var skills = _.get(p, '资产与能力.角色技能') || {};
+                var bless = _.get(p, '资产与能力.加护') || {};
+                var items = _.get(p, '资产与能力.物品栏') || {};
+                var identity = String(_.get(p, '基础信息.身份背景') || '').trim();
+                if (nm && nm !== '未命名' && nm !== '无名者') return true;
+                if (hpMax > 0) return true;
+                if (Object.keys(jobs).length > 0 || Object.keys(skills).length > 0 || Object.keys(bless).length > 0 || Object.keys(items).length > 0) return true;
+                if (identity && identity !== '未知的异界来客') return true;
+            } catch (e) {}
+            return false;
+        }
+
+        /** 采集当前建卡首页表单原始草稿，供导入时无损还原全部建卡输入项 */
+        function collectHomeFormSnapshot() {
+            function gv(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+            var checkedSkills = [];
+            try {
+                document.querySelectorAll('.jrpg-skill-item input[type="checkbox"]:checked').forEach(function (cb) {
+                    checkedSkills.push(cb.value);
+                });
+            } catch (e) {}
+            return {
+                name: gv('cc-name'),
+                gender: gv('cc-gender'),
+                age: gv('cc-age'),
+                race: gv('cc-race'),
+                hybrid: gv('cc-hybrid'),
+                hybridCustom: gv('cc-hybrid-custom'),
+                faith: gv('cc-faith'),
+                location: gv('cc-location'),
+                identity: gv('cc-identity'),
+                level: gv('cc-level'),
+                mainClass: gv('cc-class'),
+                subClass1: gv('cc-subclass1'),
+                subClass2: gv('cc-subclass2'),
+                allocatedJobLevels: (typeof allocatedJobLevels !== 'undefined') ? protagonistDeepClone(allocatedJobLevels) : null,
+                baseAttrs: (typeof baseAttrs !== 'undefined') ? protagonistDeepClone(baseAttrs) : null,
+                talentLevel: (typeof talentLevel !== 'undefined') ? talentLevel : 0,
+                circuitLevel: (typeof circuitLevel !== 'undefined') ? circuitLevel : 0,
+                blessType: gv('cc-blessing-type'),
+                customTrait: gv('cc-custom-trait'),
+                customSkills: gv('cc-custom-skills'),
+                checkedSkills: checkedSkills,
+                customGear: gv('cc-custom-gear'),
+                legendaryGear: gv('cc-legendary-gear'),
+                startYear: gv('iz-start-year'),
+                scenario: (function () { try { return localStorage.getItem('iseria_scenario') || ''; } catch (e) { return ''; } })()
+            };
+        }
+
+        /** 判断当前首页建卡表单是否已被玩家填写过有意义的定制内容 */
+        function hasMeaningfulHomeForm() {
+            try {
+                var nm = (document.getElementById('cc-name') && document.getElementById('cc-name').value || '').trim();
+                var idTxt = (document.getElementById('cc-identity') && document.getElementById('cc-identity').value || '').trim();
+                var lvl = parseInt((document.getElementById('cc-level') && document.getElementById('cc-level').value) || '1', 10) || 1;
+                var mainJob = (document.getElementById('cc-class') && document.getElementById('cc-class').value) || '';
+                var cSkills = (document.getElementById('cc-custom-skills') && document.getElementById('cc-custom-skills').value || '').trim();
+                var cGear = (document.getElementById('cc-custom-gear') && document.getElementById('cc-custom-gear').value || '').trim();
+                var cTrait = (document.getElementById('cc-custom-trait') && document.getElementById('cc-custom-trait').value || '').trim();
+                var blessType = (document.getElementById('cc-blessing-type') && document.getElementById('cc-blessing-type').value) || '无';
+                var checkedSk = document.querySelectorAll('.jrpg-skill-item input[type="checkbox"]:checked').length;
+                var hasInv = (typeof inventory === 'object' && inventory && Object.keys(inventory).length > 0);
+                var attrChanged = false;
+                if (typeof baseAttrs === 'object' && baseAttrs) {
+                    ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(function (k) {
+                        if (Number(baseAttrs[k]) !== 8 && Number(baseAttrs[k]) !== 10) attrChanged = true;
+                    });
+                }
+                return !!(nm || idTxt || lvl > 1 || (mainJob && mainJob !== '无职业') || cSkills || cGear || cTrait || (blessType && blessType !== '无') || checkedSk > 0 || hasInv || attrChanged);
+            } catch (e) { return false; }
+        }
+
+        /** 直接从当前首页建卡表单即时组装完整主角快照（确保玩家在点击“签订契约”前点「保存数据」也不会存下空存档） */
+        function buildProtagonistFromForm() {
+            try { if (typeof calcStats === 'function') calcStats(); } catch (e) {}
+            function gv(id, fb) { var el = document.getElementById(id); return (el && el.value !== undefined && el.value !== '') ? el.value : (fb || ''); }
+            var rawName = String(gv('cc-name', '')).trim();
+            var gender = gv('cc-gender', '男');
+            var age = parseInt(gv('cc-age', '0'), 10) || 0;
+            var race = gv('cc-race', '人类');
+            if (race === '混血种' && typeof getHybridRaceName === 'function') {
+                try { race = getHybridRaceName() || race; } catch (e) {}
+            }
+            var faith = gv('cc-faith', '无信仰');
+            var loc = gv('cc-location', '');
+            var identity = gv('cc-identity', '');
+            var lvl = Math.max(1, parseInt(gv('cc-level', '1'), 10) || 1);
+            var mainJob = gv('cc-class', '');
+            var subJob1 = gv('cc-subclass1', '');
+            var subJob2 = gv('cc-subclass2', '');
+            var eraSel = document.getElementById('cc-era');
+            var era = (eraSel && eraSel.value) || '暗流期';
+            var extraCha = (typeof isTransmigrationLocked !== 'undefined' && isTransmigrationLocked) ? 3 : 0;
+            var ba = (typeof baseAttrs === 'object' && baseAttrs) ? baseAttrs : { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+            var rb = (typeof raceBonus === 'object' && raceBonus) ? raceBonus : { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+            var fStr = (Number(ba.str) || 10) + (Number(rb.str) || 0);
+            var fDex = (Number(ba.dex) || 10) + (Number(rb.dex) || 0);
+            var fCon = (Number(ba.con) || 10) + (Number(rb.con) || 0);
+            var fInt = (Number(ba.int) || 10) + (Number(rb.int) || 0);
+            var fWis = (Number(ba.wis) || 10) + (Number(rb.wis) || 0);
+            var fCha = (Number(ba.cha) || 10) + (Number(rb.cha) || 0) + extraCha;
+            var hpVal = (typeof finalHP !== 'undefined' && Number(finalHP) > 0) ? Number(finalHP) : Math.max(10, 10 + Math.floor((fCon - 10) / 2) * 2 + (lvl - 1) * 6);
+            var mpVal = (typeof finalMP !== 'undefined' && Number(finalMP) >= 0) ? Number(finalMP) : Math.max(0, 10 + Math.floor((fInt - 10) / 2) * 2);
+
+            var jobInfo = {};
+            var alloc = (typeof allocatedJobLevels === 'object' && allocatedJobLevels) ? allocatedJobLevels : { main: lvl, sub1: 0, sub2: 0 };
+            if (mainJob && mainJob !== '无职业') {
+                jobInfo[mainJob] = { 等级: Math.max(1, Number(alloc.main) || lvl), 技能点: 0 };
+            }
+            if (subJob1) {
+                jobInfo[subJob1] = { 等级: Math.max(1, Number(alloc.sub1) || 1), 技能点: 0 };
+            }
+            if (subJob2 && subJob2 !== subJob1) {
+                jobInfo[subJob2] = { 等级: Math.max(1, Number(alloc.sub2) || 1), 技能点: 0 };
+            }
+
+            var roleSkills = {};
+            try {
+                document.querySelectorAll('.jrpg-skill-item input[type="checkbox"]:checked').forEach(function (cb) {
+                    var nm = String(cb.value || '').replace(/^\[.+?\]\s*/, '').trim();
+                    if (nm) roleSkills[nm] = { 描述: '', 等级: 1 };
+                });
+            } catch (e) {}
+            var cSkills = String(gv('cc-custom-skills', '')).trim();
+            if (cSkills) {
+                cSkills.split(/[,，、\s]+/).forEach(function (sk) {
+                    sk = sk.trim();
+                    if (sk) roleSkills[sk] = { 描述: '自定义技能', 等级: 1 };
+                });
+            }
+
+            var blessObj = {};
+            var blessType = gv('cc-blessing-type', '无');
+            var blessDescEl = document.getElementById('blessing-detail');
+            if (blessType && blessType !== '无') {
+                blessObj[blessType] = { 描述: blessDescEl ? blessDescEl.innerText : '', 等级: 1 };
+            }
+            var cTrait = String(gv('cc-custom-trait', '')).trim();
+            if (cTrait) blessObj['自定义加护特质'] = { 描述: cTrait, 等级: 1 };
+
+            var itemsObj = {};
+            if (typeof inventory === 'object' && inventory) {
+                for (var ik in inventory) {
+                    var eq = (typeof findEquipByName === 'function' ? findEquipByName(ik) : null) || {};
+                    itemsObj[ik] = {
+                        物品大类: eq.cat || '一般物品',
+                        品阶: eq.rank || '普通',
+                        装备位: eq.slot || '无',
+                        面板效果: eq.stats || {},
+                        附加词条: eq.affixes || {},
+                        数量: (inventory[ik] && inventory[ik].count) || 1,
+                        其它说明: eq.desc || ''
+                    };
+                }
+            }
+
+            var tierStr = (typeof tierByLevel === 'function') ? tierByLevel(lvl) : '普通';
+            var tName = (typeof talentNames !== 'undefined' && typeof talentLevel !== 'undefined' && talentNames[talentLevel]) ? talentNames[talentLevel] : '平庸';
+            var cName = (typeof circuitNames !== 'undefined' && typeof circuitLevel !== 'undefined' && circuitNames[circuitLevel]) ? circuitNames[circuitLevel] : '无回路';
+
+            return {
+                等阶: tierStr,
+                基础信息: {
+                    姓名: rawName || '无名者',
+                    性别: gender,
+                    年龄: age,
+                    种族: race,
+                    信仰: faith,
+                    降临地点: loc,
+                    时期: era,
+                    身份背景: identity,
+                    资质: { 等级: tName, 描述: '', 经验获取效率: 100 },
+                    魔力回路: { 品阶: cName, 描述: '' }
+                },
+                基础属性: { 力量: fStr, 敏捷: fDex, 体质: fCon, 智力: fInt, 感知: fWis, 魅力: fCha },
+                基础状态: {
+                    HP: { 当前: hpVal, 最大: hpVal },
+                    MP: { 当前: mpVal, 最大: mpVal },
+                    总等级: lvl,
+                    职业信息: jobInfo
+                },
+                资产与能力: {
+                    货币: (typeof myMoney !== 'undefined' ? Number(myMoney) || 0 : 0) * 100,
+                    装备栏: { 头部: {}, 颈部: {}, 躯干: {}, 腿部: {}, 双手: {} },
+                    角色技能: roleSkills,
+                    加护: blessObj,
+                    物品栏: itemsObj
+                },
+                _homeForm: collectHomeFormSnapshot()
+            };
+        }
+
         function readProtagonistData() {
-            // 优先读最新楼层，兜底用 getAllVariables（全局→角色卡→聊天→楼层 合并）
+            // 优先读最新楼层，兜底用 getAllVariables（全局→角色卡→聊天→楼层 合并），并过滤 [initvar] 初始空壳
             var src = null;
             try {
                 if (typeof Mvu !== 'undefined') src = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
             } catch (e) { src = null; }
             var p = _.get(src, 'stat_data.主角');
-            if (p && _.isPlainObject(p) && Object.keys(p).length > 0) return p;
+            if (isMeaningfulProtagonist(p)) return p;
             var all = (typeof getAllVariables === 'function') ? getAllVariables() : {};
             p = _.get(all, 'stat_data.主角');
-            return (p && _.isPlainObject(p) && Object.keys(p).length > 0) ? p : null;
+            return isMeaningfulProtagonist(p) ? p : null;
         }
 
         // 从角色卡变量读取存档点列表（兼容旧单存档 → 只在列表为空时转成一条，避免重复膨胀）
@@ -13247,12 +13474,39 @@ var msgText =
             return s;
         }
 
-        // 保存一份存档（返回 true/false，供「签订契约后询问」复用）
-        function saveProtagonistData(showToast) {
+        // 保存一份存档（支持传入刚生成的显式快照；建卡中途未点“签订契约”时自动从当前首页表单采集，杜绝存下空壳）
+        function saveProtagonistData(showToast, explicitSnapshot) {
             try {
-                var protagonist = readProtagonistData();
-                if (!protagonist) {
-                    if (window.toastr && showToast !== false) toastr.error('未找到主角数据：请先创建角色，或游玩一段时间后再保存');
+                var protagonist = null;
+                var fromFormDraft = false;
+                if (explicitSnapshot && isMeaningfulProtagonist(explicitSnapshot)) {
+                    protagonist = protagonistDeepClone(explicitSnapshot);
+                } else {
+                    var mvuProtag = readProtagonistData();
+                    var formFilled = hasMeaningfulHomeForm();
+                    if (!mvuProtag) {
+                        if (window.__izLastBuiltProtagonist && isMeaningfulProtagonist(window.__izLastBuiltProtagonist)) {
+                            protagonist = protagonistDeepClone(window.__izLastBuiltProtagonist);
+                        } else if (formFilled) {
+                            protagonist = buildProtagonistFromForm();
+                            fromFormDraft = true;
+                        }
+                    } else {
+                        var formName = (document.getElementById('cc-name') && document.getElementById('cc-name').value || '').trim();
+                        var mvuName = String(_.get(mvuProtag, '基础信息.姓名') || '').trim();
+                        if (formFilled && formName && formName !== mvuName) {
+                            protagonist = buildProtagonistFromForm();
+                            fromFormDraft = true;
+                        } else {
+                            protagonist = protagonistDeepClone(mvuProtag);
+                            if (formFilled && !protagonist._homeForm) {
+                                try { protagonist._homeForm = collectHomeFormSnapshot(); } catch (eF) {}
+                            }
+                        }
+                    }
+                }
+                if (!protagonist || !isMeaningfulProtagonist(protagonist)) {
+                    if (window.toastr && showToast !== false) toastr.error('未检测到有效主角数据：请先填写角色信息或完成建卡后再保存（已拦截空存档）');
                     return false;
                 }
                 if (typeof getVariables !== 'function' || typeof replaceVariables !== 'function') {
@@ -13270,7 +13524,8 @@ var msgText =
                 _.set(charVars, SAVE_KEY_LIST, list);
                 // 不再写旧单存档字段（新版只维护列表），避免与旧档转换互相干扰
                 replaceVariables(charVars, { type: 'character' });
-                if (window.toastr && showToast !== false) toastr.success('主角数据已保存（角色卡存档，第 ' + list.length + ' 份）');
+                var savedName = String(_.get(protagonist, '基础信息.姓名') || '无名者');
+                if (window.toastr && showToast !== false) toastr.success((fromFormDraft ? '当前建卡数据' : '主角数据') + '「' + savedName + '」已保存（第 ' + list.length + ' 份）');
                 console.log('[首页] 主角数据已存入角色卡存档，当前共 ' + list.length + ' 份');
                 return true;
             } catch (e) {
@@ -13280,7 +13535,7 @@ var msgText =
             }
         }
 
-        // 应用一份存档到当前楼层（message 级 + chat 级双写，保证状态栏可见）
+        // 应用一份存档到当前楼层（message 级 + chat 级双写，写入 MVU 前剥离私有 _homeForm 字段）
         async function applySaveToProtagonist(snapshot) {
             if (typeof Mvu === 'undefined') {
                 if (window.toastr) toastr.error('MVU 框架未初始化');
@@ -13290,11 +13545,13 @@ var msgText =
                 if (window.toastr) toastr.error('这份存档是空的，无法导入');
                 return false;
             }
+            var cleanSnapshot = protagonistDeepClone(snapshot);
+            delete cleanSnapshot._homeForm;
             var mvuData = null;
             try { mvuData = Mvu.getMvuData({ type: 'message', message_id: 'latest' }); } catch (e) { mvuData = null; }
             if (!mvuData || !_.isPlainObject(mvuData)) mvuData = {};
             if (!_.isPlainObject(mvuData.stat_data)) mvuData.stat_data = {};
-            mvuData.stat_data.主角 = protagonistDeepClone(snapshot);
+            mvuData.stat_data.主角 = protagonistDeepClone(cleanSnapshot);
             await Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
             // 同步 chat 级：状态栏渲染（getAllVariables）读 chat 级，双写保证都可见
             try {
@@ -13302,12 +13559,12 @@ var msgText =
                     updateVariablesWith(function (variables) {
                         if (!variables || !_.isPlainObject(variables)) variables = {};
                         if (!_.isPlainObject(variables.stat_data)) variables.stat_data = {};
-                        variables.stat_data.主角 = protagonistDeepClone(snapshot);
+                        variables.stat_data.主角 = protagonistDeepClone(cleanSnapshot);
                         return variables;
                     }, { type: 'chat' });
                 }
             } catch (e2) { console.warn('[首页] 导入主角数据 chat 级同步失败:', e2); }
-            // 热载入：把存档回填到首页表单，用户立刻看到导入生效（不刷新页面）
+            // 热载入：把存档（含 _homeForm 草稿字段）回填到首页表单，用户立刻看到导入生效（不刷新页面）
             applySaveToHomeForm(snapshot);
             return true;
         }
@@ -13419,6 +13676,33 @@ var msgText =
                     gearTxt.push(nm + (dsc.length ? '（' + dsc.join('；') + '）' : ''));
                 }
                 if (gearTxt.length) { var cg = document.getElementById('cc-custom-gear'); if (cg && !cg.value) cg.value = gearTxt.join('\n'); }
+            }
+
+            // ── 若存档附带 _homeForm 原始表单快照，无损回填自定义装备/技能/加护/年份等草稿项 ──
+            if (s._homeForm && typeof s._homeForm === 'object') {
+                var hf = s._homeForm;
+                if (hf.identity) setVal('cc-identity', hf.identity);
+                if (hf.blessType) setVal('cc-blessing-type', hf.blessType);
+                if (hf.customTrait) setVal('cc-custom-trait', hf.customTrait);
+                if (hf.customSkills) setVal('cc-custom-skills', hf.customSkills);
+                if (hf.customGear) setVal('cc-custom-gear', hf.customGear);
+                if (hf.legendaryGear) setVal('cc-legendary-gear', hf.legendaryGear);
+                if (hf.startYear) {
+                    setVal('iz-start-year', hf.startYear);
+                    try { if (typeof izSaveStartYear === 'function') izSaveStartYear(hf.startYear, hf.scenario && hf.scenario !== 'custom', true); } catch (eY) {}
+                }
+                if (hf.scenario && typeof izApplyScenario === 'function') {
+                    try { izApplyScenario(hf.scenario, true); } catch (eS) {}
+                }
+                if (Array.isArray(hf.checkedSkills) && hf.checkedSkills.length > 0) {
+                    try {
+                        var skSet = {};
+                        hf.checkedSkills.forEach(function (v) { skSet[v] = 1; });
+                        document.querySelectorAll('.jrpg-skill-item input[type="checkbox"]').forEach(function (cb) {
+                            cb.checked = !!skSet[cb.value];
+                        });
+                    } catch (eCk) {}
+                }
             }
 
             // 触发 UI 重算（职业相关显示 / 属性和面板效果）
