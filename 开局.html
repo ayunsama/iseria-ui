@@ -12611,6 +12611,13 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                       stat.$flags = stat.$flags || {};
                       if (stat.主角.基础信息.年龄 > 0) {
                         var _a0 = stat.主角.基础信息.年龄;
+                        if (!stat.主角.基础信息.出生年月日) {
+                          var _dm0 = String((stat.世界 && stat.世界.日期) || '').match(/(\d{3,4})年\s*(\d{1,2})?月?\s*(\d{1,2})?日?/);
+                          var _sy0 = _dm0 ? parseInt(_dm0[1], 10) : (typeof prequelEnabled !== 'undefined' && prequelEnabled ? 880 : 1497);
+                          var _sm0 = (_dm0 && _dm0[2]) ? parseInt(_dm0[2], 10) : 1;
+                          var _sd0 = (_dm0 && _dm0[3]) ? parseInt(_dm0[3], 10) : 1;
+                          stat.主角.基础信息.出生年月日 = '圣光历' + Math.max(1, _sy0 - _a0) + '年' + _sm0 + '月' + _sd0 + '日';
+                        }
                         stat.$flags.年龄锚点 = _a0;
                         stat.$flags.年龄成长 = _a0 >= 18 ? 20 : (_a0 > 12 ? 10 + Math.round((_a0 - 12) * 10 / 6) : (_a0 > 5 ? 3 + (_a0 - 5) : (_a0 > 1 ? Math.round((_a0 - 1) * 0.75) : 0)));
                         stat.$flags.成长阶段 = _a0 <= 3 ? '婴儿期' : (_a0 <= 9 ? '童年期' : (_a0 <= 14 ? '青春期' : (_a0 <= 18 ? '青年期' : '成年')));

@@ -1098,9 +1098,12 @@
       if (now.mo < birth.mo || (now.mo === birth.mo && now.d < birth.d)) age -= 1;
       age = Math.max(0, age);
       if (age > 0) {
-        if (hero.基础信息 && age > numAge) hero.基础信息.年龄 = age;
-        return Math.max(age, numAge);
+        if (hero.基础信息 && age !== numAge) hero.基础信息.年龄 = age;
+        return age;
       }
+    } else if (!birth && numAge > 0 && now && hero && hero.基础信息) {
+      // 旧档/仅填年龄兜底：按当前 世界.日期 反推并锁定 出生年月日，之后跨年自动换算
+      hero.基础信息.出生年月日 = '圣光历' + Math.max(1, now.y - numAge) + '年' + now.mo + '月' + now.d + '日';
     }
     return numAge;
   }
