@@ -69,7 +69,48 @@
     for (const l of lines) { const t = l.trim(); if (t.length >= 6) return t.slice(0, 24); }
     return String(content || '').trim().slice(0, 24);
   }
-  // 骰值生成已移除：用户预设的 [骰子池]（{{roll}} 宏）承担，避免重复
+  // 生成本轮共享真随机骰池（与叙事减负自动化脚本同步消费，消除正文与面板割裂）
+  function rollInt(sides) {
+    return Math.floor(Math.random() * sides) + 1;
+  }
+  function createRoundDicePool() {
+    const mk = (cnt, sides) => Array.from({ length: cnt }, () => rollInt(sides));
+    return {
+      d20: mk(12, 20),
+      d12: mk(6, 12),
+      d10: mk(6, 10),
+      d8: mk(8, 8),
+      d6: mk(10, 6),
+      d4: mk(6, 4),
+      cursors: { d20: 0, d12: 0, d10: 0, d8: 0, d6: 0, d4: 0 },
+      consumed: false,
+      createdAt: Date.now()
+    };
+  }
+  function setSharedDicePool(pool) {
+    try { globalThis.__ISURIA_ROUND_DICE_POOL__ = pool; } catch (e) {}
+    try { if (typeof window !== 'undefined') window.__ISURIA_ROUND_DICE_POOL__ = pool; } catch (e) {}
+    try {
+      if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+        window.parent.__ISURIA_ROUND_DICE_POOL__ = pool;
+      }
+    } catch (e) {}
+  }
+  function formatDicePoolBlock(pool) {
+    const fmt = (arr) => arr.map((v, i) => '#' + (i + 1) + '=' + v).join(', ');
+    return [
+      '【回合骰值表·先算后写（必须严格对齐）】',
+      '以下为本轮后台预掷的真随机骰池。你在动笔写每一段正文与 <战斗结算>/<检定结算> 前，必须先按顺位预读对应骰值并心算结果（d20 + 属性修正 + 位阶加成 + 加值 vs DC），确认命中/失败、伤害与目标剩余HP后，再写该段正文叙事！',
+      '- 顺序对齐：@init 与 @roll 依次消耗 d20（#1, #2...）；@dmg/@heal/@war 依次消耗对应面数骰（如 1d8 消耗 d8 #1）。未命中时不输出 @dmg，也不消耗伤害骰。',
+      '- 禁止割裂：若心算结果为失败/未命中，正文必须描写失手/被格挡；若累计伤害已使某单位 HP <= 0（已击破），本轮后续段落严禁再安排该单位出手或写其攻击叙事！',
+      'd20: ' + fmt(pool.d20),
+      'd12: ' + fmt(pool.d12),
+      'd10: ' + fmt(pool.d10),
+      'd8:  ' + fmt(pool.d8),
+      'd6:  ' + fmt(pool.d6),
+      'd4:  ' + fmt(pool.d4)
+    ].join('\n');
+  }
   function lastUserContent(chat) {
     for (var i = chat.length - 1; i >= 0; i--) {
       if (chat[i] && chat[i].role === 'user') return String(chat[i].content || '');
@@ -110,31 +151,37 @@
           if (intent === '战斗' && battleActive) { hits.push(intent); continue; }
           if (cfg.re.test(userText)) hits.push(intent);
         }
-        // 检定意图不注入规则（[判定规则] 为常驻），仅战斗/生产/国战/死亡协议需要当轮补位
-        if (!hits.length) return;
-
-        const wb = await loadBook();
-        if (!wb) return;
         const parts = [];
-        for (const intent of hits) {
-          const cfg = INTENT_RULES[intent];
-          const main = cfg.entry ? findEntry(wb, cfg.entry) : null;
-          if (!main) continue;
-          const fp = fingerprint(main);
-          if (chatHas(chat, fp)) continue;   // 世界书侧已注入（常驻/关键词命中），不重复
-          let block = '【回合协议·' + intent + '·当轮生效】\n' + main;
-          if (intent === '战斗' && cfg.extra) {
-            const extra = findEntry(wb, cfg.extra);
-            if (extra && !chatHas(chat, fingerprint(extra))) {
-              block += '\n\n【回合协议·NPC与敌人输出·当轮生效】\n' + extra;
+        if (hits.length) {
+          const wb = await loadBook();
+          if (wb) {
+            for (const intent of hits) {
+              const cfg = INTENT_RULES[intent];
+              const main = cfg.entry ? findEntry(wb, cfg.entry) : null;
+              if (!main) continue;
+              const fp = fingerprint(main);
+              if (chatHas(chat, fp)) continue;   // 世界书侧已注入（常驻/关键词命中），不重复
+              let block = '【回合协议·' + intent + '·当轮生效】\n' + main;
+              if (intent === '战斗' && cfg.extra) {
+                const extra = findEntry(wb, cfg.extra);
+                if (extra && !chatHas(chat, fingerprint(extra))) {
+                  block += '\n\n【回合协议·NPC与敌人输出·当轮生效】\n' + extra;
+                }
+              }
+              parts.push(block);
             }
           }
-          parts.push(block);
         }
-        // 骰值：由用户预设中的 [骰子池]（{{roll}} 宏）每轮随机注入，本脚本不再重复生成。
+        // 本轮真随机骰值表：只要含战斗/检定/生产/国战/死亡规则或命中意图，即注入共享骰池
+        const needDicePool = hits.length > 0 || chatHas(chat, '[检定协议]') || chatHas(chat, '[战斗协议]');
+        if (needDicePool && !chatHas(chat, '【回合骰值表')) {
+          const pool = createRoundDicePool();
+          setSharedDicePool(pool);
+          parts.push(formatDicePoolBlock(pool));
+        }
         if (!parts.length) return;
         chat.push({ role: 'system', content: parts.join('\n\n') });
-        console.info(TAG + ' 本轮注入：' + hits.join('/'));
+        console.info(TAG + ' 本轮注入：' + (hits.length ? hits.join('/') : '回合骰值表'));
       } catch (e) {
         console.warn(TAG + ' 处理失败:', e);
       }

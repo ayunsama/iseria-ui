@@ -143,10 +143,41 @@
     return Number.isFinite(val) ? val : NaN;
   }
 
+  function consumePooledDie(faces, rng, dicePool) {
+    if (dicePool && !dicePool.consumed) {
+      const key = 'd' + faces;
+      const arr = dicePool[key];
+      if (Array.isArray(arr)) {
+        if (!dicePool.cursors) dicePool.cursors = {};
+        const idx = Number(dicePool.cursors[key] || 0);
+        if (idx < arr.length) {
+          dicePool.cursors[key] = idx + 1;
+          const val = parseInt(arr[idx], 10);
+          if (Number.isFinite(val) && val >= 1 && val <= faces) return val;
+        }
+      }
+    }
+    return Math.floor(rng() * faces) + 1;
+  }
+
+  function getSharedDicePool(rootObj) {
+    const candidates = [rootObj, typeof globalThis !== 'undefined' ? globalThis : null, typeof window !== 'undefined' ? window : null];
+    try {
+      if (typeof window !== 'undefined' && window.parent && window.parent !== window) candidates.push(window.parent);
+    } catch (_e) {}
+    for (const c of candidates) {
+      try {
+        const p = c && c.__ISURIA_ROUND_DICE_POOL__;
+        if (p && !p.consumed) return p;
+      } catch (_e) {}
+    }
+    return null;
+  }
+
   /**
    * 通用骰式与嵌套算术求值：支持 3d10+6 以及 ((2d10+6+1d6)*1.8-3)
    */
-  function rollFormula(expr, isCrit = false, rng = Math.random) {
+  function rollFormula(expr, isCrit = false, rng = Math.random, dicePool = null) {
     const normalized = String(expr || '0')
       .replace(/[（]/g, '(')
       .replace(/[）]/g, ')')
@@ -170,7 +201,7 @@
       let sub = 0;
       const rolls = [];
       for (let i = 0; i < cnt; i++) {
-        const r = Math.floor(rng() * faces) + 1;
+        const r = consumePooledDie(faces, rng, dicePool);
         rolls.push(r);
         sub += r;
       }
@@ -422,6 +453,7 @@
   // ── 原地回填主函数：将占位符与 <休息结算/> 实时求值并改写为原版 <战斗结算> 语法 ──
   function rewriteMessageWithResults(sd, rawText, options = {}) {
     const rng = options.rng || Math.random;
+    const dicePool = options.dicePool || null;
     let text = String(rawText || '');
     let changed = false;
     const summary = [];
@@ -497,6 +529,23 @@
     }
 
     function processCombatSegment(seg) {
+      // 1.5 @init(主角, 加值=0, 位阶=可选) —— 优先按文本先后顺序消费 d20 先攻骰
+      seg = replaceBalancedCall(seg, 'init', function (argStr) {
+        changed = true;
+        const { positional, named } = parseCallArgs(argStr);
+        const actorName = named['角色'] || positional[0] || '主角';
+        const extra = parseInt(named['加值'] || positional[1] || '0', 10) || 0;
+        const actor = getActor(sd, actorName, inlineActors);
+        const agiVal = (actor && actor.基础属性 && actor.基础属性['敏捷']) ?? 10;
+        const aMod = attrMod(agiVal);
+        const rankOverride = named['位阶'] || named['等阶'] || positional[2];
+        const rk = getRankInfo(rankOverride || (actor && actor.等阶));
+        const d20 = consumePooledDie(20, rng, dicePool);
+        const total = d20 + aMod + rk.bonus + extra;
+        summary.push(`${actorName}先攻:${total}`);
+        return String(total);
+      });
+
       // 2. @roll(主角, 力量, DC=18, 加值=0, 位阶=可选, 简洁=可选)
       seg = replaceBalancedCall(seg, 'roll', function (argStr, beforeCtx) {
         changed = true;
@@ -517,7 +566,7 @@
         const sMod = attrMod(statVal);
         const rankOverride = named['位阶'] || named['等阶'] || positional[4];
         const rk = getRankInfo(rankOverride || (actor && actor.等阶));
-        const d20 = Math.floor(rng() * 20) + 1;
+        const d20 = consumePooledDie(20, rng, dicePool);
         const total = d20 + sMod + rk.bonus + extra;
         const outcome = d20 === 20 ? '大成功' : (d20 === 1 ? '大失败' : (total >= dc ? '成功' : '失败'));
         summary.push(`${actorName} ${statKey}检定:${total}/${dc}(${outcome})`);
@@ -569,23 +618,6 @@
         if (anyUpdated) seg = lines.join('\n');
       })();
 
-      // 2.5 @init(主角, 加值=0, 位阶=可选) —— 纯先攻数值掷骰（直接输出最终总值）
-      seg = replaceBalancedCall(seg, 'init', function (argStr) {
-        changed = true;
-        const { positional, named } = parseCallArgs(argStr);
-        const actorName = named['角色'] || positional[0] || '主角';
-        const extra = parseInt(named['加值'] || positional[1] || '0', 10) || 0;
-        const actor = getActor(sd, actorName, inlineActors);
-        const agiVal = (actor && actor.基础属性 && actor.基础属性['敏捷']) ?? 10;
-        const aMod = attrMod(agiVal);
-        const rankOverride = named['位阶'] || named['等阶'] || positional[2];
-        const rk = getRankInfo(rankOverride || (actor && actor.等阶));
-        const d20 = Math.floor(rng() * 20) + 1;
-        const total = d20 + aMod + rk.bonus + extra;
-        summary.push(`${actorName}先攻:${total}`);
-        return String(total);
-      });
-
       // 3. @cost(主角, MP=18, SP=5, 铜盾=0)
       seg = replaceBalancedCall(seg, 'cost', function (argStr) {
         changed = true;
@@ -631,7 +663,7 @@
         }
 
         if (isPureExpr) {
-          const rolled = rollFormula(positional[0], false, rng);
+          const rolled = rollFormula(positional[0], false, rng, dicePool);
           lastComputedDmg = rolled.total;
           summary.push(`骰式伤害:${rolled.total}`);
           return `${rolled.detail} = 【${rolled.total} 点伤害】`;
@@ -651,7 +683,7 @@
 
         const rankOverride = named['位阶'] || named['等阶'] || positional[5];
         const rk = getRankInfo(rankOverride || (attacker && attacker.等阶));
-        const rolled = rollFormula(formula, isCrit, rng);
+        const rolled = rollFormula(formula, isCrit, rng, dicePool);
         const finalDmg = Math.max(0, Math.round(rolled.total * rk.mult * resist));
         lastComputedDmg = finalDmg;
 
@@ -690,7 +722,7 @@
         const { positional, named } = parseCallArgs(argStr);
         const isPureExpr = positional.length === 1 && Object.keys(named).length === 0 && /(?:\d+[dD]\d+|[+\-*/×÷()])/.test(positional[0]);
         if (isPureExpr) {
-          const rolled = rollFormula(positional[0], false, rng);
+          const rolled = rollFormula(positional[0], false, rng, dicePool);
           summary.push(`骰式治疗:+${rolled.total}`);
           return `${rolled.detail} = 【恢复 ${rolled.total} 点生命】`;
         }
@@ -727,7 +759,7 @@
 
         const parts = [];
         for (const tName of targets) {
-          const rolled = rollFormula(formula, false, rng);
+          const rolled = rollFormula(formula, false, rng, dicePool);
           const finalHeal = Math.max(0, Math.round(rolled.total * mult));
           let hpTag = '';
           const targetActor = getActor(sd, tName, inlineActors);
@@ -772,7 +804,7 @@
       }
 
       if (outcome.includes('大失败')) {
-        const back = rollFormula('1d6', false, rng);
+        const back = rollFormula('1d6', false, rng, dicePool);
         summary.push(`国战大失败反噬:-${back.total}`);
         return `✘大失败反噬 ${back.detail} = 【己方反噬损失 ${fmtTroops(back.total)}｜己方士气 -5】`;
       }
@@ -781,7 +813,7 @@
         return `判定失败 → 【无策略战损（攻势受挫）】`;
       }
       const isCrit = outcome.includes('大成功');
-      const rolled = rollFormula(formula, false, rng);
+      const rolled = rollFormula(formula, false, rng, dicePool);
       const totalPts = isCrit ? rolled.total * 2 : rolled.total;
       let moraleNote = '';
       if (enemyTroops > 0 && totalPts >= enemyTroops / 5) {
@@ -871,7 +903,9 @@
         const hasMacro = HAS_MACRO_RE.test(last.message);
         if (!hasMacro && !statDataOverride) return;
 
-        const res = rewriteMessageWithResults(sd || {}, last.message, { historyTexts });
+        const activePool = getSharedDicePool(root);
+        const res = rewriteMessageWithResults(sd || {}, last.message, { historyTexts, dicePool: activePool });
+        if (res.changed && activePool) activePool.consumed = true;
         if (res.changed && typeof root.setChatMessages === 'function') {
           await root.setChatMessages([{ message_id: last.message_id, message: res.text }], { refresh: 'affected' });
           if (shouldSyncVars && fullChatVars && sd && typeof root.replaceVariables === 'function') {
@@ -904,6 +938,72 @@
         }
       })();
     }
+
+    // 通道 0：请求发出前（CHAT_COMPLETION_PROMPT_READY）注入本轮共享真随机【回合骰值表】，实现“先算结果再写正文”
+    try {
+      const ev = root.tavern_events || {};
+      if (ev.CHAT_COMPLETION_PROMPT_READY) {
+        root.eventOn(ev.CHAT_COMPLETION_PROMPT_READY, function (payload) {
+          try {
+            if (typeof window !== 'undefined' && window.__ISURIA_NON_RP__) return;
+            const chat = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.chat) ? payload.chat : null);
+            if (!chat || !chat.length) return;
+            const firstSys = String((chat[0] && chat[0].content) || '');
+            if (firstSys.indexOf('行为一致性审核员') !== -1) return;
+            let hasUser = false;
+            let hasRuleOrTable = false;
+            let hasTableAlready = false;
+            for (let i = 0; i < chat.length; i++) {
+              const c = chat[i];
+              if (!c) continue;
+              if (c.role === 'user' && String(c.content || '').trim()) hasUser = true;
+              const txt = String(c.content || '');
+              if (txt.indexOf('【回合骰值表') !== -1) hasTableAlready = true;
+              if (txt.indexOf('[检定协议]') !== -1 || txt.indexOf('[战斗协议]') !== -1) hasRuleOrTable = true;
+            }
+            if (!hasUser || !hasRuleOrTable || hasTableAlready) return;
+
+            const mk = (cnt, sides) => Array.from({ length: cnt }, () => Math.floor(Math.random() * sides) + 1);
+            const pool = {
+              d20: mk(12, 20),
+              d12: mk(6, 12),
+              d10: mk(6, 10),
+              d8: mk(8, 8),
+              d6: mk(10, 6),
+              d4: mk(6, 4),
+              cursors: { d20: 0, d12: 0, d10: 0, d8: 0, d6: 0, d4: 0 },
+              consumed: false,
+              createdAt: Date.now()
+            };
+            try { root.__ISURIA_ROUND_DICE_POOL__ = pool; } catch (_e) {}
+            try { if (typeof globalThis !== 'undefined') globalThis.__ISURIA_ROUND_DICE_POOL__ = pool; } catch (_e) {}
+            try { if (typeof window !== 'undefined') window.__ISURIA_ROUND_DICE_POOL__ = pool; } catch (_e) {}
+            try {
+              if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+                window.parent.__ISURIA_ROUND_DICE_POOL__ = pool;
+              }
+            } catch (_e) {}
+
+            const fmt = (arr) => arr.map((v, i) => '#' + (i + 1) + '=' + v).join(', ');
+            chat.push({
+              role: 'system',
+              content: [
+                '【回合骰值表·先算后写（必须严格对齐）】',
+                '以下为本轮后台预掷的真随机骰池。你在动笔写每一段正文与 <战斗结算>/<检定结算> 前，必须先按顺位预读对应骰值并心算结果（d20 + 属性修正 + 位阶加成 + 加值 vs DC），确认命中/失败、伤害与目标剩余HP后，再写该段正文叙事！',
+                '- 顺序对齐：@init 与 @roll 依次消耗 d20（#1, #2...）；@dmg/@heal/@war 依次消耗对应面数骰（如 1d8 消耗 d8 #1）。未命中时不输出 @dmg，也不消耗伤害骰。',
+                '- 禁止割裂：若心算结果为失败/未命中，正文必须描写失手/被格挡；若累计伤害已使某单位 HP <= 0（已击破），本轮后续段落严禁再安排该单位出手或写其攻击叙事！',
+                'd20: ' + fmt(pool.d20),
+                'd12: ' + fmt(pool.d12),
+                'd10: ' + fmt(pool.d10),
+                'd8:  ' + fmt(pool.d8),
+                'd6:  ' + fmt(pool.d6),
+                'd4:  ' + fmt(pool.d4)
+              ].join('\n')
+            });
+          } catch (_pe) {}
+        });
+      }
+    } catch (_ce) {}
 
     // 通道 2：酒馆消息接收 / 生成结束兜底（防本楼无 MVU 更新或延迟导致残留 @dmg/@hp 源码）
     try {
