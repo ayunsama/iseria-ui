@@ -20,7 +20,7 @@
   if (pdoc.getElementById('arx-fab')) return;
 
   // ── 1. 加载全量世界书数据库 ──
-  const DB_CACHE_KEY = 'iseria_pve_db_v3_7';
+  const DB_CACHE_KEY = 'iseria_pve_db_v3_8';
   const DB_MIRRORS = [
     './scripts/pve_roster_db.js',
     'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
@@ -39,6 +39,7 @@
       localStorage.removeItem('iseria_pve_db_v3_2');
       localStorage.removeItem('iseria_pve_db_v3_5');
       localStorage.removeItem('iseria_pve_db_v3_6');
+      localStorage.removeItem('iseria_pve_db_v3_7');
       const cached = localStorage.getItem(DB_CACHE_KEY);
       if (cached && cached.length > 5000) {
         (0, eval)(cached);
@@ -215,7 +216,9 @@
   };
   /** 16 种引擎原生可执行规则原子（加护 / 奥义 / 权能 / 法则通用积木） */
   const RULE_EFFECT_META = {
-    revive:          { label: '♾ 死而复生 / 死亡回溯（多次复活）', p1: '复活次数', p2: '每次回血%', d1: 3, d2: 100, fmt: r => `${r.isRewind ? '死亡回溯复活' : '死亡时自动复活'} ${r.value || 1} 次（每次回 ${r.value2 || 50}% HP 并清减益）` },
+    revive:          { label: '♾ 死而复生 / 死亡回溯（多次复活）', p1: '复活次数', p2: '每次回血%', d1: 3, d2: 100, fmt: r => `${r.isRewind ? '死亡回溯复活' : '死亡时自动复活'} ${r.value || 1} 次（每次回 ${r.value2 || 50}% HP 并清减益${r.invulnTurns ? `，并获 ${r.invulnTurns} 轮完全无敌` : ''}${r.extraTurn ? ' + 立即额外完整回合' : ''}）` },
+    extra_actions:   { label: '⚡ 多重行动 / 瞬发连动（每轮额外行动）', p1: '额外行动次数', p2: '', d1: 1, d2: 0, fmt: r => `每回合可执行额外 ${r.value || 1} 次完整动作（瞬发连动）` },
+    dmg_cap_pct:     { label: '💠 绝对领域（单次受击上限%）', p1: '单次最大受击%', p2: '', d1: 25, d2: 0, fmt: r => `单次受击伤害不超过最大 HP 的 ${r.value || 25}%` },
     immortal_rounds: { label: '⏳ 限轮不死法则（N轮内杀不死）', p1: '不死轮数(N)', p2: '重构回血%', d1: 10, d2: 100, fmt: r => `前 ${r.value || 10} 回合内无论受多高伤害都不会死亡，触底立刻重构恢复 ${r.value2 || 100}% HP 再战` },
     reroll:          { label: '🎲 命运重投（未命中自动重投）', p1: '每场重投次数', p2: '', d1: 3, d2: 0, fmt: r => `攻击未命中或大失败时自动重投 d20 取高值（每场限 ${r.value || 1} 次）` },
     stat_amp:        { label: '🕊 本源增幅（伤害% / HP上限%）', p1: '伤害增幅%', p2: 'HP上限%', d1: 25, d2: 20, fmt: r => `${r.value ? `伤害 ${r.value > 0 ? '+' : ''}${r.value}%` : ''}${r.value && r.value2 ? ' · ' : ''}${r.value2 ? `HP上限 ${r.value2 > 0 ? '+' : ''}${r.value2}%` : ''}` || '基础增幅' },
@@ -424,18 +427,31 @@
         value2: 100, desc: t,
       });
     }
-    // 1. 复活 / 死亡回溯 / 不死 / 重启
+    // 1. 复活 / 死亡回溯 / 不死 / 重启（含复活后无敌与额外完整回合解析）
     if (!out.some(a => a.effectType === 'immortal_rounds') && /复活|重生|重启|不死|归零.*恢复|死亡回溯|锁血/.test(t + name)) {
       const isRewind = /死亡回溯|时间倒流|回档/.test(t + name);
       const cntM = t.match(/(\d+)\s*次/) || (/(?:多次|反复)/.test(t) || isRewind ? [null, '3'] : [null, '1']);
       const pctM = t.match(/(\d+)\s*%/);
       const isFull = /满血|全部|100%/.test(t) || isRewind;
+      const invM = t.match(/(\d+)\s*(?:轮|回合).*无敌|无敌\s*(\d+)\s*(?:轮|回合)/);
+      const invulnTurns = invM ? Math.min(3, parseInt(invM[1] || invM[2], 10) || 1) : (/完全无敌|无敌/.test(t) ? 1 : 0);
+      const extraTurn = /额外.*(?:完整)?回合|额外行动|立即行动/.test(t);
       out.push({
-        tier, name, effectType: 'revive', isRewind,
+        tier, name, effectType: 'revive', isRewind, invulnTurns, extraTurn,
         value: Math.min(10, Math.max(1, parseInt(cntM[1], 10) || 1)),
         value2: isFull ? 100 : (pctM ? Math.min(100, Math.max(10, parseInt(pctM[1], 10))) : 50),
         desc: t,
       });
+    }
+    // 1.2 每轮额外行动 / 绝对领域单次受击封顶
+    if (/每轮.*额外.*(?:释放|行动|两次|一次|次)/.test(t)) {
+      const m = t.match(/额外.*?(?:释放|行动).*?([一二两12])\s*次/);
+      const n = m ? (/[二两2]/.test(m[1]) ? 1 : 1) : 1;
+      out.push({ tier, name, effectType: 'extra_actions', value: n, value2: 0, desc: t });
+    }
+    if (/单次受击不超过.*(\d+)\s*%|单次伤害上限.*(\d+)\s*%/.test(t)) {
+      const m = t.match(/(\d+)\s*%/);
+      out.push({ tier, name, effectType: 'dmg_cap_pct', value: Math.max(10, Math.min(60, m ? parseInt(m[1], 10) : 25)), value2: 0, desc: t });
     }
     // 1.5 命运重投
     if (/重投|避免大失败|命运的硬币|命运的神授/.test(t + name)) {
@@ -875,7 +891,8 @@
   // ── 2.3 实战快照构建（融合装备 + 加护/奥义/权能/法则规则原子 + 多阶段状态）──
   function compileRulesSummary(specialRules) {
     const sum = {
-      revivesLeft: 0, reviveHpPct: 0, isRewindRevive: false,
+      revivesLeft: 0, reviveHpPct: 0, isRewindRevive: false, reviveInvulnTurns: 0, reviveExtraTurn: false,
+      extraActions: 0, dmgCapPct: 0,
       immortalRounds: 0, immortalHpPct: 100,
       rerollsLeft: 0,
       selfDmgPct: 0, hpPctAmp: 0, hitAmp: 0, defAmp: 0,
@@ -892,6 +909,14 @@
           sum.revivesLeft += Math.max(1, v1);
           sum.reviveHpPct = Math.max(sum.reviveHpPct, v2 || 50);
           if (r.isRewind || /死亡回溯/.test(r.name || '')) sum.isRewindRevive = true;
+          if (r.invulnTurns) sum.reviveInvulnTurns = Math.max(sum.reviveInvulnTurns, Number(r.invulnTurns) || 1);
+          if (r.extraTurn) sum.reviveExtraTurn = true;
+          break;
+        case 'extra_actions':
+          sum.extraActions = Math.min(2, sum.extraActions + Math.max(1, v1));
+          break;
+        case 'dmg_cap_pct':
+          sum.dmgCapPct = sum.dmgCapPct > 0 ? Math.min(sum.dmgCapPct, Math.max(10, v1 || 25)) : Math.max(10, v1 || 25);
           break;
         case 'immortal_rounds':
           sum.immortalRounds = Math.max(sum.immortalRounds, Math.max(1, v1));
@@ -1101,11 +1126,18 @@
         u.stats.revivesUsed++;
         u.hp = Math.max(1, Math.round(u.maxHp * ((u.rules.reviveHpPct || 50) / 100)));
         u.debuffs = { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 };
+        if (u.rules.reviveInvulnTurns > 0) {
+          u.buffs.invulnTurns = Math.max(u.buffs.invulnTurns || 0, u.rules.reviveInvulnTurns);
+        }
+        if (u.rules.reviveExtraTurn) {
+          u._grantExtraTurn = true;
+        }
         revived = true;
         if (recordLog) {
           events.push({
             type: 'revive', round, actorUid: u.uid, actorName: u.name, side: u.side,
             hp: u.hp, maxHp: u.maxHp, left: u.rules.revivesLeft, isRewind: !!u.rules.isRewindRevive,
+            invulnTurns: u.rules.reviveInvulnTurns || 0, extraTurn: !!u.rules.reviveExtraTurn,
           });
         }
       } else if (u.phases && u.phaseIdx < u.phases.length) {
@@ -1138,6 +1170,10 @@
 
   /** 处理伤害落地（吸收护盾 → 坦克援护 → 减伤/反伤 → 复活/多阶段/不死结界） */
   function applyDamageWithMechanics(attacker, target, rawDmg, allAlliesOfTarget, round, recordLog, events, ignoreShield, globalImmortalRounds = 0) {
+    // 0. 完全无敌状态拦截（如勇者权能·不屈复活后 1 轮完全无敌）
+    if ((target.buffs.invulnTurns || 0) > 0) {
+      return { finalDmg: 0, oldHp: target.hp, shieldAbsorbed: 0, guardedBy: null, executed: false, reflected: 0, counterDmg: 0, invulnBlocked: true, revived: false, phaseSwitched: null, immortalSaved: false };
+    }
     let dmg = rawDmg;
     // 1. 绝境减伤法则/权能 + 反击架势20%减伤 + 易伤标记(+25%)
     if (target.debuffs.vulnerable > 0) {
@@ -1146,6 +1182,11 @@
     const totalReducePct = Math.min(85, target.rules.dmgReducePct + (target.buffs.counter > 0 ? 20 : 0));
     if (totalReducePct > 0) {
       dmg = Math.max(1, Math.round(dmg * (1 - totalReducePct / 100)));
+    }
+    // 1.5 绝对领域单次受击上限（如贤者法则编制·绝对领域单次不超过最大HP的25%）
+    if (target.rules.dmgCapPct > 0) {
+      const cap = Math.max(1, Math.round(target.maxHp * target.rules.dmgCapPct / 100));
+      if (dmg > cap) dmg = cap;
     }
     // 2. 重装坦克援护分担（队友残血 <50% 时，存活且处于守御态的同队 tank 替其分担减半伤害）
     let guardedBy = null;
@@ -1268,50 +1309,64 @@
         }
       }
 
-      const roundQueue = [...initOrder];
-      for (const { u } of roundQueue) {
+      const roundQueue = initOrder.map(x => ({ u: x.u, isExtra: false }));
+      for (let qi = 0; qi < roundQueue.length; qi++) {
+        const entry = roundQueue[qi];
+        const u = entry.u;
         if (u.hp <= 0) continue;
         const allies = aliveOf(u.side);
         const foes = aliveOf(u.side === 'A' ? 'B' : 'A');
         if (!foes.length) break;
 
-        // 递减自身 Buff/Debuff 回合（眩晕单独在行动前判定消耗）
-        for (const k of ['defUp', 'hitUp', 'dmgPctUp', 'taunt', 'guard', 'counter', 'ccImmune']) if (u.buffs[k] > 0) u.buffs[k]--;
-        if (u.buffs.counter === 0) u.buffs.counterDmg = 0;
-        for (const k of ['armorBreak', 'blind', 'weaken', 'vulnerable']) if (u.debuffs[k] > 0) u.debuffs[k]--;
-
-        // 回合初持续毒燃/流血（DoT）结算（无视护甲）
-        if (u.debuffs.dotTurns > 0 && u.debuffs.dotDmg > 0) {
-          u.debuffs.dotTurns--;
-          const dotAmt = u.debuffs.dotDmg;
-          const dotRes = applyDamageWithMechanics(null, u, dotAmt, allies, round, recordLog, events, true, immortalRounds);
-          if (recordLog) {
-            events.push({ type: 'dot_tick', round, actorUid: u.uid, actorName: u.name, side: u.side, dmg: dotRes.finalDmg, hp: u.hp, maxHp: u.maxHp, leftTurns: u.debuffs.dotTurns });
-          }
-          if (u.debuffs.dotTurns === 0) u.debuffs.dotDmg = 0;
-          if (u.hp <= 0) continue;
-        }
-
-        // 回合初再生与护盾壁垒
-        if (u.regen > 0 && u.hp < u.maxHp) {
-          const oldHp = u.hp;
-          u.hp = Math.min(u.maxHp, u.hp + u.regen);
-          u.stats.healed += (u.hp - oldHp);
-          if (recordLog) events.push({ type: 'regen', round, actorUid: u.uid, actorName: u.name, side: u.side, amount: u.hp - oldHp, hp: u.hp, maxHp: u.maxHp });
-        }
-        if (u.rules.shieldRegen > 0) {
-          u.shield = Math.max(u.shield, u.rules.shieldRegen);
-        }
-        // 回合初领域每轮真伤
-        if (u.rules.trueDmgAura > 0) {
-          for (const f of foes) {
-            if (f.hp <= 0) continue;
-            const res = applyDamageWithMechanics(u, f, u.rules.trueDmgAura, foes, round, recordLog, events, false, immortalRounds);
-            if (recordLog) {
-              events.push({ type: 'aura_dmg', round, actorUid: u.uid, actorName: u.name, targetUid: f.uid, targetName: f.name, dmg: res.finalDmg, targetHp: f.hp, targetMaxHp: f.maxHp, defeated: f.hp <= 0 });
+        if (!entry.isExtra) {
+          // 若角色拥有每轮额外行动权能（如贤者命格·真理刻印），紧随本次行动追加额外行动
+          if (u.rules.extraActions > 0) {
+            for (let ea = 0; ea < u.rules.extraActions; ea++) {
+              roundQueue.splice(qi + 1, 0, { u, isExtra: true, extraReason: '额外瞬发行动' });
             }
           }
-          if (!aliveOf(u.side === 'A' ? 'B' : 'A').length) break;
+          // 递减自身 Buff/Debuff 回合（眩晕单独在行动前判定消耗）
+          for (const k of ['defUp', 'hitUp', 'dmgPctUp', 'taunt', 'guard', 'counter', 'ccImmune', 'invulnTurns']) if (u.buffs[k] > 0) u.buffs[k]--;
+          if (u.buffs.counter === 0) u.buffs.counterDmg = 0;
+          for (const k of ['armorBreak', 'blind', 'weaken', 'vulnerable']) if (u.debuffs[k] > 0) u.debuffs[k]--;
+
+          // 回合初持续毒燃/流血（DoT）结算（无视护甲）
+          if (u.debuffs.dotTurns > 0 && u.debuffs.dotDmg > 0) {
+            u.debuffs.dotTurns--;
+            const dotAmt = u.debuffs.dotDmg;
+            const dotRes = applyDamageWithMechanics(null, u, dotAmt, allies, round, recordLog, events, true, immortalRounds);
+            if (recordLog) {
+              events.push({ type: 'dot_tick', round, actorUid: u.uid, actorName: u.name, side: u.side, dmg: dotRes.finalDmg, hp: u.hp, maxHp: u.maxHp, leftTurns: u.debuffs.dotTurns });
+            }
+            if (u.debuffs.dotTurns === 0) u.debuffs.dotDmg = 0;
+            if (u.hp <= 0) continue;
+          }
+
+          // 回合初再生与护盾壁垒
+          if (u.regen > 0 && u.hp < u.maxHp) {
+            const oldHp = u.hp;
+            u.hp = Math.min(u.maxHp, u.hp + u.regen);
+            u.stats.healed += (u.hp - oldHp);
+            if (recordLog) events.push({ type: 'regen', round, actorUid: u.uid, actorName: u.name, side: u.side, amount: u.hp - oldHp, hp: u.hp, maxHp: u.maxHp });
+          }
+          if (u.rules.shieldRegen > 0) {
+            u.shield = Math.max(u.shield, u.rules.shieldRegen);
+          }
+          // 回合初领域每轮真伤
+          if (u.rules.trueDmgAura > 0) {
+            for (const f of foes) {
+              if (f.hp <= 0) continue;
+              const res = applyDamageWithMechanics(u, f, u.rules.trueDmgAura, foes, round, recordLog, events, false, immortalRounds);
+              if (recordLog) {
+                events.push({ type: 'aura_dmg', round, actorUid: u.uid, actorName: u.name, targetUid: f.uid, targetName: f.name, dmg: res.finalDmg, targetHp: f.hp, targetMaxHp: f.maxHp, defeated: f.hp <= 0 });
+              }
+              if (f._grantExtraTurn) {
+                f._grantExtraTurn = false;
+                roundQueue.splice(qi + 1, 0, { u: f, isExtra: true, extraReason: '不屈额外回合' });
+              }
+            }
+            if (!aliveOf(u.side === 'A' ? 'B' : 'A').length) break;
+          }
         }
 
         // 硬控眩晕/冰冻判定：跳过本回合行动并获得1轮控制递减免疫
@@ -1661,6 +1716,10 @@
 
             const ignoreShield = chosenSkill.role === 'execute' || /无视护盾/.test(chosenSkill.eff || '');
             const hitRes = applyDamageWithMechanics(u, t, rawDmg, aliveOf(t.side), round, recordLog, events, ignoreShield, immortalRounds);
+            if (t._grantExtraTurn) {
+              t._grantExtraTurn = false;
+              roundQueue.splice(qi + 1, 0, { u: t, isExtra: true, extraReason: '不屈额外回合' });
+            }
 
             if (recordLog) {
               events.push({
@@ -2432,9 +2491,9 @@
         <div class="arx-item-list">
           ${d.equips.length ? d.equips.map((e, i) => `
             <div class="arx-item-row">
-              <div><b>[${e.slot}] ${e.name}</b> <small style="color:#6b4b28;">${e.effect || ''}</small></div>
+              <div><b>[${e.slot}] ${e.name}</b>${e.alreadyApplied ? ' <span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;background:#efe2c8;color:#6b4b28;border:1px solid #cdb48a;">制式·已计入面板</span>' : ''} <small style="color:#6b4b28;">${e.effect || ''}</small></div>
               <button class="arx-btn sm" type="button" data-rm-eq="${i}">✕ 卸下</button>
-            </div>`).join('') : '<div style="color:#7a5b38;">暂无装备</div>'}
+            </div>`).join('') : '<div style="color:#7a5b38;">暂无额外装备（上方可随时锻造添加或批量粘贴）</div>'}
         </div>`;
 
       $('#ed-eq-toggle-paste').addEventListener('click', () => {
