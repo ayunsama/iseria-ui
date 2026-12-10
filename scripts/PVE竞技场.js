@@ -20,7 +20,7 @@
   if (pdoc.getElementById('arx-fab')) return;
 
   // ── 1. 加载全量世界书数据库 ──
-  const DB_CACHE_KEY = 'iseria_pve_db_v3_2';
+  const DB_CACHE_KEY = 'iseria_pve_db_v3_5';
   const DB_MIRRORS = [
     './scripts/pve_roster_db.js',
     'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
@@ -36,6 +36,7 @@
     try {
       localStorage.removeItem('iseria_pve_db_v3');
       localStorage.removeItem('iseria_pve_db_v3_1');
+      localStorage.removeItem('iseria_pve_db_v3_2');
       const cached = localStorage.getItem(DB_CACHE_KEY);
       if (cached && cached.length > 5000) {
         (0, eval)(cached);
@@ -75,6 +76,7 @@
   const ATTR_LIST = ['力量', '敏捷', '体质', '智力', '感知', '魅力'];
   const ATTR_SHORT = { '力': '力量', '敏': '敏捷', '体': '体质', '智': '智力', '感': '感知', '魅': '魅力' };
   const TACTIC_STEP_META = {
+    summon:   { label: '🕯 召唤契约/铺场', desc: '满足固定轮数周期且在场未达上限时召唤随从' },
     heal:     { label: '💚 救急治疗', desc: '有队友低于治疗血线时施放回血' },
     dispel:   { label: '💧 净化解控', desc: '有队友身中眩晕/破甲/毒燃时驱散' },
     defend:   { label: '🛡 防御/反击/护盾', desc: '维持嘲讽护盾、反击架势或群体壁垒' },
@@ -83,7 +85,7 @@
     ultimate: { label: '💥 奥义大招', desc: '按大招释放时机交出限次高伤奥义' },
     attack:   { label: '⚔ 主力输出/斩杀', desc: '按集火目标施放破盾斩杀或高伤连击' },
   };
-  const DEFAULT_PRIORITY = ['heal', 'dispel', 'defend', 'support', 'control', 'ultimate', 'attack'];
+  const DEFAULT_PRIORITY = ['summon', 'heal', 'dispel', 'defend', 'support', 'control', 'ultimate', 'attack'];
   const TARGET_POLICY_META = {
     inherit:       '跟随战场全局策略',
     lowestHp:      '优先集火残血（收割减员）',
@@ -106,8 +108,9 @@
     healer:    { label: '💚 治疗续航', desc: '优先驱散解控与高线回血，其次群盾回能', targetPolicy: 'lowestHp', healThreshold: 78, defendThreshold: 60, ultTiming: 'clutch', priority: ['dispel', 'heal', 'defend', 'support', 'control', 'ultimate', 'attack'] },
     support:   { label: '✦ 战术辅助', desc: '优先全队增益光环、回能充能与群体护盾', targetPolicy: 'debuffedFirst', healThreshold: 65, defendThreshold: 55, ultTiming: 'round3', priority: ['support', 'dispel', 'heal', 'defend', 'control', 'ultimate', 'attack'] },
     harasser:  { label: '🕸 袭扰控场', desc: '优先硬控眩晕、破甲致盲与持续毒燃压制', targetPolicy: 'highestThreat', healThreshold: 40, defendThreshold: 40, ultTiming: 'always', priority: ['control', 'dispel', 'support', 'ultimate', 'attack', 'defend', 'heal'] },
-    berserker: { label: '🔥 狂战血怒', desc: '半血以下进入血怒（增伤+30%），拼命换血反杀', targetPolicy: 'highestHp', healThreshold: 20, defendThreshold: 20, ultTiming: 'clutch', priority: ['ultimate', 'attack', 'defend', 'control', 'support', 'dispel', 'heal'] },
-    kiter:     { label: '🌪 游击消耗', desc: '优先挂持续毒燃与减速致盲，拉扯风筝消耗', targetPolicy: 'debuffedFirst', healThreshold: 50, defendThreshold: 55, ultTiming: 'round3', priority: ['control', 'defend', 'attack', 'ultimate', 'support', 'dispel', 'heal'] },
+    berserker: { label: '🔥 狂战血怒', desc: '半血以下进入血怒（增伤+30%），拼命换血反杀', targetPolicy: 'highestHp', healThreshold: 20, defendThreshold: 20, ultTiming: 'clutch', priority: ['ultimate', 'attack', 'summon', 'defend', 'control', 'support', 'dispel', 'heal'] },
+    kiter:     { label: '🌪 游击消耗', desc: '优先挂持续毒燃与减速致盲，拉扯风筝消耗', targetPolicy: 'debuffedFirst', healThreshold: 50, defendThreshold: 55, ultTiming: 'round3', priority: ['summon', 'control', 'defend', 'attack', 'ultimate', 'support', 'dispel', 'heal'] },
+    summoner:  { label: '🕯 召唤御灵', desc: '优先按固定轮数召唤随从铺场，配合护盾与控场消耗', targetPolicy: 'highestThreat', healThreshold: 55, defendThreshold: 50, ultTiming: 'round3', priority: ['summon', 'heal', 'dispel', 'support', 'defend', 'control', 'ultimate', 'attack'] },
   };
   function makeDefaultTacticPlan(tacticKey) {
     const meta = TACTIC_META[tacticKey] || TACTIC_META.balanced;
@@ -135,7 +138,7 @@
       ultTiming: ULT_TIMING_META[p.ultTiming] ? p.ultTiming : base.ultTiming,
     };
   }
-  /** 12 种真实可结算的战术功能招式类型 */
+  /** 13 种真实可结算的战术功能招式类型（含召唤流） */
   const SKILL_ROLE_META = {
     attack:      { label: '⚔ 进攻输出', color: '#8e1f16', autoDefault: false, tip: '常规高伤直击、多段连击或范围爆发' },
     heal:        { label: '💚 治疗回血', color: '#1f6e38', autoDefault: true,  tip: '恢复单/多名受伤队友 HP' },
@@ -149,7 +152,42 @@
     shield_ally: { label: '🔰 群体护盾/壁垒', color: '#2b6a6c', autoDefault: true,  tip: '为全队或低血队友施加高额吸收护盾' },
     restore:     { label: '🔋 蓝体回能/充能', color: '#2c6b3f', autoDefault: true,  tip: '为自身及资源最缺队友回复 MP 与 SP' },
     execute:     { label: '🗡 破盾斩杀/易伤', color: '#7a1414', autoDefault: false, tip: '无视护盾；目标<40%血时1.75倍斩杀并挂易伤(+25%受击)' },
+    summon:      { label: '🕯 召唤契约/召唤物', color: '#5c3b8a', autoDefault: true,  tip: '按固定轮数或周期召唤独立随从单位入场作战（召唤物数值嵌套于技能内，支持下拉选预定模板）' },
   };
+  /** 10 种经典预定召唤物模板（同时可在工坊一键引用世界书任意魔兽/角色数值） */
+  const SUMMON_PRESETS = [
+    { id: 'sm_undead_knight', name: '深渊亡灵骑士', rank: '精英', hp: 95, def: 16, dice: '3d8+6', hit: 9, role: 'attacker', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 5 },
+    { id: 'sm_fire_elem',     name: '高阶烈焰元素', rank: '精英', hp: 85, def: 14, dice: '3d8+6', hit: 9, role: 'attacker', elem: 'fire', aoe: 2, triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 3, duration: 4 },
+    { id: 'sm_holy_angel',    name: '圣光炽天使',   rank: '史诗', hp: 120, def: 17, dice: '3d8+7', hit: 10, role: 'healer', elem: 'holy', triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 5 },
+    { id: 'sm_ancient_golem', name: '先民构装巨像', rank: '史诗', hp: 165, def: 20, dice: '3d10+6', hit: 10, role: 'tank', elem: 'earth', triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 5 },
+    { id: 'sm_shadow_wolf',   name: '深渊暗影魔狼', rank: '精英', hp: 85, def: 16, dice: '2d6+5', hit: 9, hits: 2, role: 'harasser', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 4 },
+    { id: 'sm_husk_decoy',    name: '残壳诱饵分身', rank: '超凡', hp: 60, def: 16, dice: '2d6+4', hit: 7, role: 'tank', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 2, duration: 4 },
+    { id: 'sm_rift_beast',    name: '裂隙精英魔兽', rank: '精英', hp: 110, def: 17, dice: '3d8+6', hit: 10, role: 'attacker', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 5 },
+    { id: 'sm_frost_drake',   name: '远古冰霜幼龙', rank: '史诗', hp: 145, def: 18, dice: '4d8+6', hit: 11, aoe: 2, role: 'harasser', elem: 'ice', triggerMode: 'at_round', triggerRound: 3, count: 1, maxActive: 1, duration: 0 },
+    { id: 'sm_star_sprite',   name: '星辉回能精灵', rank: '超凡', hp: 68, def: 15, dice: '2d8+8', hit: 6, role: 'support', elem: 'holy', triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 4 },
+    { id: 'sm_arcane_turret', name: '时钟塔魔导炮台', rank: '精英', hp: 75, def: 16, dice: '3d10+5', hit: 12, auto: true, role: 'attacker', elem: 'thunder', triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 3, duration: 4 },
+  ];
+  function normalizeSummonSpec(raw, fallbackName) {
+    const s = raw && typeof raw === 'object' ? raw : {};
+    return {
+      name: String(s.name || fallbackName || '契约召唤物').trim(),
+      rank: RANK_TABLE[s.rank] ? s.rank : '精英',
+      hp: Math.max(10, Number(s.hp) || 90),
+      def: Math.max(8, Number(s.def) || 15),
+      dice: String(s.dice || '3d8+5').trim(),
+      hit: Number(s.hit ?? 8) || 8,
+      hits: Math.max(1, Math.min(4, Number(s.hits) || 1)),
+      aoe: Math.max(1, Math.min(4, Number(s.aoe) || 1)),
+      auto: !!s.auto,
+      role: TACTIC_META[s.role] ? s.role : 'attacker',
+      elem: ELEM_META[s.elem] ? s.elem : 'phys',
+      triggerMode: s.triggerMode === 'at_round' ? 'at_round' : 'every_n',
+      triggerRound: Math.max(1, Math.min(30, Number(s.triggerRound) || 2)),
+      count: Math.max(1, Math.min(4, Number(s.count) || 1)),
+      maxActive: Math.max(1, Math.min(6, Number(s.maxActive) || 3)),
+      duration: Math.max(0, Math.min(20, Number(s.duration ?? 4))),
+    };
+  }
   const RULE_TIER_META = {
     blessing: { label: '🕊 加护', color: '#1f6a5c', bg: 'rgba(34,126,108,.12)' },
     ougi:     { label: '✧ 奥义', color: '#8c3b18', bg: 'rgba(186,92,38,.12)' },
@@ -514,7 +552,8 @@
     const fullText = parts.slice(1).join(' ');
 
     let role = 'attack';
-    if (/净化|驱散|解控|解除负面/.test(name + col1 + rest)) role = 'dispel';
+    if (/召唤|唤醒|兽潮|诱饵分身|构装召唤/.test(name + col1 + rest)) role = 'summon';
+    else if (/净化|驱散|解控|解除负面/.test(name + col1 + rest)) role = 'dispel';
     else if (/回能|充能|回蓝|回体|冥想|战意汲取/.test(name + col1 + rest)) role = 'restore';
     else if (/群盾|群体护盾|圣光壁垒|护盾壁垒/.test(name + col1 + rest)) role = 'shield_ally';
     else if (/反击|招架|架势|以逸待劳/.test(name + col1 + rest)) role = 'counter';
@@ -567,7 +606,7 @@
     const roleZh = {
       attack: '进攻', heal: '治疗', defend: '防御护盾', support: '辅助增益', harass: '袭扰破甲',
       control: '控制眩晕', dispel: '净化驱散', dot: '持续毒燃', counter: '反击架势',
-      shield_ally: '群体护盾', restore: '回能充能', execute: '破盾斩杀',
+      shield_ally: '群体护盾', restore: '回能充能', execute: '破盾斩杀', summon: '召唤契约',
     }[a.role || 'attack'] || '进攻';
     const costStr = [a.cost?.SP ? `SP${a.cost.SP}` : '', a.cost?.MP ? `MP${a.cost.MP}` : ''].filter(Boolean).join(' ') || '无消耗';
     const tags = [roleZh];
@@ -919,6 +958,9 @@
         critMin: Math.min(a.critMin || 20, effCritMin),
         elem: a.elem && a.elem !== 'phys' ? a.elem : (eqElem || a.elem || 'phys'),
         usesLeft: a.isUltimate ? 1 : 999,
+        summon: role === 'summon' ? normalizeSummonSpec(a.summon, a.name) : undefined,
+        _lastSummonRound: -999,
+        _atRoundDone: false,
       };
     });
     for (const bu of rules.burstUlts) attacks.push(bu);
@@ -943,6 +985,50 @@
       rules,
       phaseIdx: 0,
       phases: (unit.phases || []).map(p => ({ ...p })),
+      buffs: { defUp: 0, hitUp: 0, dmgPctUp: 0, taunt: 0, guard: 0, counter: 0, counterDmg: 0, ccImmune: 0 },
+      debuffs: { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 },
+      stats: { dmgDealt: 0, dmgTaken: 0, healed: 0, hits: 0, misses: 0, crits: 0, revivesUsed: 0, immortalSaves: 0, rerollsUsed: 0, phasesCleared: 0 },
+    };
+  }
+
+  /** 由技能嵌套的 summon 配置动态构建可独立作战的召唤物快照 */
+  function buildSummonUnitSnapshot(owner, sk, seq, round) {
+    const cfg = normalizeSummonSpec(sk.summon, sk.name);
+    const rk = getRankInfo(cfg.rank);
+    const attacks = [];
+    if (cfg.role === 'healer') {
+      attacks.push({ name: `${cfg.name}·愈合`, role: 'heal', type: '治疗', attr: '感知', hit: 0, dice: cfg.dice, cost: {}, hits: 1, aoe: 2, auto: true, elem: 'holy', isHeal: true, healDice: cfg.dice, usesLeft: 999 });
+      attacks.push({ name: `${cfg.name}·光矢`, role: 'attack', type: '远程', attr: '感知', hit: cfg.hit, dice: '2d6+4', cost: {}, hits: 1, aoe: 1, auto: false, elem: 'holy', usesLeft: 999 });
+    } else if (cfg.role === 'tank') {
+      attacks.push({ name: `${cfg.name}·嘲讽守御`, role: 'defend', type: '防御护盾', attr: '体质', hit: 0, dice: '2d8+10', cost: {}, hits: 1, aoe: 1, auto: true, elem: cfg.elem, usesLeft: 999 });
+      attacks.push({ name: `${cfg.name}·重撞`, role: 'attack', type: '近战', attr: '力量', hit: cfg.hit, dice: cfg.dice, cost: {}, hits: cfg.hits, aoe: cfg.aoe, auto: cfg.auto, elem: cfg.elem, usesLeft: 999 });
+    } else if (cfg.role === 'support') {
+      attacks.push({ name: `${cfg.name}·鼓舞光环`, role: 'support', type: '辅助增益', attr: '魅力', hit: 0, dice: cfg.dice, cost: {}, hits: 1, aoe: 5, auto: true, elem: 'holy', usesLeft: 999 });
+      attacks.push({ name: `${cfg.name}·星辉充能`, role: 'restore', type: '回能充能', attr: '智力', hit: 0, dice: cfg.dice, cost: {}, hits: 1, aoe: 5, auto: true, elem: 'holy', usesLeft: 999 });
+    } else if (cfg.role === 'harasser') {
+      attacks.push({ name: `${cfg.name}·破甲袭扰`, role: 'harass', type: '袭扰破甲', attr: '敏捷', hit: cfg.hit, dice: cfg.dice, cost: {}, hits: cfg.hits, aoe: cfg.aoe, auto: cfg.auto, elem: cfg.elem, usesLeft: 999 });
+    } else {
+      attacks.push({ name: `${cfg.name}·猛攻`, role: 'attack', type: '进攻', attr: '力量', hit: cfg.hit, dice: cfg.dice, cost: {}, hits: cfg.hits, aoe: cfg.aoe, auto: cfg.auto, elem: cfg.elem, usesLeft: 999 });
+    }
+    const baseAttr = rk.bonus >= 3 ? 18 : rk.bonus >= 2 ? 16 : 14;
+    return {
+      uid: `sm_${owner.uid}_${round}_${seq}`,
+      name: `🕯${cfg.name}#${seq}`,
+      side: owner.side,
+      isSummon: true,
+      ownerUid: owner.uid,
+      summonKey: `${owner.uid}:${sk.name}`,
+      ttl: cfg.duration > 0 ? cfg.duration : 999,
+      rank: rk.name, rankInfo: rk, lv: owner.lv,
+      race: '召唤物', title: `${owner.name} 的召唤物`,
+      tactic: cfg.role,
+      tacticPlan: makeDefaultTacticPlan(cfg.role),
+      hp: cfg.hp, maxHp: cfg.hp, mp: 60, maxMp: 60, sp: 60, maxSp: 60,
+      shield: 0, def: cfg.def, init: owner.init - 1, regen: 0,
+      attrs: { 力量: baseAttr, 敏捷: baseAttr, 体质: baseAttr, 智力: baseAttr, 感知: baseAttr, 魅力: 12 },
+      attacks, equipHitBonus: 0, equipExtraDice: '',
+      specialRules: [], rules: compileRulesSummary([]),
+      phaseIdx: 0, phases: [],
       buffs: { defUp: 0, hitUp: 0, dmgPctUp: 0, taunt: 0, guard: 0, counter: 0, counterDmg: 0, ccImmune: 0 },
       debuffs: { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 },
       stats: { dmgDealt: 0, dmgTaken: 0, healed: 0, hits: 0, misses: 0, crits: 0, revivesUsed: 0, immortalSaves: 0, rerollsUsed: 0, phasesCleared: 0 },
@@ -1138,7 +1224,7 @@
       };
     };
 
-    let round = 0, totalHits = 0, totalMisses = 0, totalCrits = 0;
+    let round = 0, totalHits = 0, totalMisses = 0, totalCrits = 0, totalSummons = 0, summonSeq = 1;
 
     while (round < maxRounds && aliveOf('A').length > 0 && aliveOf('B').length > 0) {
       round++;
@@ -1146,7 +1232,19 @@
         events.push({ type: 'round_start', round, immortalActive: immortalRounds > 0 && round <= immortalRounds, immortalEndedNow: immortalRounds > 0 && round === immortalRounds + 1 });
       }
 
-      for (const { u } of initOrder) {
+      // 回合初处理存在轮数到期的召唤物自动消散
+      for (const u of all) {
+        if (u.isSummon && u.hp > 0 && u.ttl < 900) {
+          u.ttl--;
+          if (u.ttl <= 0) {
+            u.hp = 0;
+            if (recordLog) events.push({ type: 'summon_expire', round, actorUid: u.uid, actorName: u.name, side: u.side });
+          }
+        }
+      }
+
+      const roundQueue = [...initOrder];
+      for (const { u } of roundQueue) {
         if (u.hp <= 0) continue;
         const allies = aliveOf(u.side);
         const foes = aliveOf(u.side === 'A' ? 'B' : 'A');
@@ -1208,6 +1306,7 @@
         const plan = u.tacticPlan || makeDefaultTacticPlan(u.tactic);
         const disabledSet = new Set(plan.disabled || []);
         const byRole = (r) => usable.filter(a => a.role === r);
+        const summonSkills = byRole('summon');
         const healSkills = byRole('heal');
         const dispelSkills = byRole('dispel');
         const defSkills = byRole('defend');
@@ -1260,6 +1359,47 @@
 
         for (const step of plan.priority) {
           if (disabledSet.has(step)) continue;
+
+          if (step === 'summon' && summonSkills.length) {
+            const readySummon = summonSkills.find(sk => {
+              const cfg = normalizeSummonSpec(sk.summon, sk.name);
+              const sKey = `${u.uid}:${sk.name}`;
+              const activeCnt = aliveOf(u.side).filter(x => x.isSummon && x.summonKey === sKey).length;
+              if (activeCnt >= cfg.maxActive) return false;
+              if (cfg.triggerMode === 'at_round') {
+                return !sk._atRoundDone && round >= cfg.triggerRound;
+              }
+              return sk._lastSummonRound < 0 || (round - sk._lastSummonRound) >= cfg.triggerRound;
+            });
+            if (readySummon) {
+              const cfg = normalizeSummonSpec(readySummon.summon, readySummon.name);
+              const sKey = `${u.uid}:${readySummon.name}`;
+              const activeCnt = aliveOf(u.side).filter(x => x.isSummon && x.summonKey === sKey).length;
+              const spawnCount = Math.min(cfg.count, cfg.maxActive - activeCnt);
+              if (spawnCount > 0) {
+                spendCost(readySummon);
+                readySummon._lastSummonRound = round;
+                if (cfg.triggerMode === 'at_round') readySummon._atRoundDone = true;
+                const spawned = [];
+                for (let si = 0; si < spawnCount; si++) {
+                  const smUnit = buildSummonUnitSnapshot(u, readySummon, summonSeq++, round);
+                  (u.side === 'A' ? teamA : teamB).push(smUnit);
+                  all.push(smUnit);
+                  initOrder.push({ u: smUnit, d20: 10, total: Math.max(1, smUnit.init + 10) });
+                  totalSummons++;
+                  spawned.push({ uid: smUnit.uid, name: smUnit.name, hp: smUnit.hp, maxHp: smUnit.maxHp, def: smUnit.def, rank: smUnit.rank, rankColor: smUnit.rankInfo.color, duration: cfg.duration });
+                }
+                if (recordLog) {
+                  events.push({
+                    type: 'summon_spawn', round, actorUid: u.uid, actorName: u.name, side: u.side,
+                    skill: readySummon.name, spawned,
+                    triggerTxt: cfg.triggerMode === 'at_round' ? `固定第${cfg.triggerRound}轮` : `每${cfg.triggerRound}轮`,
+                  });
+                }
+                actedNonAttack = true; break;
+              }
+            }
+          }
 
           if (step === 'heal' && healSkills.length) {
             const injured = allies.filter(a => a.hp / a.maxHp < healThr).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
@@ -1536,7 +1676,7 @@
 
     return {
       winner, round, aAlive: aAlive.length, bAlive: bAlive.length, aHpPct, bHpPct,
-      aDmg, bDmg, aImmortalSaves, bImmortalSaves, totalImmortalSaves, totalRerolls,
+      aDmg, bDmg, aImmortalSaves, bImmortalSaves, totalImmortalSaves, totalRerolls, totalSummons,
       totalHits, totalMisses, totalCrits, totalRevives, maxPhaseReached, teamA, teamB, events,
     };
   }
@@ -1545,7 +1685,7 @@
     const runs = Math.min(5000, Math.max(10, Number(opts.runs) || 500));
     const seed0 = Number(opts.seed) || 1;
     const t0 = performance.now();
-    const stat = { A: 0, B: 0, draw: 0, roundsSum: 0, minRound: 999, maxRound: 0, aSurvSum: 0, bSurvSum: 0, aHpPctSum: 0, bHpPctSum: 0, aDprSum: 0, bDprSum: 0, hits: 0, misses: 0, crits: 0, revivesSum: 0, savesSum: 0, maxPhaseSum: 0, roundBuckets: {} };
+    const stat = { A: 0, B: 0, draw: 0, roundsSum: 0, minRound: 999, maxRound: 0, aSurvSum: 0, bSurvSum: 0, aHpPctSum: 0, bHpPctSum: 0, aDprSum: 0, bDprSum: 0, hits: 0, misses: 0, crits: 0, revivesSum: 0, savesSum: 0, summonsSum: 0, maxPhaseSum: 0, roundBuckets: {} };
     for (let i = 0; i < runs; i++) {
       const r = simulateSingleBattle(sideAUnits, sideBUnits, {
         seed: seed0 + i * 7919, maxRounds: opts.maxRounds || 40,
@@ -1563,7 +1703,7 @@
       if (r.winner === 'B') { stat.bSurvSum += r.bAlive; stat.bHpPctSum += r.bHpPct; }
       stat.aDprSum += r.aDmg / Math.max(1, r.round); stat.bDprSum += r.bDmg / Math.max(1, r.round);
       stat.hits += r.totalHits; stat.misses += r.totalMisses; stat.crits += r.totalCrits;
-      stat.revivesSum += r.totalRevives; stat.savesSum += r.totalImmortalSaves; stat.maxPhaseSum += r.maxPhaseReached;
+      stat.revivesSum += r.totalRevives; stat.savesSum += r.totalImmortalSaves; stat.summonsSum += r.totalSummons; stat.maxPhaseSum += r.maxPhaseReached;
     }
     const aRate = +(stat.A / runs * 100).toFixed(1), bRate = +(stat.B / runs * 100).toFixed(1), dRate = +(stat.draw / runs * 100).toFixed(1);
     const diff = Math.abs(aRate - bRate);
@@ -1579,13 +1719,13 @@
       aDpr: +(stat.aDprSum / runs).toFixed(1), bDpr: +(stat.bDprSum / runs).toFixed(1),
       hitRate: (stat.hits + stat.misses) ? +(stat.hits / (stat.hits + stat.misses) * 100).toFixed(1) : 100,
       critRate: stat.hits ? +(stat.crits / stat.hits * 100).toFixed(1) : 0,
-      avgRevives: +(stat.revivesSum / runs).toFixed(2), avgImmortalSaves: +(stat.savesSum / runs).toFixed(2), avgMaxPhase: +(stat.maxPhaseSum / runs).toFixed(2),
+      avgRevives: +(stat.revivesSum / runs).toFixed(2), avgImmortalSaves: +(stat.savesSum / runs).toFixed(2), avgSummons: +(stat.summonsSum / runs).toFixed(2), avgMaxPhase: +(stat.maxPhaseSum / runs).toFixed(2),
       roundBuckets: stat.roundBuckets, verdict,
     };
   }
 
   try {
-    const api = { DB, OFFICIAL_BLESSINGS, findOfficialBlessing, simulateSingleBattle, runMonteCarlo, buildUnitSnapshot, parseCustomEquipLine, parseEquipText, parseCustomSkillLine, parseSkillsText, parseRuleAtomsFromText, importUnitsFromStatData };
+    const api = { DB, OFFICIAL_BLESSINGS, SUMMON_PRESETS, findOfficialBlessing, simulateSingleBattle, runMonteCarlo, buildUnitSnapshot, parseCustomEquipLine, parseEquipText, parseCustomSkillLine, parseSkillsText, parseRuleAtomsFromText, importUnitsFromStatData };
     window.__ISERIA_PVE_ENGINE__ = api;
     pwin.__ISERIA_PVE_ENGINE__ = api;
   } catch (_e) {}
@@ -1746,7 +1886,7 @@
       <div id="arx-header">
         <div class="arx-seal-mini">⚔</div>
         <div id="arx-title">伊瑟利亚演武古卷 · 蒙特卡洛战力司
-          <small>全量世界书 ${DB.stats.totalEntities} 实体｜奥姆尼斯三阶段完全体｜奥义/权能/法则引擎｜9大战术定位 & 自定义行动优先级｜12种战术招式</small>
+          <small>全量世界书 ${DB.stats.totalEntities} 实体（五代魔王齐备）｜加护/奥义/权能/法则｜10大战术定位 & 优先级｜13种招式含召唤流｜双方不死死斗</small>
         </div>
         <div id="arx-presets">
           <button class="arx-btn sm jade" id="arx-sync-save">📥 同步存档队伍</button>
@@ -2216,15 +2356,16 @@
     }
 
     if (state.draftTab === 'skill') {
+      const rosterSummonOpts = DB.roster.slice(0, 80).map(r => `<option value="wb:${r.id}">[世界书] ${r.name}（${r.rank} · HP${r.hp} · 防${r.def}）</option>`).join('');
       body.innerHTML = `
         <div class="arx-form-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <b style="color:#4a2b10;">＋ 可视化创建技能 / 战术招式（共 12 种真实可结算战术功能）</b>
+            <b style="color:#4a2b10;">＋ 可视化创建技能 / 战术招式（共 13 种功能，含 🕯 召唤流嵌套随从配置）</b>
             <button class="arx-btn sm" type="button" id="ed-sk-toggle-paste">📋 批量粘贴模式</button>
           </div>
           <div class="arx-ed-grid4">
-            <div class="arx-ed-field"><label>招式名称</label><input id="skf-name" placeholder="如：冰封囚笼 / 圣光净化"></div>
-            <div class="arx-ed-field"><label>战术功能类型（12 种）</label><select id="skf-role">${Object.entries(SKILL_ROLE_META).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></div>
+            <div class="arx-ed-field"><label>招式名称</label><input id="skf-name" placeholder="如：亡者军团唤醒 / 冰封囚笼"></div>
+            <div class="arx-ed-field"><label>战术功能类型（13 种）</label><select id="skf-role">${Object.entries(SKILL_ROLE_META).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></div>
             <div class="arx-ed-field"><label>主检定属性</label><select id="skf-attr">${ATTR_LIST.map(a => `<option value="${a}">${a}</option>`).join('')}</select></div>
             <div class="arx-ed-field"><label>元素类型</label><select id="skf-elem">${Object.entries(ELEM_META).map(([k, v]) => `<option value="${k}">${v.icon} ${v.name}</option>`).join('')}</select></div>
             <div class="arx-ed-field"><label>伤害 / 治疗 / 护盾 / 充能骰</label><input id="skf-dice" value="2d8+5"></div>
@@ -2243,15 +2384,57 @@
               </div>
             </div>
           </div>
+
+          <div id="skf-summon-box" class="arx-form-card" style="display:none;border-left:4px solid #5c3b8a;background:rgba(243,235,252,.86);">
+            <b style="color:#45266e;">🕯 嵌套召唤物配置（支持下拉选择预定召唤物或直接套用世界书魔兽/角色数值）</b>
+            <div class="arx-ed-grid4">
+              <div class="arx-ed-field" style="grid-column:span 2;"><label>快捷套用预定召唤物模板</label>
+                <select id="smf-preset">
+                  <optgroup label="经典预定召唤物（10 种）">${SUMMON_PRESETS.map(p => `<option value="pre:${p.id}">${p.name}（${p.rank} · HP${p.hp} · ${p.dice}）</option>`).join('')}</optgroup>
+                  <optgroup label="引用世界书图鉴单位数值">${rosterSummonOpts}</optgroup>
+                </select>
+              </div>
+              <div class="arx-ed-field"><label>召唤触发方式</label>
+                <select id="smf-tmode">
+                  <option value="every_n">每 N 轮周期召唤（首轮可召）</option>
+                  <option value="at_round">固定第 N 轮触发召唤</option>
+                </select>
+              </div>
+              <div class="arx-ed-field"><label>周期 / 固定轮数 N</label><input id="smf-tround" type="number" min="1" max="30" value="2"></div>
+              <div class="arx-ed-field"><label>召唤物名称</label><input id="smf-name" value="深渊亡灵骑士"></div>
+              <div class="arx-ed-field"><label>召唤物位阶</label><select id="smf-rank">${RANK_LIST.map(r => `<option value="${r}" ${r === '精英' ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+              <div class="arx-ed-field"><label>召唤物定位</label>
+                <select id="smf-role">
+                  <option value="attacker">⚔ 强攻输出</option>
+                  <option value="tank">🛡 重装嘲讽肉盾</option>
+                  <option value="healer">💚 圣光治疗续航</option>
+                  <option value="support">✦ 全队光环/回能</option>
+                  <option value="harasser">🕸 破甲致盲袭扰</option>
+                </select>
+              </div>
+              <div class="arx-ed-field"><label>每次数量 / 上限 / 持续轮(0常驻)</label>
+                <div style="display:flex;gap:4px;">
+                  <div class="arx-sub-input"><span>数量</span><input id="smf-cnt" type="number" min="1" max="4" value="2"></div>
+                  <div class="arx-sub-input"><span>上限</span><input id="smf-max" type="number" min="1" max="6" value="4"></div>
+                  <div class="arx-sub-input"><span>持续</span><input id="smf-dur" type="number" min="0" max="20" value="5"></div>
+                </div>
+              </div>
+              <div class="arx-ed-field"><label>召唤物 HP</label><input id="smf-hp" type="number" min="10" value="95"></div>
+              <div class="arx-ed-field"><label>召唤物防御 DC</label><input id="smf-def" type="number" min="8" value="16"></div>
+              <div class="arx-ed-field"><label>召唤物招式骰</label><input id="smf-dice" value="3d8+6"></div>
+              <div class="arx-ed-field"><label>召唤物命中 +N</label><input id="smf-hit" type="number" value="9"></div>
+            </div>
+          </div>
+
           <div id="skf-role-tip" style="font-size:12px;color:#4f3314;background:rgba(138,98,52,.10);padding:5px 9px;border-radius:3px;">效果说明：${SKILL_ROLE_META.attack.tip}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-            <label style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="skf-auto"> 必中 / 无需命中检定（治疗、净化、防御、反击、辅助、群盾、回能默认必中）</label>
+            <label style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="skf-auto"> 必中 / 无需命中检定（召唤、治疗、净化、防御、辅助默认必中）</label>
             <button class="arx-btn gold" type="button" id="skf-add-btn">＋ 添加招式</button>
           </div>
         </div>
 
         <div id="ed-sk-paste-box" class="arx-form-card" style="display:none;">
-          <b>📋 批量文本粘贴导入（兼容世界书原生格式与 12 种战术关键词）</b>
+          <b>📋 批量文本粘贴导入（兼容世界书原生格式与 13 种战术关键词）</b>
           <textarea class="arx-ed-textarea" id="ed-sk-paste-ta">${(d.attacks || []).map(formatSkillToLine).join('\n')}</textarea>
           <div style="display:flex;justify-content:flex-end;"><button class="arx-btn sm primary" type="button" id="ed-sk-paste-apply">解析并替换招式列表</button></div>
         </div>
@@ -2261,31 +2444,55 @@
           ${d.attacks.map((a, i) => {
             const rm = SKILL_ROLE_META[a.role || 'attack'] || SKILL_ROLE_META.attack;
             const costTxt = [a.cost?.SP ? `SP${a.cost.SP}` : '', a.cost?.MP ? `MP${a.cost.MP}` : ''].filter(Boolean).join(' ') || '无消耗';
+            const sm = a.role === 'summon' ? normalizeSummonSpec(a.summon, a.name) : null;
+            const smHtml = sm ? `<div class="arx-rule-badge" style="background:#f3ebfc;border-color:#6e44a3;color:#45266e;">🕯 嵌套召唤「${sm.name}」×${sm.count}（${sm.triggerMode === 'at_round' ? `固定第${sm.triggerRound}轮` : `每${sm.triggerRound}轮`} · 上限${sm.maxActive} · ${sm.duration ? `持续${sm.duration}轮` : '常驻'}｜${sm.rank} HP${sm.hp} 防${sm.def} 骰${sm.dice}）</div>` : '';
             return `<div class="arx-item-row">
               <div>
                 <span class="arx-rank-stamp" style="background:${rm.color};margin-right:5px;">${rm.label}</span>
                 <b>${a.name}</b> · ${a.attr} ${a.auto ? '必中' : '+' + a.hit} · <code>${a.dice}</code> · ${costTxt}${a.hits > 1 ? ` · 连击×${a.hits}` : ''}${a.aoe > 1 ? ` · 群${a.aoe}` : ''}
+                ${smHtml}
               </div>
               <button class="arx-btn sm" type="button" data-rm-sk="${i}">✕ 移除</button>
             </div>`;
           }).join('')}
         </div>`;
 
+      const applySummonPresetToForm = () => {
+        const val = $('#smf-preset').value || '';
+        if (val.startsWith('pre:')) {
+          const p = SUMMON_PRESETS.find(x => x.id === val.slice(4));
+          if (!p) return;
+          $('#smf-name').value = p.name; $('#smf-rank').value = p.rank; $('#smf-role').value = p.role;
+          $('#smf-hp').value = p.hp; $('#smf-def').value = p.def; $('#smf-dice').value = p.dice; $('#smf-hit').value = p.hit;
+          $('#smf-tmode').value = p.triggerMode; $('#smf-tround').value = p.triggerRound;
+          $('#smf-cnt').value = p.count; $('#smf-max').value = p.maxActive; $('#smf-dur').value = p.duration;
+        } else if (val.startsWith('wb:')) {
+          const r = DB.roster.find(x => x.id === val.slice(3));
+          if (!r) return;
+          const atk = (r.attacks && r.attacks[0]) || { dice: '3d8+5', hit: 8 };
+          $('#smf-name').value = r.name; $('#smf-rank').value = RANK_TABLE[r.rank] ? r.rank : '精英';
+          $('#smf-role').value = ['attacker', 'tank', 'healer', 'support', 'harasser'].includes(r.tactic) ? r.tactic : 'attacker';
+          $('#smf-hp').value = r.hp; $('#smf-def').value = r.def; $('#smf-dice').value = atk.dice || '3d8+5'; $('#smf-hit').value = atk.hit || 8;
+        }
+      };
+      $('#smf-preset').addEventListener('change', applySummonPresetToForm);
       $('#skf-role').addEventListener('change', () => {
-        const rm = SKILL_ROLE_META[$('#skf-role').value] || SKILL_ROLE_META.attack;
+        const role = $('#skf-role').value;
+        const rm = SKILL_ROLE_META[role] || SKILL_ROLE_META.attack;
         $('#skf-role-tip').textContent = `效果说明：${rm.tip}`;
+        $('#skf-summon-box').style.display = role === 'summon' ? 'flex' : 'none';
       });
       $('#ed-sk-toggle-paste').addEventListener('click', () => { const b = $('#ed-sk-paste-box'); b.style.display = b.style.display === 'none' ? 'flex' : 'none'; });
       $('#ed-sk-paste-apply').addEventListener('click', () => { d.attacks = parseSkillsText($('#ed-sk-paste-ta').value, d.attrs); renderEditorTab(); });
       $('#skf-add-btn').addEventListener('click', () => {
         const role = $('#skf-role').value;
         const rm = SKILL_ROLE_META[role] || SKILL_ROLE_META.attack;
-        const name = ($('#skf-name').value || '').trim() || rm.label.replace(/^[^\s]+\s/, '');
+        const name = ($('#skf-name').value || '').trim() || (role === 'summon' ? `召唤·${$('#smf-name').value || '随从'}` : rm.label.replace(/^[^\s]+\s/, ''));
         const sp = Math.max(0, parseInt($('#skf-sp').value, 10) || 0);
         const mp = Math.max(0, parseInt($('#skf-mp').value, 10) || 0);
         const cost = {}; if (sp) cost.SP = sp; if (mp) cost.MP = mp;
         const dice = ($('#skf-dice').value || '').trim() || '2d6+4';
-        d.attacks.push({
+        const skObj = {
           name, role, type: rm.label, attr: $('#skf-attr').value,
           hit: parseInt($('#skf-hit').value, 10) || 0, dice, cost,
           hits: Math.max(1, parseInt($('#skf-hits').value, 10) || 1),
@@ -2293,7 +2500,16 @@
           critMin: Math.max(15, Math.min(20, parseInt($('#skf-crit').value, 10) || 20)),
           auto: $('#skf-auto').checked || !!rm.autoDefault,
           elem: $('#skf-elem').value, isHeal: role === 'heal', healDice: role === 'heal' ? dice : '',
-        });
+        };
+        if (role === 'summon') {
+          skObj.summon = normalizeSummonSpec({
+            name: $('#smf-name').value, rank: $('#smf-rank').value, role: $('#smf-role').value,
+            hp: $('#smf-hp').value, def: $('#smf-def').value, dice: $('#smf-dice').value, hit: $('#smf-hit').value,
+            elem: $('#skf-elem').value, triggerMode: $('#smf-tmode').value, triggerRound: $('#smf-tround').value,
+            count: $('#smf-cnt').value, maxActive: $('#smf-max').value, duration: $('#smf-dur').value,
+          }, name);
+        }
+        d.attacks.push(skObj);
         renderEditorTab();
       });
       body.querySelectorAll('[data-rm-sk]').forEach(btn => btn.addEventListener('click', () => { d.attacks.splice(parseInt(btn.dataset.rmSk, 10), 1); renderEditorTab(); }));
@@ -2466,6 +2682,27 @@
 
   function spawnClashFx(ev) {
     const stage = $('#arx-stage'), fxSvg = $('#arx-fx-svg'), floatLayer = $('#arx-float-layer');
+    if (ev.type === 'summon_spawn') {
+      const col = $(ev.side === 'A' ? '#arx-tokens-a' : '#arx-tokens-b');
+      if (col) {
+        for (const s of (ev.spawned || [])) {
+          col.insertAdjacentHTML('beforeend', `
+            <div class="arx-token" data-tok="${s.uid}" style="border-style:dashed;border-color:#6e44a3;">
+              <div class="arx-tok-head">
+                <span data-name-txt="${s.uid}">${s.name}<small style="color:${s.rankColor};">[${s.rank}]</small></span>
+                <span data-hp-txt="${s.uid}">${s.hp}/${s.maxHp}</span>
+              </div>
+              <div class="arx-bar-wrap"><div class="arx-bar-fill arx-bar-hp ${ev.side === 'B' ? 'side-b' : ''}" data-hp-bar="${s.uid}" style="width:100%"></div></div>
+            </div>`);
+        }
+      }
+      return;
+    }
+    if (ev.type === 'summon_expire') {
+      const exEl = backdrop.querySelector(`[data-tok="${ev.actorUid}"]`);
+      if (exEl) exEl.classList.add('dead');
+      return;
+    }
     const aEl = backdrop.querySelector(`[data-tok="${ev.actorUid}"]`);
     const tEl = backdrop.querySelector(`[data-tok="${ev.targetUid || ev.actorUid}"]`);
     if (!aEl || !tEl) return;
@@ -2537,6 +2774,13 @@
     if (ev.type === 'immortal_save') {
       return `<div class="arx-log-row revive">⏳ 【限轮不死·重构再战】<b>${ev.actorName}</b> 血量触底触发不死结界（第 ${ev.count} 次击破重构），瞬回 <b>${ev.hp}/${ev.maxHp} HP</b> 继续厮杀！（结界至第 ${ev.untilRound} 轮）</div>`;
     }
+    if (ev.type === 'summon_spawn') {
+      const listTxt = (ev.spawned || []).map(s => `${s.name}(HP${s.hp}/防${s.def}${s.duration ? `·${s.duration}轮` : '·常驻'})`).join('、');
+      return `<div class="arx-log-row phase" style="background:rgba(110,68,163,.12);color:#45266e;border-left-color:#6e44a3;">🕯 【召唤降临·${ev.triggerTxt}】<b>${ev.actorName}</b> 施放【${ev.skill}】→ 召唤出 <b>${listTxt}</b> 加入战场！</div>`;
+    }
+    if (ev.type === 'summon_expire') {
+      return `<div class="arx-log-row miss">🌫 【契约消散】召唤物 <b>${ev.actorName}</b> 存在时间耗尽，化作魔力消散退场。</div>`;
+    }
     if (ev.type === 'regen') return `<div class="arx-log-row heal">✚ 【再生】${ev.actorName} 恢复 +${ev.amount} HP（${ev.hp}/${ev.maxHp}）</div>`;
     if (ev.type === 'dot_tick') return `<div class="arx-log-row crit">☠ 【持续毒燃】${ev.actorName} 受到持续侵蚀 <b>-${ev.dmg} HP</b>（${ev.hp}/${ev.maxHp}，剩余${ev.leftTurns}轮）</div>`;
     if (ev.type === 'aura_dmg') return `<div class="arx-log-row crit">🔥 【领域真伤】${ev.actorName} 的领域侵蚀 ${ev.targetName}，造成 <b>${ev.dmg} 真伤</b>（HP ${ev.targetHp}/${ev.targetMaxHp}）</div>`;
@@ -2606,7 +2850,7 @@
       }
       const ev = res.events[idx++];
       if (ev.type === 'round_start') $('#arx-stage-round').textContent = `演武推演中 · 第 ${ev.round} 回合${ev.immortalActive ? '（⏳双方不死）' : ''}`;
-      if (['attack', 'heal', 'phase_shift', 'revive', 'immortal_save', 'aura_dmg'].includes(ev.type)) spawnClashFx(ev);
+      if (['attack', 'heal', 'phase_shift', 'revive', 'immortal_save', 'summon_spawn', 'summon_expire', 'aura_dmg'].includes(ev.type)) spawnClashFx(ev);
       logPane.insertAdjacentHTML('beforeend', formatEventHtml(ev));
       logPane.scrollTop = logPane.scrollHeight;
       state.playbackTimer = setTimeout(step, ev.type === 'phase_shift' ? delay * 1.8 : ev.type === 'round_start' ? delay * 0.5 : delay);
@@ -2639,7 +2883,7 @@
       <div class="arx-mc-grid">
         <div class="arx-mc-stat"><span>平均战斗回合</span><b>${mc.avgRounds} 轮</b><span>最短 ${mc.minRound} / 最长 ${mc.maxRound}</span></div>
         <div class="arx-mc-stat"><span>甲 / 乙 平均 DPR</span><b>${mc.aDpr} / ${mc.bDpr}</b><span>每回合总伤害期望</span></div>
-        <div class="arx-mc-stat"><span>推进阶段 / 复活 / 重构</span><b>P${mc.avgMaxPhase} · ♾${mc.avgRevives} · ⏳${mc.avgImmortalSaves}</b><span>含加护回溯与双方不死</span></div>
+        <div class="arx-mc-stat"><span>推进阶段 / 复活 / 重构 / 召唤</span><b>P${mc.avgMaxPhase} · ♾${mc.avgRevives} · ⏳${mc.avgImmortalSaves} · 🕯${mc.avgSummons}</b><span>含多阶段、加护回溯、不死与召唤</span></div>
         <div class="arx-mc-stat"><span>命中率 / 暴击率</span><b>${mc.hitRate}% / ${mc.critRate}%</b><span>胜场残血 甲${mc.aWinHpPct}% 乙${mc.bWinHpPct}%</span></div>
       </div>
       <div style="font-weight:800;color:#4a2b10;margin:8px 0 4px;">◆ 战斗回合分布</div>${histHtml}`;
@@ -2697,5 +2941,5 @@
 
   renderRoster();
   applyPreset('legends_post_vs_omnis');
-  if (pwin && pwin.toastr) pwin.toastr.info(`⚔ 破损古卷演武台 v3.3 已就绪（护眼排版 · 9大战术定位与优先级编排 · 12种战术招式）`);
-})().catch(e => { console.error('[PVE竞技场 v3.3] 初始化失败:', e); });
+  if (pwin && pwin.toastr) pwin.toastr.info(`⚔ 破损古卷演武台 v3.5 已就绪（含五代全魔王、24种加护、召唤流嵌套随从与双方不死死斗）`);
+})().catch(e => { console.error('[PVE竞技场 v3.5] 初始化失败:', e); });
