@@ -2395,6 +2395,7 @@ __iseriaHubBootFull();
         </div>
         <div id="arx-presets">
           <button class="arx-btn sm jade" id="arx-sync-save">📥 同步存档</button>
+          <button class="arx-btn sm" id="arx-check-update" title="从仓库拉取最新数据库与演武台脚本并刷新缓存">🔄 检查更新</button>
           <button class="arx-btn sm" data-preset="dawn_vs_dragon">拂晓 vs 朽龙</button>
           <button class="arx-btn sm" data-preset="legends_post_vs_omnis">四传奇 vs 奥姆尼斯</button>
           <button class="arx-btn sm" data-preset="prequel_vs_iris">前传三代 vs 残壳伊莉丝</button>
@@ -3571,6 +3572,57 @@ __iseriaHubBootFull();
   $('#arx-run-instant').addEventListener('click', () => runSingle(false));
   $('#arx-run-mc').addEventListener('click', runMcUI);
   $('#arx-sync-save').addEventListener('click', openSyncModal);
+  $('#arx-check-update').addEventListener('click', async () => {
+    const btn = $('#arx-check-update');
+    const oldTxt = btn.textContent;
+    btn.textContent = '⏳ 拉取中...';
+    btn.disabled = true;
+    try {
+      const dbMirrors = [
+        'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
+        'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
+        'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
+        'https://raw.githubusercontent.com/ayunsama/iseria-ui/main/scripts/pve_roster_db.js',
+      ];
+      let dbUpdated = false;
+      for (const u of dbMirrors) {
+        try {
+          const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) continue;
+          const code = await r.text();
+          if (code.includes('__ISERIA_PVE_DB__')) {
+            try { localStorage.setItem(DB_CACHE_KEY, code); } catch (_le) {}
+            (0, eval)(code);
+            dbUpdated = true;
+            break;
+          }
+        } catch (_e) {}
+      }
+      let scriptStatus = 'no_loader';
+      const updFn = (pwin && pwin.__ISERIA_PVE_CHECK_UPDATE__) || window.__ISERIA_PVE_CHECK_UPDATE__;
+      if (typeof updFn === 'function') {
+        scriptStatus = await updFn();
+      } else {
+        // 同时清理旧三合一悬浮窗或独立演武台缓存，确保下次刷新吃到最新
+        try {
+          for (const k of Object.keys(localStorage)) {
+            if (/^iseria_(?:cache_三合一悬浮窗|pve_arena_share)/.test(k)) localStorage.removeItem(k);
+          }
+        } catch (_e) {}
+      }
+      if (scriptStatus === 'reloaded') return;
+      const msg = scriptStatus === 'updated'
+        ? '✅ 已拉取最新演武台脚本与世界书图鉴，刷新页面后立即生效！'
+        : (dbUpdated ? '✅ 世界书图鉴已更新至最新，脚本缓存已刷新！' : '⚠ 镜像连接超时，请稍后再试');
+      if (pwin && pwin.toastr) pwin.toastr.success(msg, '伊瑟利亚演武台');
+      else alert(msg);
+    } catch (err) {
+      if (pwin && pwin.toastr) pwin.toastr.error('检查更新失败: ' + err.message);
+    } finally {
+      btn.textContent = oldTxt;
+      btn.disabled = false;
+    }
+  });
   $('#arx-sync-close').addEventListener('click', () => $('#arx-sync-mask').classList.remove('open'));
   $('#arx-sync-close2').addEventListener('click', () => $('#arx-sync-mask').classList.remove('open'));
   $('#arx-add-custom-a').addEventListener('click', () => { const u = createCustomUnit('A'); state.sideA.push(u); renderAll(); openEditor('A', u.uid); });
