@@ -20,7 +20,7 @@
   if (pdoc.getElementById('arx-fab')) return;
 
   // ── 1. 加载全量世界书数据库 ──
-  const DB_CACHE_KEY = 'iseria_pve_db_v3_5';
+  const DB_CACHE_KEY = 'iseria_pve_db_v3_6';
   const DB_MIRRORS = [
     './scripts/pve_roster_db.js',
     'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
@@ -37,6 +37,7 @@
       localStorage.removeItem('iseria_pve_db_v3');
       localStorage.removeItem('iseria_pve_db_v3_1');
       localStorage.removeItem('iseria_pve_db_v3_2');
+      localStorage.removeItem('iseria_pve_db_v3_5');
       const cached = localStorage.getItem(DB_CACHE_KEY);
       if (cached && cached.length > 5000) {
         (0, eval)(cached);
@@ -154,18 +155,35 @@
     execute:     { label: '🗡 破盾斩杀/易伤', color: '#7a1414', autoDefault: false, tip: '无视护盾；目标<40%血时1.75倍斩杀并挂易伤(+25%受击)' },
     summon:      { label: '🕯 召唤契约/召唤物', color: '#5c3b8a', autoDefault: true,  tip: '按固定轮数或周期召唤独立随从单位入场作战（召唤物数值嵌套于技能内，支持下拉选预定模板）' },
   };
-  /** 10 种经典预定召唤物模板（同时可在工坊一键引用世界书任意魔兽/角色数值） */
+  /** 22 种从「普通」到「传说」全位阶梯队预定召唤物模板（亦支持直接引用世界书 168 实体） */
   const SUMMON_PRESETS = [
-    { id: 'sm_undead_knight', name: '深渊亡灵骑士', rank: '精英', hp: 95, def: 16, dice: '3d8+6', hit: 9, role: 'attacker', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 5 },
-    { id: 'sm_fire_elem',     name: '高阶烈焰元素', rank: '精英', hp: 85, def: 14, dice: '3d8+6', hit: 9, role: 'attacker', elem: 'fire', aoe: 2, triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 3, duration: 4 },
-    { id: 'sm_holy_angel',    name: '圣光炽天使',   rank: '史诗', hp: 120, def: 17, dice: '3d8+7', hit: 10, role: 'healer', elem: 'holy', triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 5 },
-    { id: 'sm_ancient_golem', name: '先民构装巨像', rank: '史诗', hp: 165, def: 20, dice: '3d10+6', hit: 10, role: 'tank', elem: 'earth', triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 5 },
-    { id: 'sm_shadow_wolf',   name: '深渊暗影魔狼', rank: '精英', hp: 85, def: 16, dice: '2d6+5', hit: 9, hits: 2, role: 'harasser', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 4 },
-    { id: 'sm_husk_decoy',    name: '残壳诱饵分身', rank: '超凡', hp: 60, def: 16, dice: '2d6+4', hit: 7, role: 'tank', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 2, duration: 4 },
-    { id: 'sm_rift_beast',    name: '裂隙精英魔兽', rank: '精英', hp: 110, def: 17, dice: '3d8+6', hit: 10, role: 'attacker', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 5 },
-    { id: 'sm_frost_drake',   name: '远古冰霜幼龙', rank: '史诗', hp: 145, def: 18, dice: '4d8+6', hit: 11, aoe: 2, role: 'harasser', elem: 'ice', triggerMode: 'at_round', triggerRound: 3, count: 1, maxActive: 1, duration: 0 },
-    { id: 'sm_star_sprite',   name: '星辉回能精灵', rank: '超凡', hp: 68, def: 15, dice: '2d8+8', hit: 6, role: 'support', elem: 'holy', triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 4 },
-    { id: 'sm_arcane_turret', name: '时钟塔魔导炮台', rank: '精英', hp: 75, def: 16, dice: '3d10+5', hit: 12, auto: true, role: 'attacker', elem: 'thunder', triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 3, duration: 4 },
+    // 普通级（一阶）
+    { id: 'sm_skeleton_legion', name: '骷髅军团',       rank: '普通', hp: 38,  def: 12, dice: '1d8+2',  hit: 4, role: 'attacker', elem: 'dark',    triggerMode: 'every_n', triggerRound: 2, count: 3, maxActive: 6, duration: 4 },
+    { id: 'sm_goblin_scout',    name: '哥布林袭扰斥候', rank: '普通', hp: 32,  def: 13, dice: '1d6+3',  hit: 5, role: 'harasser', elem: 'phys',    triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 5, duration: 4 },
+    { id: 'sm_wisp_healer',     name: '微光治愈妖精',   rank: '普通', hp: 34,  def: 13, dice: '2d6+3',  hit: 4, role: 'healer',   elem: 'holy',    triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 3, duration: 4 },
+    { id: 'sm_bone_hound',      name: '腐骨猎犬',       rank: '普通', hp: 42,  def: 13, dice: '1d8+3',  hit: 5, hits: 2, role: 'attacker', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 4 },
+    // 超凡级（二阶）
+    { id: 'sm_earth_sprite',    name: '土元素精灵',     rank: '超凡', hp: 78,  def: 16, dice: '2d6+4',  hit: 6, role: 'tank',     elem: 'earth',   triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 3, duration: 5 },
+    { id: 'sm_fire_sprite',     name: '火元素精灵',     rank: '超凡', hp: 62,  def: 14, dice: '2d8+4',  hit: 7, aoe: 2, role: 'attacker', elem: 'fire', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 4 },
+    { id: 'sm_wind_sprite',     name: '风元素精灵',     rank: '超凡', hp: 58,  def: 16, dice: '2d6+4',  hit: 8, role: 'harasser', elem: 'wind',    triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 3, duration: 4 },
+    { id: 'sm_husk_decoy',      name: '残壳诱饵分身',   rank: '超凡', hp: 60,  def: 16, dice: '2d6+4',  hit: 7, role: 'tank',     elem: 'dark',    triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 2, duration: 4 },
+    { id: 'sm_star_sprite',     name: '星辉回能精灵',   rank: '超凡', hp: 68,  def: 15, dice: '2d8+8',  hit: 6, role: 'support',  elem: 'holy',    triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 4 },
+    // 精英级（三阶）
+    { id: 'sm_undead_knight',   name: '深渊亡灵骑士',   rank: '精英', hp: 95,  def: 16, dice: '3d8+6',  hit: 9, role: 'attacker', elem: 'dark',    triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 5 },
+    { id: 'sm_fire_elem',       name: '烈焰元素卫士',   rank: '精英', hp: 105, def: 15, dice: '3d8+6',  hit: 9, aoe: 2, role: 'attacker', elem: 'fire', triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 3, duration: 5 },
+    { id: 'sm_shadow_wolf',     name: '深渊暗影魔狼',   rank: '精英', hp: 85,  def: 16, dice: '2d6+5',  hit: 9, hits: 2, role: 'harasser', elem: 'dark', triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 4 },
+    { id: 'sm_rift_beast',      name: '裂隙精英魔兽',   rank: '精英', hp: 110, def: 17, dice: '3d8+6',  hit: 10, role: 'attacker', elem: 'dark',   triggerMode: 'every_n', triggerRound: 2, count: 2, maxActive: 4, duration: 5 },
+    { id: 'sm_arcane_turret',   name: '时钟塔魔导炮台', rank: '精英', hp: 78,  def: 16, dice: '3d10+5', hit: 12, auto: true, role: 'attacker', elem: 'thunder', triggerMode: 'every_n', triggerRound: 2, count: 1, maxActive: 3, duration: 4 },
+    // 史诗级（四阶）
+    { id: 'sm_lich_lord',       name: '大巫妖·骸骨领主', rank: '史诗', hp: 155, def: 18, dice: '4d10+8', hit: 12, aoe: 2, role: 'harasser', elem: 'dark', triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 6 },
+    { id: 'sm_lava_colossus',   name: '熔岩巨像领主',   rank: '史诗', hp: 210, def: 21, dice: '4d10+8', hit: 11, role: 'tank',     elem: 'fire',    triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 6 },
+    { id: 'sm_holy_angel',      name: '圣光炽天使',     rank: '史诗', hp: 135, def: 18, dice: '4d8+8',  hit: 11, role: 'healer',   elem: 'holy',    triggerMode: 'every_n', triggerRound: 3, count: 1, maxActive: 2, duration: 5 },
+    { id: 'sm_frost_drake',     name: '远古冰霜幼龙',   rank: '史诗', hp: 165, def: 19, dice: '4d8+8',  hit: 12, aoe: 2, role: 'harasser', elem: 'ice', triggerMode: 'at_round', triggerRound: 3, count: 1, maxActive: 1, duration: 0 },
+    { id: 'sm_bone_dragon',     name: '深渊骨龙',       rank: '史诗', hp: 195, def: 20, dice: '5d8+8',  hit: 12, aoe: 2, role: 'attacker', elem: 'dark', triggerMode: 'at_round', triggerRound: 3, count: 1, maxActive: 2, duration: 6 },
+    // 传说级（五阶）
+    { id: 'sm_death_emperor',   name: '不死帝王·死灵大君', rank: '传说', hp: 280, def: 22, dice: '6d10+12', hit: 15, aoe: 2, role: 'attacker', elem: 'dark', triggerMode: 'at_round', triggerRound: 3, count: 1, maxActive: 1, duration: 0 },
+    { id: 'sm_elemental_titan', name: '元素君王·原初泰坦', rank: '传说', hp: 340, def: 24, dice: '6d10+10', hit: 14, aoe: 3, role: 'tank', elem: 'earth', triggerMode: 'at_round', triggerRound: 3, count: 1, maxActive: 1, duration: 0 },
+    { id: 'sm_arch_seraph',     name: '天穹炽天使长',   rank: '传说', hp: 240, def: 21, dice: '5d10+12', hit: 14, aoe: 5, role: 'support',  elem: 'holy',    triggerMode: 'at_round', triggerRound: 2, count: 1, maxActive: 1, duration: 0 },
   ];
   function normalizeSummonSpec(raw, fallbackName) {
     const s = raw && typeof raw === 'object' ? raw : {};
@@ -211,7 +229,7 @@
     control_immune:  { label: '⚡ 法则霸体（免疫袭扰/控制）', p1: '生效(1)', p2: '', d1: 1, d2: 0, fmt: () => '免疫一切破甲、致盲、削弱、眩晕与控制效果' },
     crit_boost:      { label: '✦ 因果必暴（暴击扩域）', p1: '暴击阈值(如18)', p2: '', d1: 18, d2: 0, fmt: r => `所有攻击暴击范围扩大至 ${r.value || 18}-20` },
     execute:         { label: '⚰ 斩杀律令（残血即死/加伤）', p1: '残血阈值%', p2: '', d1: 25, d2: 0, fmt: r => `目标 HP ≤ ${r.value || 25}% 时伤害 ×1.5（≤ ${Math.floor((r.value || 25) / 2)}% 直接斩杀）` },
-    burst_ult:       { label: '💥 主动奥义大招（限次爆发）', p1: '每场次数', p2: '群体目标数', d1: 1, d2: 3, hasDice: true, fmt: r => `主动爆发 ${r.dice || '6d10+10'} 必中（群${r.value2 || 2}，限${r.value || 1}次）` },
+    burst_ult:       { label: '💥 权能爆发（领域一次性冲击）', p1: '每场次数', p2: '群体目标数', d1: 1, d2: 3, hasDice: true, fmt: r => `领域权能爆发 ${r.dice || '6d10+10'} 必中（群${r.value2 || 2}，限${r.value || 1}次）` },
   };
   /** 伊瑟利亚 3.9 全套官方本源加护可执行数据库（同步自开局.html 与 世界书/神明/加护与权能.yaml） */
   const OFFICIAL_BLESSINGS = [
@@ -954,16 +972,22 @@
       }
       return {
         ...a, role, isHeal: role === 'heal',
-        hit: (Number(a.hit) || 0) + eqHit, dice,
+        hit: role === 'summon' ? 0 : ((Number(a.hit) || 0) + eqHit),
+        dice: role === 'summon' ? '' : dice,
         critMin: Math.min(a.critMin || 20, effCritMin),
         elem: a.elem && a.elem !== 'phys' ? a.elem : (eqElem || a.elem || 'phys'),
-        usesLeft: a.isUltimate ? 1 : 999,
+        usesLeft: a.isUltimate ? Math.max(1, Number(a.maxUses) || 1) : 999,
         summon: role === 'summon' ? normalizeSummonSpec(a.summon, a.name) : undefined,
         _lastSummonRound: -999,
         _atRoundDone: false,
       };
     });
-    for (const bu of rules.burstUlts) attacks.push(bu);
+    // 仅当招式栏中不存在同名主动奥义时，才注入权能爆发（避免奥义在招式与权能两边重复）
+    const existingUltNames = new Set(attacks.filter(a => a.isUltimate).map(a => a.name.replace(/^[✦✧❖]+\s*(?:奥义·)?/, '')));
+    for (const bu of rules.burstUlts) {
+      const cleanN = bu.name.replace(/^[✦✧❖]+\s*(?:奥义·)?/, '');
+      if (!existingUltNames.has(cleanN)) attacks.push(bu);
+    }
     if (!attacks.some(a => a.role === 'attack' || a.role === 'harass' || a.role === 'control' || a.role === 'dot' || a.role === 'execute')) {
       attacks.push({ name: '基础打击', role: 'attack', type: '物理', attr: '力量', hit: 3 + eqHit, dice: '1d8+2', cost: {}, hits: 1, aoe: 1, auto: false, critMin: effCritMin, elem: eqElem || 'phys', usesLeft: 999 });
     }
@@ -1886,13 +1910,14 @@
       <div id="arx-header">
         <div class="arx-seal-mini">⚔</div>
         <div id="arx-title">伊瑟利亚演武古卷 · 蒙特卡洛战力司
-          <small>全量世界书 ${DB.stats.totalEntities} 实体（五代魔王齐备）｜加护/奥义/权能/法则｜10大战术定位 & 优先级｜13种招式含召唤流｜双方不死死斗</small>
+          <small>全量世界书 ${DB.stats.totalEntities} 实体（含前传/终焉IF线/五代魔王）｜加护·权能·法则｜22种全阶召唤流｜自定义多阶段变身｜双方不死死斗</small>
         </div>
         <div id="arx-presets">
-          <button class="arx-btn sm jade" id="arx-sync-save">📥 同步存档队伍</button>
-          <button class="arx-btn sm" data-preset="dawn_vs_dragon">拂晓余烬 vs 朽龙</button>
-          <button class="arx-btn sm" data-preset="legends_post_vs_omnis">觉醒四传奇 vs 三阶段奥姆尼斯</button>
-          <button class="arx-btn sm" data-preset="hero_vs_boss">复活法则勇者 vs 蚀甲</button>
+          <button class="arx-btn sm jade" id="arx-sync-save">📥 同步存档</button>
+          <button class="arx-btn sm" data-preset="dawn_vs_dragon">拂晓 vs 朽龙</button>
+          <button class="arx-btn sm" data-preset="legends_post_vs_omnis">四传奇 vs 奥姆尼斯</button>
+          <button class="arx-btn sm" data-preset="prequel_vs_iris">前传三代 vs 残壳伊莉丝</button>
+          <button class="arx-btn sm" data-preset="if_team_vs_abyss">终焉小队 vs 渊神</button>
           <button class="arx-btn sm primary" id="arx-close">✕ 封卷</button>
         </div>
       </div>
@@ -1967,8 +1992,9 @@
           <div class="arx-ed-tabs" id="arx-ed-tabs">
             <div class="arx-ed-tab active" data-edtab="base">① 基础与战术</div>
             <div class="arx-ed-tab" data-edtab="equip">② ⚙ 装备工坊</div>
-            <div class="arx-ed-tab" data-edtab="skill">③ ⚔ 技能与战术招式</div>
-            <div class="arx-ed-tab" data-edtab="rules">④ 🕊加护 / ✧奥义 / ❖权能 / ⚖法则</div>
+            <div class="arx-ed-tab" data-edtab="skill">③ ⚔ 技能与奥义招式</div>
+            <div class="arx-ed-tab" data-edtab="rules">④ 🕊 加护 / ❖ 权能 / ⚖ 法则</div>
+            <div class="arx-ed-tab" data-edtab="phases">⑤ 🔥 多阶段变身</div>
           </div>
           <div class="arx-ed-body" id="arx-ed-body"></div>
           <div class="arx-ed-foot">
@@ -2022,10 +2048,9 @@
       hp: 180, mp: 100, sp: 90, def: 19, init: 4, regen: 0, tactic: 'balanced',
       attrs,
       equips: parseEquipText('双手 | 赤焰斩舰剑 | 力量+4, 命中+3, 伤害+2d6火焰, 暴击19\n躯干 | 霜龙鳞片重铠 | 防御+4, HP+40, 再生+5'),
-      attacks: parseSkillsText('重刃斩击 | 力量 | +6 | 2d8+5 | 无消耗 | 进攻\n炎风双重斩 | 力量 | +8 | 2d10+6 | SP8 | 进攻 连击2 火焰\n破绽袭扰 | 敏捷 | +7 | 2d6+4 | SP4 | 袭扰破甲 风', attrs),
+      attacks: parseSkillsText('重刃斩击 | 力量 | +6 | 2d8+5 | 无消耗 | 进攻\n炎风双重斩 | 力量 | +8 | 2d10+6 | SP8 | 进攻 连击2 火焰\n破绽袭扰 | 敏捷 | +7 | 2d6+4 | SP4 | 袭扰破甲 风\n✦奥义·炎风断界 | 力量 | 自动 | 7d10+12 | SP15 MP15 | 进攻 群体2 必中 奥义 火焰', attrs),
       specialRules: [
         { tier: 'law', name: '法则·不灭轮回', effectType: 'revive', value: 3, value2: 50, desc: '战斗中可复活3次，每次恢复50%生命并清除减益' },
-        { tier: 'ougi', name: '奥义·炎风断界', effectType: 'burst_ult', value: 1, value2: 2, dice: '7d10+12', costSp: 15, costMp: 15, elem: 'fire', desc: '主动奥义爆发' },
       ],
       phases: [],
     };
@@ -2054,6 +2079,20 @@
       });
       const dk = findByName('第五代魔王·奥姆尼斯（三阶段完全体）') || findByName('奥姆尼斯');
       if (dk) state.sideB.push(cloneRosterUnit(dk, 'B'));
+    } else if (key === 'prequel_vs_iris') {
+      ['莱昂哈特·冯·韦斯特', '伊芙·卡斯特尔', '阿德里安·莫里斯', '瓦尔德拉', '克拉拉·索菲亚'].forEach(n => {
+        const hit = findByName(n);
+        if (hit) state.sideA.push(cloneRosterUnit(hit, 'A'));
+      });
+      const dk3 = findByName('三代魔王·残壳伊莉丝');
+      if (dk3) state.sideB.push(cloneRosterUnit(dk3, 'B'));
+    } else if (key === 'if_team_vs_abyss') {
+      ['圣女·艾蕾亚', '勇者·凯尔', '贤者·希尔薇娅', '狂战·卡拉', '神射·菲恩'].forEach(n => {
+        const hit = findByName(n);
+        if (hit) state.sideA.push(cloneRosterUnit(hit, 'A'));
+      });
+      const ifOmn = findByName('终焉渊神·奥姆尼斯');
+      if (ifOmn) state.sideB.push(cloneRosterUnit(ifOmn, 'B'));
     }
     renderAll();
   }
@@ -2356,27 +2395,33 @@
     }
 
     if (state.draftTab === 'skill') {
-      const rosterSummonOpts = DB.roster.slice(0, 80).map(r => `<option value="wb:${r.id}">[世界书] ${r.name}（${r.rank} · HP${r.hp} · 防${r.def}）</option>`).join('');
+      const summonRanks = ['普通', '超凡', '精英', '史诗', '传说'];
+      const presetGroupsHtml = summonRanks.map(rk => {
+        const items = SUMMON_PRESETS.filter(p => p.rank === rk);
+        if (!items.length) return '';
+        return `<optgroup label="【${rk}级】预定召唤物（${items.length} 种）">${items.map(p => `<option value="pre:${p.id}">${p.name}（HP${p.hp} · 防${p.def} · ${p.dice} · ×${p.count}）</option>`).join('')}</optgroup>`;
+      }).join('');
+      const rosterSummonOpts = DB.roster.slice(0, 90).map(r => `<option value="wb:${r.id}">[世界书] ${r.name}（${r.rank} · HP${r.hp} · 防${r.def}）</option>`).join('');
       body.innerHTML = `
         <div class="arx-form-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <b style="color:#4a2b10;">＋ 可视化创建技能 / 战术招式（共 13 种功能，含 🕯 召唤流嵌套随从配置）</b>
+            <b style="color:#4a2b10;">＋ 可视化创建主动技能 / 💥 主动奥义大招 / 🕯 召唤契约（共 13 种功能）</b>
             <button class="arx-btn sm" type="button" id="ed-sk-toggle-paste">📋 批量粘贴模式</button>
           </div>
           <div class="arx-ed-grid4">
-            <div class="arx-ed-field"><label>招式名称</label><input id="skf-name" placeholder="如：亡者军团唤醒 / 冰封囚笼"></div>
+            <div class="arx-ed-field"><label>招式名称</label><input id="skf-name" placeholder="如：亡者军团唤醒 / 终焉斩舰"></div>
             <div class="arx-ed-field"><label>战术功能类型（13 种）</label><select id="skf-role">${Object.entries(SKILL_ROLE_META).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></div>
-            <div class="arx-ed-field"><label>主检定属性</label><select id="skf-attr">${ATTR_LIST.map(a => `<option value="${a}">${a}</option>`).join('')}</select></div>
+            <div class="arx-ed-field skf-non-summon"><label>主检定属性</label><select id="skf-attr">${ATTR_LIST.map(a => `<option value="${a}">${a}</option>`).join('')}</select></div>
             <div class="arx-ed-field"><label>元素类型</label><select id="skf-elem">${Object.entries(ELEM_META).map(([k, v]) => `<option value="${k}">${v.icon} ${v.name}</option>`).join('')}</select></div>
-            <div class="arx-ed-field"><label>伤害 / 治疗 / 护盾 / 充能骰</label><input id="skf-dice" value="2d8+5"></div>
-            <div class="arx-ed-field"><label>命中加值 +N</label><input id="skf-hit" type="number" value="6"></div>
+            <div class="arx-ed-field skf-non-summon"><label>伤害 / 治疗 / 护盾 / 充能骰</label><input id="skf-dice" value="2d8+5"></div>
+            <div class="arx-ed-field skf-non-summon"><label>命中加值 +N</label><input id="skf-hit" type="number" value="6"></div>
             <div class="arx-ed-field"><label>资源消耗</label>
               <div style="display:flex;gap:5px;">
                 <div class="arx-sub-input"><span>SP</span><input id="skf-sp" type="number" min="0" value="0"></div>
                 <div class="arx-sub-input"><span>MP</span><input id="skf-mp" type="number" min="0" value="0"></div>
               </div>
             </div>
-            <div class="arx-ed-field"><label>连击 / 群体 / 暴击</label>
+            <div class="arx-ed-field skf-non-summon"><label>连击 / 群体 / 暴击</label>
               <div style="display:flex;gap:5px;">
                 <div class="arx-sub-input"><span>连击</span><input id="skf-hits" type="number" min="1" max="6" value="1"></div>
                 <div class="arx-sub-input"><span>群体</span><input id="skf-aoe" type="number" min="1" max="8" value="1"></div>
@@ -2386,11 +2431,11 @@
           </div>
 
           <div id="skf-summon-box" class="arx-form-card" style="display:none;border-left:4px solid #5c3b8a;background:rgba(243,235,252,.86);">
-            <b style="color:#45266e;">🕯 嵌套召唤物配置（支持下拉选择预定召唤物或直接套用世界书魔兽/角色数值）</b>
+            <b style="color:#45266e;">🕯 嵌套召唤物配置（不造成直接伤害，所有战斗属性由召唤物独立结算｜普通→传说 22 种预定 + 世界书引用）</b>
             <div class="arx-ed-grid4">
-              <div class="arx-ed-field" style="grid-column:span 2;"><label>快捷套用预定召唤物模板</label>
+              <div class="arx-ed-field" style="grid-column:span 2;"><label>快捷套用预定召唤物（按 普通→传说 分级）</label>
                 <select id="smf-preset">
-                  <optgroup label="经典预定召唤物（10 种）">${SUMMON_PRESETS.map(p => `<option value="pre:${p.id}">${p.name}（${p.rank} · HP${p.hp} · ${p.dice}）</option>`).join('')}</optgroup>
+                  ${presetGroupsHtml}
                   <optgroup label="引用世界书图鉴单位数值">${rosterSummonOpts}</optgroup>
                 </select>
               </div>
@@ -2401,8 +2446,8 @@
                 </select>
               </div>
               <div class="arx-ed-field"><label>周期 / 固定轮数 N</label><input id="smf-tround" type="number" min="1" max="30" value="2"></div>
-              <div class="arx-ed-field"><label>召唤物名称</label><input id="smf-name" value="深渊亡灵骑士"></div>
-              <div class="arx-ed-field"><label>召唤物位阶</label><select id="smf-rank">${RANK_LIST.map(r => `<option value="${r}" ${r === '精英' ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+              <div class="arx-ed-field"><label>召唤物名称</label><input id="smf-name" value="骷髅军团"></div>
+              <div class="arx-ed-field"><label>召唤物位阶</label><select id="smf-rank">${RANK_LIST.map(r => `<option value="${r}" ${r === '普通' ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
               <div class="arx-ed-field"><label>召唤物定位</label>
                 <select id="smf-role">
                   <option value="attacker">⚔ 强攻输出</option>
@@ -2414,21 +2459,24 @@
               </div>
               <div class="arx-ed-field"><label>每次数量 / 上限 / 持续轮(0常驻)</label>
                 <div style="display:flex;gap:4px;">
-                  <div class="arx-sub-input"><span>数量</span><input id="smf-cnt" type="number" min="1" max="4" value="2"></div>
-                  <div class="arx-sub-input"><span>上限</span><input id="smf-max" type="number" min="1" max="6" value="4"></div>
-                  <div class="arx-sub-input"><span>持续</span><input id="smf-dur" type="number" min="0" max="20" value="5"></div>
+                  <div class="arx-sub-input"><span>数量</span><input id="smf-cnt" type="number" min="1" max="4" value="3"></div>
+                  <div class="arx-sub-input"><span>上限</span><input id="smf-max" type="number" min="1" max="6" value="6"></div>
+                  <div class="arx-sub-input"><span>持续</span><input id="smf-dur" type="number" min="0" max="20" value="4"></div>
                 </div>
               </div>
-              <div class="arx-ed-field"><label>召唤物 HP</label><input id="smf-hp" type="number" min="10" value="95"></div>
-              <div class="arx-ed-field"><label>召唤物防御 DC</label><input id="smf-def" type="number" min="8" value="16"></div>
-              <div class="arx-ed-field"><label>召唤物招式骰</label><input id="smf-dice" value="3d8+6"></div>
-              <div class="arx-ed-field"><label>召唤物命中 +N</label><input id="smf-hit" type="number" value="9"></div>
+              <div class="arx-ed-field"><label>召唤物 HP</label><input id="smf-hp" type="number" min="10" value="38"></div>
+              <div class="arx-ed-field"><label>召唤物防御 DC</label><input id="smf-def" type="number" min="8" value="12"></div>
+              <div class="arx-ed-field"><label>召唤物招式骰</label><input id="smf-dice" value="1d8+2"></div>
+              <div class="arx-ed-field"><label>召唤物命中 +N</label><input id="smf-hit" type="number" value="4"></div>
             </div>
           </div>
 
           <div id="skf-role-tip" style="font-size:12px;color:#4f3314;background:rgba(138,98,52,.10);padding:5px 9px;border-radius:3px;">效果说明：${SKILL_ROLE_META.attack.tip}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-            <label style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="skf-auto"> 必中 / 无需命中检定（召唤、治疗、净化、防御、辅助默认必中）</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+              <label class="skf-non-summon" style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="skf-auto"> 必中 / 无需命中检定</label>
+              <label class="skf-non-summon" style="font-size:12.5px;cursor:pointer;color:#8c2218;font-weight:700;"><input type="checkbox" id="skf-ult"> 💥 标记为【主动奥义大招】（每场限1次，按大招时机释放）</label>
+            </div>
             <button class="arx-btn gold" type="button" id="skf-add-btn">＋ 添加招式</button>
           </div>
         </div>
@@ -2439,18 +2487,27 @@
           <div style="display:flex;justify-content:flex-end;"><button class="arx-btn sm primary" type="button" id="ed-sk-paste-apply">解析并替换招式列表</button></div>
         </div>
 
-        <div style="font-weight:800;color:#4a2b10;">◆ 当前已掌握招式（${d.attacks.length} 项）</div>
+        <div style="font-weight:800;color:#4a2b10;">◆ 当前已掌握招式与奥义（${d.attacks.length} 项）</div>
         <div class="arx-item-list">
           ${d.attacks.map((a, i) => {
             const rm = SKILL_ROLE_META[a.role || 'attack'] || SKILL_ROLE_META.attack;
             const costTxt = [a.cost?.SP ? `SP${a.cost.SP}` : '', a.cost?.MP ? `MP${a.cost.MP}` : ''].filter(Boolean).join(' ') || '无消耗';
-            const sm = a.role === 'summon' ? normalizeSummonSpec(a.summon, a.name) : null;
-            const smHtml = sm ? `<div class="arx-rule-badge" style="background:#f3ebfc;border-color:#6e44a3;color:#45266e;">🕯 嵌套召唤「${sm.name}」×${sm.count}（${sm.triggerMode === 'at_round' ? `固定第${sm.triggerRound}轮` : `每${sm.triggerRound}轮`} · 上限${sm.maxActive} · ${sm.duration ? `持续${sm.duration}轮` : '常驻'}｜${sm.rank} HP${sm.hp} 防${sm.def} 骰${sm.dice}）</div>` : '';
+            const ultBadge = a.isUltimate ? `<span class="arx-rank-stamp" style="background:#9e1c18;margin-right:4px;">💥 主动奥义</span>` : '';
+            if (a.role === 'summon') {
+              const sm = normalizeSummonSpec(a.summon, a.name);
+              return `<div class="arx-item-row">
+                <div>
+                  <span class="arx-rank-stamp" style="background:${rm.color};margin-right:5px;">${rm.label}</span>
+                  <b>${a.name}</b> · ${costTxt}
+                  <div class="arx-rule-badge" style="background:#f3ebfc;border-color:#6e44a3;color:#45266e;">🕯 嵌套召唤「${sm.name}」×${sm.count}（${sm.triggerMode === 'at_round' ? `固定第${sm.triggerRound}轮` : `每${sm.triggerRound}轮`} · 上限${sm.maxActive} · ${sm.duration ? `持续${sm.duration}轮` : '常驻'}｜${sm.rank} HP${sm.hp} 防${sm.def} 骰${sm.dice}）</div>
+                </div>
+                <button class="arx-btn sm" type="button" data-rm-sk="${i}">✕ 移除</button>
+              </div>`;
+            }
             return `<div class="arx-item-row">
               <div>
-                <span class="arx-rank-stamp" style="background:${rm.color};margin-right:5px;">${rm.label}</span>
+                ${ultBadge}<span class="arx-rank-stamp" style="background:${rm.color};margin-right:5px;">${rm.label}</span>
                 <b>${a.name}</b> · ${a.attr} ${a.auto ? '必中' : '+' + a.hit} · <code>${a.dice}</code> · ${costTxt}${a.hits > 1 ? ` · 连击×${a.hits}` : ''}${a.aoe > 1 ? ` · 群${a.aoe}` : ''}
-                ${smHtml}
               </div>
               <button class="arx-btn sm" type="button" data-rm-sk="${i}">✕ 移除</button>
             </div>`;
@@ -2469,47 +2526,61 @@
         } else if (val.startsWith('wb:')) {
           const r = DB.roster.find(x => x.id === val.slice(3));
           if (!r) return;
-          const atk = (r.attacks && r.attacks[0]) || { dice: '3d8+5', hit: 8 };
+          const atk = (r.attacks && r.attacks.find(x => x.role !== 'summon')) || { dice: '3d8+5', hit: 8 };
           $('#smf-name').value = r.name; $('#smf-rank').value = RANK_TABLE[r.rank] ? r.rank : '精英';
           $('#smf-role').value = ['attacker', 'tank', 'healer', 'support', 'harasser'].includes(r.tactic) ? r.tactic : 'attacker';
           $('#smf-hp').value = r.hp; $('#smf-def').value = r.def; $('#smf-dice').value = atk.dice || '3d8+5'; $('#smf-hit').value = atk.hit || 8;
         }
       };
-      $('#smf-preset').addEventListener('change', applySummonPresetToForm);
-      $('#skf-role').addEventListener('change', () => {
+      const toggleSummonFields = () => {
         const role = $('#skf-role').value;
         const rm = SKILL_ROLE_META[role] || SKILL_ROLE_META.attack;
         $('#skf-role-tip').textContent = `效果说明：${rm.tip}`;
-        $('#skf-summon-box').style.display = role === 'summon' ? 'flex' : 'none';
-      });
+        const isSm = role === 'summon';
+        $('#skf-summon-box').style.display = isSm ? 'flex' : 'none';
+        body.querySelectorAll('.skf-non-summon').forEach(el => { el.style.display = isSm ? 'none' : ''; });
+      };
+      $('#smf-preset').addEventListener('change', applySummonPresetToForm);
+      $('#skf-role').addEventListener('change', toggleSummonFields);
+      toggleSummonFields();
       $('#ed-sk-toggle-paste').addEventListener('click', () => { const b = $('#ed-sk-paste-box'); b.style.display = b.style.display === 'none' ? 'flex' : 'none'; });
       $('#ed-sk-paste-apply').addEventListener('click', () => { d.attacks = parseSkillsText($('#ed-sk-paste-ta').value, d.attrs); renderEditorTab(); });
       $('#skf-add-btn').addEventListener('click', () => {
         const role = $('#skf-role').value;
         const rm = SKILL_ROLE_META[role] || SKILL_ROLE_META.attack;
-        const name = ($('#skf-name').value || '').trim() || (role === 'summon' ? `召唤·${$('#smf-name').value || '随从'}` : rm.label.replace(/^[^\s]+\s/, ''));
         const sp = Math.max(0, parseInt($('#skf-sp').value, 10) || 0);
         const mp = Math.max(0, parseInt($('#skf-mp').value, 10) || 0);
         const cost = {}; if (sp) cost.SP = sp; if (mp) cost.MP = mp;
+        if (role === 'summon') {
+          const name = ($('#skf-name').value || '').trim() || `召唤·${$('#smf-name').value || '随从'}`;
+          d.attacks.push({
+            name, role: 'summon', type: rm.label, attr: '智力',
+            hit: 0, dice: '', cost, hits: 1, aoe: 1, critMin: 20, auto: true,
+            elem: $('#skf-elem').value, isHeal: false, healDice: '', isUltimate: false,
+            summon: normalizeSummonSpec({
+              name: $('#smf-name').value, rank: $('#smf-rank').value, role: $('#smf-role').value,
+              hp: $('#smf-hp').value, def: $('#smf-def').value, dice: $('#smf-dice').value, hit: $('#smf-hit').value,
+              elem: $('#skf-elem').value, triggerMode: $('#smf-tmode').value, triggerRound: $('#smf-tround').value,
+              count: $('#smf-cnt').value, maxActive: $('#smf-max').value, duration: $('#smf-dur').value,
+            }, name),
+          });
+          renderEditorTab();
+          return;
+        }
+        const isUltimate = !!($('#skf-ult') && $('#skf-ult').checked);
+        let name = ($('#skf-name').value || '').trim() || rm.label.replace(/^[^\s]+\s/, '');
+        if (isUltimate && !/^✦/.test(name)) name = '✦奥义·' + name;
         const dice = ($('#skf-dice').value || '').trim() || '2d6+4';
-        const skObj = {
-          name, role, type: rm.label, attr: $('#skf-attr').value,
+        d.attacks.push({
+          name, role, type: isUltimate ? '主动奥义' : rm.label, attr: $('#skf-attr').value,
           hit: parseInt($('#skf-hit').value, 10) || 0, dice, cost,
           hits: Math.max(1, parseInt($('#skf-hits').value, 10) || 1),
           aoe: Math.max(1, parseInt($('#skf-aoe').value, 10) || 1),
           critMin: Math.max(15, Math.min(20, parseInt($('#skf-crit').value, 10) || 20)),
           auto: $('#skf-auto').checked || !!rm.autoDefault,
           elem: $('#skf-elem').value, isHeal: role === 'heal', healDice: role === 'heal' ? dice : '',
-        };
-        if (role === 'summon') {
-          skObj.summon = normalizeSummonSpec({
-            name: $('#smf-name').value, rank: $('#smf-rank').value, role: $('#smf-role').value,
-            hp: $('#smf-hp').value, def: $('#smf-def').value, dice: $('#smf-dice').value, hit: $('#smf-hit').value,
-            elem: $('#skf-elem').value, triggerMode: $('#smf-tmode').value, triggerRound: $('#smf-tround').value,
-            count: $('#smf-cnt').value, maxActive: $('#smf-max').value, duration: $('#smf-dur').value,
-          }, name);
-        }
-        d.attacks.push(skObj);
+          isUltimate, maxUses: isUltimate ? 1 : 999,
+        });
         renderEditorTab();
       });
       body.querySelectorAll('[data-rm-sk]').forEach(btn => btn.addEventListener('click', () => { d.attacks.splice(parseInt(btn.dataset.rmSk, 10), 1); renderEditorTab(); }));
@@ -2530,14 +2601,13 @@
         </div>
 
         <div class="arx-form-card">
-          <b style="color:#4a2b10;">✦ 自由铭刻【🕊 加护 / ✧ 奥义 / ❖ 权能 / ⚖ 法则】（含限轮不死法则 · 死亡回溯 · 命运重投等 16 种可执行原子）</b>
+          <b style="color:#4a2b10;">✦ 铭刻底层规则【🕊 加护 / ❖ 权能 / ⚖ 法则】（注：主动释放的「奥义大招」请前往 ③ 技能与奥义招式 创建，此处专管被动/领域/改写规则）</b>
           <div class="arx-ed-grid4">
             <div class="arx-ed-field"><label>位格层级</label>
               <select id="rlf-tier">
                 <option value="blessing">🕊 加护（本源意志赐福）</option>
-                <option value="law" selected>⚖ 法则（神话改写规则）</option>
-                <option value="power">❖ 权能（传说领域/光环）</option>
-                <option value="ougi">✧ 奥义（史诗底牌大招）</option>
+                <option value="power">❖ 权能（传说领域/被动光环）</option>
+                <option value="law" selected>⚖ 法则（神话改写底层规则）</option>
               </select>
             </div>
             <div class="arx-ed-field"><label>规则名称</label><input id="rlf-name" placeholder="如：死亡回溯 / 限轮不死 / 拟态领域"></div>
@@ -2548,8 +2618,8 @@
           <div class="arx-ed-grid4">
             <div class="arx-ed-field"><label id="rlf-p1-lbl">复活次数</label><input id="rlf-v1" type="number" value="3"></div>
             <div class="arx-ed-field"><label id="rlf-p2-lbl">每次回血%</label><input id="rlf-v2" type="number" value="100"></div>
-            <div class="arx-ed-field" id="rlf-dice-wrap" style="display:none;"><label>大招伤害骰</label><input id="rlf-dice" value="7d10+12"></div>
-            <div class="arx-ed-field" style="grid-column:span 2;"><label>补充中文描述（或直接粘贴加护/法则设定，点右侧「语义识别」）</label><input id="rlf-desc" placeholder="如：死亡回溯 / 前10轮内不会死亡 / 战斗中可复活3次"></div>
+            <div class="arx-ed-field" id="rlf-dice-wrap" style="display:none;"><label>权能爆发伤害骰</label><input id="rlf-dice" value="7d10+12"></div>
+            <div class="arx-ed-field" style="grid-column:span 2;"><label>补充中文描述（或直接粘贴加护/权能/法则设定，点右侧「语义识别」）</label><input id="rlf-desc" placeholder="如：死亡回溯 / 前10轮内不会死亡 / 战斗中可复活3次"></div>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button class="arx-btn sm" type="button" id="rlf-auto-parse">🔍 从中文描述自动识别规则</button>
@@ -2557,7 +2627,7 @@
           </div>
         </div>
 
-        <div style="font-weight:800;color:#4a2b10;">◆ 已铭刻的加护 / 奥义 / 权能 / 法则（${(d.specialRules || []).length} 条）</div>
+        <div style="font-weight:800;color:#4a2b10;">◆ 已铭刻的加护 / 权能 / 法则（${(d.specialRules || []).length} 条）</div>
         <div class="arx-item-list">
           ${(d.specialRules || []).length ? d.specialRules.map((r, i) => {
             const tm = RULE_TIER_META[r.tier] || RULE_TIER_META.law;
@@ -2570,7 +2640,7 @@
               </div>
               <button class="arx-btn sm" type="button" data-rm-rl="${i}">✕ 剥离</button>
             </div>`;
-          }).join('') : '<div style="color:#7a5b38;">尚未铭刻任何加护/奥义/权能/法则。上方可直接一键刻印「死亡回溯」「四大命格」或创建「限轮不死」等法则！</div>'}
+          }).join('') : '<div style="color:#7a5b38;">尚未铭刻任何加护/权能/法则。上方可直接一键刻印「死亡回溯」「四大命格」或创建「限轮不死」等法则！</div>'}
         </div>`;
 
       $('#blf-sel').addEventListener('change', () => {
@@ -2620,6 +2690,128 @@
         renderEditorTab();
       });
       body.querySelectorAll('[data-rm-rl]').forEach(btn => btn.addEventListener('click', () => { d.specialRules.splice(parseInt(btn.dataset.rmRl, 10), 1); renderEditorTab(); }));
+      return;
+    }
+
+    if (state.draftTab === 'phases') {
+      d.phases = Array.isArray(d.phases) ? d.phases : [];
+      const nextNum = d.phases.length + 2;
+      const wbPhaseOpts = DB.roster.map(r => `<option value="${r.id}">${r.name}（${r.rank} Lv.${r.lv} · HP${r.hp} · 防${r.def}）</option>`).join('');
+      body.innerHTML = `
+        <div class="arx-form-card" style="border-left:4px solid #7a1c8a;background:rgba(248,236,252,.82);">
+          <b style="color:#5a146b;">🔥 方式一：一键从世界书套用另一形态作为【第 ${nextNum} 阶段】变身（如 未觉醒→命格觉醒 / 终焉化）</b>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="phf-wb-sel" style="flex:1;min-width:220px;padding:6px 8px;border:1px solid #7a3e8a;border-radius:3px;background:#fffdf7;color:#2e1038;font-family:inherit;font-size:12.5px;">${wbPhaseOpts}</select>
+            <button class="arx-btn purple" type="button" id="phf-wb-add">🔥 作为第 ${nextNum} 阶段加入</button>
+          </div>
+        </div>
+
+        <div class="arx-form-card">
+          <b style="color:#4a2b10;">✦ 方式二：自由定制【第 ${nextNum} 阶段】变身形态（当前血条击破后自动变身、刷满新血条并切换招式与权能）</b>
+          <div class="arx-ed-grid4">
+            <div class="arx-ed-field" style="grid-column:span 2;"><label>新阶段名称</label><input id="phf-name" value="${d.name}·第${nextNum}阶段"></div>
+            <div class="arx-ed-field"><label>新阶段位阶</label><select id="phf-rank">${RANK_LIST.map(r => `<option value="${r}" ${r === d.rank ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+            <div class="arx-ed-field"><label>等级 Lv</label><input id="phf-lv" type="number" min="1" max="30" value="${Math.min(30, (Number(d.lv) || 15) + 2)}"></div>
+            <div class="arx-ed-field"><label>新阶段满血 HP</label><input id="phf-hp" type="number" min="20" value="${Math.round((Number(d.hp) || 200) * 1.8)}"></div>
+            <div class="arx-ed-field"><label>新阶段防御 DC</label><input id="phf-def" type="number" min="8" max="45" value="${(Number(d.def) || 18) + 2}"></div>
+            <div class="arx-ed-field"><label>每轮再生 HP</label><input id="phf-regen" type="number" min="0" value="25"></div>
+            <div class="arx-ed-field"><label>变身核心强攻骰（空则沿用原招式）</label><input id="phf-dice" placeholder="如：6d10+12"></div>
+            <div class="arx-ed-field" style="grid-column:span 2;"><label>本阶段附加规则强化包</label>
+              <select id="phf-rule-pack">
+                <option value="none">无额外规则（纯面板提升）</option>
+                <option value="boss_p2">魔王二阶段型：减伤30% + 吸血20% + 强制重启复活1次(50%HP)</option>
+                <option value="boss_p3">魔王绝望相型：法则霸体免控 + 每轮全体15真伤 + 反伤20%</option>
+                <option value="berserk">狂暴觉醒型：伤害+30% + 暴击18-20 + 每轮35护盾</option>
+                <option value="immortal5">不死终局型：5轮限轮不死法则 + 霸体免控</option>
+              </select>
+            </div>
+            <div class="arx-ed-field" style="grid-column:span 2;"><label>变身战报播报台词</label><input id="phf-ann" value="${d.name} 突破极限，解放【第${nextNum}阶段】真身！"></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="arx-btn gold" type="button" id="phf-add-btn">🔥 添加第 ${nextNum} 阶段变身</button>
+          </div>
+        </div>
+
+        <div style="font-weight:800;color:#4a2b10;">◆ 当前多阶段链路（共 ${d.phases.length + 1} 阶段：本体 P1 ${d.phases.length ? '→ ' + d.phases.map((p, i) => `P${i + 2}(HP${p.hp})`).join(' → ') : '· 暂无后续变身'}）</div>
+        <div class="arx-item-list">
+          ${d.phases.length ? d.phases.map((p, i) => `
+            <div class="arx-item-row" style="border-left:4px solid #7a1c8a;background:rgba(248,236,252,.78);">
+              <div>
+                <span class="arx-rank-stamp" style="background:#7a1c8a;margin-right:6px;">P${i + 2} · ${p.rank || d.rank}</span>
+                <b>${p.name}</b> · HP ${p.hp} · 防${p.def} · 再生${p.regen || 0} · 规则${(p.specialRules || []).length}条
+                ${p.announce ? `<div style="font-size:11.5px;color:#5a146b;margin-top:2px;">「${p.announce}」</div>` : ''}
+              </div>
+              <button class="arx-btn sm" type="button" data-rm-ph="${i}">✕ 移除</button>
+            </div>`).join('') : '<div style="color:#7a5b38;">尚未配置后续变身阶段。上方可一键套用世界书角色或自由定制 P2 / P3 / P4 多阶段 BOSS 变身！</div>'}
+        </div>`;
+
+      const buildRulePack = (packKey) => {
+        if (packKey === 'boss_p2') return [
+          { tier: 'power', name: '二阶段·强制重启', effectType: 'revive', value: 1, value2: 50, desc: '击破时重启恢复50%HP（限1次）' },
+          { tier: 'power', name: '二阶段·术式减免', effectType: 'dmg_reduce', value: 30, value2: 0, desc: '减免30%外来伤害' },
+          { tier: 'power', name: '二阶段·吸血潮汐', effectType: 'lifesteal', value: 20, value2: 0, desc: '伤害20%回血' },
+        ];
+        if (packKey === 'boss_p3') return [
+          { tier: 'power', name: '终焉相·霸体', effectType: 'control_immune', value: 1, value2: 0, desc: '免疫一切控制与袭扰' },
+          { tier: 'power', name: '终焉相·领域真伤', effectType: 'true_dmg_aura', value: 15, value2: 0, desc: '每轮全体15真伤' },
+          { tier: 'power', name: '终焉相·概念反伤', effectType: 'reflect', value: 20, value2: 0, desc: '反伤20%' },
+        ];
+        if (packKey === 'berserk') return [
+          { tier: 'power', name: '狂暴觉醒·增幅', effectType: 'stat_amp', value: 30, value2: 0, desc: '伤害+30%' },
+          { tier: 'power', name: '狂暴觉醒·必暴', effectType: 'crit_boost', value: 18, value2: 0, desc: '暴击18-20' },
+          { tier: 'power', name: '狂暴觉醒·斗气盾', effectType: 'shield_regen', value: 35, value2: 0, desc: '每轮35护盾' },
+        ];
+        if (packKey === 'immortal5') return [
+          { tier: 'law', name: '不死终局·5轮不灭', effectType: 'immortal_rounds', value: 5, value2: 100, desc: '5轮内杀不死' },
+          { tier: 'power', name: '终局霸体', effectType: 'control_immune', value: 1, value2: 0, desc: '免疫控制' },
+        ];
+        return [];
+      };
+
+      $('#phf-wb-add').addEventListener('click', () => {
+        const r = DB.roster.find(x => x.id === $('#phf-wb-sel').value);
+        if (!r) return;
+        const pNum = d.phases.length + 2;
+        d.phases.push({
+          phaseNum: pNum,
+          name: r.name, rank: r.rank, lv: r.lv, hp: r.hp, mp: r.mp, sp: r.sp, def: r.def, init: r.init, regen: r.regen || 0,
+          attrs: { ...(r.attrs || {}) },
+          attacks: (r.attacks || []).map(a => ({ ...a, cost: { ...(a.cost || {}) } })),
+          specialRules: inferNativeSpecialRules(r),
+          announce: `${d.name} 迎来形态跃迁——觉醒为【第${pNum}阶段 · ${r.name}】！`,
+        });
+        renderEditorTab();
+      });
+      $('#phf-add-btn').addEventListener('click', () => {
+        const pNum = d.phases.length + 2;
+        const pName = ($('#phf-name').value || '').trim() || `${d.name}·第${pNum}阶段`;
+        const pRank = $('#phf-rank').value;
+        const pLv = Math.max(1, parseInt($('#phf-lv').value, 10) || 18);
+        const pHp = Math.max(20, parseInt($('#phf-hp').value, 10) || 300);
+        const pDef = Math.max(8, parseInt($('#phf-def').value, 10) || 20);
+        const pRegen = Math.max(0, parseInt($('#phf-regen').value, 10) || 0);
+        const pDice = ($('#phf-dice').value || '').trim();
+        const pAnn = ($('#phf-ann').value || '').trim() || `${d.name} 进入【第${pNum}阶段 · ${pName}】！`;
+        const pAttacks = pDice
+          ? [
+              { name: `${pName}·解放强袭`, role: 'attack', type: '阶段强化', attr: '力量', hit: 14, dice: pDice, cost: {}, hits: 1, aoe: 2, auto: false, elem: 'dark' },
+              ...(d.attacks || []).map(a => ({ ...a, cost: { ...(a.cost || {}) } })),
+            ]
+          : [];
+        d.phases.push({
+          phaseNum: pNum, name: pName, rank: pRank, lv: pLv, hp: pHp, def: pDef, regen: pRegen,
+          attacks: pAttacks,
+          specialRules: buildRulePack($('#phf-rule-pack').value),
+          announce: pAnn,
+        });
+        renderEditorTab();
+      });
+      body.querySelectorAll('[data-rm-ph]').forEach(btn => btn.addEventListener('click', () => {
+        d.phases.splice(parseInt(btn.dataset.rmPh, 10), 1);
+        d.phases.forEach((p, idx) => { p.phaseNum = idx + 2; });
+        renderEditorTab();
+      }));
+      return;
     }
   }
 
@@ -2941,5 +3133,5 @@
 
   renderRoster();
   applyPreset('legends_post_vs_omnis');
-  if (pwin && pwin.toastr) pwin.toastr.info(`⚔ 破损古卷演武台 v3.5 已就绪（含五代全魔王、24种加护、召唤流嵌套随从与双方不死死斗）`);
-})().catch(e => { console.error('[PVE竞技场 v3.5] 初始化失败:', e); });
+  if (pwin && pwin.toastr) pwin.toastr.info(`⚔ 破损古卷演武台 v3.6 已就绪（168 实体含前传/IF线 · 22种全阶召唤 · 自由多阶段变身）`);
+})().catch(e => { console.error('[PVE竞技场 v3.6] 初始化失败:', e); });
