@@ -1761,6 +1761,11 @@
 #arx-fab svg{ width:56px; height:56px; display:block; }
 #arx-backdrop{ position:fixed; inset:0; z-index:99992; display:none; align-items:center; justify-content:center; background:radial-gradient(circle at center, rgba(24,15,8,.76) 0%, rgba(10,6,3,.90) 100%); backdrop-filter:blur(3px); font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; color:#23160a; font-size:13px; }
 #arx-backdrop.open{ display:flex; }
+#arx-backdrop.arx-embedded{ position:relative; inset:auto; width:100%; height:100%; display:flex; background:transparent; backdrop-filter:none; z-index:1; }
+#arx-backdrop.arx-embedded #arx-scroll-wrap{ width:100%; height:100%; animation:none; }
+#arx-backdrop.arx-embedded .arx-roller{ display:none; }
+#arx-backdrop.arx-embedded #arx-parchment{ clip-path:none; border-radius:0; }
+#arx-backdrop.arx-embedded #arx-close{ display:none; }
 #arx-scroll-wrap{ position:relative; width:min(1400px, 96vw); height:min(900px, 93vh); display:flex; align-items:stretch; justify-content:center; transform-origin:center center; animation:arxUnroll .55s cubic-bezier(.22,.82,.26,1) forwards; }
 @keyframes arxUnroll{ 0%{ transform:scaleX(.06) scaleY(.94); opacity:.25; } 45%{ transform:scaleX(.62) scaleY(1.01); opacity:.92; } 100%{ transform:scaleX(1) scaleY(1); opacity:1; } }
 .arx-roller{ flex:0 0 26px; position:relative; z-index:5; background:linear-gradient(90deg, #251509 0%, #5e3819 32%, #7c4c24 52%, #3d230e 84%, #1a0e06 100%); border-left:1px solid #160c04; border-right:1px solid #160c04; box-shadow:0 0 24px rgba(0,0,0,.72); }
@@ -1898,6 +1903,7 @@
   const fab = pdoc.createElement('div');
   fab.id = 'arx-fab';
   fab.title = '伊瑟利亚 · 破损古卷演武台 & 蒙特卡洛战力模拟器';
+  if (window.__HUB_VER || (pwin && pwin.__HUB_VER)) fab.style.display = 'none';
   fab.innerHTML = `<svg viewBox="0 0 64 64"><defs><radialGradient id="arxWaxG" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#d44234"/><stop offset="65%" stop-color="#8c1c14"/><stop offset="100%" stop-color="#4e0c08"/></radialGradient></defs><path d="M32 3 C41 2, 50 7, 56 15 C61 23, 62 34, 58 44 C54 53, 45 60, 34 61 C23 62, 12 57, 7 48 C2 38, 3 25, 9 16 C15 7, 23 4, 32 3 Z" fill="url(#arxWaxG)" stroke="#3a0805" stroke-width="1.6"/><circle cx="32" cy="32" r="21" fill="none" stroke="#f0cd86" stroke-width="1.3" stroke-dasharray="3 2" opacity=".72"/><text x="32" y="40" text-anchor="middle" font-size="24" fill="#fae3b0" font-weight="bold">⚔</text></svg>`;
   pdoc.body.appendChild(fab);
 
@@ -3133,5 +3139,38 @@
 
   renderRoster();
   applyPreset('legends_post_vs_omnis');
-  if (pwin && pwin.toastr) pwin.toastr.info(`⚔ 破损古卷演武台 v3.6 已就绪（168 实体含前传/IF线 · 22种全阶召唤 · 自由多阶段变身）`);
+
+  const mountArenaInto = function (host) {
+    if (!host) return;
+    try {
+      backdrop.classList.add('arx-embedded');
+      backdrop.classList.add('open');
+      if (backdrop.parentNode !== host) host.appendChild(backdrop);
+      renderAll();
+    } catch (e) { console.warn('[竞技场嵌入挂载]', e); }
+  };
+  const unmountArena = function () {
+    try {
+      stopPlayback();
+      if (backdrop.parentNode && backdrop.parentNode !== pdoc.body) {
+        backdrop.classList.remove('arx-embedded');
+        backdrop.classList.remove('open');
+        pdoc.body.appendChild(backdrop);
+      }
+    } catch (e) {}
+  };
+  try {
+    window.__iseriaMountArenaInto = mountArenaInto;
+    window.__iseriaUnmountArena = unmountArena;
+    if (pwin && pwin !== window) {
+      pwin.__iseriaMountArenaInto = mountArenaInto;
+      pwin.__iseriaUnmountArena = unmountArena;
+    }
+  } catch (_e) {}
+  const existingHubHost = pdoc.getElementById('arx-hub-host');
+  if (existingHubHost) mountArenaInto(existingHubHost);
+
+  if (pwin && pwin.toastr && !(window.__HUB_VER || (pwin && pwin.__HUB_VER))) {
+    pwin.toastr.info(`⚔ 破损古卷演武台 v3.6 已就绪（168 实体含前传/IF线 · 22种全阶召唤 · 自由多阶段变身）`);
+  }
 })().catch(e => { console.error('[PVE竞技场 v3.6] 初始化失败:', e); });
