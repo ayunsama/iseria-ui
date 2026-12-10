@@ -409,9 +409,9 @@
   function parseRuleAtomsFromText(tier, name, desc) {
     const t = String(desc || '');
     const out = [];
-    // 0. 优先匹配官方本源加护全量预设
+    // 0. 优先匹配官方本源加护全量预设（仅在加护层级或纯加护名称时替换）
     const ob = findOfficialBlessing(name) || findOfficialBlessing(t);
-    if (ob && (tier === 'blessing' || /加护|命格|死亡回溯/.test(name + t))) {
+    if (ob && (tier === 'blessing' || (!t.includes('减免') && !t.includes('护盾') && !t.includes('伤害')))) {
       return ob.atoms.map(a => ({ ...a }));
     }
     // 0.5 限轮不死法则（前N轮/回合内不会死亡 / 双方不死）
@@ -468,8 +468,8 @@
       const m = t.match(/(\d+)\s*(?:点)?(?:的)?(?:魔力|圣光)?护盾|护盾\s*\+?(\d+)|吸收\s*(\d+)/);
       out.push({ tier, name, effectType: 'shield_regen', value: Math.min(120, m ? parseInt(m[1] || m[2] || m[3], 10) : 30), value2: 0, desc: t });
     }
-    // 7. 领域每轮真伤
-    if (/每轮.*(?:伤害|暗蚀|灼烧|侵蚀)/.test(t)) {
+    // 7. 领域每轮真伤（排除“吸收N点伤害的护盾”等防御语句）
+    if (/(?:每轮|每回合).*(?:造成|降下|受到).*(?:伤害|暗蚀|灼烧|侵蚀)/.test(t) && !/吸收.*护盾|护盾.*吸收/.test(t)) {
       const dm = t.match(/(\d*[dD]\d+)/);
       const nm = t.match(/(\d+)\s*点/);
       out.push({ tier, name, effectType: 'true_dmg_aura', value: dm ? Math.round(diceAvg(dm[1])) : (nm ? parseInt(nm[1], 10) : 15), value2: 0, desc: t });
