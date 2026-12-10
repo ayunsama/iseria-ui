@@ -1,12 +1,12 @@
 // @ts-nocheck
 // ============================================================================
-// 伊瑟利亚大陆 3.9 · 破损古卷演武台 & 蒙特卡洛战力平衡模拟器（PVE 竞技场 v3.2）
+// 伊瑟利亚大陆 3.9 · 破损古卷演武台 & 蒙特卡洛战力平衡模拟器（PVE 竞技场 v3.3）
 //
 // 核心架构：
-//   1. 可视化表单构筑工坊 + 文本批量粘贴双模式（装备 / 招式 / ✧奥义 / ❖权能 / ⚖法则独立创建）
-//   2. 规则原子（Effect DSL）+ 自然语言语义解析器：让脚本真正理解「多次复活」「反伤」「减伤」「领域真伤」「吸血」「霸体」「斩杀」等自定义法则/权能/奥义
+//   1. 护眼清晰无衬线排版 + 可视化表单构筑工坊 + 文本批量粘贴双模式（装备 / 12种战术招式 / ✧奥义 / ❖权能 / ⚖法则）
+//   2. 规则原子（Effect DSL）+ 自然语言语义解析器：真正理解「多次复活」「反伤」「减伤」「领域真伤」「吸血」「霸体」「斩杀」等规则
 //   3. 完整多阶段 BOSS 变身引擎：魔王·奥姆尼斯一阶段(450) → 二阶段(480+50%重启复活) → 三阶段绝望相(2500) 自动无缝切换
-//   4. 6 大战术定位 AI（强攻 / 均衡 / 治疗续航 / 重装防御嘲讽援护 / 袭扰破甲致盲 / 战术辅助光环）+ 实时护盾与 Buff/Debuff 结算
+//   4. 9 大角色战术定位 + 可自定义排序行动优先级链 + 角色独立集火目标 + 12 种战术功能招式真实结算
 //   5. 真实酒馆存档同步：一键识别 stat_data 主角装备栏/技能栏/魔法/神术/奥义/权能/等阶/等级与全部同伴
 // ============================================================================
 (async function () {
@@ -74,20 +74,81 @@
   const RANK_LIST = Object.keys(RANK_TABLE);
   const ATTR_LIST = ['力量', '敏捷', '体质', '智力', '感知', '魅力'];
   const ATTR_SHORT = { '力': '力量', '敏': '敏捷', '体': '体质', '智': '智力', '感': '感知', '魅': '魅力' };
-  const TACTIC_META = {
-    balanced: { label: '⚖ 均衡实战', desc: '残血优先治疗/保命，其次增益与集火' },
-    attacker: { label: '⚔ 强攻输出', desc: '优先最高期望伤害/连击/奥义爆发' },
-    healer:   { label: '💚 治疗续航', desc: '队友低于75%血优先施放治疗与庇护' },
-    tank:     { label: '🛡 重装防御', desc: '优先举盾获护盾+嘲讽吸火，替残血队友分担半伤' },
-    harasser: { label: '🕸 袭扰控制', desc: '优先破甲(-3防)/致盲(-3命中)/削弱敌方核心' },
-    support:  { label: '✦ 战术辅助', desc: '优先为全队施加防御+3/命中+2/增伤20%光环' },
+  const TACTIC_STEP_META = {
+    heal:     { label: '💚 救急治疗', desc: '有队友低于治疗血线时施放回血' },
+    dispel:   { label: '💧 净化解控', desc: '有队友身中眩晕/破甲/毒燃时驱散' },
+    defend:   { label: '🛡 防御/反击/护盾', desc: '维持嘲讽护盾、反击架势或群体壁垒' },
+    support:  { label: '✦ 增益光环/回能', desc: '维持全队增伤防光环或补充蓝体' },
+    control:  { label: '⛓ 控场/袭扰/挂毒', desc: '对未受控敌人施放眩晕、破甲致盲或毒燃' },
+    ultimate: { label: '💥 奥义大招', desc: '按大招释放时机交出限次高伤奥义' },
+    attack:   { label: '⚔ 主力输出/斩杀', desc: '按集火目标施放破盾斩杀或高伤连击' },
   };
+  const DEFAULT_PRIORITY = ['heal', 'dispel', 'defend', 'support', 'control', 'ultimate', 'attack'];
+  const TARGET_POLICY_META = {
+    inherit:       '跟随战场全局策略',
+    lowestHp:      '优先集火残血（收割减员）',
+    highestHp:     '优先压制高血主目标 / BOSS',
+    highestThreat: '优先斩杀最高输出威胁',
+    healerFirst:   '优先切敌方治疗 / 辅助后排',
+    debuffedFirst: '优先追击已破甲 / 易伤目标',
+  };
+  const ULT_TIMING_META = {
+    always:   '开局抢先爆发（有即放）',
+    finisher: '敌方残血（<50%）斩杀释放',
+    clutch:   '自身危急（<55%）绝境反打',
+    round3:   '第 3 回合后稳健释放',
+  };
+  const TACTIC_META = {
+    balanced:  { label: '⚖ 均衡实战', desc: '先救急与增益，再稳健控场输出', targetPolicy: 'inherit', healThreshold: 55, defendThreshold: 45, ultTiming: 'always', priority: ['heal', 'dispel', 'defend', 'support', 'control', 'ultimate', 'attack'] },
+    attacker:  { label: '⚔ 强攻爆发', desc: '优先抢交奥义与高期望伤害压制', targetPolicy: 'highestThreat', healThreshold: 30, defendThreshold: 25, ultTiming: 'always', priority: ['ultimate', 'attack', 'control', 'support', 'defend', 'dispel', 'heal'] },
+    assassin:  { label: '🗡 刺客切后', desc: '优先切敌方奶妈/脆皮，残血斩杀收割', targetPolicy: 'healerFirst', healThreshold: 30, defendThreshold: 30, ultTiming: 'finisher', priority: ['ultimate', 'attack', 'control', 'defend', 'dispel', 'support', 'heal'] },
+    tank:      { label: '🛡 重装守御', desc: '优先嘲讽护盾与反击架势，残血替队友援护半伤', targetPolicy: 'highestThreat', healThreshold: 45, defendThreshold: 85, ultTiming: 'clutch', priority: ['defend', 'dispel', 'heal', 'control', 'support', 'ultimate', 'attack'] },
+    healer:    { label: '💚 治疗续航', desc: '优先驱散解控与高线回血，其次群盾回能', targetPolicy: 'lowestHp', healThreshold: 78, defendThreshold: 60, ultTiming: 'clutch', priority: ['dispel', 'heal', 'defend', 'support', 'control', 'ultimate', 'attack'] },
+    support:   { label: '✦ 战术辅助', desc: '优先全队增益光环、回能充能与群体护盾', targetPolicy: 'debuffedFirst', healThreshold: 65, defendThreshold: 55, ultTiming: 'round3', priority: ['support', 'dispel', 'heal', 'defend', 'control', 'ultimate', 'attack'] },
+    harasser:  { label: '🕸 袭扰控场', desc: '优先硬控眩晕、破甲致盲与持续毒燃压制', targetPolicy: 'highestThreat', healThreshold: 40, defendThreshold: 40, ultTiming: 'always', priority: ['control', 'dispel', 'support', 'ultimate', 'attack', 'defend', 'heal'] },
+    berserker: { label: '🔥 狂战血怒', desc: '半血以下进入血怒（增伤+30%），拼命换血反杀', targetPolicy: 'highestHp', healThreshold: 20, defendThreshold: 20, ultTiming: 'clutch', priority: ['ultimate', 'attack', 'defend', 'control', 'support', 'dispel', 'heal'] },
+    kiter:     { label: '🌪 游击消耗', desc: '优先挂持续毒燃与减速致盲，拉扯风筝消耗', targetPolicy: 'debuffedFirst', healThreshold: 50, defendThreshold: 55, ultTiming: 'round3', priority: ['control', 'defend', 'attack', 'ultimate', 'support', 'dispel', 'heal'] },
+  };
+  function makeDefaultTacticPlan(tacticKey) {
+    const meta = TACTIC_META[tacticKey] || TACTIC_META.balanced;
+    return {
+      priority: [...meta.priority],
+      disabled: [],
+      healThreshold: meta.healThreshold,
+      defendThreshold: meta.defendThreshold,
+      targetPolicy: meta.targetPolicy,
+      ultTiming: meta.ultTiming,
+    };
+  }
+  function normalizeTacticPlan(unit) {
+    const base = makeDefaultTacticPlan(unit.tactic || 'balanced');
+    const p = unit.tacticPlan;
+    if (!p || typeof p !== 'object') return base;
+    const valid = (Array.isArray(p.priority) ? p.priority : []).filter(k => TACTIC_STEP_META[k]);
+    for (const k of DEFAULT_PRIORITY) if (!valid.includes(k)) valid.push(k);
+    return {
+      priority: valid,
+      disabled: Array.isArray(p.disabled) ? p.disabled.filter(k => TACTIC_STEP_META[k]) : [],
+      healThreshold: Math.min(95, Math.max(10, Number(p.healThreshold ?? base.healThreshold) || base.healThreshold)),
+      defendThreshold: Math.min(95, Math.max(10, Number(p.defendThreshold ?? base.defendThreshold) || base.defendThreshold)),
+      targetPolicy: TARGET_POLICY_META[p.targetPolicy] ? p.targetPolicy : base.targetPolicy,
+      ultTiming: ULT_TIMING_META[p.ultTiming] ? p.ultTiming : base.ultTiming,
+    };
+  }
+  /** 12 种真实可结算的战术功能招式类型 */
   const SKILL_ROLE_META = {
-    attack:  { label: '⚔ 进攻输出', color: '#8e1f16' },
-    heal:    { label: '💚 治疗回血', color: '#1f6e38' },
-    defend:  { label: '🛡 防御/嘲讽护盾', color: '#2b5882' },
-    support: { label: '✦ 辅助/全队增益', color: '#9a6b14' },
-    harass:  { label: '🕸 袭扰/破甲致盲', color: '#6b2c68' },
+    attack:      { label: '⚔ 进攻输出', color: '#8e1f16', autoDefault: false, tip: '常规高伤直击、多段连击或范围爆发' },
+    heal:        { label: '💚 治疗回血', color: '#1f6e38', autoDefault: true,  tip: '恢复单/多名受伤队友 HP' },
+    defend:      { label: '🛡 防御/嘲讽护盾', color: '#2b5882', autoDefault: true,  tip: '自身获护盾+防御+4，嘲讽吸引火力并援护残血队友' },
+    support:     { label: '✦ 辅助/全队增益', color: '#9a6b14', autoDefault: true,  tip: '全队防御+3、命中+2、伤害+20%并附赠护盾' },
+    harass:      { label: '🕸 袭扰/破甲致盲', color: '#6b2c68', autoDefault: false, tip: '命中施加破甲(-3防)、致盲(-3命中)、虚弱(-20%伤)' },
+    control:     { label: '⛓ 控制/眩晕冰冻', color: '#3b4f8c', autoDefault: false, tip: '命中使目标眩晕/冰冻跳过下轮（受霸体与递减保护）' },
+    dispel:      { label: '💧 净化/驱散解控', color: '#1e7874', autoDefault: true,  tip: '清除友方全部负面/控制/毒燃并小额回血' },
+    dot:         { label: '☠ 持续伤害/毒燃', color: '#5c2a4e', autoDefault: false, tip: '命中后附加3轮流血/灼烧/剧毒，每轮初无视护甲扣血' },
+    counter:     { label: '⚡ 反击架势/招架', color: '#8a4c16', autoDefault: true,  tip: '2轮防御+2、减伤20%，每次受击自动反击60%伤害' },
+    shield_ally: { label: '🔰 群体护盾/壁垒', color: '#2b6a6c', autoDefault: true,  tip: '为全队或低血队友施加高额吸收护盾' },
+    restore:     { label: '🔋 蓝体回能/充能', color: '#2c6b3f', autoDefault: true,  tip: '为自身及资源最缺队友回复 MP 与 SP' },
+    execute:     { label: '🗡 破盾斩杀/易伤', color: '#7a1414', autoDefault: false, tip: '无视护盾；目标<40%血时1.75倍斩杀并挂易伤(+25%受击)' },
   };
   const RULE_TIER_META = {
     ougi:  { label: '✧ 奥义', color: '#8c3b18', bg: 'rgba(186,92,38,.12)' },
@@ -329,13 +390,20 @@
     const fullText = parts.slice(1).join(' ');
 
     let role = 'attack';
-    if (/治疗|治愈|恢复|回血|愈合/.test(name + col1 + rest)) role = 'heal';
+    if (/净化|驱散|解控|解除负面/.test(name + col1 + rest)) role = 'dispel';
+    else if (/回能|充能|回蓝|回体|冥想|战意汲取/.test(name + col1 + rest)) role = 'restore';
+    else if (/群盾|群体护盾|圣光壁垒|护盾壁垒/.test(name + col1 + rest)) role = 'shield_ally';
+    else if (/反击|招架|架势|以逸待劳/.test(name + col1 + rest)) role = 'counter';
+    else if (/眩晕|冰冻|冻结|石化|麻痹|控制|囚笼|束缚/.test(name + col1 + rest)) role = 'control';
+    else if (/流血|剧毒|中毒|灼烧|燃烧|持续伤害|暗蚀|腐蚀/.test(name + col1 + rest)) role = 'dot';
+    else if (/破盾|斩杀|处决|易伤|处刑/.test(name + col1 + rest)) role = 'execute';
+    else if (/治疗|治愈|恢复|回血|愈合/.test(name + col1 + rest)) role = 'heal';
     else if (/嘲讽|守御|防御|壁垒|举盾|格挡|护盾/.test(name + col1 + rest)) role = 'defend';
     else if (/号令|鼓舞|辅助|光环|增益|祝福|强化/.test(name + col1 + rest)) role = 'support';
-    else if (/袭扰|破甲|致盲|束缚|减速|削弱|封锁|恐惧|哀嚎|牵制/.test(name + col1 + rest)) role = 'harass';
+    else if (/袭扰|破甲|致盲|减速|削弱|封锁|恐惧|哀嚎|牵制/.test(name + col1 + rest)) role = 'harass';
 
     const attr = inferAttr(col1 + ' ' + rest, attrs);
-    const auto = role === 'heal' || role === 'defend' || role === 'support' || /自动|必中|无视闪避/.test(col2 + rest + col1);
+    const auto = !!(SKILL_ROLE_META[role]?.autoDefault) || /自动|必中|无视闪避/.test(col2 + rest + col1);
     const hitM = (col2.match(/[+-]?\d+/) || fullText.match(/命中\s*([+-]?\d+)/));
     const hit = hitM ? parseInt(hitM[1] ?? hitM[0], 10) : 5;
 
@@ -372,7 +440,11 @@
   }
   function parseSkillsText(text, attrs) { return String(text || '').split('\n').map(l => parseCustomSkillLine(l, attrs)).filter(Boolean); }
   function formatSkillToLine(a) {
-    const roleZh = { attack: '进攻', heal: '治疗', defend: '防御护盾', support: '辅助增益', harass: '袭扰破甲' }[a.role || 'attack'] || '进攻';
+    const roleZh = {
+      attack: '进攻', heal: '治疗', defend: '防御护盾', support: '辅助增益', harass: '袭扰破甲',
+      control: '控制眩晕', dispel: '净化驱散', dot: '持续毒燃', counter: '反击架势',
+      shield_ally: '群体护盾', restore: '回能充能', execute: '破盾斩杀',
+    }[a.role || 'attack'] || '进攻';
     const costStr = [a.cost?.SP ? `SP${a.cost.SP}` : '', a.cost?.MP ? `MP${a.cost.MP}` : ''].filter(Boolean).join(' ') || '无消耗';
     const tags = [roleZh];
     if (a.hits > 1) tags.push(`连击${a.hits}`);
@@ -652,7 +724,7 @@
     const attacks = (unit.attacks || []).map(a => {
       let dice = a.dice || '1d8+2';
       const role = a.role || (a.isHeal ? 'heal' : 'attack');
-      if (role === 'attack' || role === 'harass') {
+      if (role === 'attack' || role === 'harass' || role === 'control' || role === 'dot' || role === 'execute') {
         if (eqFlatDmg) dice += `+${eqFlatDmg}`;
         if (eqExtraDice.length) dice += '+' + eqExtraDice.join('+');
       }
@@ -665,26 +737,29 @@
       };
     });
     for (const bu of rules.burstUlts) attacks.push(bu);
-    if (!attacks.some(a => a.role === 'attack' || a.role === 'harass')) {
+    if (!attacks.some(a => a.role === 'attack' || a.role === 'harass' || a.role === 'control' || a.role === 'dot' || a.role === 'execute')) {
       attacks.push({ name: '基础打击', role: 'attack', type: '物理', attr: '力量', hit: 3 + eqHit, dice: '1d8+2', cost: {}, hits: 1, aoe: 1, auto: false, critMin: effCritMin, elem: eqElem || 'phys', usesLeft: 999 });
     }
 
+    const tacticPlan = normalizeTacticPlan(unit);
     return {
       uid: unit.uid, name: unit.name, side: unit.side,
       rank: rk.name, rankInfo: rk, lv: Number(unit.lv) || 1,
       race: unit.race || '人类', title: unit.title || '',
       tactic: unit.tactic || 'balanced',
+      tacticPlan,
       hp, maxHp: hp, mp, maxMp: mp, sp, maxSp: sp,
       shield: rules.shieldRegen,
-      def, init, regen, attrs, attacks,
+      def: def + (unit.tactic === 'kiter' ? 2 : 0),
+      init, regen, attrs, attacks,
       equipHitBonus: eqHit,
       equipExtraDice: eqExtraDice.join('+'),
       specialRules: effectiveRules.map(r => ({ ...r })),
       rules,
       phaseIdx: 0,
       phases: (unit.phases || []).map(p => ({ ...p })),
-      buffs: { defUp: 0, hitUp: 0, dmgPctUp: 0, taunt: 0, guard: 0 },
-      debuffs: { armorBreak: 0, blind: 0, weaken: 0 },
+      buffs: { defUp: 0, hitUp: 0, dmgPctUp: 0, taunt: 0, guard: 0, counter: 0, counterDmg: 0, ccImmune: 0 },
+      debuffs: { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 },
       stats: { dmgDealt: 0, dmgTaken: 0, healed: 0, hits: 0, misses: 0, crits: 0, revivesUsed: 0, phasesCleared: 0 },
     };
   }
@@ -711,7 +786,7 @@
     u.rules = compileRulesSummary(u.specialRules);
     for (const bu of u.rules.burstUlts) u.attacks.push(bu);
     u.shield = u.rules.shieldRegen;
-    u.debuffs = { armorBreak: 0, blind: 0, weaken: 0 };
+    u.debuffs = { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 };
     u.stats.phasesCleared++;
     return next;
   }
@@ -725,7 +800,7 @@
         u.rules.revivesLeft--;
         u.stats.revivesUsed++;
         u.hp = Math.max(1, Math.round(u.maxHp * ((u.rules.reviveHpPct || 50) / 100)));
-        u.debuffs = { armorBreak: 0, blind: 0, weaken: 0 };
+        u.debuffs = { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 };
         revived = true;
         if (recordLog) {
           events.push({
@@ -750,9 +825,13 @@
   /** 处理伤害落地（吸收护盾 → 坦克援护 → 减伤/反伤 → 复活法则 → 多阶段变身） */
   function applyDamageWithMechanics(attacker, target, rawDmg, allAlliesOfTarget, round, recordLog, events, ignoreShield) {
     let dmg = rawDmg;
-    // 1. 绝境减伤法则/权能
-    if (target.rules.dmgReducePct > 0) {
-      dmg = Math.max(1, Math.round(dmg * (1 - target.rules.dmgReducePct / 100)));
+    // 1. 绝境减伤法则/权能 + 反击架势20%减伤 + 易伤标记(+25%)
+    if (target.debuffs.vulnerable > 0) {
+      dmg = Math.round(dmg * 1.25);
+    }
+    const totalReducePct = Math.min(85, target.rules.dmgReducePct + (target.buffs.counter > 0 ? 20 : 0));
+    if (totalReducePct > 0) {
+      dmg = Math.max(1, Math.round(dmg * (1 - totalReducePct / 100)));
     }
     // 2. 重装坦克援护分担（队友残血 <50% 时，存活且处于守御态的同队 tank 替其分担减半伤害）
     let guardedBy = null;
@@ -802,10 +881,20 @@
       if (attacker.hp <= 0) handleZeroHpIntercept(attacker, round, recordLog, events);
     }
 
+    // 6.5 反击架势自动招架反击（目标存活且处于 counter 架势时自动反击）
+    let counterDmg = 0;
+    if (attacker && attacker.hp > 0 && target.hp > 0 && target.buffs.counter > 0 && target.buffs.counterDmg > 0) {
+      counterDmg = Math.max(1, Math.round(target.buffs.counterDmg));
+      attacker.hp = Math.max(0, attacker.hp - counterDmg);
+      attacker.stats.dmgTaken += counterDmg;
+      target.stats.dmgDealt += counterDmg;
+      if (attacker.hp <= 0) handleZeroHpIntercept(attacker, round, recordLog, events);
+    }
+
     // 7. 受击者死亡拦截
     const { revived, phaseSwitched } = handleZeroHpIntercept(target, round, recordLog, events);
 
-    return { finalDmg: dmg, oldHp, shieldAbsorbed, guardedBy: guardedBy?.name || '', executed, reflected, revived, phaseSwitched };
+    return { finalDmg: dmg, oldHp, shieldAbsorbed, guardedBy: guardedBy?.name || '', executed, reflected, counterDmg, revived, phaseSwitched };
   }
 
   /** 确定性单场战斗模拟（含战术 AI、护盾/Buff/Debuff、奥义权能法则与多阶段变身） */
@@ -854,9 +943,22 @@
         const foes = aliveOf(u.side === 'A' ? 'B' : 'A');
         if (!foes.length) break;
 
-        // 递减自身 Buff/Debuff 回合
-        for (const k of Object.keys(u.buffs)) if (u.buffs[k] > 0) u.buffs[k]--;
-        for (const k of Object.keys(u.debuffs)) if (u.debuffs[k] > 0) u.debuffs[k]--;
+        // 递减自身 Buff/Debuff 回合（眩晕单独在行动前判定消耗）
+        for (const k of ['defUp', 'hitUp', 'dmgPctUp', 'taunt', 'guard', 'counter', 'ccImmune']) if (u.buffs[k] > 0) u.buffs[k]--;
+        if (u.buffs.counter === 0) u.buffs.counterDmg = 0;
+        for (const k of ['armorBreak', 'blind', 'weaken', 'vulnerable']) if (u.debuffs[k] > 0) u.debuffs[k]--;
+
+        // 回合初持续毒燃/流血（DoT）结算（无视护甲）
+        if (u.debuffs.dotTurns > 0 && u.debuffs.dotDmg > 0) {
+          u.debuffs.dotTurns--;
+          const dotAmt = u.debuffs.dotDmg;
+          const dotRes = applyDamageWithMechanics(null, u, dotAmt, allies, round, recordLog, events, true);
+          if (recordLog) {
+            events.push({ type: 'dot_tick', round, actorUid: u.uid, actorName: u.name, side: u.side, dmg: dotRes.finalDmg, hp: u.hp, maxHp: u.maxHp, leftTurns: u.debuffs.dotTurns });
+          }
+          if (u.debuffs.dotTurns === 0) u.debuffs.dotDmg = 0;
+          if (u.hp <= 0) continue;
+        }
 
         // 回合初再生与护盾壁垒
         if (u.regen > 0 && u.hp < u.maxHp) {
@@ -880,88 +982,230 @@
           if (!aliveOf(u.side === 'A' ? 'B' : 'A').length) break;
         }
 
+        // 硬控眩晕/冰冻判定：跳过本回合行动并获得1轮控制递减免疫
+        if (u.debuffs.stun > 0) {
+          u.debuffs.stun--;
+          u.buffs.ccImmune = 1;
+          if (recordLog) {
+            events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'control', skill: '眩晕/冰冻受控', detail: '本回合被控制无法行动（下轮获得短暂控制抗性）', shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+          }
+          continue;
+        }
+
         // 筛选可用技能
         const usable = u.attacks.filter(a => (a.usesLeft > 0) && (a.cost?.MP || 0) <= u.mp && (a.cost?.SP || 0) <= u.sp);
         if (!usable.length) continue;
 
-        const healSkills = usable.filter(a => a.role === 'heal');
-        const defSkills = usable.filter(a => a.role === 'defend');
-        const supSkills = usable.filter(a => a.role === 'support');
-        const harSkills = usable.filter(a => a.role === 'harass');
-        const atkSkills = usable.filter(a => a.role === 'attack' || a.role === 'harass');
+        const plan = u.tacticPlan || makeDefaultTacticPlan(u.tactic);
+        const disabledSet = new Set(plan.disabled || []);
+        const byRole = (r) => usable.filter(a => a.role === r);
+        const healSkills = byRole('heal');
+        const dispelSkills = byRole('dispel');
+        const defSkills = byRole('defend');
+        const counterSkills = byRole('counter');
+        const shAllySkills = byRole('shield_ally');
+        const supSkills = byRole('support');
+        const restoreSkills = byRole('restore');
+        const ctrlSkills = byRole('control');
+        const harSkills = byRole('harass');
+        const dotSkills = byRole('dot');
+        const execSkills = byRole('execute');
+        const ultSkills = usable.filter(a => a.isUltimate && ['attack', 'harass', 'control', 'dot', 'execute'].includes(a.role));
+        const normalOffSkills = usable.filter(a => !a.isUltimate && ['attack', 'harass', 'control', 'dot', 'execute'].includes(a.role));
+        const allOffSkills = usable.filter(a => ['attack', 'harass', 'control', 'dot', 'execute'].includes(a.role));
 
-        // ── 战术 AI 决策树（回血 / 防御嘲讽 / 辅助光环 / 袭扰破甲 / 强攻）──
-        const healThreshold = u.tactic === 'healer' ? 0.78 : u.tactic === 'attacker' ? 0.35 : 0.55;
-        const injured = allies.filter(a => a.hp / a.maxHp < healThreshold).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
-
-        // 1) 治疗续航决策
-        if (injured.length && healSkills.length) {
-          const sk = healSkills[0];
+        const spendCost = (sk) => {
+          if (sk.usesLeft < 999) sk.usesLeft--;
           u.mp = Math.max(0, u.mp - (sk.cost?.MP || 0));
           u.sp = Math.max(0, u.sp - (sk.cost?.SP || 0));
-          const targets = sk.aoe > 1 ? injured.slice(0, sk.aoe) : [injured[0]];
-          for (const t of targets) {
-            const rolled = rollDiceExpr(sk.healDice || sk.dice, false, rng);
-            const amt = Math.max(1, rolled.total + attrMod(u.attrs.感知));
-            const oldHp = t.hp; t.hp = Math.min(t.maxHp, t.hp + amt);
-            u.stats.healed += (t.hp - oldHp);
-            if (recordLog) {
-              events.push({ type: 'heal', round, actorUid: u.uid, actorName: u.name, actorSide: u.side, targetUid: t.uid, targetName: t.name, targetSide: t.side, skill: sk.name, elem: 'holy', amount: t.hp - oldHp, actorMp: u.mp, actorSp: u.sp, targetHp: t.hp, targetMaxHp: t.maxHp });
+        };
+        const unitThreat = (x) => {
+          const bestD = Math.max(1, ...x.attacks.map(a => diceAvg(a.dice) * (a.hits || 1)));
+          return bestD * x.rankInfo.mult;
+        };
+        const sortFoesByPolicy = (list, pol) => {
+          const effPol = (!pol || pol === 'inherit') ? policy : pol;
+          return [...list].sort((a, b) => {
+            if (effPol === 'first') return 0;
+            if (effPol === 'highestHp') return b.hp - a.hp;
+            if (effPol === 'highestThreat') return unitThreat(b) - unitThreat(a);
+            if (effPol === 'healerFirst') {
+              const wa = (a.tactic === 'healer' || a.tactic === 'support') ? 0 : 1;
+              const wb = (b.tactic === 'healer' || b.tactic === 'support') ? 0 : 1;
+              return wa - wb || a.hp - b.hp;
+            }
+            if (effPol === 'debuffedFirst') {
+              const da = (a.debuffs.armorBreak > 0 || a.debuffs.vulnerable > 0 || a.debuffs.dotTurns > 0) ? 0 : 1;
+              const db = (b.debuffs.armorBreak > 0 || b.debuffs.vulnerable > 0 || b.debuffs.dotTurns > 0) ? 0 : 1;
+              return da - db || a.hp - b.hp;
+            }
+            return a.hp - b.hp;
+          });
+        };
+
+        // ── 按角色自定义【行动优先级链】逐项决策 ──
+        let chosenSkill = null;
+        let actedNonAttack = false;
+        const healThr = (plan.healThreshold || 55) / 100;
+        const defThr = (plan.defendThreshold || 45) / 100;
+
+        for (const step of plan.priority) {
+          if (disabledSet.has(step)) continue;
+
+          if (step === 'heal' && healSkills.length) {
+            const injured = allies.filter(a => a.hp / a.maxHp < healThr).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+            if (injured.length) {
+              const sk = healSkills[0];
+              spendCost(sk);
+              const targets = sk.aoe > 1 ? injured.slice(0, sk.aoe) : [injured[0]];
+              for (const t of targets) {
+                const rolled = rollDiceExpr(sk.healDice || sk.dice, false, rng);
+                const amt = Math.max(1, rolled.total + attrMod(u.attrs.感知));
+                const oldHp = t.hp; t.hp = Math.min(t.maxHp, t.hp + amt);
+                u.stats.healed += (t.hp - oldHp);
+                if (recordLog) {
+                  events.push({ type: 'heal', round, actorUid: u.uid, actorName: u.name, actorSide: u.side, targetUid: t.uid, targetName: t.name, targetSide: t.side, skill: sk.name, elem: 'holy', amount: t.hp - oldHp, actorMp: u.mp, actorSp: u.sp, targetHp: t.hp, targetMaxHp: t.maxHp });
+                }
+              }
+              actedNonAttack = true; break;
             }
           }
-          continue;
-        }
 
-        // 2) 重装防御 / 嘲讽护盾决策
-        if ((u.tactic === 'tank' || (u.tactic === 'balanced' && u.hp / u.maxHp < 0.45)) && defSkills.length && u.buffs.taunt === 0) {
-          const sk = defSkills[0];
-          u.mp = Math.max(0, u.mp - (sk.cost?.MP || 0));
-          u.sp = Math.max(0, u.sp - (sk.cost?.SP || 0));
-          const rolled = rollDiceExpr(sk.dice || '2d8+12', false, rng);
-          const sh = Math.max(10, Math.round(rolled.total * u.rankInfo.mult));
-          u.shield += sh;
-          u.buffs.defUp = 2; u.buffs.taunt = 2; u.buffs.guard = 2;
-          if (recordLog) {
-            events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'defend', skill: sk.name, detail: `获得 +${sh} 护盾、防御+4，嘲讽吸引火力并开启援护（2轮）`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+          if (step === 'dispel' && dispelSkills.length) {
+            const afflicted = allies.filter(a => a.debuffs.stun > 0 || a.debuffs.armorBreak > 0 || a.debuffs.blind > 0 || a.debuffs.weaken > 0 || a.debuffs.vulnerable > 0 || a.debuffs.dotTurns > 0);
+            if (afflicted.length) {
+              const sk = dispelSkills[0];
+              spendCost(sk);
+              const targets = sk.aoe > 1 ? afflicted.slice(0, sk.aoe) : [afflicted[0]];
+              for (const t of targets) {
+                t.debuffs = { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 };
+                const miniHeal = Math.max(4, Math.round(diceAvg(sk.dice || '2d6') * 0.6));
+                const oldHp = t.hp; t.hp = Math.min(t.maxHp, t.hp + miniHeal);
+                u.stats.healed += (t.hp - oldHp);
+              }
+              if (recordLog) {
+                events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'dispel', skill: sk.name, detail: `净化 ${targets.map(x => x.name).join('、')} 全部异常与毒燃并回复少量 HP`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+              }
+              actedNonAttack = true; break;
+            }
           }
-          continue;
-        }
 
-        // 3) 战术辅助 / 全队光环决策
-        if ((u.tactic === 'support' || u.tactic === 'balanced') && supSkills.length && allies.some(a => a.buffs.dmgPctUp === 0)) {
-          const sk = supSkills[0];
-          u.mp = Math.max(0, u.mp - (sk.cost?.MP || 0));
-          u.sp = Math.max(0, u.sp - (sk.cost?.SP || 0));
-          const sh = Math.max(8, Math.round(diceAvg(sk.dice || '1d8+8')));
-          for (const a of allies.slice(0, sk.aoe || 5)) {
-            a.buffs.defUp = Math.max(a.buffs.defUp, 2);
-            a.buffs.hitUp = Math.max(a.buffs.hitUp, 2);
-            a.buffs.dmgPctUp = Math.max(a.buffs.dmgPctUp, 2);
-            a.shield += sh;
+          if (step === 'defend') {
+            const needDef = u.tactic === 'tank' || defThr >= 0.9 || (u.hp / u.maxHp < defThr);
+            if (defSkills.length && needDef && u.buffs.taunt === 0) {
+              const sk = defSkills[0];
+              spendCost(sk);
+              const rolled = rollDiceExpr(sk.dice || '2d8+12', false, rng);
+              const sh = Math.max(10, Math.round(rolled.total * u.rankInfo.mult));
+              u.shield += sh; u.buffs.defUp = 2; u.buffs.taunt = 2; u.buffs.guard = 2;
+              if (recordLog) {
+                events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'defend', skill: sk.name, detail: `获得 +${sh} 护盾、防御+4，嘲讽吸引火力并开启援护（2轮）`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+              }
+              actedNonAttack = true; break;
+            }
+            if (counterSkills.length && needDef && u.buffs.counter === 0) {
+              const sk = counterSkills[0];
+              spendCost(sk);
+              const cDmg = Math.max(6, Math.round(diceAvg(sk.dice || '2d8+5') * u.rankInfo.mult * 0.6));
+              u.buffs.counter = 2; u.buffs.counterDmg = cDmg; u.buffs.defUp = Math.max(u.buffs.defUp, 2);
+              if (recordLog) {
+                events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'counter', skill: sk.name, detail: `进入反击架势（2轮：防御+2、减伤20%，每次受击自动反击约 ${cDmg} 伤）`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+              }
+              actedNonAttack = true; break;
+            }
+            if (shAllySkills.length && allies.some(a => a.shield < 12 && a.hp / a.maxHp < Math.max(defThr, 0.75))) {
+              const sk = shAllySkills[0];
+              spendCost(sk);
+              const rolled = rollDiceExpr(sk.dice || '3d8+10', false, rng);
+              const sh = Math.max(12, Math.round(rolled.total * u.rankInfo.mult * 0.85));
+              const targets = [...allies].sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp)).slice(0, Math.max(2, sk.aoe || 5));
+              for (const a of targets) a.shield += sh;
+              if (recordLog) {
+                events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'shield_ally', skill: sk.name, detail: `为 ${targets.map(x => x.name).join('、')} 施加 +${sh} 吸收护盾`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+              }
+              actedNonAttack = true; break;
+            }
           }
-          if (recordLog) {
-            events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'support', skill: sk.name, detail: `全队获得防御+3、命中+2、伤害+20%与 +${sh} 护盾（2轮）`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
-          }
-          continue;
-        }
 
-        // 4) 袭扰控制 / 破甲致盲优先，或强攻输出
-        let chosenSkill = null;
-        if (u.tactic === 'harasser' && harSkills.length && foes.some(f => !f.rules.controlImmune && f.debuffs.armorBreak === 0)) {
-          chosenSkill = harSkills[0];
-        } else {
-          const pool = atkSkills.length ? atkSkills : usable;
-          chosenSkill = pool.sort((a, b) => (diceAvg(b.dice) * (b.hits || 1) * Math.min(foes.length, b.aoe || 1)) - (diceAvg(a.dice) * (a.hits || 1) * Math.min(foes.length, a.aoe || 1)))[0];
+          if (step === 'support') {
+            if (supSkills.length && allies.some(a => a.buffs.dmgPctUp === 0)) {
+              const sk = supSkills[0];
+              spendCost(sk);
+              const sh = Math.max(8, Math.round(diceAvg(sk.dice || '1d8+8')));
+              for (const a of allies.slice(0, sk.aoe || 5)) {
+                a.buffs.defUp = Math.max(a.buffs.defUp, 2);
+                a.buffs.hitUp = Math.max(a.buffs.hitUp, 2);
+                a.buffs.dmgPctUp = Math.max(a.buffs.dmgPctUp, 2);
+                a.shield += sh;
+              }
+              if (recordLog) {
+                events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'support', skill: sk.name, detail: `全队获得防御+3、命中+2、伤害+20%与 +${sh} 护盾（2轮）`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+              }
+              actedNonAttack = true; break;
+            }
+            if (restoreSkills.length && allies.some(a => (a.maxMp > 0 && a.mp / a.maxMp < 0.45) || (a.maxSp > 0 && a.sp / a.maxSp < 0.45))) {
+              const sk = restoreSkills[0];
+              spendCost(sk);
+              const amt = Math.max(12, Math.round(diceAvg(sk.dice || '3d8+8')));
+              const targets = allies.slice(0, Math.max(2, sk.aoe || 5));
+              for (const a of targets) {
+                if (a.maxMp > 0) a.mp = Math.min(a.maxMp, a.mp + amt);
+                if (a.maxSp > 0) a.sp = Math.min(a.maxSp, a.sp + amt);
+              }
+              if (recordLog) {
+                events.push({ type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'restore', skill: sk.name, detail: `为 ${targets.map(x => x.name).join('、')} 充能恢复 +${amt} MP/SP`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+              }
+              actedNonAttack = true; break;
+            }
+          }
+
+          if (step === 'control') {
+            if (ctrlSkills.length && foes.some(f => !f.rules.controlImmune && f.buffs.ccImmune === 0 && f.debuffs.stun === 0)) {
+              chosenSkill = ctrlSkills[0]; break;
+            }
+            if (harSkills.length && foes.some(f => !f.rules.controlImmune && f.debuffs.armorBreak === 0)) {
+              chosenSkill = harSkills[0]; break;
+            }
+            if (dotSkills.length && foes.some(f => f.debuffs.dotTurns === 0)) {
+              chosenSkill = dotSkills[0]; break;
+            }
+          }
+
+          if (step === 'ultimate' && ultSkills.length) {
+            const tm = plan.ultTiming || 'always';
+            const canUlt = tm === 'always'
+              || (tm === 'finisher' && foes.some(f => f.hp / f.maxHp < 0.5))
+              || (tm === 'clutch' && (u.hp / u.maxHp < 0.55 || allies.some(a => a.hp / a.maxHp < 0.4)))
+              || (tm === 'round3' && round >= 3);
+            if (canUlt) {
+              chosenSkill = [...ultSkills].sort((a, b) => (diceAvg(b.dice) * (b.hits || 1) * Math.min(foes.length, b.aoe || 1)) - (diceAvg(a.dice) * (a.hits || 1) * Math.min(foes.length, a.aoe || 1)))[0];
+              break;
+            }
+          }
+
+          if (step === 'attack') {
+            if (execSkills.length && foes.some(f => f.hp / f.maxHp < 0.45 || f.shield > 15)) {
+              chosenSkill = execSkills[0]; break;
+            }
+            const pool = normalOffSkills.length ? normalOffSkills : allOffSkills;
+            if (pool.length) {
+              chosenSkill = [...pool].sort((a, b) => (diceAvg(b.dice) * (b.hits || 1) * Math.min(foes.length, b.aoe || 1)) - (diceAvg(a.dice) * (a.hits || 1) * Math.min(foes.length, a.aoe || 1)))[0];
+              break;
+            }
+          }
+        }
+        if (actedNonAttack) continue;
+        if (!chosenSkill) {
+          const fallbackPool = allOffSkills.length ? allOffSkills : usable;
+          chosenSkill = [...fallbackPool].sort((a, b) => (diceAvg(b.dice) * (b.hits || 1) * Math.min(foes.length, b.aoe || 1)) - (diceAvg(a.dice) * (a.hits || 1) * Math.min(foes.length, a.aoe || 1)))[0];
         }
         if (!chosenSkill) continue;
 
-        if (chosenSkill.usesLeft < 999) chosenSkill.usesLeft--;
-        const mpC = chosenSkill.cost?.MP || 0, spC = chosenSkill.cost?.SP || 0;
-        u.mp = Math.max(0, u.mp - mpC); u.sp = Math.max(0, u.sp - spC);
+        spendCost(chosenSkill);
 
-        // 目标选择：优先受到敌方嘲讽坦克吸引（75%概率强制打嘲讽者）
+        // 目标选择：优先受嘲讽吸引（75%），其余按角色独立集火偏好排序
         const taunters = foes.filter(f => f.buffs.taunt > 0);
-        let sortedFoes = [...foes].sort((a, b) => policy === 'first' ? 0 : policy === 'highestHp' ? b.hp - a.hp : a.hp - b.hp);
+        let sortedFoes = sortFoesByPolicy(foes, plan.targetPolicy);
         if (taunters.length && chosenSkill.aoe <= 1 && rng() < 0.75) {
           sortedFoes = [taunters[0], ...sortedFoes.filter(f => f.uid !== taunters[0].uid)];
         }
@@ -976,7 +1220,7 @@
             const statKey = chosenSkill.attr || '力量';
             const sMod = attrMod(u.attrs[statKey]);
             const effectiveHitBonus = (chosenSkill.hit || 0) + (u.buffs.hitUp > 0 ? 2 : 0) - (u.debuffs.blind > 0 ? 3 : 0) - myAura.hitSub;
-            const effectiveDc = Math.max(5, t.def + (t.buffs.defUp > 0 ? 3 : 0) - (t.debuffs.armorBreak > 0 ? 3 : 0) + foeAura.defAdd);
+            const effectiveDc = Math.max(5, t.def + (t.buffs.defUp > 0 ? 3 : 0) + (t.buffs.counter > 0 ? 2 : 0) - (t.debuffs.armorBreak > 0 ? 3 : 0) + foeAura.defAdd);
             let d20 = 20, hitTotal = 99, isHit = true, isCrit = false, isFumble = false;
 
             if (!chosenSkill.auto) {
@@ -1006,19 +1250,31 @@
             if (isCrit) { u.stats.crits++; totalCrits++; }
 
             const rolled = rollDiceExpr(chosenSkill.dice, isCrit, rng);
-            const dmgMult = u.rankInfo.mult * (1 + (myAura.dmgPct + (u.buffs.dmgPctUp > 0 ? 20 : 0) - (u.debuffs.weaken > 0 ? 20 : 0)) / 100);
+            const berserkPct = (u.tactic === 'berserker' && u.hp / u.maxHp < 0.5) ? 30 : 0;
+            const execBonusMult = (chosenSkill.role === 'execute' && t.hp / t.maxHp < 0.4) ? 1.75 : 1.0;
+            const dmgMult = u.rankInfo.mult * execBonusMult * (1 + (myAura.dmgPct + berserkPct + (u.buffs.dmgPctUp > 0 ? 20 : 0) - (u.debuffs.weaken > 0 ? 20 : 0)) / 100);
             const rawDmg = Math.max(1, Math.round(rolled.total * dmgMult));
 
-            // 袭扰命中施加破甲 + 致盲 + 削弱（非霸体目标）
-            let harassApplied = false;
+            // 附加战术效果结算：袭扰 / 硬控眩晕 / 持续毒燃 / 破盾易伤
+            let harassApplied = false, stunApplied = false, dotApplied = 0, vulnApplied = false;
             if (chosenSkill.role === 'harass' && !t.rules.controlImmune) {
-              t.debuffs.armorBreak = 2;
-              t.debuffs.blind = 2;
-              t.debuffs.weaken = 2;
+              t.debuffs.armorBreak = 2; t.debuffs.blind = 2; t.debuffs.weaken = 2;
               harassApplied = true;
+            } else if (chosenSkill.role === 'control' && !t.rules.controlImmune && t.buffs.ccImmune === 0) {
+              t.debuffs.stun = 1;
+              stunApplied = true;
+            } else if (chosenSkill.role === 'dot') {
+              const perTick = Math.max(4, Math.round(rawDmg * 0.42));
+              t.debuffs.dotTurns = 3;
+              t.debuffs.dotDmg = Math.max(t.debuffs.dotDmg, perTick);
+              dotApplied = t.debuffs.dotDmg;
+            } else if (chosenSkill.role === 'execute') {
+              t.debuffs.vulnerable = 2;
+              vulnApplied = true;
             }
 
-            const hitRes = applyDamageWithMechanics(u, t, rawDmg, aliveOf(t.side), round, recordLog, events, /无视护盾/.test(chosenSkill.eff || ''));
+            const ignoreShield = chosenSkill.role === 'execute' || /无视护盾/.test(chosenSkill.eff || '');
+            const hitRes = applyDamageWithMechanics(u, t, rawDmg, aliveOf(t.side), round, recordLog, events, ignoreShield);
 
             if (recordLog) {
               events.push({
@@ -1028,9 +1284,10 @@
                 d20, sMod, rankBonus: u.rankInfo.bonus, hitBonus: effectiveHitBonus, hitTotal, dc: effectiveDc,
                 isHit: true, isCrit, isFumble: false, dmg: hitRes.finalDmg, detail: rolled.detail, mult: u.rankInfo.mult,
                 oldHp: hitRes.oldHp, targetHp: t.hp, targetMaxHp: t.maxHp, targetShield: t.shield,
-                shieldAbsorbed: hitRes.shieldAbsorbed, guardedBy: hitRes.guardedBy, executed: hitRes.executed,
-                reflected: hitRes.reflected, harassApplied, actorMp: u.mp, actorSp: u.sp,
-                defeated: t.hp <= 0,
+                shieldAbsorbed: hitRes.shieldAbsorbed, guardedBy: hitRes.guardedBy, executed: hitRes.executed || execBonusMult > 1,
+                reflected: hitRes.reflected, counterDmg: hitRes.counterDmg,
+                harassApplied, stunApplied, dotApplied, vulnApplied,
+                actorMp: u.mp, actorSp: u.sp, defeated: t.hp <= 0,
               });
             }
           }
@@ -1093,12 +1350,12 @@
     pwin.__ISERIA_PVE_ENGINE__ = api;
   } catch (_e) {}
 
-  // ── 3. CSS（破损羊皮纸卷轴 + 典籍微圆角烫金按钮 + 分标签构筑工坊）──
+  // ── 3. CSS（破损羊皮纸卷轴 + 护眼高可读无衬线字体 + 典籍微圆角烫金按钮 + 战术优先级编排）──
   const CSS = `
 #arx-fab{ position:fixed; right:20px; bottom:86px; z-index:99988; width:56px; height:56px; cursor:pointer; user-select:none; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 6px 14px rgba(38,10,8,.58)); transition:transform .22s ease; }
 #arx-fab:hover{ transform:scale(1.09) rotate(-4deg); }
 #arx-fab svg{ width:56px; height:56px; display:block; }
-#arx-backdrop{ position:fixed; inset:0; z-index:99992; display:none; align-items:center; justify-content:center; background:radial-gradient(circle at center, rgba(24,15,8,.76) 0%, rgba(10,6,3,.90) 100%); backdrop-filter:blur(3px); font-family:"Noto Serif SC","Songti SC","STKaiti","KaiTi",serif; color:#2d1f11; }
+#arx-backdrop{ position:fixed; inset:0; z-index:99992; display:none; align-items:center; justify-content:center; background:radial-gradient(circle at center, rgba(24,15,8,.76) 0%, rgba(10,6,3,.90) 100%); backdrop-filter:blur(3px); font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; color:#23160a; font-size:13px; }
 #arx-backdrop.open{ display:flex; }
 #arx-scroll-wrap{ position:relative; width:min(1400px, 96vw); height:min(900px, 93vh); display:flex; align-items:stretch; justify-content:center; transform-origin:center center; animation:arxUnroll .55s cubic-bezier(.22,.82,.26,1) forwards; }
 @keyframes arxUnroll{ 0%{ transform:scaleX(.06) scaleY(.94); opacity:.25; } 45%{ transform:scaleX(.62) scaleY(1.01); opacity:.92; } 100%{ transform:scaleX(1) scaleY(1); opacity:1; } }
@@ -1211,14 +1468,20 @@
 .arx-ed-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
 .arx-ed-grid4{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:7px; }
 .arx-ed-grid6{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; }
-.arx-ed-field{ display:flex; flex-direction:column; gap:3px; min-width:0; }
-.arx-ed-field label{ font-size:11px; color:#5e3e1c; font-weight:700; }
-.arx-ed-field input, .arx-ed-field select, .arx-ed-textarea{ width:100%; max-width:100%; padding:5px 7px; font-family:inherit; font-size:12px; border:1px solid #8a6234; border-radius:2px; background:#fcf6e6; color:#2b1708; }
-.arx-ed-textarea{ min-height:76px; resize:vertical; font-family:Consolas,"Noto Serif SC",monospace; line-height:1.5; }
-.arx-form-card{ padding:10px 12px; border:1px solid #8a6234; background:rgba(255,249,235,.72); border-radius:2px; display:flex; flex-direction:column; gap:8px; }
+.arx-ed-field{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.arx-ed-field label{ font-size:12px; color:#4f3314; font-weight:700; }
+.arx-ed-field input, .arx-ed-field select, .arx-ed-textarea{ width:100%; max-width:100%; padding:6px 8px; font-family:inherit; font-size:12.5px; border:1px solid #8a6234; border-radius:3px; background:#fffaf0; color:#23160a; }
+.arx-ed-textarea{ min-height:76px; resize:vertical; font-family:Consolas,"Cascadia Code","Microsoft YaHei UI",monospace; line-height:1.55; }
+.arx-form-card{ padding:11px 13px; border:1px solid #8a6234; background:rgba(255,250,238,.82); border-radius:3px; display:flex; flex-direction:column; gap:9px; }
 .arx-item-list{ display:flex; flex-direction:column; gap:6px; }
-.arx-item-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border:1px solid rgba(122,82,38,.45); background:rgba(252,245,228,.9); border-radius:2px; }
-.arx-rule-badge{ display:inline-block; font-size:11px; padding:1px 7px; border-radius:2px; background:#e7f3e8; border:1px solid #3c7d48; color:#1c5226; font-weight:700; margin-top:3px; }
+.arx-item-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border:1px solid rgba(122,82,38,.45); background:rgba(255,250,238,.94); border-radius:3px; font-size:12.5px; }
+.arx-prio-list{ display:flex; flex-direction:column; gap:5px; }
+.arx-prio-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 9px; border:1px solid rgba(122,82,38,.42); background:#fffaf0; border-radius:3px; font-size:12.5px; }
+.arx-prio-row.off{ opacity:.52; background:rgba(232,216,184,.55); }
+.arx-prio-num{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:3px; background:#8a5a24; color:#fff7e6; font-size:11px; font-weight:800; flex:0 0 20px; }
+.arx-sub-input{ display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+.arx-sub-input span{ font-size:10.5px; color:#6b4b28; line-height:1.1; }
+.arx-rule-badge{ display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:3px; background:#e7f3e8; border:1px solid #3c7d48; color:#1c5226; font-weight:700; margin-top:3px; }
 .arx-ed-foot{ padding:10px 16px; border-top:1.5px solid #8a6234; display:flex; justify-content:flex-end; gap:8px; }
 @media (max-width: 980px){ #arx-body{ grid-template-columns:1fr; overflow-y:auto; } .arx-roller{ display:none; } .arx-ed-grid, .arx-ed-grid4{ grid-template-columns:1fr 1fr; } }
 `;
@@ -1243,7 +1506,7 @@
       <div id="arx-header">
         <div class="arx-seal-mini">⚔</div>
         <div id="arx-title">伊瑟利亚演武古卷 · 蒙特卡洛战力司
-          <small>全量世界书 ${DB.stats.totalEntities} 实体｜奥姆尼斯三阶段完全体｜奥义/权能/法则引擎｜6 大战术 AI｜表单+粘贴自由构筑</small>
+          <small>全量世界书 ${DB.stats.totalEntities} 实体｜奥姆尼斯三阶段完全体｜奥义/权能/法则引擎｜9大战术定位 & 自定义行动优先级｜12种战术招式</small>
         </div>
         <div id="arx-presets">
           <button class="arx-btn sm jade" id="arx-sync-save">📥 同步存档队伍</button>
@@ -1497,10 +1760,9 @@
   function openEditor(side, uid) {
     const unit = (side === 'A' ? state.sideA : state.sideB).find(u => u.uid === uid);
     if (!unit) return;
-    state.draft = {
-      side, ref: unit,
-      data: JSON.parse(JSON.stringify(unit)),
-    };
+    const copy = JSON.parse(JSON.stringify(unit));
+    copy.tacticPlan = normalizeTacticPlan(copy);
+    state.draft = { side, ref: unit, data: copy };
     state.draftTab = 'base';
     $('#arx-ed-title').textContent = `✎ 自由构筑工坊 · ${unit.name}`;
     renderEditorTab();
@@ -1524,31 +1786,112 @@
     backdrop.querySelectorAll('[data-ed-attr]').forEach(inp => {
       d.attrs[inp.dataset.edAttr] = Math.max(1, parseInt(inp.value, 10) || 10);
     });
+    d.tacticPlan = normalizeTacticPlan(d);
+    if (g('#ed-tp-target')) d.tacticPlan.targetPolicy = g('#ed-tp-target').value;
+    if (g('#ed-tp-ult')) d.tacticPlan.ultTiming = g('#ed-tp-ult').value;
+    if (g('#ed-tp-heal')) d.tacticPlan.healThreshold = Math.min(95, Math.max(10, parseInt(g('#ed-tp-heal').value, 10) || 55));
+    if (g('#ed-tp-def')) d.tacticPlan.defendThreshold = Math.min(95, Math.max(10, parseInt(g('#ed-tp-def').value, 10) || 45));
   }
 
   function renderEditorTab() {
     if (!state.draft) return;
     const d = state.draft.data;
+    d.tacticPlan = normalizeTacticPlan(d);
     backdrop.querySelectorAll('.arx-ed-tab').forEach(t => t.classList.toggle('active', t.dataset.edtab === state.draftTab));
     const body = $('#arx-ed-body');
 
     if (state.draftTab === 'base') {
+      const tp = d.tacticPlan;
+      const disSet = new Set(tp.disabled || []);
       body.innerHTML = `
         <div class="arx-ed-grid">
           <div class="arx-ed-field"><label>单位名称</label><input id="ed-name" value="${d.name}"></div>
           <div class="arx-ed-field"><label>位阶（命中加值 / 伤害倍率）</label><select id="ed-rank">${RANK_LIST.map(r => `<option value="${r}" ${d.rank === r ? 'selected' : ''}>${r}（+${RANK_TABLE[r].bonus} / ×${RANK_TABLE[r].mult}）</option>`).join('')}</select></div>
-          <div class="arx-ed-field"><label>战斗战术定位（控制 AI 行为）</label><select id="ed-tactic">${Object.entries(TACTIC_META).map(([k, v]) => `<option value="${k}" ${(d.tactic || 'balanced') === k ? 'selected' : ''}>${v.label} — ${v.desc}</option>`).join('')}</select></div>
           <div class="arx-ed-field"><label>等级 Lv</label><input id="ed-lv" type="number" min="1" max="30" value="${d.lv}"></div>
           <div class="arx-ed-field"><label>基础最大 HP</label><input id="ed-hp" type="number" min="1" value="${d.hp}"></div>
           <div class="arx-ed-field"><label>基础最大 MP</label><input id="ed-mp" type="number" min="0" value="${d.mp}"></div>
           <div class="arx-ed-field"><label>基础最大 SP</label><input id="ed-sp" type="number" min="0" value="${d.sp}"></div>
           <div class="arx-ed-field"><label>基础防御值 DC</label><input id="ed-def" type="number" min="5" max="45" value="${d.def}"></div>
-          <div class="arx-ed-field"><label>先攻修正 / 每轮再生</label><div style="display:flex;gap:5px;"><input id="ed-init" type="number" value="${d.init}" title="先攻修正"><input id="ed-regen" type="number" min="0" value="${d.regen || 0}" title="每轮再生HP"></div></div>
+          <div class="arx-ed-field"><label>先攻修正</label><input id="ed-init" type="number" value="${d.init}"></div>
+          <div class="arx-ed-field"><label>每回合再生 HP</label><input id="ed-regen" type="number" min="0" value="${d.regen || 0}"></div>
         </div>
-        <div style="font-weight:800;color:#4a2b10;border-bottom:1px dashed #8a6234;padding-bottom:2px;">◆ 六维属性</div>
+        <div style="font-weight:800;color:#4a2b10;border-bottom:1px dashed #8a6234;padding-bottom:3px;">◆ 六维属性</div>
         <div class="arx-ed-grid6">
           ${ATTR_LIST.map(ak => `<div class="arx-ed-field"><label>${ak}</label><input data-ed-attr="${ak}" type="number" min="1" max="45" value="${d.attrs[ak] ?? 10}"></div>`).join('')}
+        </div>
+
+        <div class="arx-form-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <b style="color:#4a2b10;">🎯 角色战术定位 &amp; 行动优先级编排（AI 严格按此顺序与阈值决策）</b>
+            <button class="arx-btn sm" type="button" id="ed-tp-reset">↺ 按当前定位重置优先级</button>
+          </div>
+          <div class="arx-ed-grid4">
+            <div class="arx-ed-field" style="grid-column:span 2;"><label>角色战术定位（切换可自动填入默认优先级）</label>
+              <select id="ed-tactic">${Object.entries(TACTIC_META).map(([k, v]) => `<option value="${k}" ${(d.tactic || 'balanced') === k ? 'selected' : ''}>${v.label} — ${v.desc}</option>`).join('')}</select>
+            </div>
+            <div class="arx-ed-field"><label>独立集火目标偏好</label>
+              <select id="ed-tp-target">${Object.entries(TARGET_POLICY_META).map(([k, lbl]) => `<option value="${k}" ${tp.targetPolicy === k ? 'selected' : ''}>${lbl}</option>`).join('')}</select>
+            </div>
+            <div class="arx-ed-field"><label>奥义 / 大招释放时机</label>
+              <select id="ed-tp-ult">${Object.entries(ULT_TIMING_META).map(([k, lbl]) => `<option value="${k}" ${tp.ultTiming === k ? 'selected' : ''}>${lbl}</option>`).join('')}</select>
+            </div>
+            <div class="arx-ed-field"><label>救急治疗触发血线（队友 HP &lt; %）</label><input id="ed-tp-heal" type="number" min="10" max="95" value="${tp.healThreshold}"></div>
+            <div class="arx-ed-field"><label>防御/保命触发血线（自身 HP &lt; %）</label><input id="ed-tp-def" type="number" min="10" max="95" value="${tp.defendThreshold}"></div>
+            <div class="arx-ed-field" style="grid-column:span 2;justify-content:flex-end;">
+              <div style="font-size:11.5px;color:#5c3d1e;line-height:1.5;">提示：可上下移动下方 7 项行动顺序，取消勾选则跳过该行动类型（狂战半血+30%伤、游击防御+2）。</div>
+            </div>
+          </div>
+          <div class="arx-prio-list">
+            ${tp.priority.map((stepKey, idx) => {
+              const sm = TACTIC_STEP_META[stepKey];
+              const isOff = disSet.has(stepKey);
+              return `
+              <div class="arx-prio-row ${isOff ? 'off' : ''}">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <span class="arx-prio-num">${idx + 1}</span>
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#2b1708;">
+                    <input type="checkbox" data-tp-toggle="${stepKey}" ${isOff ? '' : 'checked'}> ${sm.label}
+                  </label>
+                  <span style="font-size:11.5px;color:#6b4b28;">${sm.desc}</span>
+                </div>
+                <div style="display:flex;gap:4px;flex:0 0 auto;">
+                  <button class="arx-btn sm" type="button" data-tp-move="${idx}:-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                  <button class="arx-btn sm" type="button" data-tp-move="${idx}:1" ${idx === tp.priority.length - 1 ? 'disabled' : ''}>↓</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
         </div>`;
+
+      $('#ed-tactic').addEventListener('change', () => {
+        syncDraftBaseFromDom();
+        d.tactic = $('#ed-tactic').value;
+        d.tacticPlan = makeDefaultTacticPlan(d.tactic);
+        renderEditorTab();
+      });
+      $('#ed-tp-reset').addEventListener('click', () => {
+        syncDraftBaseFromDom();
+        d.tacticPlan = makeDefaultTacticPlan(d.tactic);
+        renderEditorTab();
+      });
+      body.querySelectorAll('[data-tp-toggle]').forEach(chk => chk.addEventListener('change', () => {
+        syncDraftBaseFromDom();
+        const k = chk.dataset.tpToggle;
+        const set = new Set(d.tacticPlan.disabled || []);
+        if (chk.checked) set.delete(k); else set.add(k);
+        d.tacticPlan.disabled = [...set];
+        renderEditorTab();
+      }));
+      body.querySelectorAll('[data-tp-move]').forEach(btn => btn.addEventListener('click', () => {
+        syncDraftBaseFromDom();
+        const [iStr, deltaStr] = btn.dataset.tpMove.split(':');
+        const i = parseInt(iStr, 10), j = i + parseInt(deltaStr, 10);
+        const arr = d.tacticPlan.priority;
+        if (j >= 0 && j < arr.length) {
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          renderEditorTab();
+        }
+      }));
       return;
     }
 
@@ -1625,27 +1968,39 @@
       body.innerHTML = `
         <div class="arx-form-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <b style="color:#4a2b10;">＋ 可视化创建技能 / 战术招式（进攻 · 回血 · 防御嘲讽 · 辅助增益 · 袭扰破甲）</b>
+            <b style="color:#4a2b10;">＋ 可视化创建技能 / 战术招式（共 12 种真实可结算战术功能）</b>
             <button class="arx-btn sm" type="button" id="ed-sk-toggle-paste">📋 批量粘贴模式</button>
           </div>
           <div class="arx-ed-grid4">
-            <div class="arx-ed-field"><label>招式名称</label><input id="skf-name" placeholder="如：破绽袭扰 / 圣光护盾"></div>
-            <div class="arx-ed-field"><label>战术功能类型</label><select id="skf-role">${Object.entries(SKILL_ROLE_META).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></div>
+            <div class="arx-ed-field"><label>招式名称</label><input id="skf-name" placeholder="如：冰封囚笼 / 圣光净化"></div>
+            <div class="arx-ed-field"><label>战术功能类型（12 种）</label><select id="skf-role">${Object.entries(SKILL_ROLE_META).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></div>
             <div class="arx-ed-field"><label>主检定属性</label><select id="skf-attr">${ATTR_LIST.map(a => `<option value="${a}">${a}</option>`).join('')}</select></div>
             <div class="arx-ed-field"><label>元素类型</label><select id="skf-elem">${Object.entries(ELEM_META).map(([k, v]) => `<option value="${k}">${v.icon} ${v.name}</option>`).join('')}</select></div>
-            <div class="arx-ed-field"><label>伤害 / 治疗 / 护盾骰</label><input id="skf-dice" value="2d8+5"></div>
+            <div class="arx-ed-field"><label>伤害 / 治疗 / 护盾 / 充能骰</label><input id="skf-dice" value="2d8+5"></div>
             <div class="arx-ed-field"><label>命中加值 +N</label><input id="skf-hit" type="number" value="6"></div>
-            <div class="arx-ed-field"><label>SP / MP 消耗</label><div style="display:flex;gap:4px;"><input id="skf-sp" type="number" min="0" value="0" placeholder="SP"><input id="skf-mp" type="number" min="0" value="0" placeholder="MP"></div></div>
-            <div class="arx-ed-field"><label>连击 / 群体 / 暴击</label><div style="display:flex;gap:4px;"><input id="skf-hits" type="number" min="1" max="6" value="1" title="连击次数"><input id="skf-aoe" type="number" min="1" max="8" value="1" title="群体目标数"><input id="skf-crit" type="number" min="15" max="20" value="20" title="暴击阈值"></div></div>
+            <div class="arx-ed-field"><label>资源消耗</label>
+              <div style="display:flex;gap:5px;">
+                <div class="arx-sub-input"><span>SP</span><input id="skf-sp" type="number" min="0" value="0"></div>
+                <div class="arx-sub-input"><span>MP</span><input id="skf-mp" type="number" min="0" value="0"></div>
+              </div>
+            </div>
+            <div class="arx-ed-field"><label>连击 / 群体 / 暴击</label>
+              <div style="display:flex;gap:5px;">
+                <div class="arx-sub-input"><span>连击</span><input id="skf-hits" type="number" min="1" max="6" value="1"></div>
+                <div class="arx-sub-input"><span>群体</span><input id="skf-aoe" type="number" min="1" max="8" value="1"></div>
+                <div class="arx-sub-input"><span>暴击</span><input id="skf-crit" type="number" min="15" max="20" value="20"></div>
+              </div>
+            </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <label style="font-size:12px;cursor:pointer;"><input type="checkbox" id="skf-auto"> 必中 / 无需命中检定（治疗、防御、辅助默认必中）</label>
+          <div id="skf-role-tip" style="font-size:12px;color:#4f3314;background:rgba(138,98,52,.10);padding:5px 9px;border-radius:3px;">效果说明：${SKILL_ROLE_META.attack.tip}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <label style="font-size:12.5px;cursor:pointer;"><input type="checkbox" id="skf-auto"> 必中 / 无需命中检定（治疗、净化、防御、反击、辅助、群盾、回能默认必中）</label>
             <button class="arx-btn gold" type="button" id="skf-add-btn">＋ 添加招式</button>
           </div>
         </div>
 
         <div id="ed-sk-paste-box" class="arx-form-card" style="display:none;">
-          <b>📋 批量文本粘贴导入（兼容世界书原生格式）</b>
+          <b>📋 批量文本粘贴导入（兼容世界书原生格式与 12 种战术关键词）</b>
           <textarea class="arx-ed-textarea" id="ed-sk-paste-ta">${(d.attacks || []).map(formatSkillToLine).join('\n')}</textarea>
           <div style="display:flex;justify-content:flex-end;"><button class="arx-btn sm primary" type="button" id="ed-sk-paste-apply">解析并替换招式列表</button></div>
         </div>
@@ -1665,22 +2020,27 @@
           }).join('')}
         </div>`;
 
+      $('#skf-role').addEventListener('change', () => {
+        const rm = SKILL_ROLE_META[$('#skf-role').value] || SKILL_ROLE_META.attack;
+        $('#skf-role-tip').textContent = `效果说明：${rm.tip}`;
+      });
       $('#ed-sk-toggle-paste').addEventListener('click', () => { const b = $('#ed-sk-paste-box'); b.style.display = b.style.display === 'none' ? 'flex' : 'none'; });
       $('#ed-sk-paste-apply').addEventListener('click', () => { d.attacks = parseSkillsText($('#ed-sk-paste-ta').value, d.attrs); renderEditorTab(); });
       $('#skf-add-btn').addEventListener('click', () => {
         const role = $('#skf-role').value;
-        const name = ($('#skf-name').value || '').trim() || SKILL_ROLE_META[role].label;
+        const rm = SKILL_ROLE_META[role] || SKILL_ROLE_META.attack;
+        const name = ($('#skf-name').value || '').trim() || rm.label.replace(/^[^\s]+\s/, '');
         const sp = Math.max(0, parseInt($('#skf-sp').value, 10) || 0);
         const mp = Math.max(0, parseInt($('#skf-mp').value, 10) || 0);
         const cost = {}; if (sp) cost.SP = sp; if (mp) cost.MP = mp;
         const dice = ($('#skf-dice').value || '').trim() || '2d6+4';
         d.attacks.push({
-          name, role, type: SKILL_ROLE_META[role].label, attr: $('#skf-attr').value,
+          name, role, type: rm.label, attr: $('#skf-attr').value,
           hit: parseInt($('#skf-hit').value, 10) || 0, dice, cost,
           hits: Math.max(1, parseInt($('#skf-hits').value, 10) || 1),
           aoe: Math.max(1, parseInt($('#skf-aoe').value, 10) || 1),
           critMin: Math.max(15, Math.min(20, parseInt($('#skf-crit').value, 10) || 20)),
-          auto: $('#skf-auto').checked || role === 'heal' || role === 'defend' || role === 'support',
+          auto: $('#skf-auto').checked || !!rm.autoDefault,
           elem: $('#skf-elem').value, isHeal: role === 'heal', healDice: role === 'heal' ? dice : '',
         });
         renderEditorTab();
@@ -1885,8 +2245,12 @@
     if (ev.type === 'phase_shift') return `<div class="arx-log-row phase">☠ 【多阶段变身】${ev.announce}（新面板：HP ${ev.hp}/${ev.maxHp} · 防御 ${ev.def}）</div>`;
     if (ev.type === 'revive') return `<div class="arx-log-row revive">♾ 【法则/权能·复活】<b>${ev.actorName}</b> 死而复生，恢复至 <b>${ev.hp}/${ev.maxHp} HP</b>（剩余复活：${ev.left} 次）</div>`;
     if (ev.type === 'regen') return `<div class="arx-log-row heal">✚ 【再生】${ev.actorName} 恢复 +${ev.amount} HP（${ev.hp}/${ev.maxHp}）</div>`;
+    if (ev.type === 'dot_tick') return `<div class="arx-log-row crit">☠ 【持续毒燃】${ev.actorName} 受到持续侵蚀 <b>-${ev.dmg} HP</b>（${ev.hp}/${ev.maxHp}，剩余${ev.leftTurns}轮）</div>`;
     if (ev.type === 'aura_dmg') return `<div class="arx-log-row crit">🔥 【领域真伤】${ev.actorName} 的领域侵蚀 ${ev.targetName}，造成 <b>${ev.dmg} 真伤</b>（HP ${ev.targetHp}/${ev.targetMaxHp}）</div>`;
-    if (ev.type === 'tactic_act') return `<div class="arx-log-row tactic">${ev.role === 'defend' ? '🛡' : '✦'} <b>${ev.actorName}</b> 施放【${ev.skill}】→ ${ev.detail}</div>`;
+    if (ev.type === 'tactic_act') {
+      const iconMap = { defend: '🛡', support: '✦', dispel: '💧', counter: '⚡', shield_ally: '🔰', restore: '🔋', control: '⛓' };
+      return `<div class="arx-log-row tactic">${iconMap[ev.role] || '✦'} <b>${ev.actorName}</b> 【${ev.skill}】→ ${ev.detail}</div>`;
+    }
     if (ev.type === 'heal') return `<div class="arx-log-row heal">☀ <b>${ev.actorName}</b> 【${ev.skill}】→ <b>${ev.targetName}</b> +${ev.amount} HP（${ev.targetHp}/${ev.targetMaxHp}）</div>`;
     if (ev.type === 'attack') {
       const elem = ELEM_META[ev.elem] || ELEM_META.phys;
@@ -1896,8 +2260,12 @@
         ev.shieldAbsorbed ? `🛡盾挡${ev.shieldAbsorbed}` : '',
         ev.guardedBy ? `🛡${ev.guardedBy}援护减半` : '',
         ev.harassApplied ? '🕸破甲致盲' : '',
+        ev.stunApplied ? '⛓眩晕冰冻1轮' : '',
+        ev.dotApplied ? `☠挂毒燃${ev.dotApplied}/轮×3` : '',
+        ev.vulnApplied ? '🗡易伤+25%' : '',
         ev.reflected ? `🪞反伤${ev.reflected}` : '',
-        ev.executed ? '⚰法则斩杀' : '',
+        ev.counterDmg ? `⚡招架反击${ev.counterDmg}` : '',
+        ev.executed ? '⚰斩杀爆发' : '',
       ].filter(Boolean).join(' · ');
       return `<div class="arx-log-row ${ev.defeated ? 'kill' : ev.isCrit ? 'crit' : ''}">${elem.icon} <b>${ev.actorName}</b> 【${ev.skill}】→ <b>${ev.targetName}</b>｜${rollStr} → ${ev.isCrit ? '★暴击 ' : ''}<b>${ev.dmg} 伤</b>（HP ${ev.oldHp}→${ev.targetHp}/${ev.targetMaxHp}${extras ? '｜' + extras : ''}${ev.defeated ? ' · ☠击破' : ''}）</div>`;
     }
@@ -2005,7 +2373,11 @@
     if (!sel) return;
     const [side, uid] = sel.dataset.tactic.split(':');
     const unit = (side === 'A' ? state.sideA : state.sideB).find(u => u.uid === uid);
-    if (unit) { unit.tactic = sel.value; renderStageTokens(state.sideA.map(u => buildUnitSnapshot({ ...u, side: 'A' })), state.sideB.map(u => buildUnitSnapshot({ ...u, side: 'B' }))); }
+    if (unit) {
+      unit.tactic = sel.value;
+      unit.tacticPlan = makeDefaultTacticPlan(sel.value);
+      renderStageTokens(state.sideA.map(u => buildUnitSnapshot({ ...u, side: 'A' })), state.sideB.map(u => buildUnitSnapshot({ ...u, side: 'B' })));
+    }
   });
 
   backdrop.addEventListener('click', (e) => {
@@ -2021,5 +2393,5 @@
 
   renderRoster();
   applyPreset('legends_post_vs_omnis');
-  if (pwin && pwin.toastr) pwin.toastr.info(`⚔ 破损古卷演武台 v3.2 已就绪（含魔王三阶段、奥义/权能/法则引擎与战术 AI）`);
-})().catch(e => { console.error('[PVE竞技场 v3.2] 初始化失败:', e); });
+  if (pwin && pwin.toastr) pwin.toastr.info(`⚔ 破损古卷演武台 v3.3 已就绪（护眼排版 · 9大战术定位与优先级编排 · 12种战术招式）`);
+})().catch(e => { console.error('[PVE竞技场 v3.3] 初始化失败:', e); });
