@@ -234,6 +234,14 @@
     crit_boost:      { label: '✦ 因果必暴（暴击扩域）', p1: '暴击阈值(如18)', p2: '', d1: 18, d2: 0, fmt: r => `所有攻击暴击范围扩大至 ${r.value || 18}-20` },
     execute:         { label: '⚰ 斩杀律令（残血即死/加伤）', p1: '残血阈值%', p2: '', d1: 25, d2: 0, fmt: r => `目标 HP ≤ ${r.value || 25}% 时伤害 ×1.5（≤ ${Math.floor((r.value || 25) / 2)}% 直接斩杀）` },
     burst_ult:       { label: '💥 权能爆发（领域一次性冲击）', p1: '每场次数', p2: '群体目标数', d1: 1, d2: 3, hasDice: true, fmt: r => `领域权能爆发 ${r.dice || '6d10+10'} 必中（群${r.value2 || 2}，限${r.value || 1}次）` },
+    armor_pierce:    { label: '🗡 破甲贯通（无视防御值）', p1: '无视防御点', p2: '', d1: 4, d2: 0, fmt: r => `所有攻击无视目标 ${r.value || 4} 点防御值` },
+    low_hp_enrage:   { label: '🔥 残血狂暴（低血增伤/加命中）', p1: '触发血线%', p2: '增伤百分比%', d1: 50, d2: 35, fmt: r => `自身 HP ≤ ${r.value || 50}% 时伤害 +${r.value2 || 35}%、命中 +2` },
+    cost_reduce:     { label: '⚡ 节能回路（降耗 / 无视消耗）', p1: '降耗百分比%', p2: '', d1: 50, d2: 0, fmt: r => (r.value >= 100 ? '所有技能与法术无视 MP/SP 消耗' : `技能与法术 MP/SP 消耗降低 ${r.value || 50}%`) },
+    team_regen:      { label: '💚 群体回春光环（全队每轮回血）', p1: '每轮回血量', p2: '', d1: 12, d2: 0, fmt: r => `每回合初为友方全体恢复 ${r.value || 12} 点 HP` },
+    max_hp_shred:    { label: '💀 灵魂剥离（命中削减最大HP）', p1: '每次削减%', p2: '', d1: 8, d2: 0, fmt: r => `攻击命中削减目标 ${r.value || 8}% 最大 HP 上限（最低保留 40%）` },
+    true_strike:     { label: '🎯 因果必中（攻击不可闪避）', p1: '生效(1)', p2: '', d1: 1, d2: 0, fmt: () => '所有常规攻击无视闪避检定，强制必中' },
+    opening_fear:    { label: '👁 入场威压（龙威 / 位格压制）', p1: '持续轮数', p2: '', d1: 2, d2: 0, fmt: r => `开场震慑敌方全体，附加 ${r.value || 2} 轮破甲(-3防)与致盲(-3命中)` },
+    self_regen:      { label: '🌿 急速再生（每轮自身回血）', p1: '每轮回血量', p2: '', d1: 15, d2: 0, fmt: r => `每回合初自身额外恢复 ${r.value || 15} 点 HP` },
   };
   /** 伊瑟利亚 3.9 全套官方本源加护可执行数据库（同步自开局.html 与 世界书/神明/加护与权能.yaml） */
   const OFFICIAL_BLESSINGS = [
@@ -485,11 +493,52 @@
       const m = t.match(/(\d+)\s*(?:点)?(?:的)?(?:魔力|圣光)?护盾|护盾\s*\+?(\d+)|吸收\s*(\d+)/);
       out.push({ tier, name, effectType: 'shield_regen', value: Math.min(120, m ? parseInt(m[1] || m[2] || m[3], 10) : 30), value2: 0, desc: t });
     }
-    // 7. 领域每轮真伤（排除“吸收N点伤害的护盾”等防御语句）
-    if (/(?:每轮|每回合).*(?:造成|降下|受到).*(?:伤害|暗蚀|灼烧|侵蚀)/.test(t) && !/吸收.*护盾|护盾.*吸收/.test(t)) {
+    // 7. 领域每轮真伤（兼容“真伤”，排除“吸收N点伤害的护盾”等防御语句）
+    if (/(?:每轮|每回合).*(?:造成|降下|受到).*(?:伤害|真伤|暗蚀|灼烧|侵蚀)/.test(t) && !/吸收.*护盾|护盾.*吸收/.test(t)) {
       const dm = t.match(/(\d*[dD]\d+)/);
       const nm = t.match(/(\d+)\s*点/);
       out.push({ tier, name, effectType: 'true_dmg_aura', value: dm ? Math.round(diceAvg(dm[1])) : (nm ? parseInt(nm[1], 10) : 15), value2: 0, desc: t });
+    }
+    // 7.2 领域压制 / 位格压制 / 降防降命中
+    if (/压制.*(?:防御|命中|低阶|位格|敌方)|敌方.*(?:防御|命中)\s*-\s*\d+/.test(t)) {
+      out.push({ tier, name, effectType: 'debuff_aura', value: 2, value2: 2, desc: t });
+    }
+    // 7.3 破甲贯通（无视护甲 / 无视防御）
+    if (/无视.*(?:护甲|防御)/.test(t)) {
+      const m = t.match(/(\d+)\s*点?防御/);
+      out.push({ tier, name, effectType: 'armor_pierce', value: m ? parseInt(m[1], 10) : (/一半/.test(t) ? 5 : 4), value2: 0, desc: t });
+    }
+    // 7.4 残血狂暴（HP低于N%增伤/狂暴）
+    if (/(?:HP|生命)?(?:低于|小于|<|≤)\s*(\d+)\s*%.*(?:伤害|攻击|力量|暴走|狂暴|翻倍)/.test(t)) {
+      const m = t.match(/(\d+)\s*%/);
+      const pct = m ? parseInt(m[1], 10) : 50;
+      const ampM = t.match(/\+\s*(\d+)\s*%/);
+      out.push({ tier, name, effectType: 'low_hp_enrage', value: Math.min(70, Math.max(20, pct)), value2: ampM ? parseInt(ampM[1], 10) : 35, desc: t });
+    }
+    // 7.5 节能回路 / 无视消耗 / 消耗减半
+    if (/(?:无视|免除).*(?:MP|SP)?消耗|(?:MP|SP)?消耗(?:减半|为0|降低)/.test(t)) {
+      const isFree = /无视|免除|为0/.test(t);
+      out.push({ tier, name, effectType: 'cost_reduce', value: isFree ? 100 : 50, value2: 0, desc: t });
+    }
+    // 7.6 群体回春光环 / 自身急速再生
+    if (/(?:全队|友军|友方).*每轮.*(?:恢复|回)\s*(\d+)\s*HP/.test(t)) {
+      const m = t.match(/(\d+)\s*HP/);
+      out.push({ tier, name, effectType: 'team_regen', value: m ? parseInt(m[1], 10) : 12, value2: 0, desc: t });
+    } else if (/(?:每轮|每回合).*(?:恢复|回)\s*(\d+)\s*HP/.test(t)) {
+      const m = t.match(/(\d+)\s*HP/);
+      out.push({ tier, name, effectType: 'self_regen', value: m ? parseInt(m[1], 10) : 15, value2: 0, desc: t });
+    }
+    // 7.7 灵魂剥离（削减最大HP上限）
+    if (/(?:剥离|扣除|削减).*(?:最大HP|HP上限)/.test(t)) {
+      out.push({ tier, name, effectType: 'max_hp_shred', value: 10, value2: 0, desc: t });
+    }
+    // 7.8 绝对必中
+    if (/不可闪避|强制必中|所有攻击必中/.test(t)) {
+      out.push({ tier, name, effectType: 'true_strike', value: 1, value2: 0, desc: t });
+    }
+    // 7.9 入场威压 / 龙威慑魂
+    if (/(?:入场|进入战斗).*(?:恐惧|威压|震慑)|龙威/.test(t + name)) {
+      out.push({ tier, name, effectType: 'opening_fear', value: 2, value2: 0, desc: t });
     }
     // 8. 暴击扩域
     if (/暴击(?:范围|阈值)?\s*(\d{2})/.test(t)) {
@@ -899,6 +948,8 @@
       dmgReducePct: 0, reflectPct: 0, trueDmgAura: 0, lifestealPct: 0, shieldRegen: 0,
       teamDefAura: 0, teamDmgPctAura: 0, enemyDefDebuff: 0, enemyHitDebuff: 0,
       controlImmune: false, critMin: 20, executePct: 0,
+      armorPierce: 0, enrageHpPct: 0, enrageDmgPct: 0, costReducePct: 0,
+      teamRegen: 0, selfRegen: 0, maxHpShredPct: 0, trueStrike: false, openingFearTurns: 0,
       burstUlts: [],
     };
     for (const r of (specialRules || [])) {
@@ -935,6 +986,17 @@
         case 'control_immune': sum.controlImmune = true; break;
         case 'crit_boost': sum.critMin = Math.min(sum.critMin, Math.max(15, v1 || 18)); break;
         case 'execute': sum.executePct = Math.max(sum.executePct, v1 || 25); break;
+        case 'armor_pierce': sum.armorPierce += Math.max(1, v1 || 4); break;
+        case 'low_hp_enrage':
+          sum.enrageHpPct = Math.max(sum.enrageHpPct, v1 || 50);
+          sum.enrageDmgPct += Math.max(10, v2 || 35);
+          break;
+        case 'cost_reduce': sum.costReducePct = Math.min(100, Math.max(sum.costReducePct, v1 || 50)); break;
+        case 'team_regen': sum.teamRegen += Math.max(1, v1 || 12); break;
+        case 'self_regen': sum.selfRegen += Math.max(1, v1 || 15); break;
+        case 'max_hp_shred': sum.maxHpShredPct = Math.min(25, sum.maxHpShredPct + Math.max(2, v1 || 8)); break;
+        case 'true_strike': sum.trueStrike = true; break;
+        case 'opening_fear': sum.openingFearTurns = Math.max(sum.openingFearTurns, Math.max(1, v1 || 2)); break;
         case 'burst_ult':
           sum.burstUlts.push({
             name: '✦' + r.name, role: 'attack', type: RULE_TIER_META[r.tier]?.label || '奥义',
@@ -1278,6 +1340,19 @@
     if (recordLog) {
       events.push({ type: 'init', round: 0, order: initOrder.map(x => ({ uid: x.u.uid, name: x.u.name, side: x.u.side, total: x.total })), immortalRounds, immortalFinish });
     }
+    // 开场入场威压 / 龙威慑魂结算（opening_fear）
+    for (const u of all) {
+      if (u.hp > 0 && u.rules.openingFearTurns > 0) {
+        const foes0 = (u.side === 'A' ? teamB : teamA).filter(f => f.hp > 0 && !f.rules.controlImmune);
+        for (const f of foes0) {
+          f.debuffs.armorBreak = Math.max(f.debuffs.armorBreak, u.rules.openingFearTurns);
+          f.debuffs.blind = Math.max(f.debuffs.blind, u.rules.openingFearTurns);
+        }
+        if (recordLog && foes0.length) {
+          events.push({ type: 'tactic_act', round: 0, actorUid: u.uid, actorName: u.name, side: u.side, role: 'harass', skill: '入场威压/慑魂', detail: `开场震慑敌方 ${foes0.length} 名单位（破甲-3防、致盲-3命中，持续 ${u.rules.openingFearTurns} 轮）`, shield: u.shield, hp: u.hp, maxHp: u.maxHp });
+        }
+      }
+    }
 
     const aliveOf = (side) => (side === 'A' ? teamA : teamB).filter(u => u.hp > 0);
     const getTeamAura = (side) => {
@@ -1342,12 +1417,22 @@
             if (u.hp <= 0) continue;
           }
 
-          // 回合初再生与护盾壁垒
-          if (u.regen > 0 && u.hp < u.maxHp) {
+          // 回合初再生（含自身规则再生）与群体回春光环、护盾壁垒
+          const totalSelfRegen = (u.regen || 0) + (u.rules.selfRegen || 0);
+          if (totalSelfRegen > 0 && u.hp < u.maxHp) {
             const oldHp = u.hp;
-            u.hp = Math.min(u.maxHp, u.hp + u.regen);
+            u.hp = Math.min(u.maxHp, u.hp + totalSelfRegen);
             u.stats.healed += (u.hp - oldHp);
             if (recordLog) events.push({ type: 'regen', round, actorUid: u.uid, actorName: u.name, side: u.side, amount: u.hp - oldHp, hp: u.hp, maxHp: u.maxHp });
+          }
+          if (u.rules.teamRegen > 0) {
+            for (const al of allies) {
+              if (al.hp > 0 && al.hp < al.maxHp) {
+                const oldA = al.hp;
+                al.hp = Math.min(al.maxHp, al.hp + u.rules.teamRegen);
+                u.stats.healed += (al.hp - oldA);
+              }
+            }
           }
           if (u.rules.shieldRegen > 0) {
             u.shield = Math.max(u.shield, u.rules.shieldRegen);
@@ -1379,8 +1464,10 @@
           continue;
         }
 
-        // 筛选可用技能
-        const usable = u.attacks.filter(a => (a.usesLeft > 0) && (a.cost?.MP || 0) <= u.mp && (a.cost?.SP || 0) <= u.sp);
+        // 筛选可用技能（支持节能回路 cost_reduce）
+        const costMult = Math.max(0, 1 - (u.rules.costReducePct || 0) / 100);
+        const effCost = (val) => Math.floor((val || 0) * costMult);
+        const usable = u.attacks.filter(a => (a.usesLeft > 0) && effCost(a.cost?.MP) <= u.mp && effCost(a.cost?.SP) <= u.sp);
         if (!usable.length) continue;
 
         const plan = u.tacticPlan || makeDefaultTacticPlan(u.tactic);
@@ -1404,8 +1491,8 @@
 
         const spendCost = (sk) => {
           if (sk.usesLeft < 999) sk.usesLeft--;
-          u.mp = Math.max(0, u.mp - (sk.cost?.MP || 0));
-          u.sp = Math.max(0, u.sp - (sk.cost?.SP || 0));
+          u.mp = Math.max(0, u.mp - effCost(sk.cost?.MP));
+          u.sp = Math.max(0, u.sp - effCost(sk.cost?.SP));
         };
         const unitThreat = (x) => {
           const bestD = Math.max(1, ...x.attacks.map(a => diceAvg(a.dice) * (a.hits || 1)));
@@ -1648,11 +1735,12 @@
           for (let k = 0; k < hits && t.hp > 0 && u.hp > 0; k++) {
             const statKey = chosenSkill.attr || '力量';
             const sMod = attrMod(u.attrs[statKey]);
-            const effectiveHitBonus = (chosenSkill.hit || 0) + (u.rules.hitAmp || 0) + (u.buffs.hitUp > 0 ? 2 : 0) - (u.debuffs.blind > 0 ? 3 : 0) - myAura.hitSub;
-            const effectiveDc = Math.max(5, t.def + (t.buffs.defUp > 0 ? 3 : 0) + (t.buffs.counter > 0 ? 2 : 0) - (t.debuffs.armorBreak > 0 ? 3 : 0) + foeAura.defAdd);
+            const isEnraged = u.rules.enrageHpPct > 0 && (u.hp / u.maxHp <= u.rules.enrageHpPct / 100);
+            const effectiveHitBonus = (chosenSkill.hit || 0) + (u.rules.hitAmp || 0) + (isEnraged ? 2 : 0) + (u.buffs.hitUp > 0 ? 2 : 0) - (u.debuffs.blind > 0 ? 3 : 0) - myAura.hitSub;
+            const effectiveDc = Math.max(5, t.def + (t.buffs.defUp > 0 ? 3 : 0) + (t.buffs.counter > 0 ? 2 : 0) - (t.debuffs.armorBreak > 0 ? 3 : 0) - (u.rules.armorPierce || 0) + foeAura.defAdd);
             let d20 = 20, hitTotal = 99, isHit = true, isCrit = false, isFumble = false, rerolled = false;
 
-            if (!chosenSkill.auto) {
+            if (!chosenSkill.auto && !u.rules.trueStrike) {
               d20 = Math.floor(rng() * 20) + 1;
               hitTotal = d20 + sMod + u.rankInfo.bonus + effectiveHitBonus;
               isFumble = d20 === 1;
@@ -1692,9 +1780,19 @@
 
             const rolled = rollDiceExpr(chosenSkill.dice, isCrit, rng);
             const berserkPct = (u.tactic === 'berserker' && u.hp / u.maxHp < 0.5) ? 30 : 0;
+            const enragePct = isEnraged ? (u.rules.enrageDmgPct || 35) : 0;
             const execBonusMult = (chosenSkill.role === 'execute' && t.hp / t.maxHp < 0.4) ? 1.75 : 1.0;
-            const dmgMult = u.rankInfo.mult * execBonusMult * (1 + (myAura.dmgPct + (u.rules.selfDmgPct || 0) + berserkPct + (u.buffs.dmgPctUp > 0 ? 20 : 0) - (u.debuffs.weaken > 0 ? 20 : 0)) / 100);
+            const dmgMult = u.rankInfo.mult * execBonusMult * (1 + (myAura.dmgPct + (u.rules.selfDmgPct || 0) + berserkPct + enragePct + (u.buffs.dmgPctUp > 0 ? 20 : 0) - (u.debuffs.weaken > 0 ? 20 : 0)) / 100);
             const rawDmg = Math.max(1, Math.round(rolled.total * dmgMult));
+
+            // 灵魂剥离：命中削减目标最大 HP 上限（最低不低于原始基础值的 40%）
+            if (u.rules.maxHpShredPct > 0 && t.hp > 0) {
+              if (!t._origMaxHp) t._origMaxHp = t.maxHp;
+              const floorHp = Math.max(10, Math.round(t._origMaxHp * 0.4));
+              const shred = Math.max(1, Math.round(t._origMaxHp * (u.rules.maxHpShredPct / 100)));
+              t.maxHp = Math.max(floorHp, t.maxHp - shred);
+              if (t.hp > t.maxHp) t.hp = t.maxHp;
+            }
 
             // 附加战术效果结算：袭扰 / 硬控眩晕 / 持续毒燃 / 破盾易伤
             let harassApplied = false, stunApplied = false, dotApplied = 0, vulnApplied = false;
