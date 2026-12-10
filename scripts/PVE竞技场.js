@@ -1756,6 +1756,7 @@
 
   // ── 3. CSS（破损羊皮纸卷轴 + 护眼高可读无衬线字体 + 典籍微圆角烫金按钮 + 战术优先级编排）──
   const CSS = `
+#arx-backdrop, #arx-backdrop *{ -webkit-tap-highlight-color:transparent; }
 #arx-fab{ position:fixed; right:20px; bottom:86px; z-index:99988; width:56px; height:56px; cursor:pointer; user-select:none; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 6px 14px rgba(38,10,8,.58)); transition:transform .22s ease; }
 #arx-fab:hover{ transform:scale(1.09) rotate(-4deg); }
 #arx-fab svg{ width:56px; height:56px; display:block; }
@@ -1892,7 +1893,64 @@
 .arx-sub-input span{ font-size:10.5px; color:#6b4b28; line-height:1.1; }
 .arx-rule-badge{ display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:3px; background:#e7f3e8; border:1px solid #3c7d48; color:#1c5226; font-weight:700; margin-top:3px; }
 .arx-ed-foot{ padding:10px 16px; border-top:1.5px solid #8a6234; display:flex; justify-content:flex-end; gap:8px; }
-@media (max-width: 980px){ #arx-body{ grid-template-columns:1fr; overflow-y:auto; } .arx-roller{ display:none; } .arx-ed-grid, .arx-ed-grid4{ grid-template-columns:1fr 1fr; } }
+#arx-mob-nav{ display:none; flex:0 0 auto; border-top:1.5px solid #8a6234; background:linear-gradient(180deg, #efe0bc, #dec694); padding-bottom:env(safe-area-inset-bottom, 0px); }
+.arx-mob-btn{ flex:1; border:none; background:transparent; font-family:inherit; font-size:12px; font-weight:700; color:#5a3b1b; padding:9px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; border-top:2.5px solid transparent; }
+.arx-mob-btn.active{ color:#8c1f16; background:rgba(255,248,230,.65); border-top-color:#8c1f16; }
+
+@media (max-width: 860px){
+  #arx-fab{ right:12px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); width:48px; height:48px; }
+  #arx-fab svg{ width:48px; height:48px; }
+  #arx-scroll-wrap{ width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; }
+  .arx-roller{ display:none; }
+  #arx-parchment{ clip-path:none; box-shadow:inset 0 0 36px rgba(92,54,18,.38); }
+  #arx-header{ padding:8px 10px 7px; gap:6px; }
+  .arx-seal-mini{ width:28px; height:28px; flex:0 0 28px; font-size:13px; }
+  #arx-title{ font-size:14.5px; letter-spacing:1px; flex:1; min-width:0; }
+  #arx-title small{ display:none; }
+  #arx-presets{ width:100%; margin-left:0; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; scrollbar-width:none; }
+  #arx-presets::-webkit-scrollbar{ display:none; }
+  #arx-presets .arx-btn{ flex:0 0 auto; white-space:nowrap; padding:5px 9px; font-size:11.5px; }
+  #arx-mob-nav{ display:flex; }
+  #arx-body{ display:flex; flex-direction:column; padding:6px 8px 8px; gap:6px; overflow:hidden; }
+  #arx-body > .arx-col, #arx-body > #arx-center{ display:none; flex:1 1 auto; min-height:0; }
+  #arx-backdrop[data-mob="stage"] #arx-center{ display:flex; }
+  #arx-backdrop[data-mob="a"] #arx-col-a{ display:flex; }
+  #arx-backdrop[data-mob="b"] #arx-col-b{ display:flex; }
+  #arx-backdrop[data-mob="b"] #arx-list-b{ flex:1 1 auto !important; border-bottom:none !important; }
+  #arx-backdrop[data-mob="b"] .arx-b-roster-part{ display:none !important; }
+  #arx-backdrop[data-mob="roster"] #arx-col-b{ display:flex; }
+  #arx-backdrop[data-mob="roster"] .arx-b-team-part{ display:none !important; }
+  #arx-stage{ flex:0 0 185px; padding:6px 8px; }
+  .arx-stage-top{ font-size:11px; gap:6px; }
+  #arx-stage-seed{ display:none; }
+  .arx-fighters{ grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr); gap:4px; }
+  .arx-vs-emblem{ font-size:13px; padding:4px 0; }
+  .arx-side-col{ max-height:142px; gap:4px; }
+  .arx-token{ padding:4px 6px; }
+  .arx-tok-head{ font-size:10.5px; }
+  .arx-mini-res{ font-size:9.5px; gap:4px; }
+  #arx-controls{ padding:6px 8px; gap:5px; }
+  #arx-controls .arx-btn, #arx-controls select{ min-height:30px; font-size:11.5px; padding:4px 8px; }
+  .arx-tab{ padding:6px 10px; font-size:11.5px; flex:1; text-align:center; }
+  #arx-log-pane, #arx-mc-pane{ padding:8px; font-size:12px; -webkit-overflow-scrolling:touch; }
+  .arx-mc-banner{ flex-direction:column; align-items:flex-start; gap:6px; }
+  .arx-mc-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; }
+  .arx-modal-box{ width:98vw; max-height:94vh; max-height:94dvh; }
+  .arx-ed-head{ padding:8px 12px; font-size:13.5px; }
+  .arx-ed-tabs{ overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; padding:0 8px; scrollbar-width:none; }
+  .arx-ed-tabs::-webkit-scrollbar{ display:none; }
+  .arx-ed-tab{ flex:0 0 auto; white-space:nowrap; padding:7px 10px; font-size:11.5px; }
+  .arx-ed-body{ padding:10px; -webkit-overflow-scrolling:touch; }
+  .arx-ed-grid, .arx-ed-grid4{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .arx-ed-grid6{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .arx-ed-field input, .arx-ed-field select{ font-size:13px; min-height:32px; }
+  .arx-item-row, .arx-prio-row{ flex-wrap:wrap; }
+}
+@media (max-width: 480px){
+  #arx-stage{ flex:0 0 170px; }
+  .arx-ed-grid, .arx-ed-grid4{ grid-template-columns:minmax(0, 1fr); }
+  .arx-ed-field[style*="grid-column:span 2"]{ grid-column:span 1 !important; }
+}
 `;
 
   const styleEl = pdoc.createElement('style');
@@ -1909,6 +1967,7 @@
 
   const backdrop = pdoc.createElement('div');
   backdrop.id = 'arx-backdrop';
+  backdrop.setAttribute('data-mob', 'stage');
   backdrop.innerHTML = `
   <div id="arx-scroll-wrap">
     <div class="arx-roller"></div>
@@ -1930,7 +1989,7 @@
       </div>
 
       <div id="arx-body">
-        <div class="arx-col">
+        <div class="arx-col" id="arx-col-a">
           <div class="arx-col-head"><span>⚔ 甲阵营（挑战方）</span><button class="arx-btn sm gold" id="arx-add-custom-a">＋ 自建</button></div>
           <div class="arx-col-body" id="arx-list-a"></div>
         </div>
@@ -1980,16 +2039,23 @@
           </div>
         </div>
 
-        <div class="arx-col">
-          <div class="arx-col-head"><span>☠ 乙阵营（守擂/BOSS）</span><button class="arx-btn sm gold" id="arx-add-custom-b">＋ 自建</button></div>
-          <div class="arx-col-body" style="flex:0 0 38%; border-bottom:1.5px double #8a6234;" id="arx-list-b"></div>
-          <div class="arx-col-head"><span>📚 世界书全量图鉴 (${DB.stats.totalEntities})</span></div>
-          <div class="arx-search-box">
+        <div class="arx-col" id="arx-col-b">
+          <div class="arx-col-head arx-b-team-part"><span>☠ 乙阵营（守擂/BOSS）</span><button class="arx-btn sm gold" id="arx-add-custom-b">＋ 自建</button></div>
+          <div class="arx-col-body arx-b-team-part" style="flex:0 0 38%; border-bottom:1.5px double #8a6234;" id="arx-list-b"></div>
+          <div class="arx-col-head arx-b-roster-part"><span>📚 世界书全量图鉴 (${DB.stats.totalEntities})</span></div>
+          <div class="arx-search-box arx-b-roster-part">
             <input type="text" id="arx-search" placeholder="搜姓名/四传奇/奥姆尼斯/魔兽">
             <select id="arx-group-filter"></select>
           </div>
-          <div class="arx-col-body" id="arx-roster-list"></div>
+          <div class="arx-col-body arx-b-roster-part" id="arx-roster-list"></div>
         </div>
+      </div>
+
+      <div id="arx-mob-nav">
+        <button class="arx-mob-btn active" type="button" data-mobnav="stage"><span>⚔</span><span>演武舞台</span></button>
+        <button class="arx-mob-btn" type="button" data-mobnav="a"><span>🛡</span><span>甲阵营</span></button>
+        <button class="arx-mob-btn" type="button" data-mobnav="b"><span>☠</span><span>乙阵营</span></button>
+        <button class="arx-mob-btn" type="button" data-mobnav="roster"><span>📚</span><span>世界书图鉴</span></button>
       </div>
 
       <!-- 多页签可视化构筑工坊弹窗 -->
@@ -3179,6 +3245,13 @@
   });
 
   backdrop.addEventListener('click', (e) => {
+    const mobBtn = e.target.closest('[data-mobnav]');
+    if (mobBtn) {
+      const target = mobBtn.dataset.mobnav;
+      backdrop.setAttribute('data-mob', target);
+      backdrop.querySelectorAll('.arx-mob-btn').forEach(b => b.classList.toggle('active', b.dataset.mobnav === target));
+      return;
+    }
     const presetBtn = e.target.closest('[data-preset]'); if (presetBtn) { applyPreset(presetBtn.dataset.preset); return; }
     const tabBtn = e.target.closest('.arx-tab'); if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
     const addBtn = e.target.closest('[data-add]');
