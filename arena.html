@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>伊瑟利亚 3.9 · 破损古卷演武台 & 蒙特卡洛战力平衡模拟器</title>
+  <style>
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: radial-gradient(circle at 50% 35%, #2b1d12 0%, #140c06 75%, #0a0603 100%);
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      color: #e8d5b0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .desk-hint {
+      text-align: center; max-width: 540px; padding: 30px;
+      border: 1px solid rgba(186,142,74,.42);
+      border-radius: 4px;
+      background: rgba(34,21,11,.82);
+      box-shadow: 0 12px 36px rgba(0,0,0,.6);
+    }
+    .desk-hint h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: 2px; color: #f4dfb3; }
+    .desk-hint p { margin: 6px 0; font-size: 13.5px; color: #c9b086; line-height: 1.75; }
+    .desk-hint button {
+      margin-top: 14px; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700;
+      letter-spacing: 1.5px; padding: 10px 26px; color: #fdf2d8;
+      background: linear-gradient(180deg, #b53224, #7c1c14);
+      border: 1px solid #4a0c08; border-radius: 3px;
+    }
+    #boot-status { margin-top: 12px; font-size: 12.5px; color: #dfb863; }
+  </style>
+</head>
+<body>
+  <div class="desk-hint">
+    <h1>⚔ 伊瑟利亚 · 破损古卷演武台</h1>
+    <p>全量世界书 168 实体 · 五代魔王（含三阶段完全体 &amp; 终焉渊神）· 24 种官方加护 · 22 种全阶召唤 · 13 种战术招式 &amp; 蒙特卡洛战力模拟器。</p>
+    <p>支持本地缓存秒开与顶栏「🔄 检查更新」一键热更新，无需导入酒馆即可直接游玩。</p>
+    <button id="open-scroll-btn">⚔ 破封展开演武古卷</button>
+    <div id="boot-status">⏳ 正在从本地缓存 / 仓库镜像加载演武台...</div>
+  </div>
+
+  <script>
+  (async function () {
+    'use strict';
+    const statusEl = document.getElementById('boot-status');
+    const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
+    const SCRIPT_CACHE_KEY = 'iseria_pve_arena_share_code_v1';
+    const DB_CACHE_KEY = 'iseria_pve_db_v3_6';
+    const DB_MIRRORS = [
+      './scripts/pve_roster_db.js',
+      'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
+      'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
+      'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
+      'https://raw.githubusercontent.com/ayunsama/iseria-ui/main/scripts/pve_roster_db.js',
+    ];
+    const SCRIPT_MIRRORS = [
+      './scripts/PVE竞技场.js',
+      'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/PVE竞技场.js',
+      'https://fastly.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/PVE竞技场.js',
+      'https://testingcf.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/PVE竞技场.js',
+      'https://raw.githubusercontent.com/ayunsama/iseria-ui/main/scripts/PVE竞技场.js',
+    ];
+
+    async function fetchFirst(urls, checkStr) {
+      for (const u of urls) {
+        if (location.protocol === 'file:' && u.startsWith('./')) continue;
+        try {
+          const res = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) continue;
+          const txt = await res.text();
+          if (txt && (!checkStr || txt.includes(checkStr))) return txt;
+        } catch (_e) {}
+      }
+      return null;
+    }
+
+    function openScroll() {
+      const fab = document.getElementById('arx-fab');
+      if (fab) fab.click();
+    }
+    document.getElementById('open-scroll-btn').addEventListener('click', openScroll);
+
+    window.__ISERIA_PVE_CHECK_UPDATE__ = async () => {
+      const newDb = await fetchFirst(DB_MIRRORS.slice(1), '__ISERIA_PVE_DB__');
+      if (newDb) {
+        try { localStorage.setItem(DB_CACHE_KEY, newDb); } catch (_e) {}
+        (0, eval)(newDb);
+      }
+      const oldCode = (() => { try { return localStorage.getItem(SCRIPT_CACHE_KEY); } catch (_e) { return null; } })();
+      const newCode = await fetchFirst(SCRIPT_MIRRORS.slice(1), '__ISERIA_PVE_ENGINE__');
+      if (!newCode) return 'offline';
+      if (oldCode && newCode === oldCode) {
+        alert('当前已是最新版本！');
+        return 'latest';
+      }
+      try { localStorage.setItem(SCRIPT_CACHE_KEY, newCode); } catch (_e) {}
+      for (const id of ['arx-fab', 'arx-backdrop', 'arx-style-v3']) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      }
+      (0, eval)(newCode);
+      setTimeout(openScroll, 180);
+      return 'reloaded';
+    };
+
+    let booted = false;
+    try {
+      const cDb = localStorage.getItem(DB_CACHE_KEY);
+      if (cDb) (0, eval)(cDb);
+      const cSc = localStorage.getItem(SCRIPT_CACHE_KEY);
+      if (cSc && cSc.includes('__ISERIA_PVE_ENGINE__')) {
+        (0, eval)(cSc);
+        booted = true;
+      }
+    } catch (_e) {}
+
+    if (!booted) {
+      setStatus('⏳ 正在拉取世界书 168 实体图鉴...');
+      const dbCode = await fetchFirst(DB_MIRRORS, '__ISERIA_PVE_DB__');
+      if (dbCode) {
+        try { localStorage.setItem(DB_CACHE_KEY, dbCode); } catch (_e) {}
+        (0, eval)(dbCode);
+      }
+      setStatus('⏳ 正在拉取演武台核心引擎...');
+      const scCode = await fetchFirst(SCRIPT_MIRRORS, '__ISERIA_PVE_ENGINE__');
+      if (scCode) {
+        try { localStorage.setItem(SCRIPT_CACHE_KEY, scCode); } catch (_e) {}
+        (0, eval)(scCode);
+        booted = true;
+      }
+    }
+
+    if (booted) {
+      setStatus('✅ 加载完成，正在展开演武古卷...');
+      setTimeout(openScroll, 150);
+    } else {
+      setStatus('❌ 网络镜像连接失败，请确认可访问 jsDelivr / GitHub 后刷新重试。');
+    }
+  })();
+  </script>
+</body>
+</html>
