@@ -20,7 +20,7 @@
   if (pdoc.getElementById('arx-fab')) return;
 
   // ── 1. 加载全量世界书数据库 ──
-  const DB_CACHE_KEY = 'iseria_pve_db_v3_6';
+  const DB_CACHE_KEY = 'iseria_pve_db_v3_7';
   const DB_MIRRORS = [
     './scripts/pve_roster_db.js',
     'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
@@ -38,6 +38,7 @@
       localStorage.removeItem('iseria_pve_db_v3_1');
       localStorage.removeItem('iseria_pve_db_v3_2');
       localStorage.removeItem('iseria_pve_db_v3_5');
+      localStorage.removeItem('iseria_pve_db_v3_6');
       const cached = localStorage.getItem(DB_CACHE_KEY);
       if (cached && cached.length > 5000) {
         (0, eval)(cached);
