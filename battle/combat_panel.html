@@ -68,7 +68,7 @@
 
         /* ===== ☆ 咏唱特效：金色脉动光晕（咏唱中/咏唱完成待释放） ===== */
                 /* ===== 判定区块（体系色由 --phase/--wash 注入） ===== */
-        .phase-block { position: relative; margin: 10px 0 16px; padding: 8px 14px 12px 12px; background: linear-gradient(135deg, var(--wash, rgba(232,214,178,.32)), rgba(232,214,178,.30)); border: 1px solid rgba(160,120,64,.28); border-left: 2px solid var(--phase, #c4a050); border-radius: 4px; box-shadow: inset 0 1px 8px rgba(120,80,30,.09), inset 0 -2px 10px rgba(120,80,30,.06); }
+        .phase-block { position: relative; margin: 10px 0 16px; padding: 8px 14px 12px 12px; background: var(--wash, linear-gradient(135deg, rgba(232,214,178,.32), rgba(232,214,178,.30))); border: 1px solid rgba(160,120,64,.28); border-left: 2px solid var(--phase, #c4a050); border-radius: 4px; box-shadow: inset 0 1px 8px rgba(120,80,30,.09), inset 0 -2px 10px rgba(120,80,30,.06); }
         /* 体系色（class 驱动；元素色 .elem-* 定义在其后，故元素色优先） */
         .phase-block { --phase:#c4a050; --wash:linear-gradient(135deg, rgba(224,206,170,.32), rgba(224,206,170,.30)); --glow:transparent; --edge:rgba(160,120,64,.28); }
         .phase-block.ph-weapon { --phase:#9a3b2a; --wash:linear-gradient(135deg, rgba(154,59,42,.14), rgba(154,59,42,.04)); }
@@ -301,7 +301,7 @@
         body.apocalypse .head-title { color: #e8d8e0; text-shadow: 0 0 14px rgba(200,40,60,.35), 0 0 34px rgba(120,20,60,.22); }
         body.apocalypse .head-sub { color: #8a7a8a; }
         body.apocalypse .head-rule { background: linear-gradient(90deg, transparent, #6a1a30 20%, #a03040 50%, #6a1a30 80%, transparent); }
-        body.apocalypse .phase-block { background: linear-gradient(135deg, var(--wash, rgba(42,16,34,.4)), rgba(20,10,16,.32)); border: 1px solid rgba(90,42,66,.30); border-left: 2px solid var(--phase, #7a4a6a); box-shadow: inset 0 0 22px rgba(0,0,0,.42), 0 0 12px rgba(120,20,60,.12); }
+        body.apocalypse .phase-block { background: var(--wash, linear-gradient(135deg, rgba(42,16,34,.4), rgba(20,10,16,.32))); border: 1px solid rgba(90,42,66,.30); border-left: 2px solid var(--phase, #7a4a6a); box-shadow: inset 0 0 22px rgba(0,0,0,.42), 0 0 12px rgba(120,20,60,.12); }
         body.apocalypse .phase-title { background: var(--wash, linear-gradient(135deg, rgba(90,30,50,.32), rgba(40,16,32,.2))); border: 1px solid var(--phase, #7a4a6a); color: #e0d0d8; box-shadow: 0 0 10px rgba(160,40,70,.14), inset 0 0 8px rgba(0,0,0,.35); }
         body.apocalypse .phase-icon { color: var(--phase, #7a4a6a); text-shadow: 0 0 8px currentColor; }
         /* 暗黑风·七大流派差异化染色 */
@@ -1101,10 +1101,10 @@
                 }
                 if (!stat) return null;
                 var n = String(name).trim();
-                // 主角：经当前 persona 名匹配
-                var heroName = null;
-                try { if (typeof getCurrentPersonaName === 'function') heroName = getCurrentPersonaName(); } catch (e) {}
-                if (heroName && n === String(heroName).trim()) {
+                // 主角：兼容字面量「主角」、stat.主角.基础信息.姓名 及当前 persona 名
+                var heroName = (stat.主角 && stat.主角.基础信息 && stat.主角.基础信息.姓名) || null;
+                try { if (!heroName && typeof getCurrentPersonaName === 'function') heroName = getCurrentPersonaName(); } catch (e) {}
+                if (n === '主角' || n === '玩家' || (heroName && n === String(heroName).trim())) {
                     var hr = stat.主角 && stat.主角.等阶;
                     return hr ? String(hr) : null;
                 }
@@ -1155,7 +1155,11 @@
             if (/exp|经验值|经验/.test(k) || /^最终获得/.test(k)) return 'tag tag-exp';
             // 升级相关
             if (/^总等级$|^未分配属性点$|^待分配职业等级$|^等级提升$/.test(k)) return 'tag tag-levelup';
-            if (/伤害/.test(k)) return 'tag tag-dmg';
+            if (/伤害/.test(k)) {
+                if (/未命中|伤害取消|攻击取消/.test(v)) return 'tag tag-general';
+                return 'tag tag-dmg';
+            }
+            if (/治疗|治愈|恢复|回复|回血/.test(k)) return 'tag tag-hit';
             if (/^防御值$|^防御$|^难度dc$/.test(k)) return 'tag tag-def';
             if (/^动作$|^技能$|^检定项目$|^招式$|^附赠动作$/.test(k)) return 'tag tag-skill';
             if (/^资源消耗$|^资源剩余$/.test(k)) return 'tag tag-resource';
@@ -1197,14 +1201,16 @@
         }
         // 行图标：只按「键名」与「判定结果值」判断，避免效果/备注文案里的"动作/技能"字样误触发 ⚔
         function rowIconFromPairs(pairs) {
-            var keys = [], jud = null, typeVal = null;
+            var keys = [], vals = {}, jud = null, typeVal = null;
             pairs.forEach(function(p) {
                 var i = p.indexOf(':');
                 if (i === -1) return;
                 var k = p.substring(0, i).trim();
+                var v = p.substring(i + 1).trim();
                 keys.push(k);
-                if (/^判定结果$|^结果$|^最终结果$/.test(k)) jud = p.substring(i + 1).trim();
-                if (/^类型$/.test(k)) typeVal = p.substring(i + 1).trim();
+                vals[k] = v;
+                if (/^判定结果$|^结果$|^最终结果$/.test(k)) jud = v;
+                if (/^类型$/.test(k)) typeVal = v;
             });
             function has(pat) { for (var x = 0; x < keys.length; x++) { if (pat.test(keys[x])) return true; } return false; }
             if (has(/^(总等级|未分配属性点|待分配职业等级|等级提升)$/)) return '⬆';
@@ -1216,7 +1222,11 @@
             if (has(/^(攻方|守方|动作|技能|招式|附赠动作)$/)) return '⚔';
             if (has(/^(施法者|法术|魔法)$/)) return '✧';
             if (has(/^(检定项目|掷骰|死亡豁免)$/)) return '⚄';
-            if (has(/伤害/)) return '💥';
+            if (has(/伤害/)) {
+                var dmgVal = vals['伤害结算'] || vals['伤害'] || '';
+                if (/未命中|伤害取消|攻击取消/.test(dmgVal)) return '🛡';
+                return '💥';
+            }
             if (has(/治疗|治愈|恢复|回复|回血/)) return '💚';
             if (has(/^资源消耗$/)) return '💠';
             return '';
@@ -1436,6 +1446,14 @@
                 if (isKnownStatusToken(tok)) found.push(tok);
             }
             if (/生命值?(?:上限)?削减|血量(?:上限)?削减/.test(s) && !found.some(function(x){ return /生命|血量/.test(x); })) found.push('生命值削减');
+            // 当 requireVerb=false（如「附加状态: 流血、中毒」）且未用方括号包裹时，兼容直接拆分已知状态词
+            if (!requireVerb && found.length === 0) {
+                var bareList = s.split(/[、,，;；/｜|]+/).map(function(x){ return x.replace(/[（(][^）)]*[）)]/g, '').trim(); }).filter(Boolean);
+                for (var bi = 0; bi < bareList.length; bi++) {
+                    if (/净化|解除|清除|驱散|移除|免疫|抵抗/.test(bareList[bi])) continue;
+                    if (isKnownStatusToken(bareList[bi])) found.push(bareList[bi]);
+                }
+            }
             return parseStatusList(found);
         }
         function detectApexTier(title, typeVal, actionVal) {
@@ -1470,7 +1488,9 @@
                 if (depth === 0 && (ch === '与' || ch === '和' || ch === '及')) {
                     var prevOk = buf.trim().length >= 2;
                     var rest = s.slice(i + 1).trim();
-                    if (prevOk && rest.length >= 2) {
+                    // 避免把「阿卡迪亚和平守卫」等词内「和平/和谐/共和」误劈成两个目标
+                    var compoundWord = ch === '和' && /^(?:平|谐|议|约|亲|声|风)/.test(rest);
+                    if (prevOk && rest.length >= 2 && !compoundWord) {
                         parts.push(buf.trim());
                         buf = '';
                         continue;
@@ -1522,10 +1542,10 @@
             }
             return direct;
         }
-        // 解析任意括号内的 HP 变动列表（支持无空格「投影HP 407→386/490」、分号多目标、及「· 濒死昏迷/已击破/濒死复苏/瞬间死亡」状态尾标）
+        // 解析任意括号内的 HP 变动列表（支持嵌套一层括号如「（苍狼大父（神明投影） HP 400→250/400）」、分号多目标及状态尾标）
         function parseHpDeltasFromLine(lineText) {
             var out = [];
-            var parensRe = /[（(]([^（）()\r\n]+)[）)]/g, pm;
+            var parensRe = /[（(]((?:[^（）()\r\n]|[（(][^（）()\r\n]*[）)])+)[）)]/g, pm;
             while ((pm = parensRe.exec(String(lineText || ''))) !== null) {
                 var inner = pm[1];
                 var segs = inner.split(/[;；,，]+/);
@@ -1565,6 +1585,8 @@
         function isAllyActorFromMvu(name) {
             try {
                 if (!name) return false;
+                var n = String(name).trim();
+                if (n === '主角' || n === '玩家') return true;
                 var stat = null;
                 if (typeof Mvu !== 'undefined' && Mvu.getMvuData) {
                     stat = (Mvu.getMvuData({ type: 'message', message_id: 'latest' }) || {}).stat_data;
@@ -1896,8 +1918,6 @@
                 return;
             }
             rawText = rawText.replace(/<\/?(战斗结算|检定结算|升级结算|生产结算)>/g, '');
-              // ☆ 咏唱特效：咏唱中/咏唱完成待释放/前摇 相关值渲染为金色脉动光晕
-              rawText = rawText.replace(/咏唱(?:中|完成待释放|前摇|状态)[：:]\s*[^|\n]{0,40}/g, function(seg){ return '<span class="cast-glow">' + seg + '</span>'; });
             var lines = rawText.split(/\n/);
             // 预扫描：为每个区块确定流派（取区块内首个「类型」字段，整块按该流派染色，替代行级染色）
             var blockElems = [];
@@ -2269,7 +2289,13 @@
                                     return;
                                 }
                             }
-                            rowHtml += '<span class="kv"><span class="key">' + key + '</span><span class="' + cls + '">' + value + '</span></span> ';
+                            var valHtml = value;
+                            if (/咏唱/.test(key) && /咏唱中|咏唱完成待释放|前摇/.test(value)) {
+                                valHtml = '<span class="cast-glow">' + value + '</span>';
+                            } else if (/咏唱中|咏唱完成待释放|前摇/.test(value)) {
+                                valHtml = value.replace(/咏唱(?:中|完成待释放|前摇)[：:]?[^|，,。；;\n]{0,32}/g, function(seg){ return '<span class="cast-glow">' + seg + '</span>'; });
+                            }
+                            rowHtml += '<span class="kv"><span class="key">' + key + '</span><span class="' + cls + '">' + valHtml + '</span></span> ';
                             }
                         } else {
                             var fragment = pair.trim();

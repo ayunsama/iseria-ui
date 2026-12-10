@@ -57,25 +57,27 @@
   }
 
   /**
-   * 括号平衡扫描替换器：安全支持任意层嵌套括号，如 @dmg((2d10+6+1d6)*1.8-3)
+   * 单遍按文本出现先后顺序扫描多个 @macro(...)，保证共享骰池消费顺位 100% 与文本一致
    */
-  function replaceBalancedCall(input, macroName, replacer) {
+  function replaceBalancedMacrosInOrder(input, macroHandlers) {
     const src = String(input || '');
-    const prefix = '@' + macroName + '(';
-    const prefixLower = prefix.toLowerCase();
-    const srcLower = src.toLowerCase();
+    const names = Object.keys(macroHandlers);
+    const re = new RegExp('@(' + names.join('|') + ')\\(', 'gi');
     let out = '';
     let pos = 0;
-
     while (pos < src.length) {
-      const idx = srcLower.indexOf(prefixLower, pos);
-      if (idx === -1) {
+      re.lastIndex = pos;
+      const m = re.exec(src);
+      if (!m) {
         out += src.slice(pos);
         break;
       }
+      const idx = m.index;
+      const macroName = m[1].toLowerCase();
+      const prefixLen = m[0].length;
       out += src.slice(pos, idx);
       let depth = 1;
-      let i = idx + prefix.length;
+      let i = idx + prefixLen;
       while (i < src.length && depth > 0) {
         const ch = src[i];
         if (ch === '(' || ch === '（') depth++;
@@ -83,18 +85,23 @@
         i++;
       }
       if (depth !== 0) {
-        // 未闭合括号，原样跳过避免死循环
-        out += src.slice(idx, idx + prefix.length);
-        pos = idx + prefix.length;
+        out += src.slice(idx, idx + prefixLen);
+        pos = idx + prefixLen;
         continue;
       }
-      const argStr = src.slice(idx + prefix.length, i - 1);
-      const beforeContext = out;
-      const replaced = replacer(argStr, beforeContext, idx);
+      const argStr = src.slice(idx + prefixLen, i - 1);
+      const replaced = macroHandlers[macroName](argStr, out, idx);
       out += replaced;
       pos = i;
     }
     return out;
+  }
+
+  /**
+   * 括号平衡扫描替换器：安全支持任意层嵌套括号，如 @dmg((2d10+6+1d6)*1.8-3)
+   */
+  function replaceBalancedCall(input, macroName, replacer) {
+    return replaceBalancedMacrosInOrder(input, { [macroName.toLowerCase()]: replacer });
   }
 
   /**
@@ -188,7 +195,7 @@
 
     let detailExpr = '';
     let mathExpr = '';
-    const diceRe = /(\d+)[dD](\d+)/g;
+    const diceRe = /(\d*)[dD](\d+)/g;
     let lastIndex = 0;
     let m;
 
@@ -196,7 +203,8 @@
       const seg = normalized.slice(lastIndex, m.index);
       detailExpr += seg;
       mathExpr += seg;
-      const cnt = Math.min(100, Math.max(1, parseInt(m[1], 10)) * (isCrit ? 2 : 1));
+      const baseCnt = m[1] ? parseInt(m[1], 10) : 1;
+      const cnt = Math.min(100, Math.max(1, baseCnt) * (isCrit ? 2 : 1));
       const faces = Math.max(1, parseInt(m[2], 10));
       let sub = 0;
       const rolls = [];
@@ -271,6 +279,32 @@
     return { positional, named };
   }
 
+  /**
+   * 安全的角色别名边界匹配：仅允许精确相等，或按中点/括号/空格切分的首段相等，
+   * 杜绝裸 startsWith 把「莉莉」误匹配为「莉莉丝」或把「魔狼」误匹配为「魔狼王」。
+   */
+  function actorNameMatches(fullName, queryName) {
+    const a = String(fullName || '').trim();
+    const b = String(queryName || '').trim();
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const headA = a.split(/[·•・(（\s]/)[0].trim();
+    const headB = b.split(/[·•・(（\s]/)[0].trim();
+    if (headA && headA === b) return true;
+    if (headB && headB === a) return true;
+    return false;
+  }
+
+  function findMatchedKey(map, name) {
+    const n = String(name || '').trim();
+    if (!n || !map) return null;
+    if (map[n]) return n;
+    for (const k of Object.keys(map)) {
+      if (actorNameMatches(k, n)) return k;
+    }
+    return null;
+  }
+
   function parseInlineActors(texts) {
     const map = {};
     const list = Array.isArray(texts) ? texts : [texts];
@@ -291,47 +325,89 @@
         const attrLineM = block.match(/\[属性\s*\|([^\]]+)\]/) || block.match(/(?:^|[\n|])\s*属性\s*[:：]\s*([^\r\n\]]+)/);
         const attrSearch = attrLineM ? attrLineM[1] : block;
         for (const k of ['力量', '敏捷', '体质', '智力', '感知', '魅力']) {
-          const km = attrSearch.match(new RegExp(`${k}\\s*[:：]?\\s*(\\d+)`));
-          if (km) attrs[k] = parseInt(km[1], 10);
+          // 兼容标准原值（力量18）及偶发带符号修正值（力量+4 / 魅力-1）
+          const km = attrSearch.match(new RegExp(`${k}\\s*[:：]?\\s*([+-])?(\\d+)`));
+          if (km) {
+            const rawNum = parseInt(km[2], 10);
+            attrs[k] = km[1] ? (10 + (km[1] === '-' ? -rawNum : rawNum) * 2) : rawNum;
+          }
         }
         const hpM = block.match(/\[HP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i) || block.match(/HP\s*[:：]?\s*(\d+)\s*\/\s*(\d+)/i);
+        const mpM = block.match(/\[MP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i) || block.match(/MP\s*[:：]?\s*(\d+)\s*\/\s*(\d+)/i);
+        const spM = block.match(/\[SP\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\]/i) || block.match(/SP\s*[:：]?\s*(\d+)\s*\/\s*(\d+)/i);
+        const initM = block.match(/\[先攻修正\s*\|\s*([+-]?\d+)\s*\]/);
         const hp = hpM ? { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) } : null;
+        const mp = mpM ? { 当前: parseInt(mpM[1], 10), 最大: parseInt(mpM[2], 10) } : null;
+        const sp = spM ? { 当前: parseInt(spM[1], 10), 最大: parseInt(spM[2], 10) } : null;
         const isEnemyTag = tag === 'enemy_data' || tag === 'cluster_data' || tag === '敌方数据' || tag === '集群数据';
-        map[name] = { 等阶: rank, 基础属性: attrs, _inlineHp: hp, _isInline: true, _isEnemy: isEnemyTag };
-      }
-      // 2. 解析战况总览中的 | 角色: xxx | 位阶: xxx | HP: a/b |
-      const rowRe = /\|\s*角色\s*[:：]\s*([^|\r\n]+)\|([^\r\n]+)/g;
-      let rm;
-      while ((rm = rowRe.exec(s)) !== null) {
-        const name = rm[1].trim();
-        const rest = rm[2];
-        const rkM = rest.match(/位阶\s*[:：]\s*([^|\r\n]+)/);
-        const hpM = rest.match(/HP\s*[:：]\s*(\d+)\s*\/\s*(\d+)/i);
-        // 若已有全名条目（如 莱恩·希尔斯卡 / 露易丝·维拉），直接复用该条目，避免新建基础属性为空的短名空壳遮蔽六维
-        let targetKey = map[name] ? name : Object.keys(map).find(k => k.startsWith(name) || name.startsWith(k));
-        if (!targetKey) {
-          targetKey = name;
-          map[targetKey] = { 等阶: rkM ? rkM[1].trim() : '普通', 基础属性: {}, _inlineHp: null, _isInline: true, _isEnemy: false };
-        } else if (rkM && (!map[targetKey].等阶 || map[targetKey].等阶 === '普通')) {
-          map[targetKey].等阶 = rkM[1].trim();
+
+        // 若历史楼层先建了短名空壳（如 露易丝），合并其最新状态后移除短名空壳，杜绝双份血量分裂
+        const prevShortKey = Object.keys(map).find(k => k !== name && actorNameMatches(name, k) && (!map[k].基础属性 || Object.keys(map[k].基础属性).length === 0));
+        let mergedHp = hp;
+        let prevInstantDead = false;
+        if (prevShortKey) {
+          if (!mergedHp && map[prevShortKey]._inlineHp) mergedHp = map[prevShortKey]._inlineHp;
+          if (map[prevShortKey]._instantDead) prevInstantDead = true;
+          delete map[prevShortKey];
         }
-        if (hpM) {
-          map[targetKey]._inlineHp = { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) };
+        map[name] = {
+          等阶: rank,
+          基础属性: attrs,
+          基础状态: {
+            ...(mergedHp ? { HP: mergedHp } : {}),
+            ...(mp ? { MP: mp } : {}),
+            ...(sp ? { SP: sp } : {}),
+          },
+          _inlineHp: mergedHp,
+          _inlineInitMod: initM ? parseInt(initM[1], 10) : null,
+          _isInline: true,
+          _isEnemy: isEnemyTag,
+          _instantDead: prevInstantDead,
+        };
+      }
+      // 2. 解析战况总览中的 | 角色: xxx | 位阶: xxx | HP: a/b |（支持单行与折行）
+      const overviewBlocks = [...s.matchAll(/<战斗结算>[\s\S]*?\{战况总览[^}]*\}([\s\S]*?)<\/战斗结算>/g)];
+      const overviewChunks = overviewBlocks.length ? overviewBlocks.map(b => b[1]) : [s];
+      for (const chunk of overviewChunks) {
+        const rowRe = /\|\s*角色\s*[:：]\s*([^|\r\n]+)\|([\s\S]*?)(?=(?:\r?\n[ \t]*\|\s*角色\s*[:：])|(?:\r?\n[ \t]*<)|$)/g;
+        let rm;
+        while ((rm = rowRe.exec(chunk)) !== null) {
+          const name = rm[1].trim();
+          const rest = rm[2];
+          if (!/位阶\s*[:：]|HP\s*[:：]/i.test(rest)) continue;
+          const rkM = rest.match(/位阶\s*[:：]\s*([^|\r\n]+)/);
+          const hpM = rest.match(/HP\s*[:：]\s*(\d+)\s*\/\s*(\d+)/i);
+          let targetKey = findMatchedKey(map, name);
+          if (!targetKey) {
+            targetKey = name;
+            map[targetKey] = { 等阶: rkM ? rkM[1].trim() : '普通', 基础属性: {}, _inlineHp: null, _isInline: true, _isEnemy: false, _instantDead: false };
+          } else if (rkM && (!map[targetKey].等阶 || map[targetKey].等阶 === '普通')) {
+            map[targetKey].等阶 = rkM[1].trim();
+          }
+          if (hpM) {
+            const hpObj = { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) };
+            map[targetKey]._inlineHp = hpObj;
+            if (map[targetKey].基础状态) map[targetKey].基础状态.HP = hpObj;
+          }
         }
       }
-      // 3. 解析历史楼层已回填的（目标 HP A→B/Max [· 濒死昏迷/已击破/濒死复苏]），跨轮无缝接续残血
-      const histHpRe = /[（(]([^（）()\r\n]+?)\s+HP\s+\d+\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)(?:\s*[·•・]\s*[^（）()\r\n]+)?[）)]/g;
+      // 3. 解析历史楼层已回填的（目标 HP A→B/Max [· 濒死昏迷/已击破/瞬间死亡/濒死复苏]），支持目标名内含一层括号
+      const histHpRe = /[（(]((?:[^（）()\r\n]|[（(][^（）()\r\n]*[）)])+?)\s+HP\s+\d+\s*(?:→|->)\s*(\d+)\s*\/\s*(\d+)(?:\s*[·•・]\s*([^（）()\r\n]+))?[）)]/g;
       let hm;
       while ((hm = histHpRe.exec(s)) !== null) {
         const name = hm[1].trim();
         const cur = parseInt(hm[2], 10);
         const max = parseInt(hm[3], 10);
-        let targetKey = map[name] ? name : Object.keys(map).find(k => k.startsWith(name) || name.startsWith(k));
+        const tagText = String(hm[4] || '');
+        const isInstDead = /瞬间死亡/.test(tagText);
+        let targetKey = findMatchedKey(map, name);
         if (!targetKey) {
           targetKey = name;
-          map[targetKey] = { 等阶: '普通', 基础属性: {}, _inlineHp: { 当前: cur, 最大: max }, _isInline: true, _isEnemy: false };
+          map[targetKey] = { 等阶: '普通', 基础属性: {}, _inlineHp: { 当前: cur, 最大: max }, _isInline: true, _isEnemy: false, _instantDead: isInstDead };
         } else {
           map[targetKey]._inlineHp = { 当前: cur, 最大: max };
+          if (map[targetKey].基础状态) map[targetKey].基础状态.HP = { 当前: cur, 最大: max };
+          if (isInstDead) map[targetKey]._instantDead = true;
         }
       }
     }
@@ -344,11 +420,13 @@
       if (!n || n === '主角' || (sd.主角 && sd.主角.基础信息 && sd.主角.基础信息.姓名 === n)) {
         return sd.主角 || null;
       }
-      if (sd.同伴 && sd.同伴[n]) return sd.同伴[n];
-      // 兼容模糊前缀匹配（例如 简称 匹配 全名）
-      if (sd.同伴 && typeof sd.同伴 === 'object') {
-        for (const k of Object.keys(sd.同伴)) {
-          if (k === n || k.startsWith(n) || n.startsWith(k)) return sd.同伴[k];
+      // 依次检索 同伴 / 契约兽 / 召唤物（精确匹配 → 边界别名匹配）
+      for (const groupKey of ['同伴', '契约兽', '召唤物']) {
+        const grp = sd[groupKey];
+        if (!grp || typeof grp !== 'object') continue;
+        if (grp[n]) return grp[n];
+        for (const k of Object.keys(grp)) {
+          if (actorNameMatches(k, n)) return grp[k];
         }
       }
     }
@@ -356,7 +434,7 @@
       let picked = inlineActors[n] || null;
       if (!picked || !picked.基础属性 || Object.keys(picked.基础属性).length === 0) {
         for (const k of Object.keys(inlineActors)) {
-          if (k === n || k.startsWith(n) || n.startsWith(k)) {
+          if (actorNameMatches(k, n)) {
             const cand = inlineActors[k];
             if (!picked) picked = cand;
             if (cand && cand.基础属性 && Object.keys(cand.基础属性).length > 0) {
@@ -366,6 +444,11 @@
           }
         }
       }
+      // 唯一后缀兜底（如「魔狼」在仅存在「深渊魔狼」且无冲突时匹配）
+      if (!picked && n.length >= 2) {
+        const suffixHits = Object.keys(inlineActors).filter(k => k.endsWith(n) && k.length > n.length);
+        if (suffixHits.length === 1) picked = inlineActors[suffixHits[0]];
+      }
       if (picked) return picked;
     }
     return null;
@@ -373,29 +456,53 @@
 
   function isAllyActor(sd, name, actorObj) {
     if (actorObj && !actorObj._isInline) return true;
+    if (actorObj && actorObj._isInline && actorObj._isEnemy === false) return true;
     const n = String(name || '').trim();
     if (!n || !sd) return false;
     if (n === '主角' || (sd.主角 && sd.主角.基础信息 && sd.主角.基础信息.姓名 === n)) return true;
-    if (sd.同伴 && typeof sd.同伴 === 'object') {
-      for (const k of Object.keys(sd.同伴)) {
-        if (k === n || k.startsWith(n) || n.startsWith(k)) return true;
+    for (const groupKey of ['同伴', '契约兽', '召唤物']) {
+      const grp = sd[groupKey];
+      if (!grp || typeof grp !== 'object') continue;
+      for (const k of Object.keys(grp)) {
+        if (actorNameMatches(k, n)) return true;
       }
     }
     return false;
   }
 
-  function splitTargetList(raw) {
+  function splitTargetList(raw, sd, inlineActors) {
     const s = String(raw || '').trim();
     if (!s) return [];
-    return s.split(/[、,，;；&+]|(?<=.{2})[与和及](?=.{2})/).map(x => x.trim()).filter(Boolean);
+    const primary = s.split(/[、,，;；&+]/).map(x => x.trim()).filter(Boolean);
+    const out = [];
+    for (const item of primary) {
+      // 若整体已能直接命中已知角色，绝不按「和/与/及」劈断（避免「阿卡迪亚和平守卫」被劈开）
+      if ((sd || inlineActors) && getActor(sd, item, inlineActors)) {
+        out.push(item);
+        continue;
+      }
+      const sub = item.split(/(?<=.{2})[与和及](?=.{2})/).map(x => x.trim()).filter(Boolean);
+      if (sub.length > 1 && (sd || inlineActors)) {
+        const anyKnown = sub.some(p => !!getActor(sd, p, inlineActors));
+        if (anyKnown) out.push(...sub);
+        else out.push(item);
+      } else if (sub.length > 1 && !sd && !inlineActors) {
+        out.push(...sub);
+      } else {
+        out.push(item);
+      }
+    }
+    return out;
   }
 
   function getAllActors(sd) {
     const list = [];
     if (sd && sd.主角) list.push({ name: (sd.主角.基础信息 && sd.主角.基础信息.姓名) || '主角', ref: sd.主角, isMain: true });
-    if (sd && sd.同伴 && typeof sd.同伴 === 'object') {
-      for (const k of Object.keys(sd.同伴)) {
-        if (sd.同伴[k] && typeof sd.同伴[k] === 'object') list.push({ name: k, ref: sd.同伴[k], isMain: false });
+    for (const groupKey of ['同伴', '契约兽', '召唤物']) {
+      if (sd && sd[groupKey] && typeof sd[groupKey] === 'object') {
+        for (const k of Object.keys(sd[groupKey])) {
+          if (sd[groupKey][k] && typeof sd[groupKey][k] === 'object') list.push({ name: k, ref: sd[groupKey][k], isMain: false });
+        }
       }
     }
     return list;
@@ -531,72 +638,351 @@
       return false;
     }
 
-    function isAttackRollMissed(beforeCtx) {
+    function isActorInstantDead(actor) {
+      return !!(actor && actor._instantDead);
+    }
+
+    function isSaveCellContext(beforeCtx) {
+      // 取当前 | 分隔单元格内、@roll 之前的文本判断是否豁免，避免同行混写或无冒号时误判
       const ctx = String(beforeCtx || '');
-      const lines = ctx.split('\n');
-      let lastLineOutcomes = null;
-      for (const ln of lines) {
-        if (/豁免\s*[:：]/.test(ln)) continue; // 豁免失败是受击方未躲过，不能取消施法者伤害
-        if (!/(?:掷骰|命中|攻击|检定)\s*[:：]/.test(ln)) continue;
-        const hits = [...ln.matchAll(/→\s*【(大成功|大失败|成功|失败)】/g)].map(m => m[1]);
-        if (hits.length > 0) lastLineOutcomes = hits;
+      const lastLine = ctx.slice(ctx.lastIndexOf('\n') + 1);
+      const lastCell = lastLine.slice(lastLine.lastIndexOf('|') + 1);
+      return /豁免/.test(lastCell);
+    }
+
+    function splitCombatSegments(src) {
+      // 仅按结算标签边界或行首独立 {区块标题} 切分，避免被行内气泡 {艾琳}<...> 或 {炎之印} 劈断，且不限制标题字数
+      const chunks = String(src || '').split(/(?=<(?:战斗结算|检定结算|战争结算|生产结算)>)|(?<=<\/(?:战斗结算|检定结算|战争结算|生产结算)>)/);
+      const out = [];
+      for (const ch of chunks) {
+        const sub = ch.split(/(?=^[ \t]*\{[^\r\n{}]+\}[ \t]*$)/m);
+        for (const s of sub) {
+          if (s) out.push(s);
+        }
       }
-      if (!lastLineOutcomes || !lastLineOutcomes.length) return false;
-      // 多段连射/双目标只要有任意一发命中就不拦截；全部失败/大失败时自动取消伤害
-      return lastLineOutcomes.every(o => o === '失败' || o === '大失败');
+      return out;
     }
 
     function processCombatSegment(seg) {
-      // 1.5 @init(主角, 加值=0, 位阶=可选) —— 优先按文本先后顺序消费 d20 先攻骰
-      seg = replaceBalancedCall(seg, 'init', function (argStr) {
-        changed = true;
-        const { positional, named } = parseCallArgs(argStr);
-        const actorName = named['角色'] || positional[0] || '主角';
-        const extra = parseInt(named['加值'] || positional[1] || '0', 10) || 0;
-        const actor = getActor(sd, actorName, inlineActors);
-        const agiVal = (actor && actor.基础属性 && actor.基础属性['敏捷']) ?? 10;
-        const aMod = attrMod(agiVal);
-        const rankOverride = named['位阶'] || named['等阶'] || positional[2];
-        const rk = getRankInfo(rankOverride || (actor && actor.等阶));
-        const d20 = consumePooledDie(20, rng, dicePool);
-        const total = d20 + aMod + rk.bonus + extra;
-        summary.push(`${actorName}先攻:${total}`);
-        return String(total);
+      const segAttackRolls = [];
+      const segTotalDmgs = (seg.match(/@dmg\(/gi) || []).length;
+      let segDmgIdx = 0;
+
+      // 统一按文本出现先后顺序单遍执行 @init / @roll / @cost / @dmg / @heal / @war，确保共享骰池顺位 100% 一致
+      seg = replaceBalancedMacrosInOrder(seg, {
+        init: function (argStr) {
+          changed = true;
+          const { positional, named } = parseCallArgs(argStr);
+          const actorName = named['角色'] || positional[0] || '主角';
+          const extra = parseInt(named['加值'] || positional[1] || '0', 10) || 0;
+          const actor = getActor(sd, actorName, inlineActors);
+          let aMod = 0;
+          if (actor && actor.基础属性 && actor.基础属性['敏捷'] !== undefined) {
+            aMod = attrMod(actor.基础属性['敏捷']);
+          } else if (actor && typeof actor._inlineInitMod === 'number') {
+            aMod = actor._inlineInitMod;
+          }
+          const rankOverride = named['位阶'] || named['等阶'] || positional[2];
+          const rk = getRankInfo(rankOverride || (actor && actor.等阶));
+          const d20 = consumePooledDie(20, rng, dicePool);
+          const total = d20 + aMod + rk.bonus + extra;
+          summary.push(`${actorName}先攻:${total}`);
+          return String(total);
+        },
+
+        roll: function (argStr, beforeCtx) {
+          changed = true;
+          const { positional, named } = parseCallArgs(argStr);
+          const actorName = named['角色'] || positional[0] || '主角';
+          const statKey = named['属性'] || positional[1] || '力量';
+          const hasNamedDc = named['DC'] !== undefined || named['难度'] !== undefined;
+          const rawDc = hasNamedDc ? (named['DC'] ?? named['难度']) : positional[2];
+          const dcParsed = parseInt(rawDc, 10);
+          const dc = Number.isFinite(dcParsed) ? dcParsed : 12;
+          // 兼容混合参数：若 DC 通过命名传入（如 @roll(主角, 力量, DC=15, 4)），则位置加值落在 positional[2]
+          const extraRaw = named['加值'] !== undefined ? named['加值'] : (hasNamedDc ? positional[2] : positional[3]);
+          const extra = parseInt(extraRaw || '0', 10) || 0;
+          const actor = getActor(sd, actorName, inlineActors);
+          const isSaveRoll = isSaveCellContext(beforeCtx);
+          const prevCell = String(beforeCtx || '').slice(Math.max(String(beforeCtx || '').lastIndexOf('\n'), String(beforeCtx || '').lastIndexOf('|')) + 1);
+          const isBrief = /^(true|1|是)$/i.test(String(named['简洁'] || '')) || isSaveRoll;
+
+          if (isActorInstantDead(actor)) {
+            summary.push(`${actorName}已瞬间死亡无法行动`);
+            return `【${actorName}已瞬间死亡，无法行动】`;
+          }
+          // 非豁免类的主动攻击/检定：若该单位已击破/濒死（HP<=0），直接阻止继续出手
+          if (!/豁免|濒死|复苏|复活/.test(prevCell) && isActorDefeated(actor)) {
+            summary.push(`${actorName}已倒下无法行动`);
+            return `【${actorName}已倒下/已击破，无法行动】`;
+          }
+          const statVal = (actor && actor.基础属性 && actor.基础属性[statKey]) ?? 10;
+          const sMod = attrMod(statVal);
+          const rankOverride = named['位阶'] || named['等阶'] || (hasNamedDc ? positional[3] : positional[4]);
+          const rk = getRankInfo(rankOverride || (actor && actor.等阶));
+          const d20 = consumePooledDie(20, rng, dicePool);
+          const total = d20 + sMod + rk.bonus + extra;
+          const outcome = d20 === 20 ? '大成功' : (d20 === 1 ? '大失败' : (total >= dc ? '成功' : '失败'));
+          summary.push(`${actorName} ${statKey}检定:${total}/${dc}(${outcome})`);
+
+          if (!isSaveRoll) {
+            segAttackRolls.push({ outcome, isCrit: d20 === 20, actor: actorName });
+          }
+
+          if (isBrief) {
+            const natNote = d20 === 20 ? '(自然20)' : (d20 === 1 ? '(自然1)' : '');
+            return `${total}${natNote} vs DC${dc} → 【${outcome}】`;
+          }
+          return `d20(${d20}) + ${statKey}修正(${sMod >= 0 ? '+' + sMod : sMod}) + ${rk.name}位阶(+${rk.bonus})${extra ? ` + 加值(${extra >= 0 ? '+' + extra : extra})` : ''} = ${total} vs DC${dc} → 【${outcome}】`;
+        },
+
+        cost: function (argStr) {
+          changed = true;
+          const { positional, named } = parseCallArgs(argStr);
+          const actorName = named['角色'] || positional[0] || '主角';
+          const actor = getActor(sd, actorName, inlineActors);
+          if (isActorDefeated(actor) || isActorInstantDead(actor)) return '已倒下，无消耗';
+          const out = [];
+          for (const k of ['HP', 'MP', 'SP']) {
+            const v = parseInt(named[k] || '0', 10) || 0;
+            if (!v) continue;
+            if (actor && actor.基础状态 && actor.基础状态[k]) {
+              const b = actor.基础状态[k], p = b.当前;
+              b.当前 = clamp(b.当前 - v, 0, b.最大);
+              if (k === 'HP' && actor._inlineHp) actor._inlineHp.当前 = b.当前;
+              const zeroTag = (k === 'HP' && b.当前 <= 0) ? ' · 濒死昏迷' : '';
+              out.push(`${k} -${v}（${p}→${b.当前}/${b.最大}${zeroTag}）`);
+            } else {
+              out.push(`${k} -${v}`);
+            }
+          }
+          const coin = parseInt(named['铜盾'] || named['货币'] || '0', 10) || 0;
+          if (coin) {
+            if (sd && sd.主角 && sd.主角.资产与能力 && (!actor || actor === sd.主角)) {
+              const p = sd.主角.资产与能力.货币 || 0;
+              sd.主角.资产与能力.货币 = Math.max(0, p - coin);
+              out.push(`铜盾 -${coin}（余额 ${sd.主角.资产与能力.货币}）`);
+            } else {
+              out.push(`铜盾 -${coin}`);
+            }
+          }
+          summary.push(`${actorName}消耗:${out.join(',')}`);
+          return out.length ? out.join('，') : '无消耗';
+        },
+
+        dmg: function (argStr) {
+          changed = true;
+          const myDmgIdx = segDmgIdx++;
+          const { positional, named } = parseCallArgs(argStr);
+          const isPureExpr = positional.length === 1 && Object.keys(named).length === 0 && /(?:\d*[dD]\d+|[+\-*/×÷()])/.test(positional[0]);
+
+          // 精准命中判定：多 @dmg 与多 @roll 按序号 1-to-1 配对；单 @dmg 配多 @roll 时仅全部失败才取消
+          let missed = false;
+          let autoCritFromNat20 = false;
+          if (segAttackRolls.length > 0) {
+            if (segTotalDmgs > 1 && segAttackRolls.length >= segTotalDmgs) {
+              const paired = segAttackRolls[myDmgIdx];
+              if (paired) {
+                missed = paired.outcome === '失败' || paired.outcome === '大失败';
+                autoCritFromNat20 = !!paired.isCrit;
+              }
+            } else {
+              missed = segAttackRolls.every(r => r.outcome === '失败' || r.outcome === '大失败');
+              autoCritFromNat20 = segAttackRolls.some(r => r.isCrit);
+            }
+          }
+
+          if (missed) {
+            lastComputedDmg = 0;
+            return '未命中，伤害取消（0 点伤害）';
+          }
+
+          if (isPureExpr) {
+            const rolled = rollFormula(positional[0], autoCritFromNat20, rng, dicePool);
+            lastComputedDmg = rolled.total;
+            summary.push(`骰式伤害:${rolled.total}`);
+            return `${autoCritFromNat20 ? '★暴击 ' : ''}${rolled.detail} = 【${rolled.total} 点伤害】`;
+          }
+
+          const atkName = named['攻击者'] || positional[0] || '主角';
+          const defName = named['目标'] || positional[1] || '敌方';
+          const formula = named['骰式'] || positional[2] || '1d8';
+          const rawCrit = named['暴击'] !== undefined ? named['暴击'] : positional[3];
+          const explicitCrit = /^(true|1|是|暴击)$/i.test(String(rawCrit || ''));
+          // 自然 20 大成功自动联动暴击翻倍（即便模板带默认 暴击=false）
+          const isCrit = explicitCrit || autoCritFromNat20;
+
+          const rawResist = named['抗性'] !== undefined ? named['抗性'] : positional[4];
+          const resistStr = String(rawResist ?? '').trim();
+          const resistParsed = resistStr === '' ? NaN : Number(resistStr);
+          const resist = Number.isFinite(resistParsed) ? resistParsed : 1;
+
+          const attacker = getActor(sd, atkName, inlineActors);
+          if (isActorDefeated(attacker) || isActorInstantDead(attacker)) {
+            lastComputedDmg = 0;
+            return `已倒下/已击破，攻击取消（0 点伤害）`;
+          }
+
+          const rankOverride = named['位阶'] || named['等阶'] || positional[5];
+          const rk = getRankInfo(rankOverride || (attacker && attacker.等阶));
+          const rolled = rollFormula(formula, isCrit, rng, dicePool);
+          const finalDmg = Math.max(0, Math.round(rolled.total * rk.mult * resist));
+          lastComputedDmg = finalDmg;
+
+          const defTargets = splitTargetList(defName, sd, inlineActors);
+          const hpTags = [];
+          for (const dt of (defTargets.length ? defTargets : [defName])) {
+            const defender = getActor(sd, dt, inlineActors);
+            const isAllyDef = isAllyActor(sd, dt, defender);
+            if (defender && !defender._isInline && defender.基础状态 && defender.基础状态.HP) {
+              const b = defender.基础状态.HP, p = b.当前;
+              b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
+              let zeroSuffix = '';
+              if (b.当前 <= 0) {
+                const isInst = finalDmg - p >= b.最大 && b.最大 > 0;
+                if (isInst) defender._instantDead = true;
+                zeroSuffix = isInst ? ' · 瞬间死亡' : ' · 濒死昏迷';
+              }
+              hpTags.push(`${dt} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}`);
+            } else if (defender && defender._inlineHp) {
+              const b = defender._inlineHp, p = b.当前;
+              b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
+              if (defender.基础状态 && defender.基础状态.HP) defender.基础状态.HP.当前 = b.当前;
+              let zeroSuffix = '';
+              if (b.当前 <= 0) {
+                if (isAllyDef) {
+                  const isInst = finalDmg - p >= b.最大 && b.最大 > 0;
+                  if (isInst) defender._instantDead = true;
+                  zeroSuffix = isInst ? ' · 瞬间死亡' : ' · 濒死昏迷';
+                } else {
+                  zeroSuffix = ' · 已击破';
+                }
+              }
+              hpTags.push(`${dt} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}`);
+            }
+          }
+          const hpTag = hpTags.length ? `（${hpTags.join('；')}）` : '';
+          summary.push(`${atkName}→${defName}:-${finalDmg}`);
+          return `${isCrit ? '★暴击 ' : ''}${rolled.detail} = ${rolled.total} × ${rk.name}倍率(${rk.mult})${resist !== 1 ? ` × 抗性(${resist})` : ''} = 【${finalDmg} 点伤害】${hpTag}`;
+        },
+
+        heal: function (argStr) {
+          changed = true;
+          const { positional, named } = parseCallArgs(argStr);
+          const isPureExpr = positional.length === 1 && Object.keys(named).length === 0 && /(?:\d*[dD]\d+|[+\-*/×÷()])/.test(positional[0]);
+          if (isPureExpr) {
+            const rolled = rollFormula(positional[0], false, rng, dicePool);
+            summary.push(`骰式治疗:+${rolled.total}`);
+            return `${rolled.detail} = 【恢复 ${rolled.total} 点生命】`;
+          }
+
+          let casterName = '';
+          let targetRaw = '';
+          let formula = '1d8';
+          if (positional.length === 2 && !named['施法者'] && !named['目标'] && !named['骰式']) {
+            targetRaw = positional[0];
+            formula = positional[1];
+          } else {
+            casterName = named['施法者'] || named['角色'] || positional[0] || '';
+            targetRaw = named['目标'] || positional[1] || casterName || '主角';
+            formula = named['骰式'] || positional[2] || '1d8';
+          }
+
+          // 0 HP 已击破/濒死或瞬间死亡者禁止施放治疗
+          if (casterName) {
+            const casterActor = getActor(sd, casterName, inlineActors);
+            if (isActorDefeated(casterActor) || isActorInstantDead(casterActor)) {
+              summary.push(`${casterName}已倒下无法施法治疗`);
+              return `【${casterName}已倒下/已击破，无法施法治疗】`;
+            }
+          }
+
+          let mult = 1;
+          let multLabel = '';
+          if (named['倍率'] !== undefined && String(named['倍率']).trim() !== '' && Number.isFinite(Number(named['倍率']))) {
+            mult = Number(named['倍率']);
+            if (mult !== 1) multLabel = ` × 倍率(${mult})`;
+          } else if (named['位阶'] || named['等阶']) {
+            const rk = getRankInfo(named['位阶'] || named['等阶']);
+            mult = rk.mult;
+            if (mult !== 1) multLabel = ` × ${rk.name}倍率(${mult})`;
+          }
+
+          let targets = splitTargetList(targetRaw, sd, inlineActors);
+          if (targets.length === 1 && /^(?:小队全员|全队|友方全体|全体|我方全员)$/.test(targets[0])) {
+            const all = getAllActors(sd).map(a => a.name);
+            if (all.length) targets = all;
+          }
+          if (!targets.length) targets = ['主角'];
+
+          const parts = [];
+          for (const tName of targets) {
+            const targetActor = getActor(sd, tName, inlineActors);
+            if (isActorInstantDead(targetActor)) {
+              summary.push(`治疗无效→${tName}(瞬间死亡)`);
+              parts.push(`（${tName} 已瞬间死亡，无法以普通治疗拉起）`);
+              continue;
+            }
+            const rolled = rollFormula(formula, false, rng, dicePool);
+            const finalHeal = Math.max(0, Math.round(rolled.total * mult));
+            let hpTag = '';
+            if (targetActor && !targetActor._isInline && targetActor.基础状态 && targetActor.基础状态.HP) {
+              const b = targetActor.基础状态.HP, p = b.当前;
+              b.当前 = clamp(b.当前 + finalHeal, 0, b.最大);
+              const reviveNote = (p <= 0 && b.当前 > 0) ? ' · 濒死复苏' : '';
+              hpTag = `（${tName} HP ${p}→${b.当前}/${b.最大}${reviveNote}）`;
+            } else if (targetActor && targetActor._inlineHp) {
+              const b = targetActor._inlineHp, p = b.当前;
+              b.当前 = clamp(b.当前 + finalHeal, 0, b.最大);
+              if (targetActor.基础状态 && targetActor.基础状态.HP) targetActor.基础状态.HP.当前 = b.当前;
+              const reviveNote = (p <= 0 && b.当前 > 0) ? ' · 濒死复苏' : '';
+              hpTag = `（${tName} HP ${p}→${b.当前}/${b.最大}${reviveNote}）`;
+            } else {
+              hpTag = `（${tName} +${finalHeal} HP）`;
+            }
+            summary.push(`治疗→${tName}:+${finalHeal}`);
+            parts.push(`${rolled.detail}${multLabel ? ` = ${rolled.total}${multLabel}` : ''} = 【恢复 ${finalHeal} 点生命】${hpTag}`);
+          }
+          return parts.join(' | ');
+        },
+
+        war: function (argStr) {
+          changed = true;
+          const { positional, named } = parseCallArgs(argStr);
+          const formula = named['骰式'] || positional[0] || '2d6';
+          const outcome = String(named['判定'] || positional[1] || '成功').trim();
+          const scaleRaw = String(named['尺度'] || named['单位'] || positional[2] || '千人').trim();
+          const enemyTroops = parseFloat(named['敌兵'] || named['目标兵力'] || positional[3] || '0') || 0;
+          const isSmall = /十|城战|10/.test(scaleRaw);
+
+          function fmtTroops(pts) {
+            if (isSmall) return `${pts * 10} 人`;
+            return pts >= 10 ? `${(pts / 10).toFixed(1).replace(/\.0$/, '')} 万兵力` : `${pts * 1000} 兵力`;
+          }
+
+          if (outcome.includes('大失败')) {
+            const back = rollFormula('1d6', false, rng, dicePool);
+            summary.push(`国战大失败反噬:-${back.total}`);
+            return `✘大失败反噬 ${back.detail} = 【己方反噬损失 ${fmtTroops(back.total)}｜己方士气 -5】`;
+          }
+          if (outcome.includes('失败')) {
+            summary.push('国战策略失败:0');
+            return `判定失败 → 【无策略战损（攻势受挫）】`;
+          }
+          const isCrit = outcome.includes('大成功');
+          const rolled = rollFormula(formula, false, rng, dicePool);
+          const totalPts = isCrit ? rolled.total * 2 : rolled.total;
+          let moraleNote = '';
+          if (enemyTroops > 0 && totalPts >= enemyTroops / 5) {
+            const drop = isCrit ? 10 : Math.min(10, Math.max(5, Math.round((totalPts / enemyTroops) * 25)));
+            moraleNote = `｜重创≥1/5，敌方士气 -${drop}`;
+          }
+          summary.push(`国战策略伤害:${totalPts}(${isSmall ? '十人' : '千人'})`);
+          return `${isCrit ? '★大成功 ' : ''}${rolled.detail} = ${rolled.total}${isCrit ? ' × 2' : ''} = 【${totalPts} 点（折合 ${fmtTroops(totalPts)}${moraleNote}）】`;
+        }
       });
 
-      // 2. @roll(主角, 力量, DC=18, 加值=0, 位阶=可选, 简洁=可选)
-      seg = replaceBalancedCall(seg, 'roll', function (argStr, beforeCtx) {
-        changed = true;
-        const { positional, named } = parseCallArgs(argStr);
-        const actorName = named['角色'] || positional[0] || '主角';
-        const statKey = named['属性'] || positional[1] || '力量';
-        const dc = parseInt(named['DC'] || named['难度'] || positional[2] || '12', 10) || 12;
-        const extra = parseInt(named['加值'] || positional[3] || '0', 10) || 0;
-        const actor = getActor(sd, actorName, inlineActors);
-        const prevCtx = String(beforeCtx || '').slice(-36);
-        const isBrief = /^(true|1|是)$/i.test(String(named['简洁'] || '')) || /豁免/.test(prevCtx);
-        // 非豁免类的主动攻击/检定：若该单位已击破/濒死（HP<=0），直接阻止继续出手
-        if (!/豁免|濒死|复苏|复活/.test(prevCtx) && isActorDefeated(actor)) {
-          summary.push(`${actorName}已倒下无法行动`);
-          return `【${actorName}已倒下/已击破，无法行动】`;
-        }
-        const statVal = (actor && actor.基础属性 && actor.基础属性[statKey]) ?? 10;
-        const sMod = attrMod(statVal);
-        const rankOverride = named['位阶'] || named['等阶'] || positional[4];
-        const rk = getRankInfo(rankOverride || (actor && actor.等阶));
-        const d20 = consumePooledDie(20, rng, dicePool);
-        const total = d20 + sMod + rk.bonus + extra;
-        const outcome = d20 === 20 ? '大成功' : (d20 === 1 ? '大失败' : (total >= dc ? '成功' : '失败'));
-        summary.push(`${actorName} ${statKey}检定:${total}/${dc}(${outcome})`);
-
-        if (isBrief) {
-          const natNote = d20 === 20 ? '(自然20)' : (d20 === 1 ? '(自然1)' : '');
-          return `${total}${natNote} vs DC${dc} → 【${outcome}】`;
-        }
-        return `d20(${d20}) + ${statKey}修正(${sMod >= 0 ? '+' + sMod : sMod}) + ${rk.name}位阶(+${rk.bonus})${extra ? ` + 加值(${extra >= 0 ? '+' + extra : extra})` : ''} = ${total} vs DC${dc} → 【${outcome}】`;
-      });
-
-      // 2.1 @roll 结果回填到紧随其后的「判定结果: ...」占位符或 AI 提前瞎编的成功/失败（含 <检定结算>/<战斗结算>/<生产结算>/<战争结算>）
+      // 2.1 @roll 结果回填到紧随其后的「判定结果: ...」占位符或 AI 提前瞎编的成功/失败
       (function backfillRollOutcomes() {
         const placeholderRe = /((?:判定结果|最终结果|结果)\s*[:：]\s*)(?:[\[【]?\s*(?:待后台回填|待回填|待判定|待结算|待自动回填|待计算)\s*[\]】]?|\[?\s*成功\s*\/\s*失败(?:\s*\/\s*大成功(?:\(自然20\))?\s*\/\s*大失败(?:\(自然1\))?)?\s*\]?|[\[【]?\s*(?:大成功(?:\(自然20\))?|大失败(?:\(自然1\))?|成功|失败)\s*[\]】]?)(?=\s*(?:\||$))/g;
         const lines = seg.split('\n');
@@ -606,6 +992,8 @@
           let line = lines[i];
           if (/【[^】]*已倒下\/已击破，无法行动】/.test(line)) {
             lastRollLabel = '无法行动（已击破）';
+          } else if (/【[^】]*已瞬间死亡，无法行动】/.test(line)) {
+            lastRollLabel = '无法行动（已瞬间死亡）';
           } else {
             const rollMatch = line.match(/→\s*【(大成功|大失败|成功|失败)】/);
             if (rollMatch) {
@@ -636,222 +1024,25 @@
         if (anyUpdated) seg = lines.join('\n');
       })();
 
-      // 3. @cost(主角, MP=18, SP=5, 铜盾=0)
-      seg = replaceBalancedCall(seg, 'cost', function (argStr) {
-        changed = true;
-        const { positional, named } = parseCallArgs(argStr);
-        const actorName = named['角色'] || positional[0] || '主角';
-        const actor = getActor(sd, actorName, inlineActors);
-        if (isActorDefeated(actor)) return '已倒下，无消耗';
-        const out = [];
-        for (const k of ['HP', 'MP', 'SP']) {
-          const v = parseInt(named[k] || '0', 10) || 0;
-          if (!v) continue;
-          if (actor && actor.基础状态 && actor.基础状态[k]) {
-            const b = actor.基础状态[k], p = b.当前;
-            b.当前 = clamp(b.当前 - v, 0, b.最大);
-            out.push(`${k} -${v}（${p}→${b.当前}/${b.最大}）`);
-          } else {
-            out.push(`${k} -${v}`);
-          }
-        }
-        const coin = parseInt(named['铜盾'] || named['货币'] || '0', 10) || 0;
-        if (coin) {
-          if (sd && sd.主角 && sd.主角.资产与能力 && (!actor || actor === sd.主角)) {
-            const p = sd.主角.资产与能力.货币 || 0;
-            sd.主角.资产与能力.货币 = Math.max(0, p - coin);
-            out.push(`铜盾 -${coin}（余额 ${sd.主角.资产与能力.货币}）`);
-          } else {
-            out.push(`铜盾 -${coin}`);
-          }
-        }
-        summary.push(`${actorName}消耗:${out.join(',')}`);
-        return out.length ? out.join('，') : '无消耗';
-      });
-
-      // 4. @dmg(...) —— 兼容【多参标准模式】与【自由算术嵌套括号骰式模式，如 @dmg((2d10+6+1d6)*1.8-3)】
-      seg = replaceBalancedCall(seg, 'dmg', function (argStr, beforeCtx) {
-        changed = true;
-        const { positional, named } = parseCallArgs(argStr);
-        const isPureExpr = positional.length === 1 && Object.keys(named).length === 0 && /(?:\d+[dD]\d+|[+\-*/×÷()])/.test(positional[0]);
-
-        if (isAttackRollMissed(beforeCtx)) {
-          lastComputedDmg = 0;
-          return '未命中，伤害取消（0 点伤害）';
-        }
-
-        if (isPureExpr) {
-          const rolled = rollFormula(positional[0], false, rng, dicePool);
-          lastComputedDmg = rolled.total;
-          summary.push(`骰式伤害:${rolled.total}`);
-          return `${rolled.detail} = 【${rolled.total} 点伤害】`;
-        }
-
-        const atkName = named['攻击者'] || positional[0] || '主角';
-        const defName = named['目标'] || positional[1] || '敌方';
-        const formula = named['骰式'] || positional[2] || '1d8';
-        const isCrit = /^(true|1|是|暴击)$/i.test(String(named['暴击'] || positional[3] || ''));
-        const resist = Number.isFinite(Number(named['抗性'])) ? Number(named['抗性']) : 1;
-
-        const attacker = getActor(sd, atkName, inlineActors);
-        if (isActorDefeated(attacker)) {
-          lastComputedDmg = 0;
-          return `已倒下/已击破，攻击取消（0 点伤害）`;
-        }
-
-        const rankOverride = named['位阶'] || named['等阶'] || positional[5];
-        const rk = getRankInfo(rankOverride || (attacker && attacker.等阶));
-        const rolled = rollFormula(formula, isCrit, rng, dicePool);
-        const finalDmg = Math.max(0, Math.round(rolled.total * rk.mult * resist));
-        lastComputedDmg = finalDmg;
-
-        const defTargets = splitTargetList(defName);
-        const hpTags = [];
-        for (const dt of (defTargets.length ? defTargets : [defName])) {
-          const defender = getActor(sd, dt, inlineActors);
-          const isAllyDef = isAllyActor(sd, dt, defender);
-          if (defender && !defender._isInline && defender.基础状态 && defender.基础状态.HP) {
-            const b = defender.基础状态.HP, p = b.当前;
-            b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
-            let zeroSuffix = '';
-            if (b.当前 <= 0) {
-              zeroSuffix = (finalDmg - p >= b.最大 && b.最大 > 0) ? ' · 瞬间死亡' : ' · 濒死昏迷';
-            }
-            hpTags.push(`${dt} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}`);
-          } else if (defender && defender._inlineHp) {
-            const b = defender._inlineHp, p = b.当前;
-            b.当前 = clamp(b.当前 - finalDmg, 0, b.最大);
-            let zeroSuffix = '';
-            if (b.当前 <= 0) {
-              if (isAllyDef) zeroSuffix = (finalDmg - p >= b.最大 && b.最大 > 0) ? ' · 瞬间死亡' : ' · 濒死昏迷';
-              else zeroSuffix = ' · 已击破';
-            }
-            hpTags.push(`${dt} HP ${p}→${b.当前}/${b.最大}${zeroSuffix}`);
-          }
-        }
-        const hpTag = hpTags.length ? `（${hpTags.join('；')}）` : '';
-        summary.push(`${atkName}→${defName}:-${finalDmg}`);
-        return `${isCrit ? '★暴击 ' : ''}${rolled.detail} = ${rolled.total} × ${rk.name}倍率(${rk.mult})${resist !== 1 ? ` × 抗性(${resist})` : ''} = 【${finalDmg} 点伤害】${hpTag}`;
-      });
-
-      // 4.2 @heal(施法者, 目标或目标列表, 骰式+修正, 倍率=1, 位阶=可选) —— 治疗自动化（支持单/多目标与 0HP 濒死复苏）
-      seg = replaceBalancedCall(seg, 'heal', function (argStr) {
-        changed = true;
-        const { positional, named } = parseCallArgs(argStr);
-        const isPureExpr = positional.length === 1 && Object.keys(named).length === 0 && /(?:\d+[dD]\d+|[+\-*/×÷()])/.test(positional[0]);
-        if (isPureExpr) {
-          const rolled = rollFormula(positional[0], false, rng, dicePool);
-          summary.push(`骰式治疗:+${rolled.total}`);
-          return `${rolled.detail} = 【恢复 ${rolled.total} 点生命】`;
-        }
-
-        let casterName = '';
-        let targetRaw = '';
-        let formula = '1d8';
-        if (positional.length === 2 && !named['施法者'] && !named['目标'] && !named['骰式']) {
-          targetRaw = positional[0];
-          formula = positional[1];
-        } else {
-          casterName = named['施法者'] || named['角色'] || positional[0] || '';
-          targetRaw = named['目标'] || positional[1] || casterName || '主角';
-          formula = named['骰式'] || positional[2] || '1d8';
-        }
-
-        let mult = 1;
-        let multLabel = '';
-        if (named['倍率'] !== undefined && Number.isFinite(Number(named['倍率']))) {
-          mult = Number(named['倍率']);
-          if (mult !== 1) multLabel = ` × 倍率(${mult})`;
-        } else if (named['位阶'] || named['等阶']) {
-          const rk = getRankInfo(named['位阶'] || named['等阶']);
-          mult = rk.mult;
-          if (mult !== 1) multLabel = ` × ${rk.name}倍率(${mult})`;
-        }
-
-        let targets = splitTargetList(targetRaw);
-        if (targets.length === 1 && /^(?:小队全员|全队|友方全体|全体|我方全员)$/.test(targets[0])) {
-          const all = getAllActors(sd).map(a => a.name);
-          if (all.length) targets = all;
-        }
-        if (!targets.length) targets = ['主角'];
-
-        const parts = [];
-        for (const tName of targets) {
-          const rolled = rollFormula(formula, false, rng, dicePool);
-          const finalHeal = Math.max(0, Math.round(rolled.total * mult));
-          let hpTag = '';
-          const targetActor = getActor(sd, tName, inlineActors);
-          if (targetActor && !targetActor._isInline && targetActor.基础状态 && targetActor.基础状态.HP) {
-            const b = targetActor.基础状态.HP, p = b.当前;
-            b.当前 = clamp(b.当前 + finalHeal, 0, b.最大);
-            const reviveNote = (p <= 0 && b.当前 > 0) ? ' · 濒死复苏' : '';
-            hpTag = `（${tName} HP ${p}→${b.当前}/${b.最大}${reviveNote}）`;
-          } else if (targetActor && targetActor._inlineHp) {
-            const b = targetActor._inlineHp, p = b.当前;
-            b.当前 = clamp(b.当前 + finalHeal, 0, b.最大);
-            const reviveNote = (p <= 0 && b.当前 > 0) ? ' · 濒死复苏' : '';
-            hpTag = `（${tName} HP ${p}→${b.当前}/${b.最大}${reviveNote}）`;
-          } else {
-            hpTag = `（${tName} +${finalHeal} HP）`;
-          }
-          summary.push(`治疗→${tName}:+${finalHeal}`);
-          parts.push(`${rolled.detail}${multLabel ? ` = ${rolled.total}${multLabel}` : ''} = 【恢复 ${finalHeal} 点生命】${hpTag}`);
-        }
-        return parts.join(' | ');
-      });
-
       return seg;
     }
 
-    const segments = text.split(/(?=\{[^}\n]{1,30}\})/);
+    const segments = splitCombatSegments(text);
     text = segments.map(processCombatSegment).join('');
 
-    // 4.5 @war(2d6+2, 判定=成功, 尺度=千人, 敌兵=60)
-    text = replaceBalancedCall(text, 'war', function (argStr) {
-      changed = true;
-      const { positional, named } = parseCallArgs(argStr);
-      const formula = named['骰式'] || positional[0] || '2d6';
-      const outcome = String(named['判定'] || positional[1] || '成功').trim();
-      const scaleRaw = String(named['尺度'] || named['单位'] || positional[2] || '千人').trim();
-      const enemyTroops = parseFloat(named['敌兵'] || named['目标兵力'] || positional[3] || '0') || 0;
-      const isSmall = /十|城战|10/.test(scaleRaw);
-
-      function fmtTroops(pts) {
-        if (isSmall) return `${pts * 10} 人`;
-        return pts >= 10 ? `${(pts / 10).toFixed(1).replace(/\.0$/, '')} 万兵力` : `${pts * 1000} 兵力`;
-      }
-
-      if (outcome.includes('大失败')) {
-        const back = rollFormula('1d6', false, rng, dicePool);
-        summary.push(`国战大失败反噬:-${back.total}`);
-        return `✘大失败反噬 ${back.detail} = 【己方反噬损失 ${fmtTroops(back.total)}｜己方士气 -5】`;
-      }
-      if (outcome.includes('失败')) {
-        summary.push('国战策略失败:0');
-        return `判定失败 → 【无策略战损（攻势受挫）】`;
-      }
-      const isCrit = outcome.includes('大成功');
-      const rolled = rollFormula(formula, false, rng, dicePool);
-      const totalPts = isCrit ? rolled.total * 2 : rolled.total;
-      let moraleNote = '';
-      if (enemyTroops > 0 && totalPts >= enemyTroops / 5) {
-        const drop = isCrit ? 10 : Math.min(10, Math.max(5, Math.round((totalPts / enemyTroops) * 25)));
-        moraleNote = `｜重创≥1/5，敌方士气 -${drop}`;
-      }
-      summary.push(`国战策略伤害:${totalPts}(${isSmall ? '十人' : '千人'})`);
-      return `${isCrit ? '★大成功 ' : ''}${rolled.detail} = ${rolled.total}${isCrit ? ' × 2' : ''} = 【${totalPts} 点（折合 ${fmtTroops(totalPts)}${moraleNote}）】`;
-    });
-
-    // 4.8 @hp(角色名) / @mp(角色名) / @sp(角色名) —— 实时读 stat_data 或按前文原值与本楼伤害自动推算
+    // 4.8 @hp(角色名) / @mp(角色名) / @sp(角色名) —— 实时读 stat_data 或内联建档，或按前文原值与本楼伤害自动推算
     for (const resKey of ['hp', 'mp', 'sp']) {
       const upperKey = resKey.toUpperCase();
       text = replaceBalancedCall(text, resKey, function (argStr, beforeContext) {
         changed = true;
         const targetName = String(argStr || '').trim().replace(/^['"]|['"]$/g, '');
-        const actor = getActor(sd, targetName);
+        const actor = getActor(sd, targetName, inlineActors);
         if (actor && actor.基础状态 && actor.基础状态[upperKey]) {
           const bar = actor.基础状态[upperKey];
           return `${bar.当前}/${bar.最大}`;
+        }
+        if (upperKey === 'HP' && actor && actor._inlineHp) {
+          return `${actor._inlineHp.当前}/${actor._inlineHp.最大}`;
         }
         // 敌方/非队内角色兜底：识别紧邻前文的 "HP 227 -> " 并扣除紧邻前文最近一次结算伤害
         const ctxStr = String(beforeContext || '');
@@ -869,15 +1060,15 @@
       });
     }
 
-    // 5. 执行边界守护（若消息含战斗结算或显式指定 tickRound 则顺便推进状态回合）
-    const tickRound = options.tickRound !== undefined ? !!options.tickRound : /<战斗结算|@(?:dmg|heal)\(/i.test(text);
+    // 5. 执行边界守护（仅在显式指定 tickRound 或本楼实际发生伤害/治疗宏回填时推进状态回合，避免无伤害总览或双通道重入连扣 2 次）
+    const tickRound = options.tickRound !== undefined ? !!options.tickRound : (changed && /@(?:dmg|heal)\(/i.test(rawText));
     const guardLogs = guardResourcesAndBuffs(sd, { tickRound });
 
     return { text, changed, summary, guardLogs };
   }
 
   root.__iseriaAutoEngine = {
-    version: '2.3',
+    version: '2.6',
     RANK_TABLE,
     getRankInfo,
     attrMod,
