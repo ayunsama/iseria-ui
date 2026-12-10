@@ -307,13 +307,16 @@
         const rest = rm[2];
         const rkM = rest.match(/位阶\s*[:：]\s*([^|\r\n]+)/);
         const hpM = rest.match(/HP\s*[:：]\s*(\d+)\s*\/\s*(\d+)/i);
-        if (!map[name]) {
-          map[name] = { 等阶: rkM ? rkM[1].trim() : '普通', 基础属性: {}, _inlineHp: null, _isInline: true, _isEnemy: false };
-        } else if (rkM && (!map[name].等阶 || map[name].等阶 === '普通')) {
-          map[name].等阶 = rkM[1].trim();
+        // 若已有全名条目（如 莱恩·希尔斯卡 / 露易丝·维拉），直接复用该条目，避免新建基础属性为空的短名空壳遮蔽六维
+        let targetKey = map[name] ? name : Object.keys(map).find(k => k.startsWith(name) || name.startsWith(k));
+        if (!targetKey) {
+          targetKey = name;
+          map[targetKey] = { 等阶: rkM ? rkM[1].trim() : '普通', 基础属性: {}, _inlineHp: null, _isInline: true, _isEnemy: false };
+        } else if (rkM && (!map[targetKey].等阶 || map[targetKey].等阶 === '普通')) {
+          map[targetKey].等阶 = rkM[1].trim();
         }
         if (hpM) {
-          map[name]._inlineHp = { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) };
+          map[targetKey]._inlineHp = { 当前: parseInt(hpM[1], 10), 最大: parseInt(hpM[2], 10) };
         }
       }
       // 3. 解析历史楼层已回填的（目标 HP A→B/Max [· 濒死昏迷/已击破/濒死复苏]），跨轮无缝接续残血
@@ -323,10 +326,12 @@
         const name = hm[1].trim();
         const cur = parseInt(hm[2], 10);
         const max = parseInt(hm[3], 10);
-        if (!map[name]) {
-          map[name] = { 等阶: '普通', 基础属性: {}, _inlineHp: { 当前: cur, 最大: max }, _isInline: true, _isEnemy: false };
+        let targetKey = map[name] ? name : Object.keys(map).find(k => k.startsWith(name) || name.startsWith(k));
+        if (!targetKey) {
+          targetKey = name;
+          map[targetKey] = { 等阶: '普通', 基础属性: {}, _inlineHp: { 当前: cur, 最大: max }, _isInline: true, _isEnemy: false };
         } else {
-          map[name]._inlineHp = { 当前: cur, 最大: max };
+          map[targetKey]._inlineHp = { 当前: cur, 最大: max };
         }
       }
     }
@@ -348,10 +353,20 @@
       }
     }
     if (inlineActors && n) {
-      if (inlineActors[n]) return inlineActors[n];
-      for (const k of Object.keys(inlineActors)) {
-        if (k === n || k.startsWith(n) || n.startsWith(k)) return inlineActors[k];
+      let picked = inlineActors[n] || null;
+      if (!picked || !picked.基础属性 || Object.keys(picked.基础属性).length === 0) {
+        for (const k of Object.keys(inlineActors)) {
+          if (k === n || k.startsWith(n) || n.startsWith(k)) {
+            const cand = inlineActors[k];
+            if (!picked) picked = cand;
+            if (cand && cand.基础属性 && Object.keys(cand.基础属性).length > 0) {
+              picked = cand;
+              break;
+            }
+          }
+        }
       }
+      if (picked) return picked;
     }
     return null;
   }
@@ -519,13 +534,16 @@
     function isAttackRollMissed(beforeCtx) {
       const ctx = String(beforeCtx || '');
       const lines = ctx.split('\n');
-      let lastOutcome = null;
+      let lastLineOutcomes = null;
       for (const ln of lines) {
         if (/豁免\s*[:：]/.test(ln)) continue; // 豁免失败是受击方未躲过，不能取消施法者伤害
-        const m = ln.match(/(?:掷骰|命中|攻击|检定)\s*[:：][^\n]*→\s*【(大成功|大失败|成功|失败)】/);
-        if (m) lastOutcome = m[1];
+        if (!/(?:掷骰|命中|攻击|检定)\s*[:：]/.test(ln)) continue;
+        const hits = [...ln.matchAll(/→\s*【(大成功|大失败|成功|失败)】/g)].map(m => m[1]);
+        if (hits.length > 0) lastLineOutcomes = hits;
       }
-      return lastOutcome === '失败' || lastOutcome === '大失败';
+      if (!lastLineOutcomes || !lastLineOutcomes.length) return false;
+      // 多段连射/双目标只要有任意一发命中就不拦截；全部失败/大失败时自动取消伤害
+      return lastLineOutcomes.every(o => o === '失败' || o === '大失败');
     }
 
     function processCombatSegment(seg) {

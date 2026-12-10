@@ -74,6 +74,29 @@
   border:1px solid #3a2c1a; border-radius:3px; box-shadow:0 2px 0 #3a2c1a; letter-spacing:2px;
 }
 #isx-backBtn:hover{filter:brightness(1.12);}
+#isx-locateBtn{
+  cursor:pointer; font-family:inherit; font-size:12px;
+  padding:5px 10px; color:var(--isx-ink);
+  background:linear-gradient(180deg,#f7e8c0,#e3c678);
+  border:1px solid var(--isx-line); border-radius:3px; box-shadow:0 1px 0 #8a6f45; letter-spacing:1px;
+}
+#isx-locateBtn:hover{filter:brightness(1.08); border-color:var(--isx-gold);}
+#isx-overlay .pt.is-here .mk{
+  filter:drop-shadow(0 0 8px rgba(192,48,32,.95)) drop-shadow(0 0 3px rgba(255,220,120,.9));
+  animation:isxHerePulse 1.8s ease-in-out infinite;
+}
+#isx-overlay .pt.is-here .lbl{
+  background:linear-gradient(180deg,#fff3d4,#f5d898); border:1.5px solid #b83a24; color:#5a160c;
+  box-shadow:0 2px 6px rgba(184,58,36,.35);
+}
+#isx-overlay .hot.is-here .nametag{
+  border-color:#b83a24; background:linear-gradient(180deg,#fff5dc,#f6dfb0);
+  box-shadow:0 0 0 2px rgba(184,58,36,.28), 0 3px 10px rgba(184,58,36,.35);
+}
+@keyframes isxHerePulse{
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.18);}
+}
 #isx-legend{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:auto;}
 #isx-legend .lg{
   display:flex; align-items:center; gap:4px; font-size:11px; cursor:pointer;
@@ -251,6 +274,7 @@
     <div id="isx-title">伊瑟利亚寰宇图 <small>AETHERIA ATLAS</small></div>
     <div id="isx-breadcrumb"><span class="cur" id="isx-bcWorld">世界大地图</span></div>
     <div id="isx-legend"></div>
+    <button id="isx-locateBtn" title="定位玩家当前所在势力与据点">📍 定位</button>
     <button id="isx-backBtn">← 返回大地图</button>
     <button id="isx-closebtn">✕ 关闭</button>
   </div>
@@ -595,9 +619,43 @@ const stageWrap=$('#isx-stageWrap'), worldLayer=$('#isx-worldLayer'), regionLaye
 const hotSvg=$('#isx-hotSvg'), hotBoxes=$('#isx-hotBoxes'), ptBox=$('#isx-ptBox'), tip=$('#isx-tip');
 let activeTypes=new Set(Object.keys(TYPE));
 
+/* ---- 读取玩家当前位置（兼容酒馆助手 getVariables） ---- */
+function getPlayerLocationText(){
+  try{
+    const gv = (typeof getVariables === 'function' ? getVariables : (win && typeof win.getVariables === 'function' ? win.getVariables : null));
+    if(!gv) return '';
+    const vars = gv({ type: 'chat' }) || gv() || {};
+    const sd = vars.stat_data || vars;
+    const w = sd && sd['世界'];
+    if(!w) return '';
+    return [w['当前地点'], w['当前位置']].filter(Boolean).join(' ');
+  }catch(_e){ return ''; }
+}
+function matchPlayerLocation(){
+  const txt = getPlayerLocationText();
+  if(!txt) return null;
+  // 优先匹配具体据点名（按名称长度降序，避免短名误命中）
+  const allPts = [];
+  Object.entries(REGIONS).forEach(([rid, r])=>{
+    r.pts.forEach(p=>allPts.push({ rid, r, p }));
+  });
+  allPts.sort((a,b)=>b.p.n.length - a.p.n.length);
+  for(const item of allPts){
+    if(txt.includes(item.p.n)) return { regionId: item.rid, pointName: item.p.n, raw: txt };
+  }
+  // 次优匹配势力名
+  for(const w of WORLD){
+    if(txt.includes(w.name) || (REGIONS[w.id] && txt.includes(REGIONS[w.id].name))){
+      return { regionId: w.id, pointName: null, raw: txt };
+    }
+  }
+  return null;
+}
+
 /* ---- L0 渲染 ---- */
 function renderWorld(){
   hotSvg.innerHTML=''; hotBoxes.innerHTML='';
+  const here = matchPlayerLocation();
   WORLD.forEach(r=>{
     const pts=r.poly.map(p=>p.join(',')).join(' ');
     const poly=pdoc.createElementNS('http://www.w3.org/2000/svg','polygon');
@@ -610,10 +668,11 @@ function renderWorld(){
     // 透明点击盒（覆盖 poly 包围盒）+ 名牌
     const xs=r.poly.map(p=>p[0]), ys=r.poly.map(p=>p[1]);
     const left=Math.min(...xs), top=Math.min(...ys), w=Math.max(...xs)-left, h=Math.max(...ys)-top;
+    const isHere = !!(here && here.regionId === r.id);
     const box=pdoc.createElement('div');
-    box.className='hot'; box.style.left=left+'%'; box.style.top=top+'%'; box.style.width=w+'%'; box.style.height=h+'%';
+    box.className='hot'+(isHere?' is-here':''); box.style.left=left+'%'; box.style.top=top+'%'; box.style.width=w+'%'; box.style.height=h+'%';
     box.innerHTML=`<div class="fill" style="background:${r.color};opacity:.10;border:1.5px dashed ${r.color};border-radius:6px;"></div>
-      <div class="nametag"><b><span class="star">✦</span>${r.name}</b><span>${r.sub} · 首府 ${r.cap}</span></div>`;
+      <div class="nametag"><b><span class="star">${isHere?'📍':'✦'}</span>${r.name}</b><span>${isHere&&here.pointName?('当前位置 · '+here.pointName):(r.sub+' · 首府 '+r.cap)}</span></div>`;
     box.addEventListener('mouseenter',()=>{poly.style.opacity='.4';});
     box.addEventListener('mouseleave',()=>{poly.style.opacity='.16';});
     box.addEventListener('click',()=>enterRegion(r.id));
@@ -625,6 +684,7 @@ function renderWorld(){
 let curRegion=null;
 function enterRegion(id){
   const r=REGIONS[id]; if(!r) return; curRegion=id;
+  const here = matchPlayerLocation();
   _lastRegionKey=r.img;
   loadTrack($('#isx-regionImg'), r.img);
   $('#isx-riName').textContent=r.name; $('#isx-riMeta').textContent=r.meta; $('#isx-riDesc').textContent=r.desc;
@@ -633,9 +693,10 @@ function enterRegion(id){
   r.pts.forEach(p=>{
     const el=pdoc.createElement('div');
     const isCap=p.t==='cap';
-    el.className='pt'+(isCap?' capital':'')+((p.t==='secr')?' pulse':(p.t==='dung'?' pulse purple':''));
+    const isHere=!!(here && here.regionId===id && here.pointName===p.n);
+    el.className='pt'+(isCap?' capital':'')+(isHere?' is-here':'')+((p.t==='secr')?' pulse':(p.t==='dung'?' pulse purple':''));
     el.style.left=p.x+'%'; el.style.top=p.y+'%'; el.dataset.t=p.t;
-    el.innerHTML=iconSVG(p.t,isCap?36:30)+`<div class="lbl">${p.n}</div>`;
+    el.innerHTML=iconSVG(p.t,isCap?36:30)+`<div class="lbl">${isHere?'📍':''}${p.n}</div>`;
     el.addEventListener('mousemove',e=>showTip(e,p,r.name));
     el.addEventListener('mouseleave',hideTip);
     el.addEventListener('click',()=>openDlg(p,r));
@@ -754,7 +815,9 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
     function toggleMap(force) {
         const show = force !== undefined ? force : ov.style.display === 'none';
         if (show) {
-            // 每次打开强制屏幕居中：清除历史拖拽残留的 left/top/dragging，保证手机端可见
+            // 每次打开刷新当前位置高亮并强制屏幕居中
+            renderWorld();
+            if (curRegion && regionLayer.classList.contains('show')) enterRegion(curRegion);
             ov.classList.remove('dragging');
             ov.style.left = ''; ov.style.top = ''; ov.style.transform = '';
             ov.style.display = 'flex';
@@ -991,6 +1054,35 @@ pdoc.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeDlg();} });
     $('#isx-zreset').addEventListener('click', resetView);
     $('#isx-backBtn').addEventListener('click', resetView);
     $('#isx-bcWorld').addEventListener('click', resetView);
+    $('#isx-locateBtn').addEventListener('click', () => {
+        const here = matchPlayerLocation();
+        if (!here) {
+            if (win && win.toastr) win.toastr.info('当前对话变量尚未匹配到主大陆已知据点，已显示世界大地图', '伊瑟利亚交互地图');
+            backToWorld();
+            resetView();
+            return;
+        }
+        renderWorld();
+        enterRegion(here.regionId);
+        resetView();
+        if (here.pointName && REGIONS[here.regionId]) {
+            const pt = REGIONS[here.regionId].pts.find(x => x.n === here.pointName);
+            if (pt) openDlg(pt, REGIONS[here.regionId]);
+        }
+    });
+    // 实机坐标微调辅助：按住 Alt 点击区域图底图，在控制台打印精确百分比坐标 (x, y)
+    $('#isx-regionImg').addEventListener('click', e => {
+        if (!e.altKey || !curRegion) return;
+        const rect = e.target.getBoundingClientRect();
+        const px = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
+        const py = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+        console.info(`[交互地图坐标辅助] ${curRegion} -> x:${px}, y:${py}`);
+        if (win && win.toastr) win.toastr.info(`坐标已输出到控制台：${curRegion} (x:${px}, y:${py})`, '地图校准辅助');
+    });
+    // 暴露只读拓扑数据给 Tool Calling 等联动脚本共享
+    try {
+        win.__ISERIA_MAP_TOPOLOGY__ = { WORLD, REGIONS, TYPE, matchPlayerLocation };
+    } catch (_e) {}
 
     new ResizeObserver(() => fitFrame()).observe(stageWrap);
     if (window.toastr) toastr.info('🗺 伊瑟利亚交互地图已加载：点击右下角按钮打开');
