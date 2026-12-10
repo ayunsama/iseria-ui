@@ -20,7 +20,7 @@
   if (pdoc.getElementById('arx-fab')) return;
 
   // ── 1. 加载全量世界书数据库 ──
-  const DB_CACHE_KEY = 'iseria_pve_db_v3_8';
+  const DB_CACHE_KEY = 'iseria_pve_db_v3_9';
   const DB_MIRRORS = [
     './scripts/pve_roster_db.js',
     'https://cdn.jsdelivr.net/gh/ayunsama/iseria-ui@main/scripts/pve_roster_db.js',
@@ -40,6 +40,7 @@
       localStorage.removeItem('iseria_pve_db_v3_5');
       localStorage.removeItem('iseria_pve_db_v3_6');
       localStorage.removeItem('iseria_pve_db_v3_7');
+      localStorage.removeItem('iseria_pve_db_v3_8');
       const cached = localStorage.getItem(DB_CACHE_KEY);
       if (cached && cached.length > 5000) {
         (0, eval)(cached);
@@ -210,12 +211,14 @@
   }
   const RULE_TIER_META = {
     blessing: { label: '🕊 加护', color: '#1f6a5c', bg: 'rgba(34,126,108,.12)' },
+    mechanic: { label: '⚙ 机制', color: '#8a5216', bg: 'rgba(168,105,24,.13)' },
     ougi:     { label: '✧ 奥义', color: '#8c3b18', bg: 'rgba(186,92,38,.12)' },
     power:    { label: '❖ 权能', color: '#642b78', bg: 'rgba(116,52,148,.12)' },
     law:      { label: '⚖ 法则', color: '#9e1c18', bg: 'rgba(176,34,26,.13)' },
   };
-  /** 16 种引擎原生可执行规则原子（加护 / 奥义 / 权能 / 法则通用积木） */
+  /** 27 种引擎原生可执行规则原子（加护 / 机制 / 奥义 / 权能 / 法则通用积木） */
   const RULE_EFFECT_META = {
+    cond_revive:     { label: '⚙ 共命机制（爆发/高频斩杀破重生）', p1: '单发斩杀伤害阈值', p2: '或单轮受击次数', d1: 80, d2: 4, fmt: r => `【机制】HP归零时若未达成「单次致命伤害 ≥ ${r.value || 80}」或「本轮累计受击 ≥ ${r.value2 || 4} 次」，则触发机制重生恢复 50% HP（最多 ${r.maxTriggers || 3} 次）；达标则直接破除机制斩杀` },
     revive:          { label: '♾ 死而复生 / 死亡回溯（多次复活）', p1: '复活次数', p2: '每次回血%', d1: 3, d2: 100, fmt: r => `${r.isRewind ? '死亡回溯复活' : '死亡时自动复活'} ${r.value || 1} 次（每次回 ${r.value2 || 50}% HP 并清减益${r.invulnTurns ? `，并获 ${r.invulnTurns} 轮完全无敌` : ''}${r.extraTurn ? ' + 立即额外完整回合' : ''}）` },
     extra_actions:   { label: '⚡ 多重行动 / 瞬发连动（每轮额外行动）', p1: '额外行动次数', p2: '', d1: 1, d2: 0, fmt: r => `每回合可执行额外 ${r.value || 1} 次完整动作（瞬发连动）` },
     dmg_cap_pct:     { label: '💠 绝对领域（单次受击上限%）', p1: '单次最大受击%', p2: '', d1: 25, d2: 0, fmt: r => `单次受击伤害不超过最大 HP 的 ${r.value || 25}%` },
@@ -435,8 +438,19 @@
         value2: 100, desc: t,
       });
     }
+    // 0.8 条件重生 / 共命斩杀机制（如九头蛇：未被单次高伤或高频齐斩则重生）
+    if (/同时斩杀|共命|切断.*头|单次.*(?:伤害|爆发).*斩杀|高频.*(?:伤害|连击).*杀死/.test(t + name)) {
+      const dmgM = t.match(/(\d+)\s*点?(?:伤害|爆发)/);
+      const hitM = t.match(/(\d+)\s*次/);
+      out.push({
+        tier: 'mechanic', name, effectType: 'cond_revive',
+        value: dmgM ? Math.max(30, parseInt(dmgM[1], 10)) : 80,
+        value2: hitM ? Math.max(2, parseInt(hitM[1], 10)) : 4,
+        maxTriggers: 3, desc: t,
+      });
+    }
     // 1. 复活 / 死亡回溯 / 不死 / 重启（含复活后无敌与额外完整回合解析）
-    if (!out.some(a => a.effectType === 'immortal_rounds') && /复活|重生|重启|不死|归零.*恢复|死亡回溯|锁血/.test(t + name)) {
+    if (!out.some(a => a.effectType === 'immortal_rounds' || a.effectType === 'cond_revive') && /复活|重生|重启|不死|归零.*恢复|死亡回溯|锁血/.test(t + name)) {
       const isRewind = /死亡回溯|时间倒流|回档/.test(t + name);
       const cntM = t.match(/(\d+)\s*次/) || (/(?:多次|反复)/.test(t) || isRewind ? [null, '3'] : [null, '1']);
       const pctM = t.match(/(\d+)\s*%/);
@@ -586,9 +600,11 @@
         }
       }
     };
+    const isMonster = (tpl.group || '').includes('魔物') || (tpl.group || '').includes('迷宫') || (tpl.group || '').includes('魔兽');
     pushFrom(tpl.laws, 'law', false);
-    pushFrom(tpl.powers, 'power', false);
-    pushFrom(tpl.abilities, 'power', false);
+    pushFrom(tpl.mechanics, 'mechanic', false);
+    pushFrom(tpl.powers, isMonster ? 'mechanic' : 'power', false);
+    pushFrom(tpl.abilities, isMonster ? 'mechanic' : 'power', false);
     return out;
   }
 
@@ -941,6 +957,7 @@
   function compileRulesSummary(specialRules) {
     const sum = {
       revivesLeft: 0, reviveHpPct: 0, isRewindRevive: false, reviveInvulnTurns: 0, reviveExtraTurn: false,
+      condRevivesLeft: 0, condKillDmg: 0, condKillHits: 0,
       extraActions: 0, dmgCapPct: 0,
       immortalRounds: 0, immortalHpPct: 100,
       rerollsLeft: 0,
@@ -956,6 +973,11 @@
       const v1 = Number(r.value) || 0;
       const v2 = Number(r.value2) || 0;
       switch (r.effectType) {
+        case 'cond_revive':
+          sum.condRevivesLeft += Math.max(1, Number(r.maxTriggers) || 3);
+          sum.condKillDmg = Math.max(sum.condKillDmg, Math.max(20, v1 || 80));
+          sum.condKillHits = Math.max(sum.condKillHits, Math.max(2, v2 || 4));
+          break;
         case 'revive':
           sum.revivesLeft += Math.max(1, v1);
           sum.reviveHpPct = Math.max(sum.reviveHpPct, v2 || 50);
@@ -1174,8 +1196,8 @@
     return next;
   }
 
-  /** 死亡拦截公共函数：优先触发【复活/死亡回溯】→【多阶段变身】→【双方不死/限轮不死法则】 */
-  function handleZeroHpIntercept(u, round, recordLog, events, globalImmortalRounds = 0) {
+  /** 死亡拦截公共函数：优先触发【机制条件重生】→【复活/死亡回溯】→【多阶段变身】→【双方不死/限轮不死法则】 */
+  function handleZeroHpIntercept(u, round, recordLog, events, globalImmortalRounds = 0, lethalDmg = 0) {
     let revived = false;
     let phaseSwitched = null;
     let immortalSaved = false;
@@ -1183,7 +1205,37 @@
       const inImmortalWindow = (globalImmortalRounds > 0 && round <= globalImmortalRounds)
         || (u.rules.immortalRounds > 0 && round <= u.rules.immortalRounds);
 
-      if (u.rules.revivesLeft > 0) {
+      if (u.rules.condRevivesLeft > 0) {
+        const hitsThisRound = u._hitsTakenThisRound || 0;
+        const mechBroken = (u.rules.condKillDmg > 0 && lethalDmg >= u.rules.condKillDmg)
+          || (u.rules.condKillHits > 0 && hitsThisRound >= u.rules.condKillHits);
+        if (mechBroken) {
+          // 满足单发高爆发或本轮高频齐斩条件 → 机制破解，直接彻底击杀！
+          u.rules.condRevivesLeft = 0;
+          if (recordLog) {
+            events.push({
+              type: 'tactic_act', round, actorUid: u.uid, actorName: u.name, side: u.side, role: 'execute',
+              skill: '⚙ 机制破解', detail: `满足斩杀条件（终结伤 ${lethalDmg}/${u.rules.condKillDmg} 或本轮受击 ${hitsThisRound}/${u.rules.condKillHits} 次），共命重生机制被彻底击破！`,
+              shield: 0, hp: 0, maxHp: u.maxHp,
+            });
+          }
+        } else {
+          u.rules.condRevivesLeft--;
+          u.stats.revivesUsed++;
+          u.hp = Math.max(1, Math.round(u.maxHp * 0.5));
+          u.debuffs = { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 };
+          revived = true;
+          if (recordLog) {
+            events.push({
+              type: 'revive', round, actorUid: u.uid, actorName: u.name, side: u.side,
+              hp: u.hp, maxHp: u.maxHp, left: u.rules.condRevivesLeft, isRewind: false, isMechanic: true,
+              detail: `未达单发 ${u.rules.condKillDmg} 爆发或本轮 ${u.rules.condKillHits} 次高频齐斩，触发机制重生！`,
+            });
+          }
+        }
+      }
+
+      if (u.hp <= 0 && u.rules.revivesLeft > 0) {
         u.rules.revivesLeft--;
         u.stats.revivesUsed++;
         u.hp = Math.max(1, Math.round(u.maxHp * ((u.rules.reviveHpPct || 50) / 100)));
@@ -1279,6 +1331,7 @@
 
     const oldHp = target.hp;
     target.hp = Math.max(0, target.hp - dmg);
+    if (dmg > 0) target._hitsTakenThisRound = (target._hitsTakenThisRound || 0) + 1;
     target.stats.dmgTaken += dmg;
     if (attacker) attacker.stats.dmgDealt += dmg;
 
@@ -1308,8 +1361,8 @@
       if (attacker.hp <= 0) handleZeroHpIntercept(attacker, round, recordLog, events, globalImmortalRounds);
     }
 
-    // 7. 受击者死亡拦截
-    const { revived, phaseSwitched, immortalSaved } = handleZeroHpIntercept(target, round, recordLog, events, globalImmortalRounds);
+    // 7. 受击者死亡拦截（传入终结单次伤害 dmg 以判定条件重生机制是否被击破）
+    const { revived, phaseSwitched, immortalSaved } = handleZeroHpIntercept(target, round, recordLog, events, globalImmortalRounds, dmg);
 
     return { finalDmg: dmg, oldHp, shieldAbsorbed, guardedBy: guardedBy?.name || '', executed, reflected, counterDmg, revived, phaseSwitched, immortalSaved };
   }
@@ -1373,8 +1426,9 @@
         events.push({ type: 'round_start', round, immortalActive: immortalRounds > 0 && round <= immortalRounds, immortalEndedNow: immortalRounds > 0 && round === immortalRounds + 1 });
       }
 
-      // 回合初处理存在轮数到期的召唤物自动消散
+      // 回合初处理存在轮数到期的召唤物自动消散，并重置本轮受击计数（供高频破机制判定）
       for (const u of all) {
+        u._hitsTakenThisRound = 0;
         if (u.isSummon && u.hp > 0 && u.ttl < 900) {
           u.ttl--;
           if (u.ttl <= 0) {
@@ -2224,7 +2278,7 @@
             <div class="arx-ed-tab active" data-edtab="base">① 基础与战术</div>
             <div class="arx-ed-tab" data-edtab="equip">② ⚙ 装备工坊</div>
             <div class="arx-ed-tab" data-edtab="skill">③ ⚔ 技能与奥义招式</div>
-            <div class="arx-ed-tab" data-edtab="rules">④ 🕊 加护 / ❖ 权能 / ⚖ 法则</div>
+            <div class="arx-ed-tab" data-edtab="rules">④ 🕊 加护 / ⚙ 机制 / ❖ 权能 / ⚖ 法则</div>
             <div class="arx-ed-tab" data-edtab="phases">⑤ 🔥 多阶段变身</div>
           </div>
           <div class="arx-ed-body" id="arx-ed-body"></div>
@@ -2832,11 +2886,12 @@
         </div>
 
         <div class="arx-form-card">
-          <b style="color:#4a2b10;">✦ 铭刻底层规则【🕊 加护 / ❖ 权能 / ⚖ 法则】（注：主动释放的「奥义大招」请前往 ③ 技能与奥义招式 创建，此处专管被动/领域/改写规则）</b>
+          <b style="color:#4a2b10;">✦ 铭刻底层规则【🕊 加护 / ⚙ 机制 / ❖ 权能 / ⚖ 法则】（注：主动释放的「奥义大招」请前往 ③ 技能与奥义招式 创建，此处专管被动/机制/领域/改写规则）</b>
           <div class="arx-ed-grid4">
             <div class="arx-ed-field"><label>位格层级</label>
               <select id="rlf-tier">
                 <option value="blessing">🕊 加护（本源意志赐福）</option>
+                <option value="mechanic">⚙ 机制（怪物特性/共命破解条件）</option>
                 <option value="power">❖ 权能（传说领域/被动光环）</option>
                 <option value="law" selected>⚖ 法则（神话改写底层规则）</option>
               </select>
@@ -2858,7 +2913,7 @@
           </div>
         </div>
 
-        <div style="font-weight:800;color:#4a2b10;">◆ 已铭刻的加护 / 权能 / 法则（${(d.specialRules || []).length} 条）</div>
+        <div style="font-weight:800;color:#4a2b10;">◆ 已铭刻的加护 / 机制 / 权能 / 法则（${(d.specialRules || []).length} 条）</div>
         <div class="arx-item-list">
           ${(d.specialRules || []).length ? d.specialRules.map((r, i) => {
             const tm = RULE_TIER_META[r.tier] || RULE_TIER_META.law;
