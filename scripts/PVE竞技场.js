@@ -151,25 +151,129 @@
     execute:     { label: '🗡 破盾斩杀/易伤', color: '#7a1414', autoDefault: false, tip: '无视护盾；目标<40%血时1.75倍斩杀并挂易伤(+25%受击)' },
   };
   const RULE_TIER_META = {
-    ougi:  { label: '✧ 奥义', color: '#8c3b18', bg: 'rgba(186,92,38,.12)' },
-    power: { label: '❖ 权能', color: '#642b78', bg: 'rgba(116,52,148,.12)' },
-    law:   { label: '⚖ 法则', color: '#9e1c18', bg: 'rgba(176,34,26,.13)' },
+    blessing: { label: '🕊 加护', color: '#1f6a5c', bg: 'rgba(34,126,108,.12)' },
+    ougi:     { label: '✧ 奥义', color: '#8c3b18', bg: 'rgba(186,92,38,.12)' },
+    power:    { label: '❖ 权能', color: '#642b78', bg: 'rgba(116,52,148,.12)' },
+    law:      { label: '⚖ 法则', color: '#9e1c18', bg: 'rgba(176,34,26,.13)' },
   };
-  /** 12 种引擎原生可执行规则原子（奥义/权能/法则通用积木） */
+  /** 16 种引擎原生可执行规则原子（加护 / 奥义 / 权能 / 法则通用积木） */
   const RULE_EFFECT_META = {
-    revive:         { label: '♾ 死而复生（多次复活）', p1: '复活次数', p2: '每次回血%', d1: 2, d2: 50, fmt: r => `死亡时自动复活 ${r.value || 1} 次（每次回 ${r.value2 || 50}% HP 并清减益）` },
-    dmg_reduce:     { label: '🛡 绝对减伤（法则护体）', p1: '减伤百分比%', p2: '', d1: 25, d2: 0, fmt: r => `受到的所有伤害减免 ${r.value || 20}%` },
-    reflect:        { label: '🪞 因果反伤（伤害返还）', p1: '反伤百分比%', p2: '', d1: 30, d2: 0, fmt: r => `受击时将 ${r.value || 25}% 伤害返还给攻击者` },
-    true_dmg_aura:  { label: '🔥 领域灼烧（每轮真实伤害）', p1: '每轮群体真伤', p2: '', d1: 18, d2: 0, fmt: r => `每回合初对敌方全体造成 ${r.value || 15} 点真实伤害` },
-    lifesteal:      { label: '🩸 掠夺生机（攻击吸血）', p1: '吸血百分比%', p2: '', d1: 25, d2: 0, fmt: r => `造成伤害的 ${r.value || 20}% 转化为自身 HP` },
-    shield_regen:   { label: '💠 永恒壁垒（每轮护盾）', p1: '每轮护盾值', p2: '', d1: 30, d2: 0, fmt: r => `每回合初自动获得 ${r.value || 25} 点吸收护盾` },
-    team_buff:      { label: '☀ 全队光环（攻防增幅）', p1: '全队防御+N', p2: '全队增伤%', d1: 3, d2: 20, fmt: r => `全队常驻防御 +${r.value || 2}、伤害 +${r.value2 || 15}%` },
-    debuff_aura:    { label: '☠ 领域威压（压制敌方）', p1: '敌方防御-N', p2: '敌方命中-N', d1: 2, d2: 2, fmt: r => `敌方全体常驻防御 -${r.value || 2}、命中 -${r.value2 || 2}` },
-    control_immune: { label: '⚡ 法则霸体（免疫袭扰/控制）', p1: '生效(1)', p2: '', d1: 1, d2: 0, fmt: () => '免疫一切破甲、致盲、削弱与控制效果' },
-    crit_boost:     { label: '✦ 因果必暴（暴击扩域）', p1: '暴击阈值(如18)', p2: '', d1: 18, d2: 0, fmt: r => `所有攻击暴击范围扩大至 ${r.value || 18}-20` },
-    execute:        { label: '⚰ 斩杀律令（残血即死/加伤）', p1: '残血阈值%', p2: '', d1: 25, d2: 0, fmt: r => `目标 HP ≤ ${r.value || 25}% 时伤害 ×1.5（≤ ${Math.floor((r.value || 25) / 2)}% 直接斩杀）` },
-    burst_ult:      { label: '💥 主动奥义大招（限次爆发）', p1: '每场次数', p2: '群体目标数', d1: 1, d2: 3, hasDice: true, fmt: r => `主动爆发 ${r.dice || '6d10+10'} 必中（群${r.value2 || 2}，限${r.value || 1}次）` },
+    revive:          { label: '♾ 死而复生 / 死亡回溯（多次复活）', p1: '复活次数', p2: '每次回血%', d1: 3, d2: 100, fmt: r => `${r.isRewind ? '死亡回溯复活' : '死亡时自动复活'} ${r.value || 1} 次（每次回 ${r.value2 || 50}% HP 并清减益）` },
+    immortal_rounds: { label: '⏳ 限轮不死法则（N轮内杀不死）', p1: '不死轮数(N)', p2: '重构回血%', d1: 10, d2: 100, fmt: r => `前 ${r.value || 10} 回合内无论受多高伤害都不会死亡，触底立刻重构恢复 ${r.value2 || 100}% HP 再战` },
+    reroll:          { label: '🎲 命运重投（未命中自动重投）', p1: '每场重投次数', p2: '', d1: 3, d2: 0, fmt: r => `攻击未命中或大失败时自动重投 d20 取高值（每场限 ${r.value || 1} 次）` },
+    stat_amp:        { label: '🕊 本源增幅（伤害% / HP上限%）', p1: '伤害增幅%', p2: 'HP上限%', d1: 25, d2: 20, fmt: r => `${r.value ? `伤害 ${r.value > 0 ? '+' : ''}${r.value}%` : ''}${r.value && r.value2 ? ' · ' : ''}${r.value2 ? `HP上限 ${r.value2 > 0 ? '+' : ''}${r.value2}%` : ''}` || '基础增幅' },
+    hit_def_amp:     { label: '✨ 技艺恩赐（常驻命中 / 防御）', p1: '命中 +N', p2: '防御 +M', d1: 2, d2: 2, fmt: r => `${r.value ? `命中 +${r.value}` : ''}${r.value && r.value2 ? ' · ' : ''}${r.value2 ? `防御 +${r.value2}` : ''}` || '常驻强化' },
+    dmg_reduce:      { label: '🛡 绝对减伤（法则护体）', p1: '减伤百分比%', p2: '', d1: 25, d2: 0, fmt: r => `受到的所有伤害减免 ${r.value || 20}%` },
+    reflect:         { label: '🪞 因果反伤（伤害返还）', p1: '反伤百分比%', p2: '', d1: 30, d2: 0, fmt: r => `受击时将 ${r.value || 25}% 伤害返还给攻击者` },
+    true_dmg_aura:   { label: '🔥 领域灼烧（每轮真实伤害）', p1: '每轮群体真伤', p2: '', d1: 18, d2: 0, fmt: r => `每回合初对敌方全体造成 ${r.value || 15} 点真实伤害` },
+    lifesteal:       { label: '🩸 掠夺生机（攻击吸血）', p1: '吸血百分比%', p2: '', d1: 25, d2: 0, fmt: r => `造成伤害的 ${r.value || 20}% 转化为自身 HP` },
+    shield_regen:    { label: '💠 永恒壁垒（每轮护盾）', p1: '每轮护盾值', p2: '', d1: 30, d2: 0, fmt: r => `每回合初自动获得 ${r.value || 25} 点吸收护盾` },
+    team_buff:       { label: '☀ 全队光环（攻防增幅）', p1: '全队防御+N', p2: '全队增伤%', d1: 3, d2: 20, fmt: r => `全队常驻防御 +${r.value || 2}、伤害 +${r.value2 || 15}%` },
+    debuff_aura:     { label: '☠ 领域威压（压制敌方）', p1: '敌方防御-N', p2: '敌方命中-N', d1: 2, d2: 2, fmt: r => `敌方全体常驻防御 -${r.value || 2}、命中 -${r.value2 || 2}` },
+    control_immune:  { label: '⚡ 法则霸体（免疫袭扰/控制）', p1: '生效(1)', p2: '', d1: 1, d2: 0, fmt: () => '免疫一切破甲、致盲、削弱、眩晕与控制效果' },
+    crit_boost:      { label: '✦ 因果必暴（暴击扩域）', p1: '暴击阈值(如18)', p2: '', d1: 18, d2: 0, fmt: r => `所有攻击暴击范围扩大至 ${r.value || 18}-20` },
+    execute:         { label: '⚰ 斩杀律令（残血即死/加伤）', p1: '残血阈值%', p2: '', d1: 25, d2: 0, fmt: r => `目标 HP ≤ ${r.value || 25}% 时伤害 ×1.5（≤ ${Math.floor((r.value || 25) / 2)}% 直接斩杀）` },
+    burst_ult:       { label: '💥 主动奥义大招（限次爆发）', p1: '每场次数', p2: '群体目标数', d1: 1, d2: 3, hasDice: true, fmt: r => `主动爆发 ${r.dice || '6d10+10'} 必中（群${r.value2 || 2}，限${r.value || 1}次）` },
   };
+  /** 伊瑟利亚 3.9 全套官方本源加护可执行数据库（同步自开局.html 与 世界书/神明/加护与权能.yaml） */
+  const OFFICIAL_BLESSINGS = [
+    { group: '唯一加护', name: '死亡回溯', desc: '本源意志给予的命运回溯：战斗中死后自动时间倒流复活 3 次（每次满血 100% 重返并清除负面状态）。',
+      atoms: [{ tier: 'blessing', name: '死亡回溯', effectType: 'revive', value: 3, value2: 100, isRewind: true, desc: '死后时间回溯满血复活 3 次并清负面' }] },
+    { group: '传说命格', name: '勇者命格', desc: '物理命中+3、HP上限+35%、暴击范围扩大至18-20、每场1次归零复活50%HP（勇者权能·不屈）。',
+      atoms: [
+        { tier: 'blessing', name: '勇者命格·战躯', effectType: 'hit_def_amp', value: 3, value2: 2, desc: '攻击检定+3，防御+2' },
+        { tier: 'blessing', name: '勇者命格·极锋', effectType: 'crit_boost', value: 18, value2: 0, desc: '暴击范围扩大至18-20' },
+        { tier: 'blessing', name: '勇者命格·厚血', effectType: 'stat_amp', value: 15, value2: 35, desc: '伤害+15%、HP上限+35%' },
+        { tier: 'blessing', name: '勇者权能·不屈', effectType: 'revive', value: 1, value2: 50, desc: 'HP归零时自动恢复50%最大HP' },
+      ] },
+    { group: '传说命格', name: '贤者命格', desc: '施法命中+3、伤害+30%、每轮生成45护盾（代价：HP上限-20%）。',
+      atoms: [
+        { tier: 'blessing', name: '贤者命格·真理', effectType: 'hit_def_amp', value: 3, value2: 0, desc: '施法检定永久+3' },
+        { tier: 'blessing', name: '贤者命格·极光代价', effectType: 'stat_amp', value: 30, value2: -20, desc: '伤害+30%（代价：HP上限-20%）' },
+        { tier: 'blessing', name: '贤者命格·魔力壁垒', effectType: 'shield_regen', value: 45, value2: 0, desc: '每轮自动生成45点护盾' },
+      ] },
+    { group: '传说命格', name: '魔女命格', desc: '无视学派限制，全魔法伤害+45%、命中+2，并附带1次必中「魔女权能·镜像」爆发。',
+      atoms: [
+        { tier: 'blessing', name: '魔女命格·异端', effectType: 'stat_amp', value: 45, value2: 0, desc: '全伤害+45%' },
+        { tier: 'blessing', name: '魔女命格·魔流洞察', effectType: 'hit_def_amp', value: 2, value2: 0, desc: '攻击检定+2' },
+        { tier: 'blessing', name: '魔女权能·镜像', effectType: 'burst_ult', value: 1, value2: 2, dice: '8d10+12', elem: 'dark', desc: '复制强化必中爆发' },
+      ] },
+    { group: '传说命格', name: '神龙命格', desc: '天生护甲+4、伤害减免25%、龙威压制敌方命中-2，并附带冰息爆发（5d8）。',
+      atoms: [
+        { tier: 'blessing', name: '神龙命格·龙鳞', effectType: 'hit_def_amp', value: 2, value2: 4, desc: '力量/命中+2、天生护甲+4' },
+        { tier: 'blessing', name: '神龙命格·冰火抗性', effectType: 'dmg_reduce', value: 25, value2: 0, desc: '受到伤害减免25%' },
+        { tier: 'blessing', name: '神龙权能·霜威', effectType: 'debuff_aura', value: 1, value2: 2, desc: '龙威气场压制敌方防御-1、命中-2' },
+        { tier: 'blessing', name: '神龙命格·绝对冰息', effectType: 'burst_ult', value: 2, value2: 2, dice: '5d8+10', elem: 'ice', desc: '冰息龙息（每场2次）' },
+      ] },
+    { group: '神授级加护', name: '铁壁的神授', desc: '防御值+4、减伤20%，守护友方承受致命伤。',
+      atoms: [
+        { tier: 'blessing', name: '铁壁的神授·甲胄', effectType: 'hit_def_amp', value: 0, value2: 4, desc: '防御值+4' },
+        { tier: 'blessing', name: '铁壁的神授·守护', effectType: 'dmg_reduce', value: 20, value2: 0, desc: '受到伤害减免20%' },
+      ] },
+    { group: '神授级加护', name: '元素的神授', desc: '所有元素伤害+25%，施法命中+2。',
+      atoms: [
+        { tier: 'blessing', name: '元素的神授·增幅', effectType: 'stat_amp', value: 25, value2: 0, desc: '元素伤害+25%' },
+        { tier: 'blessing', name: '元素的神授·感知', effectType: 'hit_def_amp', value: 2, value2: 0, desc: '命中+2' },
+      ] },
+    { group: '神授级加护', name: '命运的神授', desc: '每场3次攻击未命中/大失败时立即重投 d20 取高值。',
+      atoms: [{ tier: 'blessing', name: '命运的神授', effectType: 'reroll', value: 3, value2: 0, desc: '每场3次未命中自动重投' }] },
+    { group: '神授级加护', name: '生命的神授', desc: 'HP上限+30%，每场1次致死锁血保留20%生命防止暴毙。',
+      atoms: [
+        { tier: 'blessing', name: '生命的神授·丰盈', effectType: 'stat_amp', value: 0, value2: 30, desc: 'HP上限+30%' },
+        { tier: 'blessing', name: '生命的神授·锁血', effectType: 'revive', value: 1, value2: 20, desc: '每场1次致死锁血存活' },
+      ] },
+    { group: '神授级加护', name: '森林的神授', desc: '防御+2、每回合获得15点自然护盾保护。',
+      atoms: [
+        { tier: 'blessing', name: '森林的神授·灵动', effectType: 'hit_def_amp', value: 1, value2: 2, desc: '命中+1、防御+2' },
+        { tier: 'blessing', name: '森林的神授·共生', effectType: 'shield_regen', value: 15, value2: 0, desc: '每轮15自然护盾' },
+      ] },
+    { group: '神授级加护', name: '渡鸦的神授', desc: '空间穿梭灵巧，防御+3、命中+2。',
+      atoms: [{ tier: 'blessing', name: '渡鸦的神授', effectType: 'hit_def_amp', value: 2, value2: 3, desc: '命中+2、防御+3' }] },
+    { group: '恩赐级加护', name: '剑术的恩赐', desc: '近战命中+1，暴击范围扩大至19-20。',
+      atoms: [
+        { tier: 'blessing', name: '剑术的恩赐·精准', effectType: 'hit_def_amp', value: 1, value2: 0, desc: '命中+1' },
+        { tier: 'blessing', name: '剑术的恩赐·锐锋', effectType: 'crit_boost', value: 19, value2: 0, desc: '暴击范围19-20' },
+      ] },
+    { group: '恩赐级加护', name: '魔力亲和的恩赐', desc: '命中+1、伤害+12%。',
+      atoms: [
+        { tier: 'blessing', name: '魔力亲和·增幅', effectType: 'stat_amp', value: 12, value2: 0, desc: '法术效能+12%' },
+        { tier: 'blessing', name: '魔力亲和·感应', effectType: 'hit_def_amp', value: 1, value2: 0, desc: '命中+1' },
+      ] },
+    { group: '恩赐级加护', name: '命运的硬币', desc: '每场1次攻击未命中时自动重投 d20 取较高值。',
+      atoms: [{ tier: 'blessing', name: '命运的硬币', effectType: 'reroll', value: 1, value2: 0, desc: '每场1次厄运重投' }] },
+    { group: '恩赐级加护', name: '探求者之眼', desc: '洞察敌方弱点，命中+2、伤害+10%。',
+      atoms: [
+        { tier: 'blessing', name: '探求者之眼·弱点', effectType: 'stat_amp', value: 10, value2: 0, desc: '弱点增伤+10%' },
+        { tier: 'blessing', name: '探求者之眼·洞察', effectType: 'hit_def_amp', value: 2, value2: 0, desc: '命中+2' },
+      ] },
+    { group: '回响级加护', name: '剑术的回响', desc: '近战武器攻击检定+1。', atoms: [{ tier: 'blessing', name: '剑术的回响', effectType: 'hit_def_amp', value: 1, value2: 0, desc: '命中+1' }] },
+    { group: '回响级加护', name: '弓术的回响', desc: '远程武器攻击检定+1。', atoms: [{ tier: 'blessing', name: '弓术的回响', effectType: 'hit_def_amp', value: 1, value2: 0, desc: '命中+1' }] },
+    { group: '回响级加护', name: '生命的回响', desc: 'HP上限+10%。', atoms: [{ tier: 'blessing', name: '生命的回响', effectType: 'stat_amp', value: 0, value2: 10, desc: 'HP上限+10%' }] },
+    { group: '回响级加护', name: '魔力的回响', desc: '魔力亲和微弱增幅，伤害+8%。', atoms: [{ tier: 'blessing', name: '魔力的回响', effectType: 'stat_amp', value: 8, value2: 0, desc: '法术伤害+8%' }] },
+    { group: '回响级加护', name: '信仰的回响', desc: '圣光庇护，防御+1、每轮+8护盾。', atoms: [{ tier: 'blessing', name: '信仰的回响', effectType: 'shield_regen', value: 8, value2: 0, desc: '每轮+8圣光护盾' }] },
+    { group: '回响级加护', name: '幸运的回响', desc: '每场1次避免大失败重投。', atoms: [{ tier: 'blessing', name: '幸运的回响', effectType: 'reroll', value: 1, value2: 0, desc: '每场1次重投' }] },
+    { group: '终焉残缺命格', name: '狂战命格（残缺）', desc: '龙骸之躯：HP上限+150%、伤害+25%、免控霸体。',
+      atoms: [
+        { tier: 'blessing', name: '狂战命格·龙骸', effectType: 'stat_amp', value: 25, value2: 150, desc: 'HP上限+150%、伤害+25%' },
+        { tier: 'blessing', name: '狂战命格·霸体', effectType: 'control_immune', value: 1, value2: 0, desc: '免疫控制与击退' },
+      ] },
+    { group: '终焉残缺命格', name: '圣女命格（残缺）', desc: '绝对无垢免控、全队防御+3与伤害+20%、每轮35圣光护盾。',
+      atoms: [
+        { tier: 'blessing', name: '圣女命格·无垢', effectType: 'control_immune', value: 1, value2: 0, desc: '免疫控制与污染' },
+        { tier: 'blessing', name: '圣女命格·神圣链接', effectType: 'team_buff', value: 3, value2: 20, desc: '全队防+3、伤+20%' },
+        { tier: 'blessing', name: '圣女命格·破晓盾', effectType: 'shield_regen', value: 35, value2: 0, desc: '每轮35护盾' },
+      ] },
+    { group: '终焉残缺命格', name: '勇者命格（残缺）', desc: '全物理命中+4、暴击18-20、25%残血斩杀律令。',
+      atoms: [
+        { tier: 'blessing', name: '勇者残缺·共鸣', effectType: 'hit_def_amp', value: 4, value2: 0, desc: '攻击检定+4' },
+        { tier: 'blessing', name: '勇者残缺·绝境斩杀', effectType: 'execute', value: 25, value2: 0, desc: '25%残血斩杀律令' },
+      ] },
+  ];
+  function findOfficialBlessing(nameOrText) {
+    const s = String(nameOrText || '').trim();
+    if (!s || s === '无' || s === '无加护') return null;
+    return OFFICIAL_BLESSINGS.find(b => b.name === s || s.includes(b.name));
+  }
   const ELEM_META = {
     phys:    { name: '物理', color: '#7c4728', stroke: '#8f3f25', icon: '⚔' },
     fire:    { name: '火焰', color: '#b53a1e', stroke: '#d64e24', icon: '🔥' },
@@ -249,17 +353,37 @@
   function parseRuleAtomsFromText(tier, name, desc) {
     const t = String(desc || '');
     const out = [];
-    // 1. 复活 / 不死 / 重启 / 回溯
-    if (/复活|重生|重启|不死|归零.*恢复|死亡回溯/.test(t + name)) {
-      const cntM = t.match(/(\d+)\s*次/) || (/(?:多次|反复)/.test(t) ? [null, '3'] : [null, '1']);
-      const pctM = t.match(/(\d+)\s*%/);
-      const isFull = /满血|全部|100%/.test(t);
+    // 0. 优先匹配官方本源加护全量预设
+    const ob = findOfficialBlessing(name) || findOfficialBlessing(t);
+    if (ob && (tier === 'blessing' || /加护|命格|死亡回溯/.test(name + t))) {
+      return ob.atoms.map(a => ({ ...a }));
+    }
+    // 0.5 限轮不死法则（前N轮/回合内不会死亡 / 双方不死）
+    if (/(?:轮|回合).*(?:不死|不会死|杀不死|无法死亡)|(?:不死|免死).*\d+\s*(?:轮|回合)|限轮不死/.test(t + name)) {
+      const m = (t + name).match(/(\d+)\s*(?:轮|回合)/);
       out.push({
-        tier, name, effectType: 'revive',
+        tier, name, effectType: 'immortal_rounds',
+        value: Math.min(50, Math.max(1, m ? parseInt(m[1], 10) : 10)),
+        value2: 100, desc: t,
+      });
+    }
+    // 1. 复活 / 死亡回溯 / 不死 / 重启
+    if (!out.some(a => a.effectType === 'immortal_rounds') && /复活|重生|重启|不死|归零.*恢复|死亡回溯|锁血/.test(t + name)) {
+      const isRewind = /死亡回溯|时间倒流|回档/.test(t + name);
+      const cntM = t.match(/(\d+)\s*次/) || (/(?:多次|反复)/.test(t) || isRewind ? [null, '3'] : [null, '1']);
+      const pctM = t.match(/(\d+)\s*%/);
+      const isFull = /满血|全部|100%/.test(t) || isRewind;
+      out.push({
+        tier, name, effectType: 'revive', isRewind,
         value: Math.min(10, Math.max(1, parseInt(cntM[1], 10) || 1)),
         value2: isFull ? 100 : (pctM ? Math.min(100, Math.max(10, parseInt(pctM[1], 10))) : 50),
         desc: t,
       });
+    }
+    // 1.5 命运重投
+    if (/重投|避免大失败|命运的硬币|命运的神授/.test(t + name)) {
+      const m = t.match(/(\d+)\s*次/);
+      out.push({ tier, name, effectType: 'reroll', value: m ? Math.min(10, parseInt(m[1], 10)) : 1, value2: 0, desc: t });
     }
     // 2. 反伤
     if (/反弹|返还/.test(t)) {
@@ -537,6 +661,49 @@
     return out;
   }
 
+  function extractBlessingsFromRaw(raw) {
+    const out = [];
+    if (!raw) return out;
+    if (typeof raw === 'string') {
+      for (const seg of raw.split(/[、,，;；/|+]/).map(s => s.trim()).filter(Boolean)) {
+        if (seg === '无' || seg === '无加护') continue;
+        const ob = findOfficialBlessing(seg);
+        if (ob) out.push(...ob.atoms.map(a => ({ ...a })));
+        else out.push(...parseRuleAtomsFromText('blessing', seg, seg));
+      }
+      return out;
+    }
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (typeof item === 'string') out.push(...extractBlessingsFromRaw(item));
+        else if (item && typeof item === 'object') {
+          const nm = String(item['名称'] || item['名字'] || '').trim();
+          const ds = String(item['描述'] || item['效果'] || '').trim();
+          const ob = findOfficialBlessing(nm) || findOfficialBlessing(ds);
+          if (ob) out.push(...ob.atoms.map(a => ({ ...a })));
+          else if (nm || ds) out.push(...parseRuleAtomsFromText('blessing', nm || '加护', ds || nm));
+        }
+      }
+      return out;
+    }
+    if (typeof raw === 'object') {
+      if (raw['名称'] || raw['效果'] || raw['描述']) {
+        const nm = String(raw['名称'] || '加护').trim();
+        const ds = String(raw['描述'] || raw['效果'] || '').trim();
+        const ob = findOfficialBlessing(nm) || findOfficialBlessing(ds);
+        if (ob) return ob.atoms.map(a => ({ ...a }));
+        return parseRuleAtomsFromText('blessing', nm, ds || nm);
+      }
+      for (const [k, v] of Object.entries(raw)) {
+        const ds = typeof v === 'string' ? v : String((v && (v['描述'] || v['效果'])) || '');
+        const ob = findOfficialBlessing(k) || findOfficialBlessing(ds);
+        if (ob) out.push(...ob.atoms.map(a => ({ ...a })));
+        else out.push(...parseRuleAtomsFromText('blessing', k, ds || k));
+      }
+    }
+    return out;
+  }
+
   function extractSpecialRulesFromDict(dict, tier) {
     const rules = [];
     if (!dict || typeof dict !== 'object') return rules;
@@ -577,9 +744,10 @@
         ...extractSkillsFromDict(assets['神术栏'] || mc['神术栏'], '神术', attrs, rankHit),
       ];
       const specialRules = [
+        ...extractBlessingsFromRaw(info['加护'] || mc['加护'] || assets['加护']),
         ...extractSpecialRulesFromDict(assets['奥义'] || mc['奥义'], 'ougi'),
         ...extractSpecialRulesFromDict(assets['权能'] || mc['权能'], 'power'),
-        ...extractSpecialRulesFromDict(assets['法则'] || assets['加护'] || mc['法则'] || mc['加护'], 'law'),
+        ...extractSpecialRulesFromDict(assets['法则'] || mc['法则'], 'law'),
       ];
       if (!attacks.length) {
         const mainAttr = inferAttr('', attrs);
@@ -620,6 +788,7 @@
           ...extractSkillsFromDict(cObj['神术栏'], '神术', attrs, rankHit),
         ];
         const specialRules = [
+          ...extractBlessingsFromRaw(cObj['加护']),
           ...extractSpecialRulesFromDict(cObj['奥义'], 'ougi'),
           ...extractSpecialRulesFromDict(cObj['权能'], 'power'),
           ...extractSpecialRulesFromDict(cObj['法则'], 'law'),
@@ -645,10 +814,13 @@
     return imported;
   }
 
-  // ── 2.3 实战快照构建（融合装备 + 奥义/权能/法则规则原子 + 多阶段状态）──
+  // ── 2.3 实战快照构建（融合装备 + 加护/奥义/权能/法则规则原子 + 多阶段状态）──
   function compileRulesSummary(specialRules) {
     const sum = {
-      revivesLeft: 0, reviveHpPct: 0,
+      revivesLeft: 0, reviveHpPct: 0, isRewindRevive: false,
+      immortalRounds: 0, immortalHpPct: 100,
+      rerollsLeft: 0,
+      selfDmgPct: 0, hpPctAmp: 0, hitAmp: 0, defAmp: 0,
       dmgReducePct: 0, reflectPct: 0, trueDmgAura: 0, lifestealPct: 0, shieldRegen: 0,
       teamDefAura: 0, teamDmgPctAura: 0, enemyDefDebuff: 0, enemyHitDebuff: 0,
       controlImmune: false, critMin: 20, executePct: 0,
@@ -658,7 +830,18 @@
       const v1 = Number(r.value) || 0;
       const v2 = Number(r.value2) || 0;
       switch (r.effectType) {
-        case 'revive': sum.revivesLeft += Math.max(1, v1); sum.reviveHpPct = Math.max(sum.reviveHpPct, v2 || 50); break;
+        case 'revive':
+          sum.revivesLeft += Math.max(1, v1);
+          sum.reviveHpPct = Math.max(sum.reviveHpPct, v2 || 50);
+          if (r.isRewind || /死亡回溯/.test(r.name || '')) sum.isRewindRevive = true;
+          break;
+        case 'immortal_rounds':
+          sum.immortalRounds = Math.max(sum.immortalRounds, Math.max(1, v1));
+          sum.immortalHpPct = Math.max(20, Math.min(100, v2 || 100));
+          break;
+        case 'reroll': sum.rerollsLeft += Math.max(1, v1); break;
+        case 'stat_amp': sum.selfDmgPct += v1; sum.hpPctAmp += v2; break;
+        case 'hit_def_amp': sum.hitAmp += v1; sum.defAmp += v2; break;
         case 'dmg_reduce': sum.dmgReducePct = Math.min(85, sum.dmgReducePct + v1); break;
         case 'reflect': sum.reflectPct = Math.min(80, sum.reflectPct + v1); break;
         case 'true_dmg_aura': sum.trueDmgAura += v1; break;
@@ -719,6 +902,8 @@
       ? unit.specialRules
       : (unit._manualRulesCleared ? [] : inferNativeSpecialRules(unit));
     const rules = compileRulesSummary(effectiveRules);
+    if (rules.hpPctAmp) hp = Math.max(10, Math.round(hp * (1 + rules.hpPctAmp / 100)));
+    if (rules.defAmp) def = Math.max(5, def + rules.defAmp);
     const effCritMin = Math.min(eqCritMin, rules.critMin);
 
     const attacks = (unit.attacks || []).map(a => {
@@ -760,7 +945,7 @@
       phases: (unit.phases || []).map(p => ({ ...p })),
       buffs: { defUp: 0, hitUp: 0, dmgPctUp: 0, taunt: 0, guard: 0, counter: 0, counterDmg: 0, ccImmune: 0 },
       debuffs: { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 },
-      stats: { dmgDealt: 0, dmgTaken: 0, healed: 0, hits: 0, misses: 0, crits: 0, revivesUsed: 0, phasesCleared: 0 },
+      stats: { dmgDealt: 0, dmgTaken: 0, healed: 0, hits: 0, misses: 0, crits: 0, revivesUsed: 0, immortalSaves: 0, rerollsUsed: 0, phasesCleared: 0 },
     };
   }
 
@@ -791,11 +976,15 @@
     return next;
   }
 
-  /** 死亡拦截公共函数：优先触发【多次复活法则/权能】，耗尽后再触发【多阶段变身】 */
-  function handleZeroHpIntercept(u, round, recordLog, events) {
+  /** 死亡拦截公共函数：优先触发【复活/死亡回溯】→【多阶段变身】→【双方不死/限轮不死法则】 */
+  function handleZeroHpIntercept(u, round, recordLog, events, globalImmortalRounds = 0) {
     let revived = false;
     let phaseSwitched = null;
+    let immortalSaved = false;
     if (u.hp <= 0) {
+      const inImmortalWindow = (globalImmortalRounds > 0 && round <= globalImmortalRounds)
+        || (u.rules.immortalRounds > 0 && round <= u.rules.immortalRounds);
+
       if (u.rules.revivesLeft > 0) {
         u.rules.revivesLeft--;
         u.stats.revivesUsed++;
@@ -805,7 +994,7 @@
         if (recordLog) {
           events.push({
             type: 'revive', round, actorUid: u.uid, actorName: u.name, side: u.side,
-            hp: u.hp, maxHp: u.maxHp, left: u.rules.revivesLeft,
+            hp: u.hp, maxHp: u.maxHp, left: u.rules.revivesLeft, isRewind: !!u.rules.isRewindRevive,
           });
         }
       } else if (u.phases && u.phaseIdx < u.phases.length) {
@@ -817,13 +1006,27 @@
             announce: phaseSwitched.announce || `${u.name} 切换至第 ${phaseSwitched.phaseNum} 阶段！`,
           });
         }
+      } else if (inImmortalWindow) {
+        // 限轮不死 / 双方不死结界：记录被击破次数并立即满血重构继续厮杀
+        u.stats.immortalSaves++;
+        const pct = (u.rules.immortalRounds > 0 && round <= u.rules.immortalRounds) ? (u.rules.immortalHpPct || 100) : 100;
+        u.hp = Math.max(1, Math.round(u.maxHp * (pct / 100)));
+        u.debuffs = { armorBreak: 0, blind: 0, weaken: 0, stun: 0, vulnerable: 0, dotTurns: 0, dotDmg: 0 };
+        immortalSaved = true;
+        if (recordLog) {
+          events.push({
+            type: 'immortal_save', round, actorUid: u.uid, actorName: u.name, side: u.side,
+            hp: u.hp, maxHp: u.maxHp, count: u.stats.immortalSaves,
+            untilRound: Math.max(globalImmortalRounds || 0, u.rules.immortalRounds || 0),
+          });
+        }
       }
     }
-    return { revived, phaseSwitched };
+    return { revived, phaseSwitched, immortalSaved };
   }
 
-  /** 处理伤害落地（吸收护盾 → 坦克援护 → 减伤/反伤 → 复活法则 → 多阶段变身） */
-  function applyDamageWithMechanics(attacker, target, rawDmg, allAlliesOfTarget, round, recordLog, events, ignoreShield) {
+  /** 处理伤害落地（吸收护盾 → 坦克援护 → 减伤/反伤 → 复活/多阶段/不死结界） */
+  function applyDamageWithMechanics(attacker, target, rawDmg, allAlliesOfTarget, round, recordLog, events, ignoreShield, globalImmortalRounds = 0) {
     let dmg = rawDmg;
     // 1. 绝境减伤法则/权能 + 反击架势20%减伤 + 易伤标记(+25%)
     if (target.debuffs.vulnerable > 0) {
@@ -878,7 +1081,7 @@
       reflected = Math.max(1, Math.round(dmg * target.rules.reflectPct / 100));
       attacker.hp = Math.max(0, attacker.hp - reflected);
       attacker.stats.dmgTaken += reflected;
-      if (attacker.hp <= 0) handleZeroHpIntercept(attacker, round, recordLog, events);
+      if (attacker.hp <= 0) handleZeroHpIntercept(attacker, round, recordLog, events, globalImmortalRounds);
     }
 
     // 6.5 反击架势自动招架反击（目标存活且处于 counter 架势时自动反击）
@@ -888,19 +1091,23 @@
       attacker.hp = Math.max(0, attacker.hp - counterDmg);
       attacker.stats.dmgTaken += counterDmg;
       target.stats.dmgDealt += counterDmg;
-      if (attacker.hp <= 0) handleZeroHpIntercept(attacker, round, recordLog, events);
+      if (attacker.hp <= 0) handleZeroHpIntercept(attacker, round, recordLog, events, globalImmortalRounds);
     }
 
     // 7. 受击者死亡拦截
-    const { revived, phaseSwitched } = handleZeroHpIntercept(target, round, recordLog, events);
+    const { revived, phaseSwitched, immortalSaved } = handleZeroHpIntercept(target, round, recordLog, events, globalImmortalRounds);
 
-    return { finalDmg: dmg, oldHp, shieldAbsorbed, guardedBy: guardedBy?.name || '', executed, reflected, counterDmg, revived, phaseSwitched };
+    return { finalDmg: dmg, oldHp, shieldAbsorbed, guardedBy: guardedBy?.name || '', executed, reflected, counterDmg, revived, phaseSwitched, immortalSaved };
   }
 
-  /** 确定性单场战斗模拟（含战术 AI、护盾/Buff/Debuff、奥义权能法则与多阶段变身） */
+  /** 确定性单场战斗模拟（含战术 AI、护盾/Buff/Debuff、加护/奥义/权能/法则、多阶段与双方不死死斗） */
   function simulateSingleBattle(sideAUnits, sideBUnits, options = {}) {
     const seed = options.seed || 1;
-    const maxRounds = options.maxRounds || 40;
+    const immortalRounds = Math.max(0, Math.min(50, Number(options.immortalRounds) || 0));
+    const immortalFinish = options.immortalFinish || 'sudden_death'; // 'sudden_death' | 'score'
+    const maxRounds = immortalRounds > 0 && immortalFinish === 'score'
+      ? immortalRounds
+      : Math.max(options.maxRounds || 40, immortalRounds + 25);
     const policy = options.targetPolicy || 'lowestHp';
     const recordLog = !!options.recordLog;
     const rng = mulberry32(seed);
@@ -917,7 +1124,7 @@
     }).sort((a, b) => b.total - a.total || b.u.attrs.敏捷 - a.u.attrs.敏捷);
 
     if (recordLog) {
-      events.push({ type: 'init', round: 0, order: initOrder.map(x => ({ uid: x.u.uid, name: x.u.name, side: x.u.side, total: x.total })) });
+      events.push({ type: 'init', round: 0, order: initOrder.map(x => ({ uid: x.u.uid, name: x.u.name, side: x.u.side, total: x.total })), immortalRounds, immortalFinish });
     }
 
     const aliveOf = (side) => (side === 'A' ? teamA : teamB).filter(u => u.hp > 0);
@@ -935,7 +1142,9 @@
 
     while (round < maxRounds && aliveOf('A').length > 0 && aliveOf('B').length > 0) {
       round++;
-      if (recordLog) events.push({ type: 'round_start', round });
+      if (recordLog) {
+        events.push({ type: 'round_start', round, immortalActive: immortalRounds > 0 && round <= immortalRounds, immortalEndedNow: immortalRounds > 0 && round === immortalRounds + 1 });
+      }
 
       for (const { u } of initOrder) {
         if (u.hp <= 0) continue;
@@ -952,7 +1161,7 @@
         if (u.debuffs.dotTurns > 0 && u.debuffs.dotDmg > 0) {
           u.debuffs.dotTurns--;
           const dotAmt = u.debuffs.dotDmg;
-          const dotRes = applyDamageWithMechanics(null, u, dotAmt, allies, round, recordLog, events, true);
+          const dotRes = applyDamageWithMechanics(null, u, dotAmt, allies, round, recordLog, events, true, immortalRounds);
           if (recordLog) {
             events.push({ type: 'dot_tick', round, actorUid: u.uid, actorName: u.name, side: u.side, dmg: dotRes.finalDmg, hp: u.hp, maxHp: u.maxHp, leftTurns: u.debuffs.dotTurns });
           }
@@ -974,7 +1183,7 @@
         if (u.rules.trueDmgAura > 0) {
           for (const f of foes) {
             if (f.hp <= 0) continue;
-            const res = applyDamageWithMechanics(u, f, u.rules.trueDmgAura, foes, round, recordLog, events, false);
+            const res = applyDamageWithMechanics(u, f, u.rules.trueDmgAura, foes, round, recordLog, events, false, immortalRounds);
             if (recordLog) {
               events.push({ type: 'aura_dmg', round, actorUid: u.uid, actorName: u.name, targetUid: f.uid, targetName: f.name, dmg: res.finalDmg, targetHp: f.hp, targetMaxHp: f.maxHp, defeated: f.hp <= 0 });
             }
@@ -1219,9 +1428,9 @@
           for (let k = 0; k < hits && t.hp > 0 && u.hp > 0; k++) {
             const statKey = chosenSkill.attr || '力量';
             const sMod = attrMod(u.attrs[statKey]);
-            const effectiveHitBonus = (chosenSkill.hit || 0) + (u.buffs.hitUp > 0 ? 2 : 0) - (u.debuffs.blind > 0 ? 3 : 0) - myAura.hitSub;
+            const effectiveHitBonus = (chosenSkill.hit || 0) + (u.rules.hitAmp || 0) + (u.buffs.hitUp > 0 ? 2 : 0) - (u.debuffs.blind > 0 ? 3 : 0) - myAura.hitSub;
             const effectiveDc = Math.max(5, t.def + (t.buffs.defUp > 0 ? 3 : 0) + (t.buffs.counter > 0 ? 2 : 0) - (t.debuffs.armorBreak > 0 ? 3 : 0) + foeAura.defAdd);
-            let d20 = 20, hitTotal = 99, isHit = true, isCrit = false, isFumble = false;
+            let d20 = 20, hitTotal = 99, isHit = true, isCrit = false, isFumble = false, rerolled = false;
 
             if (!chosenSkill.auto) {
               d20 = Math.floor(rng() * 20) + 1;
@@ -1229,6 +1438,18 @@
               isFumble = d20 === 1;
               isCrit = d20 >= (chosenSkill.critMin || 20);
               isHit = !isFumble && (isCrit || hitTotal >= effectiveDc);
+              // 命运加护重投（命运的神授 / 命运的硬币 / 幸运的回响）
+              if (!isHit && u.rules.rerollsLeft > 0) {
+                u.rules.rerollsLeft--;
+                u.stats.rerollsUsed++;
+                const d20b = Math.floor(rng() * 20) + 1;
+                if (d20b > d20) d20 = d20b;
+                hitTotal = d20 + sMod + u.rankInfo.bonus + effectiveHitBonus;
+                isFumble = d20 === 1;
+                isCrit = d20 >= (chosenSkill.critMin || 20);
+                isHit = !isFumble && (isCrit || hitTotal >= effectiveDc);
+                rerolled = true;
+              }
             }
 
             if (!isHit) {
@@ -1252,7 +1473,7 @@
             const rolled = rollDiceExpr(chosenSkill.dice, isCrit, rng);
             const berserkPct = (u.tactic === 'berserker' && u.hp / u.maxHp < 0.5) ? 30 : 0;
             const execBonusMult = (chosenSkill.role === 'execute' && t.hp / t.maxHp < 0.4) ? 1.75 : 1.0;
-            const dmgMult = u.rankInfo.mult * execBonusMult * (1 + (myAura.dmgPct + berserkPct + (u.buffs.dmgPctUp > 0 ? 20 : 0) - (u.debuffs.weaken > 0 ? 20 : 0)) / 100);
+            const dmgMult = u.rankInfo.mult * execBonusMult * (1 + (myAura.dmgPct + (u.rules.selfDmgPct || 0) + berserkPct + (u.buffs.dmgPctUp > 0 ? 20 : 0) - (u.debuffs.weaken > 0 ? 20 : 0)) / 100);
             const rawDmg = Math.max(1, Math.round(rolled.total * dmgMult));
 
             // 附加战术效果结算：袭扰 / 硬控眩晕 / 持续毒燃 / 破盾易伤
@@ -1274,7 +1495,7 @@
             }
 
             const ignoreShield = chosenSkill.role === 'execute' || /无视护盾/.test(chosenSkill.eff || '');
-            const hitRes = applyDamageWithMechanics(u, t, rawDmg, aliveOf(t.side), round, recordLog, events, ignoreShield);
+            const hitRes = applyDamageWithMechanics(u, t, rawDmg, aliveOf(t.side), round, recordLog, events, ignoreShield, immortalRounds);
 
             if (recordLog) {
               events.push({
@@ -1282,7 +1503,7 @@
                 targetUid: t.uid, targetName: t.name, targetSide: t.side,
                 skill: chosenSkill.name, elem: chosenSkill.elem || 'phys', auto: !!chosenSkill.auto,
                 d20, sMod, rankBonus: u.rankInfo.bonus, hitBonus: effectiveHitBonus, hitTotal, dc: effectiveDc,
-                isHit: true, isCrit, isFumble: false, dmg: hitRes.finalDmg, detail: rolled.detail, mult: u.rankInfo.mult,
+                isHit: true, isCrit, isFumble: false, rerolled, dmg: hitRes.finalDmg, detail: rolled.detail, mult: u.rankInfo.mult,
                 oldHp: hitRes.oldHp, targetHp: t.hp, targetMaxHp: t.maxHp, targetShield: t.shield,
                 shieldAbsorbed: hitRes.shieldAbsorbed, guardedBy: hitRes.guardedBy, executed: hitRes.executed || execBonusMult > 1,
                 reflected: hitRes.reflected, counterDmg: hitRes.counterDmg,
@@ -1296,24 +1517,43 @@
     }
 
     const aAlive = aliveOf('A'), bAlive = aliveOf('B');
-    const winner = aAlive.length && !bAlive.length ? 'A' : bAlive.length && !aAlive.length ? 'B' : 'draw';
-    const aHpPct = teamA.reduce((s, u) => s + u.hp, 0) / Math.max(1, teamA.reduce((s, u) => s + u.maxHp, 0));
-    const bHpPct = teamB.reduce((s, u) => s + u.hp, 0) / Math.max(1, teamB.reduce((s, u) => s + u.maxHp, 0));
     const aDmg = teamA.reduce((s, u) => s + u.stats.dmgDealt, 0);
     const bDmg = teamB.reduce((s, u) => s + u.stats.dmgDealt, 0);
+    const aImmortalSaves = teamA.reduce((s, u) => s + u.stats.immortalSaves, 0);
+    const bImmortalSaves = teamB.reduce((s, u) => s + u.stats.immortalSaves, 0);
+    let winner = aAlive.length && !bAlive.length ? 'A' : bAlive.length && !aAlive.length ? 'B' : 'draw';
+    if (winner === 'draw' && immortalRounds > 0 && immortalFinish === 'score') {
+      // 双方不死死斗打满规定轮数：按击破对方次数优先，其次按总输出判胜
+      if (bImmortalSaves !== aImmortalSaves) winner = bImmortalSaves > aImmortalSaves ? 'A' : 'B';
+      else if (aDmg !== bDmg) winner = aDmg > bDmg ? 'A' : 'B';
+    }
+    const aHpPct = teamA.reduce((s, u) => s + u.hp, 0) / Math.max(1, teamA.reduce((s, u) => s + u.maxHp, 0));
+    const bHpPct = teamB.reduce((s, u) => s + u.hp, 0) / Math.max(1, teamB.reduce((s, u) => s + u.maxHp, 0));
     const totalRevives = all.reduce((s, u) => s + u.stats.revivesUsed, 0);
+    const totalImmortalSaves = aImmortalSaves + bImmortalSaves;
+    const totalRerolls = all.reduce((s, u) => s + u.stats.rerollsUsed, 0);
     const maxPhaseReached = Math.max(1, ...all.map(u => 1 + u.stats.phasesCleared));
 
-    return { winner, round, aAlive: aAlive.length, bAlive: bAlive.length, aHpPct, bHpPct, aDmg, bDmg, totalHits, totalMisses, totalCrits, totalRevives, maxPhaseReached, teamA, teamB, events };
+    return {
+      winner, round, aAlive: aAlive.length, bAlive: bAlive.length, aHpPct, bHpPct,
+      aDmg, bDmg, aImmortalSaves, bImmortalSaves, totalImmortalSaves, totalRerolls,
+      totalHits, totalMisses, totalCrits, totalRevives, maxPhaseReached, teamA, teamB, events,
+    };
   }
 
   function runMonteCarlo(sideAUnits, sideBUnits, opts = {}) {
     const runs = Math.min(5000, Math.max(10, Number(opts.runs) || 500));
     const seed0 = Number(opts.seed) || 1;
     const t0 = performance.now();
-    const stat = { A: 0, B: 0, draw: 0, roundsSum: 0, minRound: 999, maxRound: 0, aSurvSum: 0, bSurvSum: 0, aHpPctSum: 0, bHpPctSum: 0, aDprSum: 0, bDprSum: 0, hits: 0, misses: 0, crits: 0, revivesSum: 0, maxPhaseSum: 0, roundBuckets: {} };
+    const stat = { A: 0, B: 0, draw: 0, roundsSum: 0, minRound: 999, maxRound: 0, aSurvSum: 0, bSurvSum: 0, aHpPctSum: 0, bHpPctSum: 0, aDprSum: 0, bDprSum: 0, hits: 0, misses: 0, crits: 0, revivesSum: 0, savesSum: 0, maxPhaseSum: 0, roundBuckets: {} };
     for (let i = 0; i < runs; i++) {
-      const r = simulateSingleBattle(sideAUnits, sideBUnits, { seed: seed0 + i * 7919, maxRounds: opts.maxRounds || 40, targetPolicy: opts.targetPolicy || 'lowestHp', recordLog: false });
+      const r = simulateSingleBattle(sideAUnits, sideBUnits, {
+        seed: seed0 + i * 7919, maxRounds: opts.maxRounds || 40,
+        targetPolicy: opts.targetPolicy || 'lowestHp',
+        immortalRounds: opts.immortalRounds || 0,
+        immortalFinish: opts.immortalFinish || 'sudden_death',
+        recordLog: false,
+      });
       stat[r.winner]++; stat.roundsSum += r.round;
       if (r.round < stat.minRound) stat.minRound = r.round;
       if (r.round > stat.maxRound) stat.maxRound = r.round;
@@ -1323,7 +1563,7 @@
       if (r.winner === 'B') { stat.bSurvSum += r.bAlive; stat.bHpPctSum += r.bHpPct; }
       stat.aDprSum += r.aDmg / Math.max(1, r.round); stat.bDprSum += r.bDmg / Math.max(1, r.round);
       stat.hits += r.totalHits; stat.misses += r.totalMisses; stat.crits += r.totalCrits;
-      stat.revivesSum += r.totalRevives; stat.maxPhaseSum += r.maxPhaseReached;
+      stat.revivesSum += r.totalRevives; stat.savesSum += r.totalImmortalSaves; stat.maxPhaseSum += r.maxPhaseReached;
     }
     const aRate = +(stat.A / runs * 100).toFixed(1), bRate = +(stat.B / runs * 100).toFixed(1), dRate = +(stat.draw / runs * 100).toFixed(1);
     const diff = Math.abs(aRate - bRate);
@@ -1339,13 +1579,13 @@
       aDpr: +(stat.aDprSum / runs).toFixed(1), bDpr: +(stat.bDprSum / runs).toFixed(1),
       hitRate: (stat.hits + stat.misses) ? +(stat.hits / (stat.hits + stat.misses) * 100).toFixed(1) : 100,
       critRate: stat.hits ? +(stat.crits / stat.hits * 100).toFixed(1) : 0,
-      avgRevives: +(stat.revivesSum / runs).toFixed(2), avgMaxPhase: +(stat.maxPhaseSum / runs).toFixed(2),
+      avgRevives: +(stat.revivesSum / runs).toFixed(2), avgImmortalSaves: +(stat.savesSum / runs).toFixed(2), avgMaxPhase: +(stat.maxPhaseSum / runs).toFixed(2),
       roundBuckets: stat.roundBuckets, verdict,
     };
   }
 
   try {
-    const api = { DB, simulateSingleBattle, runMonteCarlo, buildUnitSnapshot, parseCustomEquipLine, parseEquipText, parseCustomSkillLine, parseSkillsText, parseRuleAtomsFromText, importUnitsFromStatData };
+    const api = { DB, OFFICIAL_BLESSINGS, findOfficialBlessing, simulateSingleBattle, runMonteCarlo, buildUnitSnapshot, parseCustomEquipLine, parseEquipText, parseCustomSkillLine, parseSkillsText, parseRuleAtomsFromText, importUnitsFromStatData };
     window.__ISERIA_PVE_ENGINE__ = api;
     pwin.__ISERIA_PVE_ENGINE__ = api;
   } catch (_e) {}
@@ -1545,6 +1785,17 @@
             <select id="arx-mc-runs"><option value="100">100 场</option><option value="500" selected>500 场</option><option value="1000">1000 场</option><option value="3000">3000 场</option></select>
             <select id="arx-policy"><option value="lowestHp" selected>集火残血</option><option value="highestHp">先打高血</option><option value="first">按顺位</option></select>
             <select id="arx-speed"><option value="420">1x 慢放</option><option value="220" selected>2x 标准</option><option value="90">4x 疾速</option></select>
+            <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid #8a6234;border-radius:3px;background:rgba(255,248,230,.85);font-size:12px;">
+              <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:700;color:#7a1c14;">
+                <input type="checkbox" id="arx-immortal-on"> ⏳ 双方不死
+              </label>
+              <input type="number" id="arx-immortal-rounds" min="1" max="50" value="10" style="width:46px;padding:2px 4px;border:1px solid #8a6234;border-radius:2px;font-size:12px;background:#fffaf0;color:#23160a;" title="不死死斗持续轮数">
+              <span>轮</span>
+              <select id="arx-immortal-finish" style="padding:2px 4px;font-size:11.5px;">
+                <option value="score">打满按击破/总伤判胜</option>
+                <option value="sudden_death">满轮后解除不死决生死</option>
+              </select>
+            </span>
           </div>
 
           <div id="arx-bottom">
@@ -1577,7 +1828,7 @@
             <div class="arx-ed-tab active" data-edtab="base">① 基础与战术</div>
             <div class="arx-ed-tab" data-edtab="equip">② ⚙ 装备工坊</div>
             <div class="arx-ed-tab" data-edtab="skill">③ ⚔ 技能与战术招式</div>
-            <div class="arx-ed-tab" data-edtab="rules">④ ✧奥义 / ❖权能 / ⚖法则</div>
+            <div class="arx-ed-tab" data-edtab="rules">④ 🕊加护 / ✧奥义 / ❖权能 / ⚖法则</div>
           </div>
           <div class="arx-ed-body" id="arx-ed-body"></div>
           <div class="arx-ed-foot">
@@ -2050,23 +2301,39 @@
     }
 
     if (state.draftTab === 'rules') {
+      const blessGroups = [...new Set(OFFICIAL_BLESSINGS.map(b => b.group))];
+      const blessOpts = blessGroups.map(g => `<optgroup label="${g}">${OFFICIAL_BLESSINGS.filter(b => b.group === g).map(b => `<option value="${b.name}">${b.name}</option>`).join('')}</optgroup>`).join('');
       body.innerHTML = `
+        <div class="arx-form-card" style="border-left:4px solid #1f6a5c;background:rgba(235,248,243,.78);">
+          <b style="color:#195246;">🕊 本源加护库（伊瑟利亚 3.9 官方 ${OFFICIAL_BLESSINGS.length} 种加护一键刻印，含死亡回溯、四大命格、神授/恩赐/回响）</b>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="blf-sel" style="flex:1;min-width:220px;padding:6px 8px;border:1px solid #3c7d6e;border-radius:3px;background:#fffdf7;color:#1d3b34;font-family:inherit;font-size:12.5px;">${blessOpts}</select>
+            <button class="arx-btn jade" type="button" id="blf-add-btn">🕊 刻印此本源加护</button>
+          </div>
+          <div id="blf-desc" style="font-size:12px;color:#274f45;line-height:1.5;">${OFFICIAL_BLESSINGS[0].desc}</div>
+        </div>
+
         <div class="arx-form-card">
-          <b style="color:#4a2b10;">✦ 独立铭刻【✧ 奥义 / ❖ 权能 / ⚖ 法则】（结构化积木 + 自然语言解析双引擎，100% 实机跑通）</b>
+          <b style="color:#4a2b10;">✦ 自由铭刻【🕊 加护 / ✧ 奥义 / ❖ 权能 / ⚖ 法则】（含限轮不死法则 · 死亡回溯 · 命运重投等 16 种可执行原子）</b>
           <div class="arx-ed-grid4">
             <div class="arx-ed-field"><label>位格层级</label>
-              <select id="rlf-tier"><option value="law">⚖ 法则（神话改写规则）</option><option value="power">❖ 权能（传说领域/光环）</option><option value="ougi">✧ 奥义（史诗底牌大招）</option></select>
+              <select id="rlf-tier">
+                <option value="blessing">🕊 加护（本源意志赐福）</option>
+                <option value="law" selected>⚖ 法则（神话改写规则）</option>
+                <option value="power">❖ 权能（传说领域/光环）</option>
+                <option value="ougi">✧ 奥义（史诗底牌大招）</option>
+              </select>
             </div>
-            <div class="arx-ed-field"><label>规则名称</label><input id="rlf-name" placeholder="如：不灭轮回 / 拟态领域"></div>
+            <div class="arx-ed-field"><label>规则名称</label><input id="rlf-name" placeholder="如：死亡回溯 / 限轮不死 / 拟态领域"></div>
             <div class="arx-ed-field" style="grid-column:span 2;"><label>规则执行效果（让脚本真正理解的核心逻辑）</label>
               <select id="rlf-eff">${Object.entries(RULE_EFFECT_META).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select>
             </div>
           </div>
           <div class="arx-ed-grid4">
             <div class="arx-ed-field"><label id="rlf-p1-lbl">复活次数</label><input id="rlf-v1" type="number" value="3"></div>
-            <div class="arx-ed-field"><label id="rlf-p2-lbl">每次回血%</label><input id="rlf-v2" type="number" value="50"></div>
+            <div class="arx-ed-field"><label id="rlf-p2-lbl">每次回血%</label><input id="rlf-v2" type="number" value="100"></div>
             <div class="arx-ed-field" id="rlf-dice-wrap" style="display:none;"><label>大招伤害骰</label><input id="rlf-dice" value="7d10+12"></div>
-            <div class="arx-ed-field" style="grid-column:span 2;"><label>补充中文描述（或直接粘贴法则设定，点右侧「语义识别」）</label><input id="rlf-desc" placeholder="如：战斗中可复活3次，每次恢复50%生命并清除负面"></div>
+            <div class="arx-ed-field" style="grid-column:span 2;"><label>补充中文描述（或直接粘贴加护/法则设定，点右侧「语义识别」）</label><input id="rlf-desc" placeholder="如：死亡回溯 / 前10轮内不会死亡 / 战斗中可复活3次"></div>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button class="arx-btn sm" type="button" id="rlf-auto-parse">🔍 从中文描述自动识别规则</button>
@@ -2074,7 +2341,7 @@
           </div>
         </div>
 
-        <div style="font-weight:800;color:#4a2b10;">◆ 已铭刻的奥义 / 权能 / 法则（${(d.specialRules || []).length} 条）</div>
+        <div style="font-weight:800;color:#4a2b10;">◆ 已铭刻的加护 / 奥义 / 权能 / 法则（${(d.specialRules || []).length} 条）</div>
         <div class="arx-item-list">
           ${(d.specialRules || []).length ? d.specialRules.map((r, i) => {
             const tm = RULE_TIER_META[r.tier] || RULE_TIER_META.law;
@@ -2082,13 +2349,24 @@
             return `<div class="arx-item-row" style="background:${tm.bg};border-left:4px solid ${tm.color};">
               <div>
                 <span class="arx-rank-stamp" style="background:${tm.color};margin-right:6px;">${tm.label}</span><b>${r.name}</b>
-                ${r.desc ? `<div style="font-size:11px;color:#5a3b1b;margin-top:2px;">${r.desc}</div>` : ''}
+                ${r.desc ? `<div style="font-size:11.5px;color:#5a3b1b;margin-top:2px;">${r.desc}</div>` : ''}
                 <div class="arx-rule-badge">✓ 引擎执行：${em ? em.fmt(r) : r.effectType}</div>
               </div>
               <button class="arx-btn sm" type="button" data-rm-rl="${i}">✕ 剥离</button>
             </div>`;
-          }).join('') : '<div style="color:#7a5b38;">尚未铭刻任何奥义/权能/法则。上方可直接创建如「复活3次」「反伤35%」「每轮真伤」等规则！</div>'}
+          }).join('') : '<div style="color:#7a5b38;">尚未铭刻任何加护/奥义/权能/法则。上方可直接一键刻印「死亡回溯」「四大命格」或创建「限轮不死」等法则！</div>'}
         </div>`;
+
+      $('#blf-sel').addEventListener('change', () => {
+        const hit = findOfficialBlessing($('#blf-sel').value);
+        if (hit) $('#blf-desc').textContent = hit.desc;
+      });
+      $('#blf-add-btn').addEventListener('click', () => {
+        const hit = findOfficialBlessing($('#blf-sel').value);
+        if (!hit) return;
+        d.specialRules.push(...hit.atoms.map(a => ({ ...a })));
+        renderEditorTab();
+      });
 
       const updateParamLabels = () => {
         const meta = RULE_EFFECT_META[$('#rlf-eff').value];
@@ -2117,6 +2395,7 @@
         const name = ($('#rlf-name').value || '').trim() || RULE_EFFECT_META[effectType].label.replace(/^[^\s]+\s/, '');
         d.specialRules.push({
           tier, name, effectType,
+          isRewind: /死亡回溯/.test(name),
           value: Number($('#rlf-v1').value) || 0,
           value2: Number($('#rlf-v2').value) || 0,
           dice: ($('#rlf-dice').value || '').trim(),
@@ -2197,7 +2476,7 @@
     const ty = ((tRect.top + tRect.height / 2 - stRect.top) / Math.max(1, stRect.height)) * 255;
     const elem = ELEM_META[ev.elem] || ELEM_META.phys;
 
-    if (ev.type === 'phase_shift' || ev.type === 'revive') {
+    if (ev.type === 'phase_shift' || ev.type === 'revive' || ev.type === 'immortal_save') {
       stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
       tEl.classList.remove('dead');
       const bar = backdrop.querySelector(`[data-hp-bar="${ev.actorUid}"]`), txt = backdrop.querySelector(`[data-hp-txt="${ev.actorUid}"]`), nm = backdrop.querySelector(`[data-name-txt="${ev.actorUid}"]`);
@@ -2208,7 +2487,9 @@
       fl.className = 'arx-float-num phase';
       fl.style.left = ((tRect.left + tRect.width / 2 - stRect.left) / Math.max(1, stRect.width) * 100) + '%';
       fl.style.top = ((tRect.top + 8 - stRect.top) / Math.max(1, stRect.height) * 100) + '%';
-      fl.textContent = ev.type === 'phase_shift' ? `☠ 第${ev.phaseNum}阶段降临!` : `♾ 法则复活 +${ev.hp}`;
+      fl.textContent = ev.type === 'phase_shift' ? `☠ 第${ev.phaseNum}阶段降临!`
+        : ev.type === 'immortal_save' ? `⏳ 不死重构 ×${ev.count}`
+        : ev.isRewind ? `⏳ 死亡回溯 +${ev.hp}` : `♾ 法则复活 +${ev.hp}`;
       floatLayer.appendChild(fl); setTimeout(() => fl.remove(), 1150);
       return;
     }
@@ -2240,10 +2521,22 @@
   }
 
   function formatEventHtml(ev) {
-    if (ev.type === 'init') return `<div class="arx-log-round">✦ 先攻序列：${ev.order.map(o => `${o.name}(${o.total})`).join(' → ')}</div>`;
-    if (ev.type === 'round_start') return `<div class="arx-log-round">━━ 第 ${ev.round} 回合 ━━</div>`;
+    if (ev.type === 'init') {
+      const immTag = ev.immortalRounds > 0 ? ` ｜ ⏳ 【双方不死结界：前 ${ev.immortalRounds} 轮杀不死，${ev.immortalFinish === 'score' ? '打满按击破与总伤判胜' : '满轮后解除不死决生死'}】` : '';
+      return `<div class="arx-log-round">✦ 先攻序列：${ev.order.map(o => `${o.name}(${o.total})`).join(' → ')}${immTag}</div>`;
+    }
+    if (ev.type === 'round_start') {
+      const tag = ev.immortalActive ? ' · ⏳双方不死结界生效中' : ev.immortalEndedNow ? ' · ☠双方不死结界解除！进入生死决战！' : '';
+      return `<div class="arx-log-round">━━ 第 ${ev.round} 回合${tag} ━━</div>`;
+    }
     if (ev.type === 'phase_shift') return `<div class="arx-log-row phase">☠ 【多阶段变身】${ev.announce}（新面板：HP ${ev.hp}/${ev.maxHp} · 防御 ${ev.def}）</div>`;
-    if (ev.type === 'revive') return `<div class="arx-log-row revive">♾ 【法则/权能·复活】<b>${ev.actorName}</b> 死而复生，恢复至 <b>${ev.hp}/${ev.maxHp} HP</b>（剩余复活：${ev.left} 次）</div>`;
+    if (ev.type === 'revive') {
+      const title = ev.isRewind ? '⏳ 【唯一加护·死亡回溯】' : '♾ 【加护/法则·复活】';
+      return `<div class="arx-log-row revive">${title}<b>${ev.actorName}</b> ${ev.isRewind ? '时间倒流重返生死节点，状态回满' : '死而复生'}至 <b>${ev.hp}/${ev.maxHp} HP</b>（剩余次数：${ev.left}）</div>`;
+    }
+    if (ev.type === 'immortal_save') {
+      return `<div class="arx-log-row revive">⏳ 【限轮不死·重构再战】<b>${ev.actorName}</b> 血量触底触发不死结界（第 ${ev.count} 次击破重构），瞬回 <b>${ev.hp}/${ev.maxHp} HP</b> 继续厮杀！（结界至第 ${ev.untilRound} 轮）</div>`;
+    }
     if (ev.type === 'regen') return `<div class="arx-log-row heal">✚ 【再生】${ev.actorName} 恢复 +${ev.amount} HP（${ev.hp}/${ev.maxHp}）</div>`;
     if (ev.type === 'dot_tick') return `<div class="arx-log-row crit">☠ 【持续毒燃】${ev.actorName} 受到持续侵蚀 <b>-${ev.dmg} HP</b>（${ev.hp}/${ev.maxHp}，剩余${ev.leftTurns}轮）</div>`;
     if (ev.type === 'aura_dmg') return `<div class="arx-log-row crit">🔥 【领域真伤】${ev.actorName} 的领域侵蚀 ${ev.targetName}，造成 <b>${ev.dmg} 真伤</b>（HP ${ev.targetHp}/${ev.targetMaxHp}）</div>`;
@@ -2257,6 +2550,7 @@
       const rollStr = ev.auto ? '必中' : `d20(${ev.d20})+修(${ev.sMod})+阶(${ev.rankBonus})+加(${ev.hitBonus})=${ev.hitTotal} vs DC${ev.dc}`;
       if (!ev.isHit) return `<div class="arx-log-row miss">${elem.icon} <b>${ev.actorName}</b> 【${ev.skill}】→ ${ev.targetName}｜${rollStr} → <b>${ev.isFumble ? '大失败' : '未命中'}</b></div>`;
       const extras = [
+        ev.rerolled ? '🎲命运重投' : '',
         ev.shieldAbsorbed ? `🛡盾挡${ev.shieldAbsorbed}` : '',
         ev.guardedBy ? `🛡${ev.guardedBy}援护减半` : '',
         ev.harassApplied ? '🕸破甲致盲' : '',
@@ -2278,17 +2572,26 @@
     $('#arx-mc-pane').style.display = tab === 'mc' ? 'block' : 'none';
   }
 
+  function getImmortalOpts() {
+    const on = $('#arx-immortal-on') && $('#arx-immortal-on').checked;
+    const rounds = on ? Math.max(1, Math.min(50, parseInt($('#arx-immortal-rounds').value, 10) || 10)) : 0;
+    const finish = ($('#arx-immortal-finish') && $('#arx-immortal-finish').value) || 'score';
+    return { immortalRounds: rounds, immortalFinish: finish };
+  }
+
   function runSingle(animated) {
     if (!state.sideA.length || !state.sideB.length) return;
     stopPlayback(); switchTab('log');
     const seed = Math.floor(Math.random() * 999999) + 1;
-    const res = simulateSingleBattle(state.sideA, state.sideB, { seed, targetPolicy: $('#arx-policy').value, recordLog: true });
-    $('#arx-stage-seed').textContent = `种子 #${seed} · ${res.round}轮 · 复活${res.totalRevives}次 · 最高P${res.maxPhaseReached}`;
+    const imm = getImmortalOpts();
+    const res = simulateSingleBattle(state.sideA, state.sideB, { seed, targetPolicy: $('#arx-policy').value, ...imm, recordLog: true });
+    $('#arx-stage-seed').textContent = `种子 #${seed} · ${res.round}轮 · 复活${res.totalRevives}次 · 不死重构${res.totalImmortalSaves}次 · 最高P${res.maxPhaseReached}`;
     const logPane = $('#arx-log-pane'); logPane.innerHTML = '';
     const winnerTxt = res.winner === 'A' ? '⚔ 甲阵营胜出！' : res.winner === 'B' ? '☠ 乙阵营胜出！' : '⚖ 双方战平';
+    const summaryLine = `${winnerTxt}（${res.round} 轮｜甲总伤 ${res.aDmg}·击破乙${res.bImmortalSaves}次 / 乙总伤 ${res.bDmg}·击破甲${res.aImmortalSaves}次）`;
     if (!animated) {
       renderStageTokens(res.teamA, res.teamB);
-      logPane.innerHTML = res.events.map(formatEventHtml).join('') + `<div class="arx-log-round" style="color:#8e140e;border-left-color:#8e140e;">${winnerTxt}（${res.round} 轮｜甲总伤 ${res.aDmg} / 乙总伤 ${res.bDmg}）</div>`;
+      logPane.innerHTML = res.events.map(formatEventHtml).join('') + `<div class="arx-log-round" style="color:#8e140e;border-left-color:#8e140e;">${summaryLine}</div>`;
       logPane.scrollTop = logPane.scrollHeight;
       $('#arx-stage-round').textContent = `${winnerTxt} · 共 ${res.round} 回合`;
       return;
@@ -2298,12 +2601,12 @@
     let idx = 0;
     function step() {
       if (idx >= res.events.length) {
-        logPane.insertAdjacentHTML('beforeend', `<div class="arx-log-round" style="color:#8e140e;border-left-color:#8e140e;">${winnerTxt}（${res.round} 轮｜甲总伤 ${res.aDmg} / 乙总伤 ${res.bDmg}）</div>`);
+        logPane.insertAdjacentHTML('beforeend', `<div class="arx-log-round" style="color:#8e140e;border-left-color:#8e140e;">${summaryLine}</div>`);
         logPane.scrollTop = logPane.scrollHeight; $('#arx-stage-round').textContent = `${winnerTxt} · 共 ${res.round} 回合`; return;
       }
       const ev = res.events[idx++];
-      if (ev.type === 'round_start') $('#arx-stage-round').textContent = `演武推演中 · 第 ${ev.round} 回合`;
-      if (['attack', 'heal', 'phase_shift', 'revive', 'aura_dmg'].includes(ev.type)) spawnClashFx(ev);
+      if (ev.type === 'round_start') $('#arx-stage-round').textContent = `演武推演中 · 第 ${ev.round} 回合${ev.immortalActive ? '（⏳双方不死）' : ''}`;
+      if (['attack', 'heal', 'phase_shift', 'revive', 'immortal_save', 'aura_dmg'].includes(ev.type)) spawnClashFx(ev);
       logPane.insertAdjacentHTML('beforeend', formatEventHtml(ev));
       logPane.scrollTop = logPane.scrollHeight;
       state.playbackTimer = setTimeout(step, ev.type === 'phase_shift' ? delay * 1.8 : ev.type === 'round_start' ? delay * 0.5 : delay);
@@ -2314,7 +2617,8 @@
   function runMcUI() {
     if (!state.sideA.length || !state.sideB.length) return;
     stopPlayback(); switchTab('mc');
-    const mc = runMonteCarlo(state.sideA, state.sideB, { runs: parseInt($('#arx-mc-runs').value, 10) || 500, targetPolicy: $('#arx-policy').value, seed: 1 });
+    const imm = getImmortalOpts();
+    const mc = runMonteCarlo(state.sideA, state.sideB, { runs: parseInt($('#arx-mc-runs').value, 10) || 500, targetPolicy: $('#arx-policy').value, ...imm, seed: 1 });
     $('#arx-stage-round').textContent = `蒙特卡洛 ${mc.runs} 场压测完成（${mc.ms}ms）· ${mc.verdict}`;
     const bucketOrder = ['1-3轮', '4-6轮', '7-10轮', '11-15轮', '16+轮'];
     const maxB = Math.max(1, ...bucketOrder.map(k => mc.roundBuckets[k] || 0));
@@ -2324,7 +2628,7 @@
     }).join('');
     $('#arx-mc-pane').innerHTML = `
       <div class="arx-mc-banner">
-        <div><b style="font-size:14px;">🎲 蒙特卡洛战力平衡报告（N = ${mc.runs} 场 · ${mc.ms}ms）</b><div style="font-size:11px;color:#6b4b28;margin-top:2px;">甲：${state.sideA.map(u => u.name).join('、')} vs 乙：${state.sideB.map(u => u.name).join('、')}</div></div>
+        <div><b style="font-size:14px;">🎲 蒙特卡洛战力平衡报告（N = ${mc.runs} 场 · ${mc.ms}ms${imm.immortalRounds ? ` · ⏳双方不死${imm.immortalRounds}轮` : ''}）</b><div style="font-size:11.5px;color:#6b4b28;margin-top:2px;">甲：${state.sideA.map(u => u.name).join('、')} vs 乙：${state.sideB.map(u => u.name).join('、')}</div></div>
         <div class="arx-stamp-verdict">${mc.verdict}</div>
       </div>
       <div class="arx-balance-bar">
@@ -2335,7 +2639,7 @@
       <div class="arx-mc-grid">
         <div class="arx-mc-stat"><span>平均战斗回合</span><b>${mc.avgRounds} 轮</b><span>最短 ${mc.minRound} / 最长 ${mc.maxRound}</span></div>
         <div class="arx-mc-stat"><span>甲 / 乙 平均 DPR</span><b>${mc.aDpr} / ${mc.bDpr}</b><span>每回合总伤害期望</span></div>
-        <div class="arx-mc-stat"><span>平均推进阶段 / 复活</span><b>P${mc.avgMaxPhase} · ♾${mc.avgRevives}</b><span>含多阶段与复活法则</span></div>
+        <div class="arx-mc-stat"><span>推进阶段 / 复活 / 重构</span><b>P${mc.avgMaxPhase} · ♾${mc.avgRevives} · ⏳${mc.avgImmortalSaves}</b><span>含加护回溯与双方不死</span></div>
         <div class="arx-mc-stat"><span>命中率 / 暴击率</span><b>${mc.hitRate}% / ${mc.critRate}%</b><span>胜场残血 甲${mc.aWinHpPct}% 乙${mc.bWinHpPct}%</span></div>
       </div>
       <div style="font-weight:800;color:#4a2b10;margin:8px 0 4px;">◆ 战斗回合分布</div>${histHtml}`;
