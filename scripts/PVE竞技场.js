@@ -17,7 +17,8 @@
 
   const pdoc = (window.parent && window.parent.document) || document;
   const pwin = (window.parent && window.parent.window) || window;
-  if (pdoc.getElementById('arx-fab')) return;
+  try { if (typeof pwin.__iseriaArenaCleanup === 'function') pwin.__iseriaArenaCleanup(); } catch (_ce) {}
+  try { pdoc.querySelectorAll('#arx-fab, #arx-backdrop, #arx-style-v3').forEach(el => el.remove()); } catch (_ce) {}
 
   // ── 1. 加载全量世界书数据库 ──
   const DB_CACHE_KEY = 'iseria_pve_db_v3_9';
@@ -3497,14 +3498,36 @@
       }
     } catch (e) {}
   };
+  let _arenaCleaned = false;
+  const _arenaCleanup = function () {
+    if (_arenaCleaned) return;
+    _arenaCleaned = true;
+    try { stopPlayback(); } catch (_e) {}
+    try { if (fab && fab.parentNode) fab.remove(); } catch (_e) {}
+    try { if (backdrop && backdrop.parentNode) backdrop.remove(); } catch (_e) {}
+    try { if (styleEl && styleEl.parentNode) styleEl.remove(); } catch (_e) {}
+    try { pdoc.querySelectorAll('#arx-fab, #arx-backdrop, #arx-style-v3').forEach(el => el.remove()); } catch (_e) {}
+    try {
+      if (window.__iseriaMountArenaInto === mountArenaInto) delete window.__iseriaMountArenaInto;
+      if (window.__iseriaUnmountArena === unmountArena) delete window.__iseriaUnmountArena;
+      if (pwin && pwin !== window) {
+        if (pwin.__iseriaMountArenaInto === mountArenaInto) delete pwin.__iseriaMountArenaInto;
+        if (pwin.__iseriaUnmountArena === unmountArena) delete pwin.__iseriaUnmountArena;
+        if (pwin.__iseriaArenaCleanup === _arenaCleanup) delete pwin.__iseriaArenaCleanup;
+      }
+    } catch (_e) {}
+  };
   try {
     window.__iseriaMountArenaInto = mountArenaInto;
     window.__iseriaUnmountArena = unmountArena;
     if (pwin && pwin !== window) {
       pwin.__iseriaMountArenaInto = mountArenaInto;
       pwin.__iseriaUnmountArena = unmountArena;
+      pwin.__iseriaArenaCleanup = _arenaCleanup;
     }
   } catch (_e) {}
+  window.addEventListener('pagehide', _arenaCleanup);
+  window.addEventListener('unload', _arenaCleanup);
   const existingHubHost = pdoc.getElementById('arx-hub-host');
   if (existingHubHost) mountArenaInto(existingHubHost);
 
