@@ -1298,13 +1298,13 @@
       }, true);
 
       // 2. 监听 #chat DOM 新增消息（新回复、滑动切换、刷新重载）自动回放持久化偏好
-      let _raf = null;
+      let _syncTimer = null;
       function scheduleSync() {
-        if (_raf) return;
-        _raf = hostWin.requestAnimationFrame(function () {
-          _raf = null;
+        if (_syncTimer) clearTimeout(_syncTimer);
+        _syncTimer = setTimeout(function () {
+          _syncTimer = null;
           syncAll();
-        });
+        }, 220);
       }
       const chatRoot = doc.getElementById('chat') || doc.body;
       if (chatRoot && typeof hostWin.MutationObserver === 'function') {
@@ -1520,10 +1520,10 @@
 
       const chatRoot = doc.getElementById('chat') || doc.body;
       if (chatRoot && typeof hostWin.MutationObserver === 'function') {
-        let _sRaf = null;
+        let _sTimer = null;
         const mo2 = new hostWin.MutationObserver(function () {
-          if (_sRaf) return;
-          _sRaf = hostWin.requestAnimationFrame(function () { _sRaf = null; refreshAllSaveBars(); });
+          if (_sTimer) clearTimeout(_sTimer);
+          _sTimer = setTimeout(function () { _sTimer = null; refreshAllSaveBars(); }, 250);
         });
         mo2.observe(chatRoot, { childList: true, subtree: true });
       }
