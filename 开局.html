@@ -1910,6 +1910,23 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
 }
 </style>
 <!-- ISERIA_V393_MOBILE_FIT_END -->
+<style>
+.companion-save-actions {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:14px;
+}
+.companion-save-actions .jrpg-btn-sm {
+  width:auto; min-width:86px; height:auto; min-height:36px; padding:8px 14px; flex:none;
+  white-space:nowrap; font-family:inherit; font-size:14px; line-height:1.35;
+}
+.companion-save-actions .jrpg-btn-sm:first-child {
+  background:#86582c !important; color:#fff9ec !important; border-color:#785024 !important;
+}
+.companion-save-actions small {font-size:12px; line-height:1.6; color:var(--ink, #6d5c44)}
+@media(max-width:540px){
+  .companion-save-actions .jrpg-btn-sm {padding:8px 10px; font-size:13px; min-height:40px}
+  .companion-save-actions small {flex-basis:100%}
+}
+</style>
 </head>
 <body>
 
@@ -3048,6 +3065,11 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
 
             <!-- ====== 第6页：伙伴 (中度自定义 + 详细数值) ====== -->
             <div id="content6" class="jrpg-tab-panel">
+                <div class="companion-save-actions">
+                    <button type="button" class="jrpg-btn-sm" onclick="saveProtagonistData()">保存主角与伙伴</button>
+                    <button type="button" class="jrpg-btn-sm" onclick="openSaveListPopup()">查看存档</button>
+                    <small>已勾选和自定义的伙伴会一起保存。</small>
+                </div>
                 <label class="jrpg-cc-label" style="border-bottom:1px dashed #d2b48c; padding-bottom:5px;">招募初始伙伴 <span style="font-weight:normal;color:#6d5c44;">(勾选即可招募入队，点卡片可查看详细数值)</span></label>
                 <div class="jrpg-npc-grid" id="npc-grid">
                     <!-- 塞西莉亚 -->
@@ -3969,11 +3991,11 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
         <!-- ===== 主角数据存档（角色卡变量，跨聊天页面持久） ===== -->
         <div style="margin-top:16px; padding:14px 16px; background:rgba(39,174,96,0.07); border:1px solid #4a6b45; border-radius:8px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.4);">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <span style="font-weight:bold; color:#4a6b45; font-size:13.5px;">💾 主角数据存档</span>
+                <span style="font-weight:bold; color:#4a6b45; font-size:13.5px;">💾 主角与伙伴存档</span>
                 <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#4a6b45;color:#fff;border:none;border-radius:16px;box-shadow:0 2px 5px rgba(39,174,96,0.35);cursor:pointer;" onclick="saveProtagonistData()">💾 保存数据</button>
                 <button class="jrpg-btn-sm" style="width:auto;padding:6px 16px;font-size:12px;background:#45607f;color:#fff;border:none;border-radius:16px;box-shadow:0 2px 5px rgba(41,128,185,0.35);cursor:pointer;" onclick="openSaveListPopup()">🗂 查看存档</button>
                 <span style="font-size:11.5px;color:#5d8a6e;line-height:1.5;max-width:460px;">
-                    把当前主角数据留在角色卡上，换聊天页也能继续。点「保存数据」记一份；点「查看存档」能看到所有存过的记录，点任意一条即可恢复。
+                    把主角和伙伴一起保存在角色卡上，换聊天页也能继续。点「保存数据」记一份；点「查看存档」能看到所有存过的记录，点任意一条即可恢复。
                 </span>
             </div>
         </div>
@@ -3982,7 +4004,7 @@ div[style*="dashed"] > div:first-child { color: #5a3a24 !important; letter-spaci
         <div id="protagonist-save-popup" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(20,30,20,0.45); align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closeSaveListPopup()">
             <div style="width:min(680px, 96vw); max-height:82vh; overflow-y:auto; background:#faf6ef; border:1px solid #d2b48c; border-radius:10px; box-shadow:0 12px 40px rgba(0,0,0,0.35); padding:18px 20px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-                    <span style="font-weight:bold; color:#6b4e31; font-size:15px;">🗂 主角数据存档</span>
+                    <span style="font-weight:bold; color:#6b4e31; font-size:15px;">🗂 主角与伙伴存档</span>
                     <span style="font-size:12px; color:#6d5c44;">共 <span id="save-popup-count">0</span> 份 · 点击卡片即可恢复到当前角色</span>
                     <button style="background:#8a3a32; color:#fff; border:none; border-radius:16px; padding:5px 14px; font-size:12px; cursor:pointer;" onclick="closeSaveListPopup()">关闭</button>
                 </div>
@@ -12912,170 +12934,8 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                           }
                       })();
                       
-                      // 同伴
-                      stat.同伴 = stat.同伴 || {};
-                      for (var ci = 0; ci < customNpcs.length; ci++) {
-                          var npc = customNpcs[ci];
-                          if (!npc.name) continue;
-                          stat.同伴[npc.name] = {
-                              好感度: npc.favor !== undefined ? npc.favor : 50,
-                              心里话: npc.inner || '',
-                              外貌: npc.appearance || '',
-                              性格: npc.personality || '',
-                              背景故事: npc.desc || '',
-                              所属势力: npc.faction || '',
-                              种族: npc.race || '',
-                              出生年月日: npc.birth || '',   // 一经确定不改；年龄由状态栏/状态输出按当前日期自动计算
-                              身份: npc.identity || '',
-                              // 等阶：手动选了非普通则用所选，否则按等级自动
-                              等阶: (npc.rank && npc.rank !== '普通') ? npc.rank : tierByLevel(parseInt(npc.level) || 1),
-                              基础属性: {
-                                  力量: (npc.stats && npc.stats.力量) || 10,
-                                  敏捷: (npc.stats && npc.stats.敏捷) || 10,
-                                  体质: (npc.stats && npc.stats.体质) || 10,
-                                  智力: (npc.stats && npc.stats.智力) || 10,
-                                  感知: (npc.stats && npc.stats.感知) || 10,
-                                  魅力: (npc.stats && npc.stats.魅力) || 10,
-                                  未分配点数: 0
-                              },
-                              基础状态: {
-                                  HP: { 当前: 20, 最大: 20 },
-                                  MP: { 当前: 10, 最大: 10 },
-                                  SP: { 当前: 10, 最大: 10 },
-                                  自身状态: {},
-                                  经验值: { 当前: 0, 升级所需: 100 },
-                                  职业信息: {},
-                                  冒险者等级: 'F',
-                                  总等级: parseInt(npc.level) || 1,
-                                  待分配职业等级: 0
-                              },
-                              防御值: 10,
-                              技能: {},
-                              物品栏: {}
-                          };
-                          if (npc.className) {
-                              // 职业等级与总等级对齐（等级=该伙伴等级，升级脚本据此满骰补 HP/MP/SP，避免总等级与职业等级失衡被自动拉回 1）
-                              var npcJobLv = Math.max(1, parseInt(npc.level, 10) || 1);
-                              stat.同伴[npc.name].基础状态.职业信息[npc.className] = { 等级: npcJobLv, 技能点: 0, grantedLv: -1, grantedSp: -1 };
-                          }
-                          if (npc.skills && npc.skills.length > 0) {
-                              for (var ski2 = 0; ski2 < npc.skills.length; ski2++) {
-                                  var sk = npc.skills[ski2];
-                                  if (sk.name) {
-                                      stat.同伴[npc.name].技能[sk.name] = { 描述: sk.desc || '', 等级: 1 };
-                                  }
-                              }
-                          }
-                          if (npc.items && npc.items.length > 0) {
-                              for (var iti2 = 0; iti2 < npc.items.length; iti2++) {
-                                  var it = npc.items[iti2];
-                                  if (it.name) {
-                                      stat.同伴[npc.name].物品栏[it.name] = (function() {
-                                          var slotMap2 = { '主手': '双手', '单手': '双手', '副手': '双手', '双手': '双手', '头部': '头部', '颈部': '颈部', '躯干': '躯干', '腿部': '腿部' };
-                                          return {
-                                              物品大类: it.cat || '一般物品',
-                                              品阶: it.rank || '普通',
-                                              装备位: slotMap2[it.slot] || '无',
-                                              面板效果: it.stats || {},
-                                              附加词条: (it.affixes && it.affixes.词条效果) ? it.affixes.词条效果 : (it.affixes || {}),
-                                              数量: it.qty || 1,
-                                              其它说明: it.desc || ''
-                                          };
-                                      })();
-                                  }
-                              }
-                          }
-                      }
-                      
-                                                                  // 预设初始伙伴（勾选 npc-card）：此前只写入开场白文本、不写变量，导致 AI 事后猜写经常出错。
-                      // 这里按 npcDetails 结构化写入 stat.同伴（映射标准职业），与变量结构脚本·同伴 Schema 对齐。
-                      (function writePresetCompanions() {
-                          var _cards = document.querySelectorAll('.jrpg-npc-card');
-                          var _jobs = ['狂战团武士','圣殿骑士','圣光法师','死灵法师','元素法师','精灵术士','魔导技师','驭械术士','荒径猎手','战团武士','狂战士','魔剑士','符文师','塑能师','邪术师','召唤师','德鲁伊','魔兽使','药剂师','不死人','神官','祭司','战士','骑士','猎人','斥候','魔王'];
-                          function mapJob(identity, abilities) {
-                              var text = String(identity || '') + ' ' + (abilities || []).join(' ');
-                              var sorted = _jobs.slice().sort(function(a,b){ return b.length - a.length; });
-                              for (var i = 0; i < sorted.length; i++) { if (text.indexOf(sorted[i]) !== -1) return sorted[i]; }
-                              if (/魔女|法师|魔法|术式|贤者/.test(text)) return '元素法师';
-                              if (/主祭|教会|神职/.test(text)) return '祭司';
-                              if (/突击|佣兵|守卫|巡卫|勇者/.test(text)) return '战士';
-                              if (/狂战/.test(text)) return '狂战士';
-                              if (/狙击|神射|射击|弓/.test(text)) return '猎人';
-                              if (/炼金/.test(text)) return '药剂师';
-                              return '无职业';
-                          }
-                          function normRank(r) {
-                              var s = String(r || '');
-                              if (s.indexOf('神话') !== -1) return '神话';
-                              if (s.indexOf('传说') !== -1) return '传说';
-                              if (s.indexOf('史诗') !== -1) return '史诗';
-                              if (s.indexOf('超凡') !== -1) return '超凡';
-                              if (s.indexOf('精英') !== -1) return '精英';
-                              return '普通';
-                          }
-                          _cards.forEach(function(card) {
-                              var cb = card.querySelector('.npc-checkbox');
-                              if (!cb || !cb.checked) return;
-                              var d = npcDetails[cb.getAttribute('data-npc-id')];
-                              if (!d || !d.name) return;
-                              if (stat.同伴[d.name]) return;
-                              var hp = String(d.hp || '').match(/(\d+)\s*\/\s*(\d+)/);
-                              var hpCur = hp ? parseInt(hp[1], 10) : 20;
-                              var hpMax = hp ? parseInt(hp[2], 10) : 20;
-                              var def = parseInt(String(d.defense || '').replace(/[^\d]/g, ''), 10) || 10;
-                              var lv = Math.max(1, parseInt(d.level, 10) || 1);
-                              var ageN = parseInt(String(d.age || '').replace(/[^\d]/g, ''), 10) || 0;
-                              var job = mapJob(d.identity, d.abilities);
-                              var pers = d.personality || {};
-                              var persText = [pers.base, pers.main].filter(Boolean).join('；');
-                              var skills = {};
-                              (d.abilities || []).forEach(function(ab) {
-                                  var nm = String(ab).split(/[:：]/)[0].replace(/（[^）]*）/g, '').trim();
-                                  if (nm) skills[nm] = { 描述: String(ab), 等级: 1 };
-                              });
-                              stat.同伴[d.name] = {
-                                  好感度: (typeof d.favor === 'number' ? d.favor : 50),
-                                  心里话: '',
-                                  战斗方式: '',
-                                  出生年月日: '',
-                                  年龄: ageN,
-                                  外貌: d.appearance || '',
-                                  性格: persText,
-                                  背景故事: d.background || '',
-                                  所属势力: d.faction || '',
-                                  种族: d.race || '',
-                                  身份: d.identity || '',
-                                  当前位置: '',
-                                  等阶: normRank(d.rank),
-                                  基础属性: {
-                                      力量: (d.attrs && d.attrs.力量) || 10,
-                                      敏捷: (d.attrs && d.attrs.敏捷) || 10,
-                                      体质: (d.attrs && d.attrs.体质) || 10,
-                                      智力: (d.attrs && d.attrs.智力) || 10,
-                                      感知: (d.attrs && d.attrs.感知) || 10,
-                                      魅力: (d.attrs && d.attrs.魅力) || 10,
-                                      未分配点数: 0
-                                  },
-                                  基础状态: {
-                                      HP: { 当前: hpCur, 最大: hpMax },
-                                      MP: { 当前: 10, 最大: 10 },
-                                      SP: { 当前: 10, 最大: 10 },
-                                      自身状态: {},
-                                      经验值: { 当前: 0, 升级所需: 100 },
-                                      职业信息: {},
-                                      冒险者等级: 'F',
-                                      总等级: lv,
-                                      待分配职业等级: 0
-                                  },
-                                  防御值: def,
-                                  技能: skills,
-                                  物品栏: {},
-                                  权能: {},
-                                  奥义: {}
-                              };
-                              stat.同伴[d.name].基础状态.职业信息[job] = { 等级: lv, 技能点: 0, grantedLv: -1, grantedSp: -1 };
-                          });
-                      })();
+                      // 同伴与导入存档共用结构化转换
+                      stat.同伴 = buildOpeningCompanions(collectCompanionDraft());
 
                       // 英灵（签订契约写入）：stat_data.英灵 供状态栏/三合一面板/英灵技按钮读取，
                       // 不再依赖 AI 事后从开场白文本自觉写入
@@ -13113,6 +12973,7 @@ var skillStr = allSkillsWithDesc.length > 0 ? allSkillsWithDesc.join("\n") : "�
                                   if (!variables || typeof variables !== 'object') variables = {};
                                   if (!variables.stat_data || typeof variables.stat_data !== 'object') variables.stat_data = {};
                                   variables.stat_data.主角 = _chatProtag;
+                                  variables.stat_data.同伴 = protagonistDeepClone(stat.同伴);
                                   return variables;
                               }, { type: 'chat' });
                           }
@@ -13205,10 +13066,10 @@ var msgText =
             try {
                 if (typeof saveProtagonistData === 'function') {
                     if (typeof showHomeConfirm === 'function') {
-                        showHomeConfirm('保存主角数据', '要不要把这份主角数据存进角色卡？\n\n保存后换聊天页也能随时恢复。', '保存').then(function (yes) {
+                        showHomeConfirm('保存主角数据', '要把主角和伙伴一起存进角色卡吗？\n\n保存后换聊天页也能随时恢复。', '保存').then(function (yes) {
                             if (yes) saveProtagonistData(true, _builtProtagonistForSave);
                         });
-                    } else if (window.confirm('要不要把这份主角数据存进角色卡？\n\n保存后换聊天页也能随时恢复。')) {
+                    } else if (window.confirm('要把主角和伙伴一起存进角色卡吗？\n\n保存后换聊天页也能随时恢复。')) {
                         saveProtagonistData(true, _builtProtagonistForSave);
                     }
                 }
@@ -13249,6 +13110,191 @@ var msgText =
             return false;
         }
 
+        function collectCompanionDraft() {
+            return {
+                customNpcs: protagonistDeepClone(customNpcs),
+                presetIds: Array.from(document.querySelectorAll('.npc-checkbox:checked'), cb => cb.dataset.npcId)
+            };
+        }
+
+        function restoreCompanionDraft(draft) {
+            if (!draft) return;
+            customNpcs = protagonistDeepClone(draft.customNpcs);
+            customNpcs.forEach(function (npc) { npc.id = 'cnpc_' + customNpcIdCounter++; });
+            document.querySelectorAll('.npc-checkbox').forEach(function (cb) {
+                cb.checked = draft.presetIds.includes(cb.dataset.npcId);
+                toggleNpcEdit(cb);
+            });
+            renderCustomNpcs();
+        }
+
+        function buildOpeningCompanions(draft) {
+            var stat = { 同伴: {} };
+            for (var ci = 0; ci < draft.customNpcs.length; ci++) {
+                var npc = draft.customNpcs[ci];
+                if (!npc.name) continue;
+                stat.同伴[npc.name] = {
+                    好感度: npc.favor !== undefined ? npc.favor : 50,
+                    心里话: npc.inner || '',
+                    外貌: npc.appearance || '',
+                    性格: npc.personality || '',
+                    背景故事: npc.desc || '',
+                    所属势力: npc.faction || '',
+                    种族: npc.race || '',
+                    出生年月日: npc.birth || '',   // 一经确定不改；年龄由状态栏/状态输出按当前日期自动计算
+                    身份: npc.identity || '',
+                    // 等阶：手动选了非普通则用所选，否则按等级自动
+                    等阶: (npc.rank && npc.rank !== '普通') ? npc.rank : tierByLevel(parseInt(npc.level) || 1),
+                    基础属性: {
+                        力量: (npc.stats && npc.stats.力量) || 10,
+                        敏捷: (npc.stats && npc.stats.敏捷) || 10,
+                        体质: (npc.stats && npc.stats.体质) || 10,
+                        智力: (npc.stats && npc.stats.智力) || 10,
+                        感知: (npc.stats && npc.stats.感知) || 10,
+                        魅力: (npc.stats && npc.stats.魅力) || 10,
+                        未分配点数: 0
+                    },
+                    基础状态: {
+                        HP: { 当前: 20, 最大: 20 },
+                        MP: { 当前: 10, 最大: 10 },
+                        SP: { 当前: 10, 最大: 10 },
+                        自身状态: {},
+                        经验值: { 当前: 0, 升级所需: 100 },
+                        职业信息: {},
+                        冒险者等级: 'F',
+                        总等级: parseInt(npc.level) || 1,
+                        待分配职业等级: 0
+                    },
+                    防御值: 10,
+                    技能: {},
+                    物品栏: {}
+                };
+                if (npc.className) {
+                    // 职业等级与总等级对齐（等级=该伙伴等级，升级脚本据此满骰补 HP/MP/SP，避免总等级与职业等级失衡被自动拉回 1）
+                    var npcJobLv = Math.max(1, parseInt(npc.level, 10) || 1);
+                    stat.同伴[npc.name].基础状态.职业信息[npc.className] = { 等级: npcJobLv, 技能点: 0, grantedLv: -1, grantedSp: -1 };
+                }
+                if (npc.skills && npc.skills.length > 0) {
+                    for (var ski2 = 0; ski2 < npc.skills.length; ski2++) {
+                        var sk = npc.skills[ski2];
+                        if (sk.name) {
+                            stat.同伴[npc.name].技能[sk.name] = { 描述: sk.desc || '', 等级: 1 };
+                        }
+                    }
+                }
+                if (npc.items && npc.items.length > 0) {
+                    for (var iti2 = 0; iti2 < npc.items.length; iti2++) {
+                        var it = npc.items[iti2];
+                        if (it.name) {
+                            stat.同伴[npc.name].物品栏[it.name] = (function() {
+                                var slotMap2 = { '主手': '双手', '单手': '双手', '副手': '双手', '双手': '双手', '头部': '头部', '颈部': '颈部', '躯干': '躯干', '腿部': '腿部' };
+                                return {
+                                    物品大类: it.cat || '一般物品',
+                                    品阶: it.rank || '普通',
+                                    装备位: slotMap2[it.slot] || '无',
+                                    面板效果: it.stats || {},
+                                    附加词条: (it.affixes && it.affixes.词条效果) ? it.affixes.词条效果 : (it.affixes || {}),
+                                    数量: it.qty || 1,
+                                    其它说明: it.desc || ''
+                                };
+                            })();
+                        }
+                    }
+                }
+            }
+
+            // 预设初始伙伴（勾选 npc-card）：此前只写入开场白文本、不写变量，导致 AI 事后猜写经常出错。
+            // 这里按 npcDetails 结构化写入 stat.同伴（映射标准职业），与变量结构脚本·同伴 Schema 对齐。
+            (function writePresetCompanions() {
+                var _cards = document.querySelectorAll('.jrpg-npc-card');
+                var _jobs = ['狂战团武士','圣殿骑士','圣光法师','死灵法师','元素法师','精灵术士','魔导技师','驭械术士','荒径猎手','战团武士','狂战士','魔剑士','符文师','塑能师','邪术师','召唤师','德鲁伊','魔兽使','药剂师','不死人','神官','祭司','战士','骑士','猎人','斥候','魔王'];
+                function mapJob(identity, abilities) {
+                    var text = String(identity || '') + ' ' + (abilities || []).join(' ');
+                    var sorted = _jobs.slice().sort(function(a,b){ return b.length - a.length; });
+                    for (var i = 0; i < sorted.length; i++) { if (text.indexOf(sorted[i]) !== -1) return sorted[i]; }
+                    if (/魔女|法师|魔法|术式|贤者/.test(text)) return '元素法师';
+                    if (/主祭|教会|神职/.test(text)) return '祭司';
+                    if (/突击|佣兵|守卫|巡卫|勇者/.test(text)) return '战士';
+                    if (/狂战/.test(text)) return '狂战士';
+                    if (/狙击|神射|射击|弓/.test(text)) return '猎人';
+                    if (/炼金/.test(text)) return '药剂师';
+                    return '无职业';
+                }
+                function normRank(r) {
+                    var s = String(r || '');
+                    if (s.indexOf('神话') !== -1) return '神话';
+                    if (s.indexOf('传说') !== -1) return '传说';
+                    if (s.indexOf('史诗') !== -1) return '史诗';
+                    if (s.indexOf('超凡') !== -1) return '超凡';
+                    if (s.indexOf('精英') !== -1) return '精英';
+                    return '普通';
+                }
+                _cards.forEach(function(card) {
+                    var cb = card.querySelector('.npc-checkbox');
+                    if (!cb || !draft.presetIds.includes(cb.getAttribute('data-npc-id'))) return;
+                    var d = npcDetails[cb.getAttribute('data-npc-id')];
+                    if (!d || !d.name) return;
+                    if (stat.同伴[d.name]) return;
+                    var hp = String(d.hp || '').match(/(\d+)\s*\/\s*(\d+)/);
+                    var hpCur = hp ? parseInt(hp[1], 10) : 20;
+                    var hpMax = hp ? parseInt(hp[2], 10) : 20;
+                    var def = parseInt(String(d.defense || '').replace(/[^\d]/g, ''), 10) || 10;
+                    var lv = Math.max(1, parseInt(d.level, 10) || 1);
+                    var ageN = parseInt(String(d.age || '').replace(/[^\d]/g, ''), 10) || 0;
+                    var job = mapJob(d.identity, d.abilities);
+                    var pers = d.personality || {};
+                    var persText = [pers.base, pers.main].filter(Boolean).join('；');
+                    var skills = {};
+                    (d.abilities || []).forEach(function(ab) {
+                        var nm = String(ab).split(/[:：]/)[0].replace(/（[^）]*）/g, '').trim();
+                        if (nm) skills[nm] = { 描述: String(ab), 等级: 1 };
+                    });
+                    stat.同伴[d.name] = {
+                        好感度: (typeof d.favor === 'number' ? d.favor : 50),
+                        心里话: '',
+                        战斗方式: '',
+                        出生年月日: '',
+                        年龄: ageN,
+                        外貌: d.appearance || '',
+                        性格: persText,
+                        背景故事: d.background || '',
+                        所属势力: d.faction || '',
+                        种族: d.race || '',
+                        身份: d.identity || '',
+                        当前位置: '',
+                        等阶: normRank(d.rank),
+                        基础属性: {
+                            力量: (d.attrs && d.attrs.力量) || 10,
+                            敏捷: (d.attrs && d.attrs.敏捷) || 10,
+                            体质: (d.attrs && d.attrs.体质) || 10,
+                            智力: (d.attrs && d.attrs.智力) || 10,
+                            感知: (d.attrs && d.attrs.感知) || 10,
+                            魅力: (d.attrs && d.attrs.魅力) || 10,
+                            未分配点数: 0
+                        },
+                        基础状态: {
+                            HP: { 当前: hpCur, 最大: hpMax },
+                            MP: { 当前: 10, 最大: 10 },
+                            SP: { 当前: 10, 最大: 10 },
+                            自身状态: {},
+                            经验值: { 当前: 0, 升级所需: 100 },
+                            职业信息: {},
+                            冒险者等级: 'F',
+                            总等级: lv,
+                            待分配职业等级: 0
+                        },
+                        防御值: def,
+                        技能: skills,
+                        物品栏: {},
+                        权能: {},
+                        奥义: {}
+                    };
+                    stat.同伴[d.name].基础状态.职业信息[job] = { 等级: lv, 技能点: 0, grantedLv: -1, grantedSp: -1 };
+                });
+            })();
+            return stat.同伴;
+        }
+
         /** 采集当前建卡首页表单原始草稿，供导入时无损还原全部建卡输入项 */
         function collectHomeFormSnapshot() {
             function gv(id) { var el = document.getElementById(id); return el ? el.value : ''; }
@@ -13259,6 +13305,7 @@ var msgText =
                 });
             } catch (e) {}
             return {
+                companions: collectCompanionDraft(),
                 name: gv('cc-name'),
                 gender: gv('cc-gender'),
                 age: gv('cc-age'),
@@ -13306,7 +13353,7 @@ var msgText =
                         if (Number(baseAttrs[k]) !== 8 && Number(baseAttrs[k]) !== 10) attrChanged = true;
                     });
                 }
-                return !!(nm || idTxt || lvl > 1 || (mainJob && mainJob !== '无职业') || cSkills || cGear || cTrait || (blessType && blessType !== '无') || checkedSk > 0 || hasInv || attrChanged);
+                return !!(customNpcs.length || document.querySelector('.npc-checkbox:checked') || nm || idTxt || lvl > 1 || (mainJob && mainJob !== '无职业') || cSkills || cGear || cTrait || (blessType && blessType !== '无') || checkedSk > 0 || hasInv || attrChanged);
             } catch (e) { return false; }
         }
 
@@ -13522,6 +13569,9 @@ var msgText =
                 var charVars = getVariables({ type: 'character' });
                 if (!charVars || typeof charVars !== 'object') charVars = {};
                 var list = getSaveList();
+                // 同名主角、未签约草稿、再次保存都须读取最新伙伴，避免沿用上次快照。
+                protagonist._homeForm = protagonist._homeForm || collectHomeFormSnapshot();
+                if (!explicitSnapshot) protagonist._homeForm.companions = collectCompanionDraft();
                 var entry = { 时间: now, 数据: protagonistDeepClone(protagonist) };
                 list.push(entry);
                 // 上限保护：最多保留 30 份，超出丢弃最早的（保留最新 30）
@@ -13551,26 +13601,32 @@ var msgText =
                 return false;
             }
             var cleanSnapshot = protagonistDeepClone(snapshot);
+            var draft = cleanSnapshot._homeForm && cleanSnapshot._homeForm.companions;
+            var companions = draft ? buildOpeningCompanions(draft) : null;
             delete cleanSnapshot._homeForm;
             var mvuData = null;
             try { mvuData = Mvu.getMvuData({ type: 'message', message_id: 'latest' }); } catch (e) { mvuData = null; }
             if (!mvuData || !_.isPlainObject(mvuData)) mvuData = {};
             if (!_.isPlainObject(mvuData.stat_data)) mvuData.stat_data = {};
             mvuData.stat_data.主角 = protagonistDeepClone(cleanSnapshot);
+            if (companions) mvuData.stat_data.同伴 = protagonistDeepClone(companions);
             await Mvu.replaceMvuData(mvuData, { type: 'message', message_id: 'latest' });
             // 同步 chat 级：状态栏渲染（getAllVariables）读 chat 级，双写保证都可见
             try {
                 if (typeof updateVariablesWith === 'function') {
-                    updateVariablesWith(function (variables) {
+                    await updateVariablesWith(function (variables) {
                         if (!variables || !_.isPlainObject(variables)) variables = {};
                         if (!_.isPlainObject(variables.stat_data)) variables.stat_data = {};
                         variables.stat_data.主角 = protagonistDeepClone(cleanSnapshot);
+                        if (companions) variables.stat_data.同伴 = protagonistDeepClone(companions);
                         return variables;
                     }, { type: 'chat' });
                 }
             } catch (e2) { console.warn('[首页] 导入主角数据 chat 级同步失败:', e2); }
             // 热载入：把存档（含 _homeForm 草稿字段）回填到首页表单，用户立刻看到导入生效（不刷新页面）
+            var formCompanions = draft || collectCompanionDraft();
             applySaveToHomeForm(snapshot);
+            restoreCompanionDraft(formCompanions);
             return true;
         }
 
@@ -13724,9 +13780,9 @@ var msgText =
             var item = list[parseInt(saveId, 10)];
             if (!item) { if (window.toastr) toastr.error('找不到这份存档'); return; }
             if (typeof showHomeConfirm === 'function') {
-                var ok = await showHomeConfirm('导入存档', '要用这份存档覆盖当前主角数据吗？\n\n存档时间：' + (item.时间 || ''), '导入');
+                var ok = await showHomeConfirm('导入存档', '要导入这份存档吗？含伙伴的存档会同时替换当前伙伴。\n\n存档时间：' + (item.时间 || ''), '导入');
                 if (!ok) return;
-            } else if (!window.confirm('要用这份存档覆盖当前主角数据吗？\n\n存档时间：' + (item.时间 || ''))) return;
+            } else if (!window.confirm('要导入这份存档吗？含伙伴的存档会同时替换当前伙伴。\n\n存档时间：' + (item.时间 || ''))) return;
             var imp = await applySaveToProtagonist(item.数据);
             if (imp && window.toastr) toastr.success('已恢复到这份存档');
         }
@@ -13821,6 +13877,8 @@ var msgText =
                 if (s.种族) meta.push(s.种族);
                 if (s.等阶) meta.push(s.等阶);
                 if (s.等级) meta.push('Lv.' + s.等级);
+                var draft = _.get(item.数据, '_homeForm.companions');
+                if (draft) meta.push('伙伴 ' + (draft.customNpcs.length + draft.presetIds.length) + ' 人');
                 if (hpTxt) meta.push('HP ' + hpTxt);
                 html += meta.join('　·　');
                 if (s.职业) html += '<div style="margin-top:2px;">职业：' + s.职业 + '</div>';
@@ -13850,9 +13908,9 @@ var msgText =
                 return;
             }
             if (typeof showHomeConfirm === 'function') {
-                var okc = await showHomeConfirm('载入最新存档', '要用最新一份存档覆盖当前主角数据吗？\n\n存档时间：' + (latest.时间 || ''), '载入');
+                var okc = await showHomeConfirm('载入最新存档', '要载入最新存档吗？含伙伴的存档会同时替换当前伙伴。\n\n存档时间：' + (latest.时间 || ''), '载入');
                 if (!okc) return;
-            } else if (!window.confirm('要用最新一份存档覆盖当前主角数据吗？\n\n存档时间：' + (latest.时间 || ''))) return;
+            } else if (!window.confirm('要载入最新存档吗？含伙伴的存档会同时替换当前伙伴。\n\n存档时间：' + (latest.时间 || ''))) return;
             var ok = await applySaveToProtagonist(latest.数据);
             if (ok && window.toastr) toastr.success('已恢复到最新存档');
         }

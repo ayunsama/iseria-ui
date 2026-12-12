@@ -1,6 +1,6 @@
 // @ts-nocheck —— 酒馆运行时脚本 + 浏览器独立沙盒双兼容
 /**
- * 伊瑟利亚 · 叙事减负自动化脚本 (v2.3 · 原生渲染层无缝融合版：战斗/治疗/检定/休息/国战/生产)
+ * 伊瑟利亚 · 叙事减负自动化脚本 (v2.7 · 原生渲染层无缝融合版：战斗/治疗/检定/休息/国战/生产)
  *
  * 核心设计（零重复 UI，100% 复用原版「战斗结算面板」「国战渲染」「生产结算前端」「变量折叠」）：
  *   1. 原地回填（In-Place Backfill）：
@@ -167,18 +167,43 @@
     return Math.floor(rng() * faces) + 1;
   }
 
-  function getSharedDicePool(rootObj) {
-    const candidates = [rootObj, typeof globalThis !== 'undefined' ? globalThis : null, typeof window !== 'undefined' ? window : null];
-    try {
-      if (typeof window !== 'undefined' && window.parent && window.parent !== window) candidates.push(window.parent);
-    } catch (_e) {}
-    for (const c of candidates) {
-      try {
-        const p = c && c.__ISURIA_ROUND_DICE_POOL__;
-        if (p && !p.consumed) return p;
-      } catch (_e) {}
+  // 只有真正发送给模型的那一轮可以消费预掷值。预览、变量重试与其他聊天不能换骰。
+  let pendingPool = null;
+  const currentChat = () => root.getCurrentChatId?.() ?? root.SillyTavern?.getCurrentChatId?.() ?? null;
+
+  // MVU 重试按最后一个 UpdateVariable 定位。保护示例标签，将误入正文的更新放到文末。
+  // 不删除叙事段落，不尝试从历史楼层补写当前正文。
+  function normalizeMessageLayout(raw) {
+    const status = /<StatusPlaceHolderImpl\s*\/?\s*>/gi;
+    const updates = [];
+    let text = String(raw).replace(/<(思维链|thinking|thought|think)>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi,
+      block => block.replace(/<\/?UpdateVariable>|<StatusPlaceHolderImpl\s*\/?\s*>/gi, tag => '&lt;' + tag.slice(1, -1) + '&gt;'));
+    const hasStatus = status.test(text);
+    if (hasStatus) text = text.replace(status, '');
+    // 未闭合的开标签遇到正文边界时仅转义标签，防止插件把后面的整篇正文当作补丁移除。
+    text = text.replace(/<UpdateVariable>(?:(?:(?!<\/?content\s*>|<UpdateVariable>)[\s\S])*?<\/UpdateVariable>)?/gi, block => {
+      if (!/<\/UpdateVariable>$/i.test(block)) return '&lt;UpdateVariable&gt;';
+      updates.push(block);
+      return '';
+    });
+    // 仅补已有正文的闭合标记，不补写被模型截掉的内容。
+    const visible = text.replace(passiveBlocks, '');
+    const boundary = visible.match(/<\/?content\s*>/gi)?.at(-1);
+    if (boundary && !boundary.startsWith('</')) {
+      text = text.trimEnd() + '\n</content>';
     }
-    return null;
+    if (!updates.length && !hasStatus) return text;
+    return [text.trimEnd(), ...updates, ...(hasStatus ? ['<StatusPlaceHolderImpl/>'] : [])].filter(Boolean).join('\n\n');
+  }
+
+  // 思维链、注释与变量 JSON 中的宏只是示例或数据，不能抢走第一枚骰或重复扣费。
+  const passiveBlocks = /<(思维链|thinking|thought|think|UpdateVariable|JSONPatch|Analysis)>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi;
+  function maskPassiveBlocks(text) {
+    const blocks = [];
+    let prefix = '\uE000';
+    while (text.includes(prefix)) prefix += '\uE000';
+    const masked = text.replace(passiveBlocks, block => prefix + (blocks.push(block) - 1) + '\uE001');
+    return { masked, restore: value => value.replace(new RegExp(prefix + '(\\d+)\\uE001', 'g'), (_, i) => blocks[i]) };
   }
 
   /**
@@ -576,11 +601,12 @@
   function rewriteMessageWithResults(sd, rawText, options = {}) {
     const rng = options.rng || Math.random;
     const dicePool = options.dicePool || null;
-    let text = String(rawText || '');
+    const { masked, restore } = maskPassiveBlocks(String(rawText || ''));
+    let text = masked;
     let changed = false;
     const summary = [];
     let lastComputedDmg = null;
-    const inlineActors = parseInlineActors([...(options.historyTexts || []), text]);
+    const inlineActors = parseInlineActors([...(options.historyTexts || []).map(s => s.replace(passiveBlocks, '')), text]);
 
     // 1. <休息结算 类型="短休|长休" 天数="1" 目标="全队|主角"/>
     text = text.replace(/<休息结算\s+([^>]*?)\/?\s*>/g, function (_, attrStr) {
@@ -985,7 +1011,8 @@
       // 2.1 @roll 结果回填到紧随其后的「判定结果: ...」占位符或 AI 提前瞎编的成功/失败
       (function backfillRollOutcomes() {
         const placeholderRe = /((?:判定结果|最终结果|结果)\s*[:：]\s*)(?:[\[【]?\s*(?:待后台回填|待回填|待判定|待结算|待自动回填|待计算)\s*[\]】]?|\[?\s*成功\s*\/\s*失败(?:\s*\/\s*大成功(?:\(自然20\))?\s*\/\s*大失败(?:\(自然1\))?)?\s*\]?|[\[【]?\s*(?:大成功(?:\(自然20\))?|大失败(?:\(自然1\))?|成功|失败)\s*[\]】]?)(?=\s*(?:\||$))/g;
-        const lines = seg.split('\n');
+        // 一行可以有多个掷骰/结果对，按表格单元格消费，防止后续候选被写成 null。
+        const lines = seg.split(/(?<=\|)|(?=\n)/);
         let lastRollLabel = null;
         let anyUpdated = false;
         for (let i = 0; i < lines.length; i++) {
@@ -1009,6 +1036,7 @@
           }
           if (lastRollLabel) {
             const replaced = line.replace(placeholderRe, function (_m, prefix) {
+              if (!lastRollLabel) return _m;
               anyUpdated = true;
               changed = true;
               const out = lastRollLabel;
@@ -1021,7 +1049,7 @@
             lastRollLabel = null;
           }
         }
-        if (anyUpdated) seg = lines.join('\n');
+        if (anyUpdated) seg = lines.join('');
       })();
 
       return seg;
@@ -1061,14 +1089,15 @@
     }
 
     // 5. 执行边界守护（仅在显式指定 tickRound 或本楼实际发生伤害/治疗宏回填时推进状态回合，避免无伤害总览或双通道重入连扣 2 次）
-    const tickRound = options.tickRound !== undefined ? !!options.tickRound : (changed && /@(?:dmg|heal)\(/i.test(rawText));
+    const tickRound = options.tickRound !== undefined ? !!options.tickRound : (changed && /@(?:dmg|heal)\(/i.test(masked));
     const guardLogs = guardResourcesAndBuffs(sd, { tickRound });
 
-    return { text, changed, summary, guardLogs };
+    return { text: restore(text), changed, summary, guardLogs };
   }
 
   root.__iseriaAutoEngine = {
-    version: '2.6',
+    version: '2.7',
+    normalizeMessageLayout,
     RANK_TABLE,
     getRankInfo,
     attrMod,
@@ -1089,7 +1118,7 @@
       try {
         const lastArr = typeof root.getChatMessages === 'function' ? root.getChatMessages(-1) : [];
         const last = lastArr && lastArr.length ? lastArr[lastArr.length - 1] : null;
-        if (!last || !last.message) return;
+        if (!last || !last.message || last.role !== 'assistant') return;
         let historyTexts = [];
         try {
           const lastId = Number(last.message_id);
@@ -1109,15 +1138,18 @@
           } catch (_ve) {}
         }
 
-        const hasMacro = HAS_MACRO_RE.test(last.message);
-        if (!hasMacro && !statDataOverride) return;
+        const normalized = normalizeMessageLayout(last.message);
+        const hasMacro = HAS_MACRO_RE.test(normalized);
+        if (!hasMacro && !statDataOverride && normalized === last.message) return;
 
-        const activePool = getSharedDicePool(root);
-        const res = rewriteMessageWithResults(sd || {}, last.message, { historyTexts, dicePool: activePool });
-        if (res.changed && activePool) activePool.consumed = true;
-        if (res.changed && typeof root.setChatMessages === 'function') {
+        const pool = pendingPool;
+        const activePool = pool && pool.chatId === currentChat() && last.message_id >= pool.floor
+          ? { ...pool, cursors: { ...pool.cursors } } : null;
+        const res = rewriteMessageWithResults(sd || {}, normalized, { historyTexts, dicePool: activePool });
+        if (res.text !== last.message && typeof root.setChatMessages === 'function') {
           await root.setChatMessages([{ message_id: last.message_id, message: res.text }], { refresh: 'affected' });
-          if (shouldSyncVars && fullChatVars && sd && typeof root.replaceVariables === 'function') {
+          if (res.changed && activePool && pendingPool === pool) pendingPool = null;
+          if (res.changed && shouldSyncVars && fullChatVars && sd && typeof root.replaceVariables === 'function') {
             try {
               fullChatVars.stat_data = sd;
               await root.replaceVariables(fullChatVars, { type: 'chat' });
@@ -1125,7 +1157,7 @@
           }
         }
       } catch (e) {
-        console.error('[叙事减负自动化脚本 v2.2]', e);
+        console.error('[叙事减负自动化脚本 v2.7]', e);
       } finally {
         _busy = false;
       }
@@ -1137,13 +1169,20 @@
         try {
           await root.waitGlobalInitialized('Mvu');
           if (root.Mvu && root.Mvu.events && root.Mvu.events.VARIABLE_UPDATE_ENDED) {
+            if (root.Mvu.events.BEFORE_MESSAGE_UPDATE) {
+              root.eventOn(root.Mvu.events.BEFORE_MESSAGE_UPDATE, context => {
+                if (typeof context?.message_content === 'string') {
+                  context.message_content = normalizeMessageLayout(context.message_content);
+                }
+              });
+            }
             root.eventOn(root.Mvu.events.VARIABLE_UPDATE_ENDED, async function (currentData) {
               if (!currentData || !currentData.stat_data) return;
               await processLatestMessage(currentData.stat_data, false);
             });
           }
         } catch (err) {
-          console.warn('[叙事减负自动化脚本 v2.2] MVU 挂钩跳过:', err);
+          console.warn('[叙事减负自动化脚本 v2.7] MVU 挂钩跳过:', err);
         }
       })();
     }
@@ -1151,24 +1190,26 @@
     // 通道 0：请求发出前（CHAT_COMPLETION_PROMPT_READY）注入本轮共享真随机【回合骰值表】，实现“先算结果再写正文”
     try {
       const ev = root.tavern_events || {};
+      for (const name of [ev.CHAT_CHANGED, ev.GENERATION_STOPPED].filter(Boolean)) {
+        root.eventOn(name, () => { pendingPool = null; });
+      }
       if (ev.CHAT_COMPLETION_PROMPT_READY) {
         root.eventOn(ev.CHAT_COMPLETION_PROMPT_READY, function (payload) {
           try {
-            if (typeof window !== 'undefined' && window.__ISURIA_NON_RP__) return;
+            if (payload?.dryRun || root.__ISURIA_NON_RP__ || root.Mvu?.isDuringExtraAnalysis?.()) return;
             const chat = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.chat) ? payload.chat : null);
             if (!chat || !chat.length) return;
-            const firstSys = String((chat[0] && chat[0].content) || '');
-            if (firstSys.indexOf('行为一致性审核员') !== -1) return;
             let hasUser = false;
             let hasRuleOrTable = false;
-            let hasTableAlready = false;
-            for (let i = 0; i < chat.length; i++) {
-              const c = chat[i];
+            for (const c of chat) {
               if (!c) continue;
-              if (c.role === 'user' && String(c.content || '').trim()) hasUser = true;
-              const txt = String(c.content || '');
-              if (txt.indexOf('d20: #1=') !== -1 && txt.indexOf('d12: #1=') !== -1) hasTableAlready = true;
-              if (txt.indexOf('[检定协议]') !== -1 || txt.indexOf('[战斗协议]') !== -1 || txt.indexOf('<enemy_data>') !== -1 || txt.indexOf('战况总览') !== -1) hasRuleOrTable = true;
+              const txt = Array.isArray(c.content)
+                ? c.content.map(part => part?.text || '').join('\n') : String(c.content || '');
+              if (c.role === 'user' && txt.trim()) hasUser = true;
+              if (c.role === 'system' && /行为一致性审核员|<incremental_repair_directive>|【回合骰值表·后台真随机骰池】/.test(txt)) return;
+              if (c.role !== 'assistant' && /\[(?:判定规则|检定协议|战斗协议|ISERA OUTPUT CONTRACT)\]|@(?:roll|init)\(|<(?:检定结算|战斗结算|enemy_data)>|战况总览/.test(txt)) {
+                hasRuleOrTable = true;
+              }
             }
             if (!hasRuleOrTable) {
               try {
@@ -1178,40 +1219,34 @@
                 }
               } catch (_ve) {}
             }
-            if (!hasUser || !hasRuleOrTable || hasTableAlready) return;
+            if (!hasUser || !hasRuleOrTable) return;
 
             const mk = (cnt, sides) => Array.from({ length: cnt }, () => Math.floor(Math.random() * sides) + 1);
             const pool = {
-              d20: mk(12, 20),
+              chatId: currentChat(),
+              floor: root.getLastMessageId?.() ?? 0,
+              d20: mk(24, 20),
               d12: mk(6, 12),
               d10: mk(6, 10),
               d8: mk(8, 8),
               d6: mk(10, 6),
               d4: mk(6, 4),
               cursors: { d20: 0, d12: 0, d10: 0, d8: 0, d6: 0, d4: 0 },
-              consumed: false,
-              createdAt: Date.now()
+              consumed: false
             };
-            try { root.__ISURIA_ROUND_DICE_POOL__ = pool; } catch (_e) {}
-            try { if (typeof globalThis !== 'undefined') globalThis.__ISURIA_ROUND_DICE_POOL__ = pool; } catch (_e) {}
-            try { if (typeof window !== 'undefined') window.__ISURIA_ROUND_DICE_POOL__ = pool; } catch (_e) {}
-            try {
-              if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
-                window.parent.__ISURIA_ROUND_DICE_POOL__ = pool;
-              }
-            } catch (_e) {}
-
             const fmt = (arr) => arr.map((v, i) => '#' + (i + 1) + '=' + v).join(', ');
-            const insertIdx = Math.max(1, chat.length - 1);
+            // 尾部为玩家输入或 assistant 预填时保留其末位，只有一条用户消息也先插入规则。
+            const insertIdx = chat.length - 1;
             chat.splice(insertIdx, 0, {
               role: 'system',
               content: [
                 '【回合骰值表·后台真随机骰池】',
-                '以下为本轮后台预掷的真随机骰池（与生成后脚本面板回填 100% 使用同一批顺位数值）。你在写每一段正文与 <战斗结算>/<检定结算> 前，必须先按顺位预读骰值心算结果：',
+                '以下为本轮后台预掷的真随机骰池（仅本次有效，历史表作废）。你在写每一段正文与 <战斗结算>/<检定结算> 前，必须先按顺位预读骰值心算结果：',
                 '1. 顺位对齐：@init 与 @roll 依次消耗 d20（#1, #2...）；@dmg/@heal/@war 依次消耗对应面数骰（如 1d8 消耗 d8 #1）。',
-                '2. 命中与暴击：若 d20 + 属性修正 + 位阶加成 + 加值 < DC（且非自然20），正文必须描写失手/被格挡，且不得输出 @dmg（不消耗伤害骰）；若 d20=20，@dmg 必须写 暴击=true！',
+                '2. @roll 自然1必为大失败，不受加值影响；自然20必为大成功。其余按 d20 + 属性修正 + 位阶加成 + 加值 ≥ DC 判定。失败时正文和效果必须体现失败，不输出 @dmg。只计算实际结算宏，禁止跟随历史结果、另掷或先写相反结局。',
                 '3. 击破即停（禁止死后出手）：若前一段攻击的预读伤害已使目标当前 HP <= 0（已击破），本轮后续段落严禁再安排该单位出手、写攻击正文/台词或输出攻击 <战斗结算>，必须直接跳过进入下一存活角色回合！',
                 'd20: ' + fmt(pool.d20),
+                '自然骰提示（仅 @roll）：' + pool.d20.map((v, i) => v === 1 || v === 20 ? '#' + (i + 1) + (v === 1 ? '大失败' : '大成功') : '').filter(Boolean).join('、'),
                 'd12: ' + fmt(pool.d12),
                 'd10: ' + fmt(pool.d10),
                 'd8:  ' + fmt(pool.d8),
@@ -1219,7 +1254,8 @@
                 'd4:  ' + fmt(pool.d4)
               ].join('\n')
             });
-          } catch (_pe) {}
+            pendingPool = pool;
+          } catch (error) { console.warn('[叙事减负] 回合骰值注入失败', error); }
         });
       }
     } catch (_ce) {}

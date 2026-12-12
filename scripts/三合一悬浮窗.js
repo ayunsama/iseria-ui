@@ -2461,7 +2461,7 @@ __iseriaHubBootFull();
 .arx-roller::before{ top:-14px; } .arx-roller::after{ bottom:-14px; }
 #arx-parchment{ flex:1 1 auto; min-width:0; position:relative; display:flex; flex-direction:column; background:radial-gradient(ellipse at 12% 14%, rgba(164,116,56,.22) 0%, transparent 45%), radial-gradient(ellipse at 88% 82%, rgba(132,78,34,.26) 0%, transparent 48%), radial-gradient(ellipse at 50% 50%, #f3e6c8 0%, #e7d4aa 68%, #cfb47e 100%); box-shadow:inset 0 0 72px rgba(92,54,18,.52), inset 0 0 18px rgba(56,28,8,.42); clip-path:polygon(0% 1.2%, 3% 0.3%, 7% 1.4%, 13% 0.4%, 21% 1.1%, 30% 0.2%, 41% 1.0%, 50% 0.3%, 62% 1.3%, 73% 0.4%, 84% 1.2%, 93% 0.3%, 100% 1.1%, 100% 98.7%, 95% 99.6%, 87% 98.5%, 77% 99.5%, 66% 98.8%, 55% 99.7%, 44% 98.6%, 33% 99.6%, 22% 98.8%, 12% 99.5%, 5% 98.6%, 0% 99.2%); overflow:hidden; }
 #arx-parchment::before{ content:""; position:absolute; inset:0; pointer-events:none; z-index:1; background:linear-gradient(90deg, transparent 49.8%, rgba(92,58,24,.10) 50%, transparent 50.2%), linear-gradient(180deg, transparent 49.7%, rgba(92,58,24,.08) 50%, transparent 50.3%); }
-#arx-parchment > *{ position:relative; z-index:2; }
+#arx-parchment > :not(.arx-modal-mask){ position:relative; z-index:2; }
 #arx-parchment *{ box-sizing:border-box; }
 #arx-header{ flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:12px 20px 10px; border-bottom:2px double #7c562c; background:linear-gradient(180deg, rgba(112,72,28,.16), rgba(112,72,28,.03)); flex-wrap:wrap; }
 .arx-seal-mini{ width:34px; height:34px; flex:0 0 34px; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 35% 32%, #c9382c, #7c1812 72%, #4a0c08); color:#f7dfb0; font-size:16px; font-weight:700; clip-path:polygon(18% 4%, 42% 0%, 66% 3%, 88% 12%, 98% 36%, 95% 65%, 86% 88%, 62% 98%, 35% 95%, 11% 86%, 2% 60%, 5% 28%); }
@@ -2584,10 +2584,15 @@ __iseriaHubBootFull();
 .arx-mob-btn{ flex:1; border:none; background:transparent; font-family:inherit; font-size:12px; font-weight:700; color:#5a3b1b; padding:9px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; border-top:2.5px solid transparent; }
 .arx-mob-btn.active{ color:#8c1f16; background:rgba(255,248,230,.65); border-top-color:#8c1f16; }
 
-@media (max-width: 860px){
+#arx-backdrop { container: arx-view / inline-size; }
+#arx-settings { display:contents; }
+#arx-settings-toggle, #arx-compact-close, .arx-short { display:none; }
+@media (max-width: 1060px){
   #arx-fab{ right:12px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); width:48px; height:48px; }
   #arx-fab svg{ width:48px; height:48px; }
   #arx-scroll-wrap{ width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; }
+}
+@container arx-view (max-width: 1060px){
   .arx-roller{ display:none; }
   #arx-parchment{ clip-path:none; box-shadow:inset 0 0 36px rgba(92,54,18,.38); }
   #arx-header{ padding:8px 10px 7px; gap:6px; }
@@ -2632,8 +2637,48 @@ __iseriaHubBootFull();
   .arx-ed-grid6{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
   .arx-ed-field input, .arx-ed-field select{ font-size:13px; min-height:32px; }
   .arx-item-row, .arx-prio-row{ flex-wrap:wrap; }
+  #arx-parchment { padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px); box-sizing:border-box; }
+  #arx-title { font-size:15px; line-height:1.4; }
+  #arx-presets { flex-basis:100%; }
+  #arx-close, .arx-long { display:none; }
+  #arx-backdrop:not(.arx-embedded) #arx-compact-close, #arx-settings-toggle, .arx-short { display:block; }
+  #arx-parchment button, .arx-ed-tab, .arx-tab { touch-action:manipulation; }
+  #arx-parchment .arx-btn { min-width:40px; min-height:40px; font-size:13px; line-height:1.3; letter-spacing:0; }
+  #arx-presets .arx-btn { min-height:36px; }
+  #arx-mob-nav .arx-mob-btn { min-height:48px; min-width:0; padding:5px 1px; line-height:1.25; }
+  #arx-center { overflow-y:auto; overscroll-behavior:contain; gap:6px; }
+  #arx-stage { flex:0 0 clamp(172px,30dvh,260px); }
+  .arx-fighters { min-height:0; grid-template-rows:minmax(0,1fr); }
+  .arx-side-col { max-height:100%; min-width:0; }
+  .arx-token, .arx-unit-card, .arx-roster-item { flex:none; overflow-wrap:anywhere; }
+  .arx-tok-head { font-size:12px; flex-wrap:wrap; gap:2px; }
+  .arx-mini-res { font-size:11px; }
+  #arx-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:6px; }
+  #arx-controls .arx-btn { padding:4px 1px; width:100%; font-size:13px; }
+  #arx-settings { display:none; grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  #arx-settings-toggle[aria-expanded=true] + #arx-settings { display:grid; }
+  #arx-settings select { width:100%; min-width:0; padding:4px; font-size:13px; min-height:38px; }
+  #arx-settings > span { grid-column:1/-1; flex-wrap:wrap; min-width:0; }
+  #arx-immortal-finish { flex:1 1 155px; }
+  #arx-immortal-rounds, .arx-ed-field input, .arx-ed-field select, .arx-search-box input, .arx-search-box select { font-size:16px; min-height:40px; }
+  #arx-bottom { flex:1 0 190px; overflow-wrap:anywhere; }
+  #arx-tabs { flex:none; }
+  .arx-tab { min-height:40px; display:grid; align-items:center; padding:6px 2px; font-size:12px; }
+  #arx-log-pane, #arx-mc-pane { font-size:13px; }
+  .arx-unit-name, .arx-roster-item b { font-size:14px !important; }
+  .arx-unit-meta, .arx-roster-item > div:nth-child(2) { font-size:12px !important; }
+  .arx-tactic-sel { min-height:40px; font-size:14px; }
+  .arx-roster-item button { flex:1; }
+  .arx-modal-mask { padding: max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)); }
+  .arx-modal-box { max-width:100%; max-height:100%; }
+  .arx-ed-tabs, .arx-ed-head, .arx-ed-foot { flex:none; }
+  .arx-ed-tab { min-height:40px; padding:10px; }
+  .arx-ed-body { min-height:0; overflow-wrap:anywhere; }
+  .arx-ed-body > * { flex-shrink:0; min-width:0; }
+  .arx-ed-foot { padding:8px; }
+  .arx-ed-foot button { flex:1; }
 }
-@media (max-width: 480px){
+@container arx-view (max-width: 480px){
   #arx-stage{ flex:0 0 170px; }
   .arx-ed-grid, .arx-ed-grid4{ grid-template-columns:minmax(0, 1fr); }
   .arx-ed-field[style*="grid-column:span 2"]{ grid-column:span 1 !important; }
@@ -2642,7 +2687,8 @@ __iseriaHubBootFull();
 
   const styleEl = pdoc.createElement('style');
   styleEl.id = 'arx-style-v3';
-  styleEl.textContent = CSS;
+  styleEl.textContent = pwin.CSS?.supports?.('container-type: inline-size')
+    ? CSS : CSS.replaceAll('@container arx-view', '@media');
   pdoc.head.appendChild(styleEl);
 
   const fab = pdoc.createElement('div');
@@ -2664,6 +2710,7 @@ __iseriaHubBootFull();
         <div id="arx-title">伊瑟利亚演武古卷 · 蒙特卡洛战力司
           <small>全量世界书 ${DB.stats.totalEntities} 实体（含前传/终焉IF线/五代魔王）｜加护·权能·法则｜22种全阶召唤流｜自定义多阶段变身｜双方不死死斗</small>
         </div>
+        <button type="button" class="arx-btn primary" id="arx-compact-close" aria-label="封卷">✕</button>
         <div id="arx-presets">
           <button class="arx-btn sm jade" id="arx-sync-save">📥 同步存档</button>
           <button class="arx-btn sm" id="arx-check-update" title="从仓库拉取最新数据库与演武台脚本并刷新缓存">🔄 检查更新</button>
@@ -2697,10 +2744,12 @@ __iseriaHubBootFull();
           </div>
 
           <div id="arx-controls">
-            <button class="arx-btn primary" id="arx-run-live">▶ 破封演武（碰撞回放）</button>
-            <button class="arx-btn" id="arx-run-instant">⚡ 瞬时单场</button>
-            <button class="arx-btn gold" id="arx-run-mc">🎲 蒙特卡洛压测</button>
-            <select id="arx-mc-runs"><option value="100">100 场</option><option value="500" selected>500 场</option><option value="1000">1000 场</option><option value="3000">3000 场</option></select>
+            <button class="arx-btn primary" id="arx-run-live" title="▶ 破封演武（碰撞回放）"><span class="arx-long">▶ 破封演武（碰撞回放）</span><span class="arx-short">▶ 回放</span></button>
+            <button class="arx-btn" id="arx-run-instant" title="⚡ 瞬时单场"><span class="arx-long">⚡ 瞬时单场</span><span class="arx-short">单场</span></button>
+            <button class="arx-btn gold" id="arx-run-mc" title="🎲 蒙特卡洛压测"><span class="arx-long">🎲 蒙特卡洛压测</span><span class="arx-short">压测</span></button>
+            <button type="button" class="arx-btn" id="arx-settings-toggle" aria-controls="arx-settings" aria-expanded="false">设置 ▾</button>
+            <div id="arx-settings">
+            <select id="arx-mc-runs" aria-label="压测场次"><option value="100">100 场</option><option value="500" selected>500 场</option><option value="1000">1000 场</option><option value="3000">3000 场</option></select>
             <select id="arx-policy"><option value="lowestHp" selected>集火残血</option><option value="highestHp">先打高血</option><option value="first">按顺位</option></select>
             <select id="arx-speed"><option value="420">1x 慢放</option><option value="220" selected>2x 标准</option><option value="90">4x 疾速</option></select>
             <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid #8a6234;border-radius:3px;background:rgba(255,248,230,.85);font-size:12px;">
@@ -2714,6 +2763,7 @@ __iseriaHubBootFull();
                 <option value="sudden_death">满轮后解除不死决生死</option>
               </select>
             </span>
+            </div>
           </div>
 
           <div id="arx-bottom">
@@ -3845,6 +3895,12 @@ __iseriaHubBootFull();
   // ── 9. 全局事件绑定 ──
   const toggleOverlay = (force) => { const open = force !== undefined ? force : !backdrop.classList.contains('open'); backdrop.classList.toggle('open', open); if (!open) stopPlayback(); };
   fab.addEventListener('click', () => toggleOverlay(true));
+  $('#arx-compact-close').addEventListener('click', () => toggleOverlay(false));
+  $('#arx-settings-toggle').addEventListener('click', ({ currentTarget: button }) => {
+    const show = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(show));
+    button.textContent = show ? '收起 ▴' : '设置 ▾';
+  });
   $('#arx-close').addEventListener('click', () => toggleOverlay(false));
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) toggleOverlay(false); });
   $('#arx-run-live').addEventListener('click', () => runSingle(true));
