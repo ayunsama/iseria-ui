@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>伊瑟利亚大陆 · 星辉魔典</title>
+<meta name="description" content="伊瑟利亚大陆 · 西幻扮演冒险原型 —— LLM 交互游戏前端框架（纯前端原型）" />
+<!-- 分享预览封面（web 预览图，由 .workbuddy/comfy/make_cover.py 从当前页面截图合成） -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="伊瑟利亚大陆 · 星辉魔典" />
+<meta property="og:description" content="西幻扮演冒险 · 酒馆化 LLM 前端：十二柱英灵 · 十六位神明 · 魔王三阶段 · 奥义演出" />
+<meta property="og:image" content="https://iseria-adventure.app.workbuddy.host/assets/cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://iseria-adventure.app.workbuddy.host/assets/cover.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1220'/%3E%3Cpath d='M16 5l2.6 6.4L25 14l-6.4 2.6L16 23l-2.6-6.4L7 14l6.4-2.6z' fill='%23d9b45a'/%3E%3Ccircle cx='16' cy='14' r='2' fill='%230d1220'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/refine.css" />
+</head>
+<body>
+<!-- ============ SVG 图标雪碧图（无 emoji，全部矢量） ============ -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-crest" viewBox="0 0 48 48">
+      <path d="M24 3l17 7v12c0 11-7.4 18.8-17 23C14.4 40.8 7 33 7 22V10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M24 10.5l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6L24 24.6l-5.7 3.7 1.5-6.6-5.1-4.4 6.7-.6z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.6 8.4 13.9 13.9 8.4 15.6 10.1 10.1 15.6 8.4"/></symbol>
+    <symbol id="i-helmet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6a7 7 0 0 1 14 0v6"/><path d="M4 20h16"/><path d="M9.5 14.5h5"/><path d="M12 4v3"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8h15l-1.2 12.5H5.7z"/><path d="M9 8V6.2A3 3 0 0 1 12 3a3 3 0 0 1 3 3.2V8"/><path d="M9.5 12v4M14.5 12v4"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5"/><path d="M3.5 20.5l9-9 3 3-9 9z"/><path d="M6.5 3v2.6M5.2 4.3h2.6"/><path d="M17.5 15v2.2M16.4 16.1h2.2"/></symbol>
+    <symbol id="i-feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 12.2a6 6 0 0 0-8.5-8.5L5 10.4V19h8.6z"/><path d="M16 8L3 21"/><path d="M16.5 15H9"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l6.5-3L15 6l6.5-3v15L15 21l-6.5-3L2 21z"/><path d="M8.5 3v15M15 6v15"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h11a2 2 0 0 1 2 2v13a2 2 0 0 0 2-2V5"/><path d="M6 3a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11"/><path d="M8.5 8h6M8.5 11.5h6M8.5 15h4"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2 3.5v9h-4V6z"/><path d="M8 8.5h8"/><path d="M12 15v3.2"/><path d="M10.6 21h2.8"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.2" height="7.2" rx="1.4"/><rect x="13.8" y="3" width="7.2" height="7.2" rx="1.4"/><rect x="3" y="13.8" width="7.2" height="7.2" rx="1.4"/><rect x="13.8" y="13.8" width="7.2" height="7.2" rx="1.4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 0 1-4 0v-.2a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.9 15H3.8a2 2 0 0 1 0-4h.2a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3.8a2 2 0 0 1 4 0v.2a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.2a2 2 0 0 1 0 4h-.2a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15 18 8.5"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 12 16 19 9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6.5 9.5 17 4 11.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 17.2h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16.5V11.5"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1l1.7 1.7L12 21.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7l5.3 5.6a7.5 7.5 0 1 1-10.6 0z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3 3.4 4.4 4.6 6.6a6.2 6.2 0 1 1-11 3.4c0-1.6.7-3 1.6-4.1.3 1 .9 1.8 1.7 2.2.3-2.6-.2-5.3 3.1-8.1z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11M6.5 21h11"/><path d="M8 3v3.5L12 10.5l4-4V3"/><path d="M8 21v-3.5l4-4 4 4V21"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-1.6-8-4.2 3.2L12 6.5 8.8 13.2 4.6 10z"/><path d="M6 21h12"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2"/><path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5.2L12 2 4 5.2V12c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c-4.1 0-7 2.9-7 7 0 2.5 1.1 4 2.2 5 .6.6.8 1 .8 1.8V18h8v-1.7c0-.8.2-1.2.8-1.8 1.1-1 2.2-2.5 2.2-5 0-4.1-2.9-7-7-7z"/><path d="M9.3 10.3h.01M14.7 10.3h.01"/><path d="M10.5 21.5v-3M13.5 21.5v-3"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M6 7.4v9.2"/><path d="M8.2 6.2c4 .6 7.2 2.2 8 5.3"/></symbol>
+    <symbol id="i-quill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c6-1 9-4 11-9"/><path d="M15 11C17 6 20 4 21 3c-3 .5-7 1.5-9.5 5.5"/><path d="M15 11l-3.5-3.5"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.2 2 5 5.6 5 9.4l-2.6 3.1H9.6L7 11.9c0-3.8 1.8-7.4 5-9.4z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M9.6 15l-1.8 4 3-1.4M14.4 15l1.8 4-3-1.4"/><path d="M7 12.4c-1.4.6-2.2 1.8-2.5 3.6 1.8-.3 3-.9 3.6-2.3M17 12.4c1.4.6 2.2 1.8 2.5 3.6-1.8-.3-3-.9-3.6-2.3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ 氛围背景层 ============ -->
+<div class="bg-aura" aria-hidden="true"></div>
+<div class="bg-sigil" aria-hidden="true"></div>
+<div class="bg-motes" id="bg-motes" aria-hidden="true"></div>
+<div class="bg-grain" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+<!-- ============ 应用外壳 ============ -->
+<div class="app" id="app">
+
+  <!-- 顶栏 -->
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <span class="brand-crest"><svg class="ico" aria-hidden="true"><use href="#i-crest"/></svg></span>
+      <span class="brand-text">
+        <strong class="brand-title">伊瑟利亚大陆</strong>
+        <em class="brand-sub">星辉魔典 · 西幻扮演冒险</em>
+      </span>
+    </div>
+
+    <div class="topbar-center" aria-label="世界状态">
+      <span class="chip chip-scene" id="chip-scene">
+        <svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>
+        <span class="chip-k">当前区域</span>
+        <span class="chip-v chip-v-empty" id="chip-scene-value">—</span>
+      </span>
+      <span class="chip chip-time" id="chip-time">
+        <svg class="ico" aria-hidden="true"><use href="#i-hourglass"/></svg>
+        <span class="chip-v chip-v-empty" id="chip-time-value">—</span>
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="res-chip" id="chip-currency" title="资产">
+        <span class="res-ico res-gold"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg></span>
+        <span class="res-body"><b id="res-gold">—</b><i>金盾</i></span>
+        <span class="res-sub">银 <b id="res-silver">—</b> · 铜 <b id="res-copper">—</b></span>
+      </div>
+      <div class="res-chip" id="chip-resonance" title="英灵残响之力" hidden>
+        <span class="res-ico res-arcane"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></span>
+        <span class="res-body"><b id="res-resonance">0</b><i>残响</i></span>
+        <span class="res-sub" id="res-bond-sub">未缔结英灵</span>
+      </div>
+      <button class="icon-btn" id="btn-create-hall" type="button" aria-label="角色创建大厅" data-tip="角色创建">
+        <svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-mp" type="button" aria-label="联机" data-tip="联机 · 小队">
+        <svg class="ico" aria-hidden="true"><use href="#i-crest"/></svg>
+        <span class="badge" id="mp-badge" style="display:none">0</span>
+      </button>
+      <button class="icon-btn" id="btn-notifications" type="button" aria-label="通知中心" data-tip="通知中心">
+        <svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>
+        <span class="badge" id="notif-badge" style="display:none">0</span>
+      </button>
+      <button class="icon-btn" id="btn-settings-quick" type="button" aria-label="设置" data-tip="设置">
+        <svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 左侧导航轨 -->
+  <nav class="rail" id="rail" aria-label="主导航">
+    <button class="rail-btn is-active" id="nav-tavern" data-view="tavern" type="button" data-tip="冒险">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-quill"/></svg></span>
+      <span class="rail-txt">冒险</span>
+    </button>
+    <button class="rail-btn" id="nav-character" data-view="character" type="button" data-tip="角色">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-helmet"/></svg></span>
+      <span class="rail-txt">角色</span>
+    </button>
+    <button class="rail-btn" id="nav-inventory" data-view="inventory" type="button" data-tip="行囊">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-bag"/></svg></span>
+      <span class="rail-txt">行囊</span>
+    </button>
+    <button class="rail-btn" id="nav-skills" data-view="skills" type="button" data-tip="技艺">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-wand"/></svg></span>
+      <span class="rail-txt">技艺</span>
+    </button>
+    <button class="rail-btn" id="nav-party" data-view="party" type="button" data-tip="队伍">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+      <span class="rail-txt">队伍</span>
+    </button>
+    <button class="rail-btn" id="nav-heroes" data-view="heroes" type="button" data-tip="英灵">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-feather"/></svg></span>
+      <span class="rail-txt">英灵</span>
+    </button>
+    <button class="rail-btn" id="nav-divine" data-view="divine" type="button" data-tip="信仰">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg></span>
+      <span class="rail-txt">信仰</span>
+    </button>
+    <button class="rail-btn" id="nav-map" data-view="map" type="button" data-tip="舆图">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg></span>
+      <span class="rail-txt">舆图</span>
+    </button>
+    <button class="rail-btn" id="nav-mainline" data-view="mainline" type="button" data-tip="主线">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-scroll"/></svg></span>
+      <span class="rail-txt">主线</span>
+    </button>
+    <button class="rail-btn" id="nav-codex" data-view="codex" type="button" data-tip="图鉴">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg></span>
+      <span class="rail-txt">图鉴</span>
+    </button>
+    <span class="rail-sep" aria-hidden="true"></span>
+    <button class="rail-btn" id="nav-settings" data-view="settings" type="button" data-tip="设置">
+      <span class="rail-ico"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></span>
+      <span class="rail-txt">设置</span>
+    </button>
+  </nav>
+
+  <!-- 主舞台 -->
+  <main class="stage" id="stage">
+
+    <!-- ===== 冒险（LLM 交互主界面） ===== -->
+    <section class="view is-active" id="view-tavern" data-view="tavern" aria-labelledby="tavern-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">伊瑟利亚 · 旅途记事</p>
+          <h1 class="view-title" id="tavern-title">冒险</h1>
+          <p class="view-desc">点选选项，或写下你的行动 —— 故事由你推进。</p>
+        </div>
+      </header>
+      <div id="tavern-game" class="tavern-game"></div>
+    </section>
+
+    <!-- ===== 角色 ===== -->
+    <section class="view" id="view-character" data-view="character" aria-labelledby="character-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">旅人档案 · 当前状态</p>
+          <h1 class="view-title" id="character-title">旅人档案</h1>
+        </div>
+        <div class="view-head-actions">
+          <button class="btn btn-ghost" id="btn-char-allocate" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>分配属性点</span></button>
+          <button class="btn btn-gold" id="btn-char-recreate" type="button"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg><span>重新创建</span></button>
+        </div>
+      </header>
+      <div class="char-grid" id="char-grid"></div>
+    </section>
+
+    <!-- ===== 行囊 ===== -->
+    <section class="view" id="view-inventory" data-view="inventory" aria-labelledby="inventory-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">行囊 · 随身物资</p>
+          <h1 class="view-title" id="inventory-title">行囊</h1>
+        </div>
+        <div class="view-head-actions">
+          <button class="btn btn-ghost" id="btn-inv-sort" type="button"><svg class="ico" aria-hidden="true"><use href="#i-branch"/></svg><span>按品阶排序</span></button>
+        </div>
+      </header>
+      <div class="inv-layout">
+        <aside class="inv-equip panel" id="inv-equip" aria-label="装备栏"></aside>
+        <div class="inv-main">
+          <div class="chip-row" id="inv-filters" role="tablist" aria-label="物品分类"></div>
+          <div class="item-grid" id="item-grid"></div>
+          <div id="inv-catalog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 技艺 ===== -->
+    <section class="view" id="view-skills" data-view="skills" aria-labelledby="skills-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">技艺 · 觉醒之路</p>
+          <h1 class="view-title" id="skills-title">技艺</h1>
+        </div>
+        <div class="view-head-actions">
+          <span class="points-badge" id="points-badge"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>可用技能点 <b id="points-value">—</b></span>
+        </div>
+      </header>
+      <div class="chip-row chip-row-lg" id="prof-tabs" role="tablist" aria-label="职业"></div>
+      <div class="skills-layout">
+        <div class="skill-tree" id="skill-tree"></div>
+        <aside class="skill-side">
+          <div class="panel" id="skill-owned">
+            <div class="panel-head"><h2 class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-wand"/></svg>已习得</h2>
+              <button class="btn btn-ghost btn-sm" id="skill-add" type="button" style="margin-left:auto"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>新增技艺</span></button></div>
+            <ul class="mini-list" id="skill-owned-list"></ul>
+          </div>
+          <div class="panel" id="skill-arts">
+            <div class="panel-head"><h2 class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg>奥义 / 权能</h2></div>
+            <ul class="mini-list" id="skill-arts-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== 英灵 ===== -->
+    <section class="view" id="view-party" data-view="party" aria-labelledby="party-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow" id="party-eyebrow">队伍 · 同行者</p>
+          <h1 class="view-title" id="party-title">队伍</h1>
+        </div>
+      </header>
+      <div class="party-layout" id="party-body"></div>
+    </section>
+
+    <section class="view" id="view-heroes" data-view="heroes" aria-labelledby="heroes-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow" id="heroes-eyebrow">英灵图鉴 · 十二柱残响</p>
+          <h1 class="view-title" id="heroes-title">英灵</h1>
+          <p class="view-desc">与英灵缔结契约，唤醒其残响之力。契约度越高，可动用的力量越深。</p>
+        </div>
+      </header>
+      <div class="hero-grid" id="hero-grid"></div>
+    </section>
+
+    <!-- ===== 信仰 ===== -->
+    <section class="view" id="view-divine" data-view="divine" aria-labelledby="divine-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">诸神与信仰之池</p>
+          <h1 class="view-title" id="divine-title">信仰</h1>
+        </div>
+      </header>
+      <div class="divine-top" id="divine-top"></div>
+      <div class="chip-row chip-row-lg" id="god-filters" role="tablist" aria-label="神系"></div>
+      <div class="god-grid" id="god-grid"></div>
+    </section>
+
+    <!-- ===== 舆图 ===== -->
+    <section class="view" id="view-map" data-view="map" aria-labelledby="map-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">舆图 · 大陆全览</p>
+          <h1 class="view-title" id="map-title">舆图</h1>
+        </div>
+        <div class="view-head-actions">
+          <span class="chip chip-scene"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg><span class="chip-v" id="map-region-label">阿尔比恩王国 · 南部乡野</span></span>
+        </div>
+      </header>
+      <div class="map-crumb" id="map-crumb"></div>
+      <div class="chip-row chip-row-lg map-filters" id="map-filters" role="tablist" aria-label="地点类型"></div>
+      <div class="map-layout">
+        <div class="map-canvas panel" id="map-canvas"></div>
+        <aside class="map-side panel" id="map-side"></aside>
+      </div>
+    </section>
+
+    <!-- ===== 主线 ===== -->
+    <section class="view" id="view-mainline" data-view="mainline" aria-labelledby="mainline-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">主线 · 纪元编年</p>
+          <h1 class="view-title" id="mainline-title">主线</h1>
+        </div>
+        <div class="view-head-actions">
+          <button class="btn btn-ghost" id="btn-if-line" type="button"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span id="if-line-label">终焉纪元：关闭</span></button>
+        </div>
+      </header>
+      <div class="mainline-layout">
+        <div class="chapter-track panel" id="chapter-track"></div>
+        <aside class="mainline-side">
+          <div class="panel" id="epoch-clock">
+            <div class="panel-head"><h2 class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-hourglass"/></svg>纪元触发器</h2></div>
+            <div id="epoch-body"></div>
+          </div>
+          <div class="panel" id="quest-panel">
+            <div class="panel-head"><h2 class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-scroll"/></svg>当前任务</h2></div>
+            <ul class="mini-list" id="quest-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== 战斗（遭遇战事件界面，非常驻视图） ===== -->
+    <section class="view" id="view-combat" data-view="combat" aria-labelledby="combat-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">战斗 · 骰子池判定</p>
+          <h1 class="view-title" id="combat-title">战斗</h1>
+        </div>
+        <div class="view-head-actions">
+          <button class="btn btn-ghost" id="btn-combat-back" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-quill"/></svg><span>返回冒险</span>
+          </button>
+          <button class="btn btn-ember" id="btn-ult-show" type="button"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg><span>奥义演出</span></button>
+          <button class="btn btn-ghost" id="btn-combat-end" type="button"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>结束战斗</span></button>
+        </div>
+      </header>
+      <div class="combat-layout">
+        <aside class="combat-side panel" id="combat-party" aria-label="我方"></aside>
+        <div class="combat-mid">
+          <div class="enemy-panel panel" id="enemy-panel"></div>
+          <div class="battle-log panel" id="battle-log" aria-live="polite"></div>
+        </div>
+        <aside class="combat-side panel" id="combat-order" aria-label="先攻顺序"></aside>
+      </div>
+      <div class="action-bar" id="action-bar"></div>
+    </section>
+
+    <!-- ===== 图鉴 ===== -->
+    <section class="view" id="view-codex" data-view="codex" aria-labelledby="codex-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">图鉴 · 世界见闻</p>
+          <h1 class="view-title" id="codex-title">图鉴</h1>
+        </div>
+      </header>
+      <div class="chip-row chip-row-lg" id="codex-tabs" role="tablist" aria-label="图鉴分类"></div>
+      <div class="codex-grid" id="codex-grid"></div>
+    </section>
+
+    <!-- ===== 设置 ===== -->
+    <section class="view" id="view-settings" data-view="settings" aria-labelledby="settings-title">
+      <header class="view-head">
+        <div class="view-head-main">
+          <p class="eyebrow">设置 · 偏好与内容</p>
+          <h1 class="view-title" id="settings-title">设置</h1>
+        </div>
+      </header>
+      <div class="settings-layout" id="settings-layout"></div>
+    </section>
+
+  </main>
+
+  <!-- 右侧 HUD -->
+  <aside class="sidepanel" id="sidepanel" aria-label="常驻状态">
+    <div class="panel" id="panel-tension">
+      <div class="panel-head">
+        <h2 class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg>世界紧张度</h2>
+        <span class="tag" id="tension-tier">暗流期</span>
+      </div>
+      <div class="tension-scale" id="tension-scale" role="img" aria-label="紧张度 35 / 100">
+        <span class="tension-fill" id="tension-fill" style="width:35%"></span>
+        <span class="tension-marker" id="tension-marker" style="left:35%"></span>
+      </div>
+      <div class="tension-foot">
+        <span>值 <b id="tension-value">35</b> / 100</span>
+        <span class="tension-legend">小4 · 中8 · 大14 · 极大20</span>
+      </div>
+      <div class="chip-row" id="tension-actions">
+        <button class="btn btn-sm btn-ember" data-tension="加剧" type="button">加剧</button>
+        <button class="btn btn-sm btn-azure" data-tension="缓和" type="button">缓和</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-dice">
+      <div class="panel-head">
+        <h2 class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>骰子池 · d20</h2>
+      </div>
+      <div class="dice-face" id="dice-face" aria-live="polite">—</div>
+      <button class="btn btn-ghost btn-block" id="btn-roll-d20" type="button">投掷检定骰</button>
+      <p class="hint" id="dice-hint">优势：投两次取高 · 劣化：取低</p>
+    </div>
+
+    <div class="panel vitals" id="hud-vitals"></div>
+    <div class="panel" id="hud-bonds">
+      <div class="panel-head"><h2 class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-feather"/></svg>四传奇羁绊</h2></div>
+      <ul class="bond-list" id="bond-list"></ul>
+    </div>
+    <div class="panel world-feed" id="hud-feed">
+      <div class="panel-head"><h2 class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>世界动态</h2></div>
+      <ol class="feed-list" id="feed-list"></ol>
+    </div>
+  </aside>
+</div>
+
+<!-- ============ 通知中心 ============ -->
+<aside class="notif-center" id="notif-center" hidden aria-label="通知中心">
+  <header class="notif-head">
+    <h2>通知中心</h2>
+    <button class="icon-btn icon-btn-sm" id="btn-notif-close" type="button" aria-label="关闭通知中心"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </header>
+  <ul class="notif-list" id="notif-list"></ul>
+  <footer class="notif-foot">
+    <button class="btn btn-ghost btn-block" id="btn-notif-clear" type="button">清空通知</button>
+  </footer>
+</aside>
+
+<!-- ============ 模态 / 弹层容器 ============ -->
+<div class="modal-root" id="modal-root" hidden aria-live="polite"></div>
+
+<!-- ============ 角色创建大厅 ============ -->
+<div class="hall" id="creation-hall" hidden aria-label="角色创建大厅">
+  <div class="hall-panel">
+    <header class="hall-head">
+      <div>
+        <p class="eyebrow">开局 · 创建大厅</p>
+        <h2 class="hall-title">执笔你的旅人</h2>
+      </div>
+      <button class="icon-btn" id="btn-hall-close" type="button" aria-label="关闭创建大厅"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="hall-body" id="hall-body"></div>
+    <footer class="hall-foot">
+      <div class="hall-summary" id="hall-summary"></div>
+      <div class="hall-actions">
+        <button class="btn btn-ghost" id="btn-hall-random" type="button"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>随机命运</span></button>
+        <button class="btn btn-gold" id="btn-hall-start" type="button"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>踏上旅途</span></button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 内部通知（Toast） ============ -->
+<div class="toast-root" id="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+<!-- 原版「装备点数系统」装备目录（374 件，取自原版 equipDB）—— 必须先于 data.js -->
+<script src="js/equip-db.js"></script>
+<!-- 源码移植的舆图数据（TYPE/GLYPH/WORLD/REGIONS，坐标为底图百分比） -->
+<script src="js/world-map.js"></script>
+<script src="js/data.js"></script>
+<!-- SillyTavern Web 模块层（对照 tavernlike@3.0.0 的 src/sillytavern/*） -->
+<script src="js/sillytavern/types.js"></script>
+<script src="js/sillytavern/vars-merger.js"></script>
+<script src="js/sillytavern/stream-parser.js"></script>
+<script src="js/sillytavern/variables.js"></script>
+<script src="js/sillytavern/panels.js"></script>
+<script src="js/sillytavern/rules-engine.js"></script>
+<script src="js/sillytavern/lorebook-engine.js"></script>
+<script src="js/sillytavern/prompt-assembler.js"></script>
+<script src="js/sillytavern/api-router.js"></script>
+<script src="js/sillytavern/api-tools.js"></script>
+<script src="js/sillytavern/database.js"></script>
+<script src="js/sillytavern/importer.js"></script>
+<script src="js/sillytavern/editor-utils.js"></script>
+<script src="js/sillytavern/agent.js"></script>
+<script src="js/sillytavern/ledger.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="js/cloud-config.js"></script>
+<script src="js/sillytavern/cloud-sync.js"></script>
+<script src="js/sillytavern/compaction.js"></script>
+<script src="js/sillytavern/memory.js"></script>
+<script src="js/sillytavern/index.js"></script>
+<script src="js/narrators.js"></script>
+<script src="js/preset-profile.js"></script>
+<script src="js/sillytavern/store.js"></script>
+<script src="js/app.js"></script>
+<script src="js/tavern-ui.js"></script>
+<script src="js/multiplayer.js"></script>
+</body>
+</html>
