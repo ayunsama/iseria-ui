@@ -946,24 +946,15 @@
 
     /* 奥义 / 权能：无数据即空态（绝不预置「可发动」） */
     var artRows = [];
-    var arts = p.ults || null;
-    if (arts && typeof arts === "object" && Object.keys(arts).length) {
-      Object.keys(arts).forEach(function (k) {
-        artRows.push("<li>" + icon("i-crown") + '<div class="li-main"><div>' + esc(k) + '</div><div class="li-sub">' + esc(arts[k] || "—") + "</div></div>" +
-          '<span class="pill arcane">可用</span></li>');
-      });
-    } else {
-      var boundUlt = pickUlt();
-      if (boundUlt) {
-        artRows.push("<li>" + icon("i-crown") + '<div class="li-main"><div>' + esc(boundUlt.name) +
-          '</div><div class="li-sub">' + (boundUlt.holder ? "来自 " + esc(boundUlt.holder) + " · " : "") + esc(boundUlt.school || "") + "系" +
-          (boundUlt.sp ? " · SP " + boundUlt.sp : "") + (boundUlt.mp ? " · MP " + boundUlt.mp : "") + "</div></div>" +
-          '<span class="pill arcane">可发动</span></li>');
-      } else {
-        artRows.push('<li class="li-empty">' + icon("i-crown") + '<div class="li-main"><div>奥义</div>' +
-          '<div class="li-sub">尚未领悟 —— 达成条件后由叙事引擎解锁</div></div><span class="pill off">未解锁</span></li>');
-      }
-    }
+    var arts = availableUltimates();
+    arts.forEach(function (u) {
+      var summary = [u.holder, u.school, u.desc, ultCost(u)].filter(Boolean).join(" · ");
+      var ready = canUseUlt(u);
+      artRows.push("<li>" + icon("i-crown") + '<div class="li-main"><div>' + esc(u.name) +
+        '</div><div class="li-sub">' + esc(summary) + '</div></div><span class="pill ' +
+        (ready ? 'arcane">可发动' : 'off">资源不足') + '</span></li>');
+    });
+    if (!arts.length) artRows.push('<li class="li-empty">奥义 · 尚未领悟</li>');
     artRows.push("<li" + (p.authority ? "" : ' class="li-empty"') + ">" + icon("i-crown") + '<div class="li-main"><div>权能' +
       (p.authority ? " · " + esc(p.authority) : "") + '</div><div class="li-sub">' +
       (p.authority ? "本源意志已加护" : "尚未领悟（需传说级战力或本源意志加护）") + "</div></div>" +
@@ -1102,7 +1093,15 @@
     return !!(S.dlc.ifend && h.awaken);
   }
   function renderHeroes() {
-    var heroes = visibleHeroes();
+    // 图鉴模板仅提供立绘和基础资料，所有进度从当前角色读取。
+    var pc = D.HERO_PC;
+    var heroes = visibleHeroes().map(function (h) {
+      var bound = pc.spiritName === h.name;
+      return Object.assign({}, h, {
+        bound:bound, bond:bound ? pc.spiritBond : 0,
+        resonance:bound ? pc.resonance : 0, state:bound ? "已缔结" : "未缔结"
+      });
+    });
     var eyebrow = $("#heroes-eyebrow");
     if (eyebrow) eyebrow.textContent = "英灵图鉴 · " + heroes.length + " 柱残响" + (S.dlc.ifend ? "" : "（纪元英灵未觉醒）");
     var grid = $("#hero-grid");
@@ -1125,6 +1124,7 @@
     });
   }
   function showHero(h) {
+    var chat = ST.store.activeChat();
     openModal({
       wide: true,
       eyebrow: h.epithet,
@@ -1143,18 +1143,22 @@
         '<div class="divider"></div><div class="panel-title" style="font-size:13px">' + icon("i-wand") + "残响技艺</div>" +
         '<div class="status-tags" style="margin-top:10px">' + h.skills.map(function (s) { return '<span class="pill arcane">' + esc(s) + "</span>"; }).join("") + "</div>",
       footer: '<button class="btn btn-ghost" data-close="1" type="button">关闭</button>' +
-        '<button class="btn btn-gold" id="hero-resonate" type="button">尝试残响共鸣</button>',
+        (h.bound ? '<button class="btn btn-gold" id="hero-resonate" type="button">尝试残响共鸣</button>' : ""),
       onMount: function (root) {
-        $("#hero-resonate", root).addEventListener("click", function () {
+        var btn = $("#hero-resonate", root);
+        if (!btn || !chat) return;
+        btn.onclick = async function () {
+          if (btn.disabled || D.HERO_PC.spiritName !== h.name) return;
+          if (h.bond < 60) return ST.store.showToast("契约度需达到 60，当前 " + h.bond, "warn");
+          var next = ST.clone(chat.variables);
+          next.英灵 = Object.assign({}, typeof next.英灵 === "object" ? next.英灵 : {}, {
+            名称:h.name, 状态:"缔结", 契约度:Math.min(100, h.bond + 4), 残响之力:h.resonance + 6
+          });
+          btn.disabled = true;
+          if (!await ST.store.setChatVariables(next, chat)) { btn.disabled = false; return; }
           closeModal();
-          if (h.bond >= 60) {
-            h.resonance += 6; h.bond = Math.min(100, h.bond + 4);
-            toast({ type: "arcane", title: "共鸣成功", msg: h.name + " 的残响之力 +6，契约度提升。" });
-          } else {
-            toast({ type: "warn", title: "共鸣未成", msg: "契约度需达到 60，当前 " + h.bond + "。" });
-          }
-          renderHeroes(); renderHud();
-        });
+          toast({type:"arcane",title:"共鸣成功",msg:h.name + " 残响之力 +6，契约度 " + next.英灵.契约度});
+        };
       }
     });
   }
@@ -1196,32 +1200,27 @@
     if (libKey) return { id: "", name: libKey, domain: "术式库在册", pool: 0, followers: "", c: "#8aa2ff", desc: "该神仅在术式库在册，神明速览暂无独立条目。" };
     return { id: "", name: f, domain: "", pool: 0, followers: "", c: "#8aa2ff", desc: "" };
   }
-  /** 术式库键：与神明同规则匹配 D.divineSpells 的键 */
+  /** 术式库键：与神明同规则匹配 D.HALL.divineSpells 的键 */
   function faithLibKey(faith) {
     var f = normalizeGodKey(faith);
-    var lib = D.divineSpells || {};
-    var keys = Object.keys(lib).map(normalizeGodKey);
-    var hit = keys.filter(function (k) { return k === f; })[0];
-    if (hit) return hit;
-    var hits = keys.filter(function (k) { return k.indexOf(f) >= 0 || f.indexOf(k) >= 0; });
-    return hits.filter(function (k) { return k.split("·")[0] === f.split("·")[0]; })[0] || hits[0] || "";
+    if (!f || /^(无|无信仰|不信|none|null|空)$/i.test(f)) return "";
+    var keys = Object.keys(D.HALL.divineSpells || {});
+    var exact = keys.find(function (k) { return normalizeGodKey(k) === f; });
+    if (exact) return exact;
+    var hits = keys.filter(function (k) {
+      var key = normalizeGodKey(k);
+      return key.includes(f) || f.includes(key);
+    });
+    return hits.length === 1 ? hits[0] : "";
   }
   function faithSpellbook(faith) {
     var key = faithLibKey(faith);
-    return (key && D.divineSpells[key]) ? D.divineSpells[key] : [];
+    return (key && D.HALL.divineSpells[key]) ? D.HALL.divineSpells[key] : [];
   }
   /** 当前池视图 { 当前, 最大 }：变量写了用变量；没写而上限该有 → 与 MP 上限同源 */
   function faithPoolView() {
-    var p = D.HERO_PC;
-    var cur = (p.faithPool && p.faithPool[0]) || 0;
-    var max = (p.faithPool && p.faithPool[1]) || 0;
-    if (max <= 0) {
-      var divine = (window.ST && ST.isDivineClass) ? ST.isDivineClass(p.cls) : false;
-      if (!divine) divine = Object.keys(p.jobInfo || {}).some(function (k) { return (window.ST && ST.isDivineClass) ? ST.isDivineClass(k) : false; });
-      if (divine) max = (p.vitals.mp && p.vitals.mp[1]) || 0;
-    }
-    if (cur > max) cur = max;
-    return { 当前: cur, 最大: max };
+    var chat = ST.store.activeChat();
+    return ST.faithPool(chat && chat.variables.主角);
   }
   function faithCostOf(level) {
     return (window.ST && ST.faithCost) ? ST.faithCost(level) : [4, 8, 14, 22, 34, 50][Math.max(1, Math.min(6, Number(level) || 1)) - 1];
@@ -1389,10 +1388,6 @@
       return;
     }
     var vars = STx.clone(chat.variables || {});
-    var pcv = vars.主角 || (vars.主角 = {});
-    var bs = pcv.基础状态 || (pcv.基础状态 = {});
-    /* 先把界面池值同步进变量，避免两处不一致导致扣错 */
-    bs.信仰之池 = { 当前: view.当前, 最大: view.最大 };
     var ok = STx.faithSpend ? STx.faithSpend(vars, cost) : false;
     if (!ok) {
       toast({ type: "warn", title: "信仰之池不足", msg: "「" + name + "」需信仰 " + cost + "。" });
@@ -2223,7 +2218,7 @@
     }).concat([
       ["防御姿态", "本回合减伤", "i-shield", "—"],
       ["使用物品", "来自行囊", "i-drop", "—"],
-      [ult ? "奥义 · " + ult.name : "奥义 · 尚未领悟", ult ? "需演出" : "未领悟", "i-flame", "—"]
+      [ult ? (availableUltimates().length > 1 ? "奥义 · 选择" : "奥义 · " + ult.name) : "奥义 · 尚未领悟", ult ? "需演出" : "未领悟", "i-flame", "—"]
     ]);
     $("#action-bar").innerHTML = actions.map(function (a, i) {
       var off = !combatEngaged || demonPreview || (a[2] === "i-flame" && !ult);
@@ -2275,9 +2270,7 @@
     if (a[2] === "i-drop") return switchView("inventory");
     if (a[2] === "i-shield") return prepareAction("采取防御姿态");
     if (a[2] === "i-flame") {
-      var ult = pickUlt();
-      if (ult) prepareAction("发动奥义「" + ult.name + "」");
-      return;
+      return chooseUltimate(false);
     }
     prepareAction("施展「" + a[0] + "」");
   }
@@ -2323,28 +2316,61 @@
     out.av = h ? h.id : "";
     return out;
   }
-  /* 当前旅人可演出的奥义：缔结英灵则用其奥义，否则用主角奥义 */
-  /* 当前旅人可演出的奥义：① 自身在世界书中获得的传承（资产与能力.奥义）
-     ② 所缔结英灵的残响奥义；两者皆无 → null（尚未领悟，绝不预置主角奥义） */
-  function pickUlt() {
-    var p = D.HERO_PC;
-    var own = p.ults && typeof p.ults === "object" ? Object.keys(p.ults) : [];
-    if (own.length) {
-      var k = own[0];
-      var v = p.ults[k] || {};
+  function availableUltimates() {
+    var p = D.HERO_PC, own = p.ults || {};
+    var list = Object.keys(own).filter(function (name) {
+      return name && !/^[_$]/.test(name) && own[name] != null;
+    }).map(function (name) {
+      var v = own[name];
       return {
-        id: "ult_own", name: k, holder: pcName(),
-        school: v.流派 || v.系别 || "", quote: v.台词 || "",
-        sp: v["消耗SP"] || v.SP || 0, mp: v["消耗MP"] || v.MP || 0,
-        desc: v.描述 || v.效果 || ""
+        id:"ult_own", name:name, holder:pcName(),
+        school:v.流派 || v.系别 || "", quote:v.台词 || "",
+        sp:v.消耗SP ?? v.SP ?? 0, mp:v.消耗MP ?? v.MP ?? 0,
+        desc:typeof v === "string" ? v : v.描述 || v.效果 || ""
       };
-    }
+    });
     var h = heroOf(p.spiritName);
-    if (h) {
-      var u = D.ULTS.filter(function (x) { return x.av === h.id; })[0];
-      if (u) return u;
+    if (h) D.ULTS.forEach(function (u) {
+      if (u.av === h.id && !list.some(function (x) { return x.name === u.name; })) list.push(u);
+    });
+    return list;
+  }
+  function pickUlt() { return availableUltimates()[0] || null; }
+  function ultCost(u) {
+    return [u.sp && "SP " + u.sp, u.mp && "MP " + u.mp].filter(Boolean).join(" / ");
+  }
+  function canUseUlt(u) {
+    var vitals = D.HERO_PC.vitals;
+    return ["sp","mp"].every(function (k) {
+      var match = /^(?:SP|MP)?\s*(\d+)\s*(?:点|SP|MP)?$/i.exec(String(u[k] ?? 0).trim());
+      // 百分比、特殊代价等仍交由回合规则判定。
+      return !match || Number(vitals[k][0]) >= Number(match[1]);
+    });
+  }
+  function chooseUltimate(preview) {
+    var chat = ST.store.activeChat(), list = availableUltimates();
+    function choose(u) {
+      if (chat !== ST.store.activeChat()) return ST.store.showToast("角色已更新，请重新选择", "warn");
+      if (preview) return showUltimate(u);
+      if (!canUseUlt(u)) return ST.store.showToast("资源不足，需要 " + ultCost(u), "warn");
+      prepareAction("发动奥义「" + u.name + "」");
     }
-    return null;
+    if (!list.length) return ST.store.showToast("尚未领悟奥义", "warn");
+    if (list.length === 1) return choose(list[0]);
+    openModal({
+      title:preview ? "预览奥义" : "选择奥义",
+      body:list.map(function (u,i) {
+        var blocked = !preview && !canUseUlt(u);
+        return '<button type="button" class="btn btn-ghost" style="width:100%;margin-bottom:8px" data-ult-choice="' +
+          i + '"' + (blocked ? " disabled" : "") + ">" +
+          esc([u.name,u.holder,ultCost(u),blocked && "资源不足"].filter(Boolean).join(" · ")) + "</button>";
+      }).join(""),
+      onMount:function (root) {
+        $$("[data-ult-choice]",root).forEach(function (btn,i) {
+          btn.onclick = function () { closeModal(); choose(list[i]); };
+        });
+      }
+    });
   }
   function closeUlt() {
     if (!ultOverlay) return;
@@ -3418,6 +3444,55 @@
     return { base: base, level: (lvl - 1) * per, total: base + (lvl - 1) * per, per: per, lvl: lvl };
   }
 
+  function starterChoices(clsName) {
+    var H = D.HALL;
+    var _grp = classGroupOf(clsName);
+    var selected = (H.blessingSelections || []).find(function (item) { return item.id === S.hall.blessingGrant; });
+    var faith = String(S.hall.faith || "").trim() || (selected && selected.god) || "";
+    var _godName = faithLibKey(faith);
+    var _divine = _godName && faithSpellbook(faith);
+    var _treeName = "", _treeSource = "";
+    if (ST.isDivineClass(clsName) && _divine) {
+      _treeName = "__divine__";
+      _treeSource = "神明术式库 · " + _godName;
+    } else if (ST.isDivineClass(clsName)) {
+      _treeName = "神官"; _treeSource = "神术系通用技艺树（选择神选或填写信仰后改用该神术式库）";
+    } else if ((D.PROFESSIONS || {})[clsName]) {
+      /* 本职业自己有技艺树（战士 / 元素法师 / 神官 / 魔剑士）→ 优先用本职业的，不按体系映射 */
+      _treeName = clsName; _treeSource = clsName + " · 本职业技艺树";
+    } else if (_grp === "melee" || _grp === "ranged") { _treeName = "战士"; _treeSource = "武技系通用技艺树"; }
+    else if (_grp === "magic") { _treeName = "元素法师"; _treeSource = "魔法系通用技艺树"; }
+    else if (_grp === "divine") { _treeName = "神官"; _treeSource = "神术系通用技艺树"; }
+    else if (_grp === "hybrid") { _treeName = "魔剑士"; _treeSource = "混合系通用技艺树"; }
+    var treeOf = _treeName === "__divine__" ? null : ((D.PROFESSIONS || {})[_treeName] || null);
+    /* 职业技艺：按职业等级解锁 —— Lv1/Lv3/Lv5/Lv7… 全部 ≤ 当前职业等级的节点都列出，
+       每项带 tierLevel 以便分组显示（原来只取 tiers[0]，8 级角色也只能点 1 级技能）。 */
+    var _jobLvNow = Math.min(Number(S.hall.jobLevel) || 1, Number(S.hall.totalLevel) || 1);
+    var lv1Nodes = [];
+    if (_treeName === "__divine__") {
+      /* 神术无等级门槛：术式库全量列出 */
+      lv1Nodes = (_divine || []).map(function (sp) { return { name: sp.name, cost: 1, tierLevel: 1, desc: sp.desc + (sp.max ? "（上限：" + sp.max + "）" : "") }; });
+    } else {
+      ((treeOf && treeOf.tiers) || []).forEach(function (tier) {
+        var need = parseInt(String(tier.level || "Lv1").replace(/[^0-9]/g, ""), 10) || 1;
+        if (need > _jobLvNow) return;
+        (tier.nodes || []).forEach(function (nd) {
+          lv1Nodes.push({ name: nd.name, cost: nd.cost || 1, tierLevel: need, tierLabel: tier.level, desc: nd.desc || "" });
+        });
+      });
+    }
+
+    var remaining = _spTotalOfHall(), picks = [];
+    (S.hall.starterPicks || []).forEach(function (name) {
+      var node = lv1Nodes.find(function (n) { return n.name === name; });
+      if (!node || picks.includes(node) || node.cost > remaining) return;
+      picks.push(node);
+      remaining -= node.cost;
+    });
+    return {nodes:lv1Nodes, source:_treeSource, picks:picks, remaining:remaining,
+      faith:faith, divine:_treeName === "__divine__"};
+  }
+
   function renderHall() {
     var H = D.HALL;
     /* 全量重绘后恢复滚动位置（购置装备时不会跳回顶部） */
@@ -3546,55 +3621,10 @@
        1) 神术系 → 源码术式库（按信仰神明；神官「所获神术取自该神的术式库」）
        2) 其他职业 → 按体系取通用技艺树（源码未提供逐职业节点，界面标注来源）
        3) 无职业 / 特殊职业 → 空，交叙事引擎生成 */
-    var _grp = classGroupOf(clsName);
-    var DIVINE_JOBS = { "神官": 1, "圣光法师": 1, "圣殿骑士": 1, "祭司": 1 };
-    var _godName = "";
-    if (S.hall.blessingGrant && /^sel_/.test(S.hall.blessingGrant)) {
-      var _sel0 = (H.blessingSelections || []).filter(function (g) { return g.id === S.hall.blessingGrant; })[0];
-      if (_sel0) _godName = _sel0.god;
-    }
-    if (!_godName && S.hall.faith) {
-      _godName = (H.blessingSelections || []).map(function (g) { return g.god; }).filter(function (g) {
-        return String(S.hall.faith).indexOf(g.split("·").pop()) >= 0 || g.indexOf(String(S.hall.faith).trim()) >= 0;
-      })[0] || "";
-    }
-    var _divine = (_godName && (H.divineSpells || {})[_godName]) || null;
-    var _treeName = "", _treeSource = "";
-    if (DIVINE_JOBS[clsName] && _divine) {
-      _treeName = "__divine__";
-      _treeSource = "神明术式库 · " + _godName;
-    } else if (DIVINE_JOBS[clsName]) {
-      _treeName = "神官"; _treeSource = "神术系通用技艺树（选择神选或填写信仰后改用该神术式库）";
-    } else if ((D.PROFESSIONS || {})[clsName]) {
-      /* 本职业自己有技艺树（战士 / 元素法师 / 神官 / 魔剑士）→ 优先用本职业的，不按体系映射 */
-      _treeName = clsName; _treeSource = clsName + " · 本职业技艺树";
-    } else if (_grp === "melee" || _grp === "ranged") { _treeName = "战士"; _treeSource = "武技系通用技艺树"; }
-    else if (_grp === "magic") { _treeName = "元素法师"; _treeSource = "魔法系通用技艺树"; }
-    else if (_grp === "divine") { _treeName = "神官"; _treeSource = "神术系通用技艺树"; }
-    else if (_grp === "hybrid") { _treeName = "魔剑士"; _treeSource = "混合系通用技艺树"; }
-    var treeOf = _treeName === "__divine__" ? null : ((D.PROFESSIONS || {})[_treeName] || null);
-    /* 职业技艺：按职业等级解锁 —— Lv1/Lv3/Lv5/Lv7… 全部 ≤ 当前职业等级的节点都列出，
-       每项带 tierLevel 以便分组显示（原来只取 tiers[0]，8 级角色也只能点 1 级技能）。 */
-    var _jobLvNow = Math.min(Number(S.hall.jobLevel) || 1, Number(S.hall.totalLevel) || 1);
-    var lv1Nodes = [];
-    if (_treeName === "__divine__") {
-      /* 神术无等级门槛：术式库全量列出 */
-      lv1Nodes = (_divine || []).map(function (sp) { return { name: sp.name, cost: 1, tierLevel: 1, desc: sp.desc + (sp.max ? "（上限：" + sp.max + "）" : "") }; });
-    } else {
-      ((treeOf && treeOf.tiers) || []).forEach(function (tier) {
-        var need = parseInt(String(tier.level || "Lv1").replace(/[^0-9]/g, ""), 10) || 1;
-        if (need > _jobLvNow) return;
-        (tier.nodes || []).forEach(function (nd) {
-          lv1Nodes.push({ name: nd.name, cost: nd.cost || 1, tierLevel: need, tierLabel: tier.level, desc: nd.desc || "" });
-        });
-      });
-    }
-    var skillPicks = (S.hall.starterPicks || []).slice();
-    var pickCost = skillPicks.reduce(function (n, nm) {
-      var nd = lv1Nodes.filter(function (x) { return x.name === nm; })[0];
-      return n + (nd ? nd.cost : 1);
-    }, 0);
-    var spTotal = spBase + spRace;
+    var candidates = starterChoices(clsName);
+    var lv1Nodes = candidates.nodes, _treeSource = candidates.source;
+    var skillPicks = candidates.picks.map(function (node) { return node.name; });
+    var spTotal = _spTotalOfHall(), pickCost = spTotal - candidates.remaining;
     var skillBlock;
     if (!lv1Nodes.length) {
       skillBlock = '<p class="hint">选择职业后可点选初始技艺；不选则完全留空，由叙事引擎按开局生成。</p>';
@@ -3603,7 +3633,7 @@
         '<div class="hall-group-title" style="margin:0 0 6px"><span class="sup">初始技能点 <b class="goldtx">' + spTotal +
         '</b> · 已选 ' + skillPicks.length + ' 项 · 剩余 <b class="goldtx">' + Math.max(0, spTotal - pickCost) + '</b></span></div>' +
         '<div class="hall-group-title" style="margin:0 0 6px"><span class="sup">候选来源：' + esc(_treeSource) +
-        (DIVINE_JOBS[clsName] && !_divine ? "（未选信仰神明，先在第 8 步选神选或填写信仰）" : "") + '</span></div>' +
+        (ST.isDivineClass(clsName) && !candidates.divine ? "（未选信仰神明，先在第 8 步选神选或填写信仰）" : "") + '</span></div>' +
         (function () {
           var groups = [];
           lv1Nodes.forEach(function (nd) {
@@ -3785,32 +3815,14 @@
         var kind = b.getAttribute("data-kind"), id = b.getAttribute("data-id");
         if (kind === "mainline") { S.hall.mainline = !(S.hall.mainline !== false); }
         else if (kind === "pick-skill") {
-          var _arr = (S.hall.starterPicks || []).slice();
-          var _ix = _arr.indexOf(id);
-          var _jn = S.hall.clsCustom || ((H.classes.filter(function (x) { return x.id === S.hall.cls; })[0] || {}).name) || "";
-          var _grp2 = classGroupOf(_jn);
-          var _tree2 = (D.PROFESSIONS || {})[_jn] ? _jn
-            : (_grp2 === "melee" || _grp2 === "ranged") ? "战士"
-            : _grp2 === "magic" ? "元素法师" : _grp2 === "divine" ? "神官" : _grp2 === "hybrid" ? "魔剑士" : "";
-          var _jobLv3 = Math.min(Number(S.hall.jobLevel) || 1, Number(S.hall.totalLevel) || 1);
-          var _nd = [];
-          (((D.PROFESSIONS || {})[_tree2] || {}).tiers || []).forEach(function (tier) {
-            var need = parseInt(String(tier.level || "Lv1").replace(/[^0-9]/g, ""), 10) || 1;
-            if (need > _jobLv3) return;
-            _nd = _nd.concat(tier.nodes || []);
-          });
-          /* 神术系：候选来自术式库，全部按 1 点计 */
-          if (DIVINE_JOBS[_jn] || !_nd.length) _nd = _nd.concat((S.hall.starterPicks || []).map(function (nm) { return { name: nm, cost: 1 }; }));
-          if (!_nd.filter(function (x) { return x.name === id; }).length) _nd = _nd.concat([{ name: id, cost: 1 }]);
-          if (_ix >= 0) _arr.splice(_ix, 1);
+          var options = starterChoices(clsName);
+          var _arr = options.picks.map(function (n) { return n.name; });
+          var idx = _arr.indexOf(id);
+          if (idx >= 0) _arr.splice(idx, 1);
           else {
-            var _found = _nd.filter(function (x) { return x.name === id; })[0];
-            var _used = _arr.reduce(function (n, nm) {
-              var f = _nd.filter(function (x) { return x.name === nm; })[0];
-              return n + (f ? f.cost : 1);
-            }, 0);
-            if (!_found || _used + _found.cost > (_spTotalOfHall())) {
-              toast({ type: "warn", title: "技能点不足", msg: "初始技能点已用完。" }); return;
+            var node = options.nodes.find(function (n) { return n.name === id; });
+            if (!node || node.cost > options.remaining) {
+              toast({ type:"warn", title:"技艺不可用或初始技能点不足" }); return;
             }
             _arr.push(id);
           }
@@ -4110,61 +4122,20 @@
     D.HERO_PC.rank = S.hall.advRank || "F";
     D.HERO_PC.tier = D.tierOfLevel(totalLv2);
     var jobMeta = D.JOBS[D.HERO_PC.cls];
-    var spRace2 = (race && race.bonus && race.bonus.free) ? 2 : 0;
-    var jobSP = jobMeta ? jobMeta.spPerLevel * jobLv2 + spRace2 : spRace2;
-    /* 创建器已点选的初始技艺要扣点：剩余点数 = 总额 - 已选节点花费 */
-    var _tree = (D.PROFESSIONS || {})[D.HERO_PC.cls] || null;
-    /* 已解锁的全部节点（与创建器一致：Lv1/Lv3/Lv5… 按职业等级取） */
-    var _nodesAll = [];
-    ((_tree && _tree.tiers) || []).forEach(function (tier) {
-      var need = parseInt(String(tier.level || "Lv1").replace(/[^0-9]/g, ""), 10) || 1;
-      if (need > jobLv2) return;
-      _nodesAll = _nodesAll.concat(tier.nodes || []);
-    });
-    var _picks = (S.hall.starterPicks || []).slice();
-    var _spent = _picks.reduce(function (n, nm) {
-      var nd = _nodesAll.filter(function (x) { return x.name === nm; })[0];
-      return n + (nd ? nd.cost : 1);
-    }, 0);
-    jobSP = Math.max(0, jobSP - _spent);
-    D.HERO_PC.jobInfo = D.HERO_PC.cls ? { [D.HERO_PC.cls]: { 等级: jobLv2, 技能点: jobSP } } : {};
-    /* 背景故事：写进档案与变量树 */
+    var choices = starterChoices(D.HERO_PC.cls);
+    D.HERO_PC.jobInfo = D.HERO_PC.cls ? { [D.HERO_PC.cls]: { 等级: jobLv2, 技能点: choices.remaining } } : {};
     D.HERO_PC.backstory = String(S.hall.backstory || "").trim();
-    /* 初始技艺（点选 + 自定义文本）结构化写入角色技能栏 */
-    /* 点选的初始技艺同时写入「已习得」表（p.skills）——角色页与技艺页都只认这张表，
-       原来只写 starterSkills，导致创建器点了 8 项、角色里一个都没有。 */
-    D.HERO_PC.skills = D.HERO_PC.skills || {};
-    _picks.forEach(function (nm) {
-      var nd = _nodesAll.filter(function (x) { return x.name === nm; })[0] || {};
-      D.HERO_PC.skills[nm] = { 等级: 1, 描述: nd.desc || "", 来源: "创建器" };
-    });
-    /* 神术系职业：创建器点选的术式落「神术栏」（消耗信仰之池），不混进普通技能栏。
-       术式必须来自该神在神明术式库里的术列表；没填信仰就跨库按名匹配。 */
-    D.HERO_PC.divines = D.HERO_PC.divines || {};
-    var _divinePicks = [];
-    if (window.ST && ST.isDivineClass && ST.isDivineClass(D.HERO_PC.cls)) {
-      var _bk = faithSpellbook(D.HERO_PC.faith);
-      if (!_bk.length) {
-        _bk = [];
-        Object.keys(D.divineSpells || {}).forEach(function (g) { _bk = _bk.concat(D.divineSpells[g] || []); });
+    D.HERO_PC.faith = choices.faith;
+    D.HERO_PC.skills = {};
+    D.HERO_PC.divines = {};
+    D.HERO_PC.starterSkills = [];
+    choices.picks.forEach(function (node) {
+      if (choices.divine) {
+        D.HERO_PC.divines[node.name] = {等级:1, 消耗:faithCostOf(1), 描述:node.desc};
+      } else {
+        D.HERO_PC.skills[node.name] = {等级:1, 描述:node.desc, 来源:"创建器"};
+        D.HERO_PC.starterSkills.push({名称:node.name, 等级:1, 来源:D.HERO_PC.cls, 说明:node.desc, 消耗:node.cost});
       }
-      var _bkMap = {};
-      _bk.forEach(function (sp) { if (sp && sp.name) _bkMap[sp.name] = sp; });
-      _picks.forEach(function (nm) {
-        if (!_bkMap[nm]) return;
-        _divinePicks.push(nm);
-        D.HERO_PC.divines[nm] = { 等级: 1, 消耗: faithCostOf(1), 描述: _bkMap[nm].desc || "" };
-        delete D.HERO_PC.skills[nm];
-      });
-    }
-    D.HERO_PC.starterSkills = _picks.filter(function (nm) {
-      return _divinePicks.indexOf(nm) < 0;
-    }).map(function (nm) {
-      var nd = _nodesAll.filter(function (x) { return x.name === nm; })[0]
-        || ((H.divineSpells && Object.keys(H.divineSpells).reduce(function (acc, god) {
-          return acc.concat(H.divineSpells[god] || []);
-        }, [])).filter(function (sp) { return sp.name === nm; })[0]) || {};
-      return { 名称: nm, 等级: 1, 来源: D.HERO_PC.cls || "", 说明: nd.desc || "", 消耗: nd.cost || 1 };
     });
     /* 具体加护（源码移植）：神选写 神明/称号/神纹/选定偏好/能力方向/禁忌；命格写 品阶/效果/代价/描述 */
     var _ogName = /^og_/.test(String(S.hall.blessingGrant || "")) ? String(S.hall.blessingGrant).slice(3) : "";
@@ -4430,7 +4401,7 @@
 
     // 战斗（由 <战斗结算> 标签触发的事件界面）
     $("#btn-combat-back").addEventListener("click", function () { switchView("tavern"); });
-    $("#btn-ult-show").addEventListener("click", function () { showUltimate(pickUlt()); });
+    $("#btn-ult-show").addEventListener("click", function () { chooseUltimate(true); });
     $("#btn-combat-end").addEventListener("click", function () {
       if (demonPreview) { restoreCombat([]); return; }
       if (!combatEngaged) return;
@@ -4488,9 +4459,7 @@
       }
       if (typeof e !== "object") return;
       var lv = Math.max(1, Number(e.等级 != null ? e.等级 : e.lv) || 1);
-      var rawCost = e.消耗信仰 != null ? e.消耗信仰 : e.消耗MP;
-      var cost = Number(String(rawCost == null ? "" : rawCost).replace(/[^0-9]/g, ""));
-      if (!cost) cost = faithCostOf(lv);
+      var cost = ST.spellCost(e, lv);
       out[nm] = { 等级: lv, 消耗: cost, 描述: String(e.描述 || e.说明 || "") };
     });
     return out;
@@ -4614,13 +4583,8 @@
       if (bi.信仰 != null) p.faith = String(bi.信仰 || "");
       if (bi.信仰简述 != null) p.faithNote = String(bi.信仰简述 || "");
       if (bi.战斗方式 != null && bi.战斗方式 !== "") p.combatStyle = String(bi.战斗方式);
-      var fpv = bs.信仰之池;
-      if (fpv && typeof fpv === "object") {
-        p.faithPool = [Number(fpv.当前) || 0, Number(fpv.最大) || 0];
-      } else {
-        var rp = (window.ST && ST.faithPool) ? ST.faithPool(pc) : null;
-        p.faithPool = rp ? [rp.当前, rp.最大] : [0, 0];
-      }
+      var fpv = ST.faithPool(pc);
+      p.faithPool = [fpv.当前, fpv.最大];
       /* 家族 / 产业：源码根容器（/家族、/产业）。成员与产业都按原 schema 读，
          界面只做展示，收益结算在 rules-engine（AI 不许手写收益）。 */
       if (vars.家族 && typeof vars.家族 === "object") {
@@ -4660,19 +4624,14 @@
       if (v.金钱 != null) p.money.gold = v.金钱;
       if (v.银盾 != null) p.money.silver = v.银盾;
       if (v.铜盾 != null) p.money.copper = v.铜盾;
-      if (v.残响之力 != null) p.resonance = v.残响之力;
-      if (v.契约度 != null) p.spiritBond = v.契约度;
-      if (hero.名称==="") {p.spiritName="";p.spiritBond=0;p.resonance=0;}
-      if (v.英灵) {
-        /* 卡内「不缔结英灵」的写法（无 / 未契约）一律视作无英灵，不得当成名字写进档案 */
-        var rawSpirit = String(v.英灵).trim();
-        if (/^(无|未契约|未缔结|独身|独身上路|空|none)$/i.test(rawSpirit)) {
-          p.spiritName = ""; p.spiritBond = 0; p.resonance = 0;
-        } else {
-          var _sh = heroByFuzzy(rawSpirit);
-          p.spiritName = _sh ? _sh.name : rawSpirit;
-        }
-      }
+      var rawSpirit = String(typeof vars.英灵 === "string" ? vars.英灵 : hero.名称 || "").trim();
+      if (/^(无|未契约|未缔结|独身|独身上路|空|none|null)$/i.test(rawSpirit)) rawSpirit = "";
+      var bound = rawSpirit && heroByFuzzy(rawSpirit);
+      p.spiritName = bound ? bound.name : rawSpirit;
+      // 旧档没有嵌套契约度时兼容平铺值，再按创建器的初始契约度回填。
+      var bond = hero.契约度 ?? vars.契约度 ?? (bound && bound.bond);
+      p.spiritBond = rawSpirit ? clamp(Number(bond) || 0, 0, 100) : 0;
+      p.resonance = rawSpirit ? Math.max(0, Number(v.残响之力) || 0) : 0;
       /* 职业等级 / 待分配职业等级：升级只发「待分配」，换成职业等级才长 HP/MP/SP 与技能点。
          不回灌的话界面会一直停在创建时的数值，与变量里的真实等级脱节。 */
       if (typeof bs.待分配职业等级 === "number") p.pendingJobLevel = bs.待分配职业等级;
@@ -5127,7 +5086,7 @@
         },
         任务: tasks
       },
-      英灵: { 名称: p.spiritName || "", 残响之力: p.resonance || 0, 状态: p.spiritName ? "缔结" : "沉睡" },
+      英灵: { 名称: p.spiritName || "", 契约度: p.spiritBond || 0, 残响之力: p.resonance || 0, 状态: p.spiritName ? "缔结" : "沉睡" },
       世界: {
         日期: String(p.dateLabel || "").split(" · ")[0] || undefined,
         当前位置: p.regionLabel || "",

@@ -145,6 +145,65 @@ await p.reload();await p.waitForFunction(()=>ST.store.state.initialized);
 check('刷新不追加战报并恢复轮次',await p.evaluate(()=>document.querySelectorAll('#battle-log .settle').length===2&&document.querySelector('#combat-order .order-round')?.textContent.includes('2')&&document.querySelector('.enemy-hp-lbl')?.textContent.includes('5 / 25')));
 await p.evaluate(async()=>{await ST.store.createChat('后续检查');APP.switchView('tavern')});
 
+const divine=await p.evaluate(async()=>{
+ const s=ST.store, pc=()=>s.activeChat().variables.主角, out={};
+ const v=ST.initialStatData(), a=v.主角, b=a.基础状态;
+ a.基础信息.姓名='旅人';a.基础信息.信仰='索利昂';
+ b.职业信息={神官:{等级:1,技能点:3}};b.总等级=2;b.待分配职业等级=1;
+ b.信仰之池={当前:15,最大:20};b.MP={当前:12,最大:20};a.基础属性.感知=20;
+ v.英灵={名称:'雷恩',契约度:73,残响之力:8,状态:'缔结'};
+ a.资产与能力.神术栏={疗愈:{等级:1,消耗:7},祝福:{消耗信仰:'3~4'},祈愿:{消耗MP:6}};
+ a.资产与能力.奥义={星辉:{描述:'星光照耀',消耗MP:14},月光:'照亮道路'};
+ const set=async value=>{await s.setChatVariables(value);TAVERN.paint()};
+ await set(v);
+ const click=q=>document.querySelector(q)?.click(),wait=()=>new Promise(r=>setTimeout(r,150));
+ out.bond=APP.D.HERO_PC.spiritBond===73;
+ out.card=document.querySelector('#hero-rain .hero-bond-chip').textContent.includes('73');
+ const catalog=JSON.stringify(APP.D.HEROES);
+ click('#hero-rain');click('#hero-resonate');await wait();
+ const spirit=s.activeChat().variables.英灵;
+ out.saved=spirit.契约度===77&&spirit.残响之力===14;
+ out.immutable=JSON.stringify(APP.D.HEROES)===catalog;
+ click('#hero-iris');out.unbound=!document.querySelector('#hero-resonate')||document.querySelector('#hero-resonate').disabled;APP.closeModal();
+ const spells=APP.D.HERO_PC.divines;
+ out.cost=spells.疗愈.消耗===7&&spells.祝福.消耗===4&&spells.祈愿.消耗===6;
+ click('[data-spell="疗愈"]');await wait();
+ out.cast=pc().基础状态.信仰之池.当前===8&&pc().基础状态.MP.当前===12;
+ const grown=ST.spendJobPoint(v,'神官').主角.基础状态;
+ out.growth=grown.信仰之池.最大===grown.MP.最大&&grown.信仰之池.当前===15;
+ const custom=ST.clone(v);custom.主角.基础状态.信仰之池.最大=33;
+ out.custom=ST.spendJobPoint(custom,'神官').主角.基础状态.信仰之池.最大===33;
+ out.bad=!ST.faithSpend(ST.clone(v),-2)&&!ST.faithSpend(ST.clone(v),'未知');
+ const arts=document.querySelector('#skill-arts-list').textContent;
+ out.arts=arts.includes('星光照耀')&&arts.includes('照亮道路')&&arts.includes('传说一击')&&!arts.includes('[object Object]');
+ APP.showCombatTag('战斗：试炼','[名称|试炼]\n[HP|5|5]');
+ const input=document.querySelector('#tv-input');input.value='';
+ const choose=()=>document.querySelector('#action-bar button:last-child').click();
+ choose();out.low=!!document.querySelector('[data-ult-choice="0"]:disabled')&&!input.value;
+ click('[data-ult-choice="1"]');out.choose=input.value.includes('月光')&&pc().基础状态.MP.当前===12;
+ input.value='';APP.closeModal();
+ const none=ST.clone(v);none.英灵={名称:'无'};none.主角.资产与能力.奥义={};await set(none);
+ out.clear=!APP.pickUlt()&&!APP.D.HERO_PC.spiritBond&&!APP.D.HERO_PC.resonance;
+ await s.createChat('重置');APP.switchView('tavern');return out
+});
+for(const [k,n] of Object.entries({bond:'契约度回读',card:'图鉴跟随存档',saved:'共鸣写入当前角色',immutable:'图鉴模板不被修改',unbound:'未契约不共鸣',cost:'神术消耗兼容',cast:'施术仅扣信仰',growth:'神官升级同步池上限',custom:'自定义池上限保留',bad:'拒绝无效消耗',arts:'自身与英灵奥义共存',low:'不足时阻止奥义',choose:'选择第二奥义不预扣',clear:'解契清除残响'}))check(n,divine[k]);
+
+const hall=await p.evaluate(async()=>{
+ const s=ST.store;
+ Object.assign(APP.S.hall,{name:'晓光',cls:'cleric',clsCustom:'',faith:'索利昂',hero:'rain',starterPicks:['旧职业遗留'],totalLevel:1,jobLevel:1,race:''});
+ APP.openHall();
+ const pick=document.querySelector('[data-kind="pick-skill"][data-id="治愈之光"]');
+ if(!pick)return {};
+ pick.click();document.querySelector('#btn-hall-start').click();
+ await new Promise(r=>setTimeout(r,350));
+ const v=s.activeChat().variables,ac=v.主角.资产与能力;
+ return {spell:!!ac.神术栏.治愈之光&&!ac.角色技能.治愈之光,stale:!ac.角色技能.旧职业遗留,points:v.主角.基础状态.职业信息.神官?.技能点===3,hero:v.英灵.契约度===62};
+});
+for(const [key,label] of Object.entries({spell:'创建神术正确归栏',stale:'转职丢弃旧候选',points:'创建扣点一致',hero:'初始契约度入库'}))check(label,hall[key]);
+await p.reload();await p.waitForFunction(()=>ST.store.state.initialized);
+check('刷新后保留契约与神术',await p.evaluate(()=>APP.D.HERO_PC.spiritBond===62&&!!APP.D.HERO_PC.divines.治愈之光));
+await p.evaluate(async()=>{await ST.store.createChat('后续检查');APP.switchView('tavern')});
+
 const nav=await p.evaluate(()=>{
  let results=[]; for(const b of document.querySelectorAll('.rail-btn[data-view]')){b.click();results.push([b.dataset.view,document.querySelector('.view.is-active')?.dataset.view]);}
  APP.switchView('tavern');return results.filter(([a,b])=>a!==b)

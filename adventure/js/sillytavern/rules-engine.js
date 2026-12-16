@@ -196,7 +196,14 @@
     if (base.MP && g.MP) {
       var mpMod = g.mpKey === "wis" ? abilityMod(attr.感知) : abilityMod(attr.智力);
       var addMp = Math.max(0, rollDice(g.MP, useMax) + mpMod);
-      base.MP.最大 = num(base.MP.最大, 0) + addMp;
+      var oldMax = num(base.MP.最大, 0);
+      base.MP.最大 = oldMax + addMp;
+      // 与 MP 同源的池只提升容量。独立设置的池上限和剩余信仰均保留。
+      var pool = base.信仰之池;
+      if (pool && Object.keys(base.职业信息).some(isDivineClass) &&
+          (num(pool.最大, 0) === oldMax || !num(pool.最大, 0))) {
+        pool.最大 = base.MP.最大;
+      }
       base.MP.当前 = base.MP.最大;
       log.push("MP 上限 +" + addMp + " → " + base.MP.最大);
     }
@@ -376,15 +383,22 @@
   /** 对外：扣池（施术前校验）。池不足返回 false，由调用方决定是否强行抽取。 */
   ST.faithSpend = function (vars, cost) {
     if (!vars || !vars.主角) return false;
-    var b = vars.主角.基础状态 || (vars.主角.基础状态 = {});
-    if (!b.信仰之池 || typeof b.信仰之池 !== "object") b.信仰之池 = { 当前: 0, 最大: 0 };
-    var need = Math.max(0, safeParseInt(cost, 0));
-    if (num(b.信仰之池.当前, 0) < need) return false;
-    b.信仰之池.当前 = num(b.信仰之池.当前, 0) - need;
+    var b = vars.主角.基础状态;
+    var need = Number(cost);
+    if (!b || !Number.isSafeInteger(need) || need <= 0) return false;
+    var pool = faithPool(vars.主角);
+    if (pool.当前 < need) return false;
+    b.信仰之池 = Object.assign({}, b.信仰之池, {当前:pool.当前 - need, 最大:pool.最大});
     return true;
   };
   ST.isDivineClass = isDivineClass;
   ST.faithCost = faithCost;
+  ST.spellCost = function (spell, level) {
+    var value = spell.消耗信仰 ?? spell.消耗 ?? spell.消耗MP;
+    var match = /^(?:信仰|MP)?\s*(\d+)\s*(?:点|MP|信仰)?$/i.exec(String(value ?? "").trim());
+    var cost = match && Number(match[1]);
+    return Number.isSafeInteger(cost) && cost > 0 ? cost : faithCost(level);
+  };
   ST.faithPool = faithPool;
 
   /* ---------------- ⑤ 产业结算 + 追踪记录（照搬「产业结算脚本·自动记账」） ----------------
