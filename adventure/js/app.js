@@ -1803,6 +1803,20 @@
       } catch (e) { ml = {}; }
       /* 变量树还没写入时用界面镜像（applyGameVariables 会把 /主角/主线 映射到 p.mainline） */
       if (!ml || (!ml.阶段 && !ml.章节)) ml = p.mainline || {};
+      const vars = ST.store.activeChat()?.variables;
+      const chapters = ST.chapters.catalog(ST.chapters.activeBook());
+      if (vars && chapters.length && ST.chapters.validEra(vars)) {
+        const {current,done,finished} = ST.chapters.state(vars,chapters);
+        const task = current && vars.主角?.任务?.[current.key];
+        if (ST.chapters.enabled(vars) || done.length || task) {
+          ml = {
+            阶段: finished ? "历史主线已完结" : current?.key || "章节待补全",
+            目标: finished ? "炉火未熄之盟已完成" : task?.内容 || current?.title,
+            进度: (ST.chapters.enabled(vars) ? "" : "已暂停 · ") + done.length + " / " + chapters.length,
+            已完成: done.map(c => c.key + " · " + c.title)
+          };
+        }
+      }
       var stage = String(ml.阶段 || "").trim();
       var goal = String(ml.目标 || "").trim();
       var prog = String(ml.进度 || "").trim();
@@ -1816,7 +1830,7 @@
           "</div>"
         : '<div class="ml-empty"><div class="ml-empty-ico">' + icon("i-hourglass") + "</div>" +
           '<p class="ml-empty-title">阶段目标尚未确立</p>' +
-          '<p class="hint">主线是阶段性的任务，不是预设章节 —— 完成第一段交涉、接下第一桩委托后，叙事引擎会在这里写下当前阶段与目标。</p></div>';
+          '<p class="hint">启用历史任务后可跟随原卡章节推进。自由旅途的阶段目标由剧情决定。</p></div>';
       var doneRows = done.length
         ? '<div class="chapter-head" style="margin-top:16px"><span class="ch-title">' + icon("i-check") + "已完成阶段</span>" +
           '<span class="ch-count">' + done.length + " 段</span></div>" +
@@ -2648,7 +2662,7 @@
       "</div>" +
 
       '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-scroll") + "主线与叙事</h2></div>" +
-      row("set-mainline", "主线世界动态", "关闭后主线章节与纪元触发器暂停推进。", S.mainlineOn) +
+      row("set-mainline", "历史主线任务", "仅适用于正传。暂停后保留任务记录，世界新闻照常更新。", S.mainlineOn) +
       row("set-cg", "场景插图", "在叙事中启用场景插图。", true) +
       "</div>" +
 
@@ -2696,7 +2710,21 @@
       renderHeroes(); renderHud(); renderHall();
       toast({ type: "info", title: "终焉纪元", msg: on ? "已开启（终焉纪元专属出身、职业与英灵解锁）。" : "已关闭。" });
     });
-    bindSwitch("set-mainline", function (on) { S.mainlineOn = on; toast({ type: "info", title: "主线世界动态", msg: on ? "已恢复。" : "已暂停。" }); });
+    bindSwitch("set-mainline", async function (on) {
+      const chat = ST.store.activeChat(), book = ST.chapters.activeBook();
+      if (!chat || !book || !S.started || !ST.chapters.validEra(chat.variables)) {
+        ST.store.showToast("请先在启用 3.9 世界书的正传旅途中使用。", "warn");
+        renderSettings();
+        return;
+      }
+      const next = ST.clone(chat.variables);
+      next.世界.历史任务开启 = on;
+      ST.chapters.ensure(next, ST.chapters.catalog(book));
+      if (await ST.store.setChatVariables(next,chat)) {
+        S.mainlineOn = ST.chapters.enabled(ST.store.activeChat().variables);
+      }
+      renderSettings();
+    });
     bindSwitch("set-cg", function (on) { toast({ type: "info", title: "场景 CG", msg: on ? "已启用。" : "已停用。" }); });
 
     $("#set-font").addEventListener("input", function (e) {
@@ -3514,7 +3542,7 @@
     var dlcOpts = '<div class="hall-opts">' +
       '<button class="hall-opt' + (S.hall.mainline === true ? " is-sel" : "") + '" data-kind="mainline" data-id="mainline" type="button">' +
       '<span class="hall-opt-name">途中的历史任务' + icon("i-check") + "</span>" +
-      '<span class="hall-opt-desc">默认空白。开启后，旅途中会自然遭遇纪元编年中的历史任务与时代事件；不开启则只走你自己的路。</span></button></div>' +
+      '<span class="hall-opt-desc">仅正传可用。开启后从序章进入原卡的历史任务，关闭则自由冒险。</span></button></div>' +
       '<div class="hall-dlc-note">' + icon("i-lock") +
       '<div class="hall-dlc-txt">扩展内容已统一收入 <b>设置 → DLC 门控</b>，默认全部关闭，踏上旅途后可随时前往开启。</div>' +
       '<button class="btn btn-ghost btn-sm" id="hall-goto-dlc" type="button">前往设置</button></div>';
@@ -3815,7 +3843,7 @@
     $$(".hall-opt, .attr-free, .eq-card, .eq-jobbtn, .eq-catbtn, .eq-preset, .eq-clear, .hall-pick").forEach(function (b) {
       b.addEventListener("click", function () {
         var kind = b.getAttribute("data-kind"), id = b.getAttribute("data-id");
-        if (kind === "mainline") { S.hall.mainline = !(S.hall.mainline !== false); }
+        if (kind === "mainline") { S.hall.mainline = !S.hall.mainline; }
         else if (kind === "pick-skill") {
           var options = starterChoices(clsName);
           var _arr = options.picks.map(function (n) { return n.name; });
@@ -4471,6 +4499,7 @@
   function applyGameVariables(vars) {
     if (!vars || typeof vars !== "object") return;
     var p = D.HERO_PC;
+    S.mainlineOn = ST.chapters.enabled(vars);
     /* Schema 树（stat_data 结构）派生平铺视图；显式平铺键（<vars>）优先，树键兜底 */
     var pc = vars.主角 || {}, world = vars.世界 || {}, hero = vars.英灵 || {};
     var bi = pc.基础信息 || {}, ba = pc.基础属性 || {}, bs = pc.基础状态 || {}, ac = pc.资产与能力 || {};
@@ -4543,7 +4572,7 @@
           if (!q || typeof q !== "object") { qlist.push({ name: nm, sub: "", val: "进行中", type: "gold" }); return; }
           var st = String(q.状态 || q.status || "进行中");
           var src = String(q.来源 || q.类型 || q.类别 || "");
-          var desc = String(q.描述 || q.目标 || "").replace(/\s+/g, " ").slice(0, 28);
+          var desc = String(q.描述 || q.目标 || q.内容 || "").replace(/\s+/g, " ").slice(0, 28);
           qlist.push({
             name: nm,
             sub: [src, desc].filter(Boolean).join(" · "),
@@ -5120,6 +5149,8 @@
       if (S.dlc.ifend) next.$flags.紧张度.当前值 = 100;
       next.世界.前传开启 = !!S.dlc.prequel;
       next.终焉纪元IF线 = !!S.dlc.ifend;
+      next.世界.历史任务开启 = !!S.hall.mainline && ST.chapters.validEra(next);
+      ST.chapters.ensure(next, ST.chapters.catalog(ST.chapters.activeBook()));
       ST.applyCardRules(next, 0);
     }
     if (!isCreation) {

@@ -317,6 +317,57 @@ const econ=await p.evaluate(async()=>{
 });
 for(const [key,label] of Object.entries({order:'跳月时按月先入账再培养',retry:'跨季度重生成只入账一次',back:'回退恢复余额和周期',history:'旧流水不被覆盖',anchor:'季度保留余月',quarter:'跨季补算',same:'同月不重复',invalid:'忽略非法月份',split:'逐月与跨月分账一致',fund:'培养优先公账',training:'培养支出有流水',negative:'负投入不产生负支付',managed:'保护培养进度',visible:'无成员也能查看公账',transfer:'转账守恒',flow:'转账流水方向正确'}))check(label,econ[key]);
 
+const chapters=await p.evaluate(async()=>{
+ const s=ST.store, c=ST.chapters, all=c.catalog(c.activeBook()), out={};
+ const vars=()=>s.activeChat().variables,tasks=()=>vars().主角.任务;
+ const [zero,one,two]=all.map(e=>e.key);
+ out.count=all.length===23&&all.every((x,i)=>x.index===i&&x.title!==x.key);
+ const v=ST.initialStatData();v.主角.基础信息.姓名='秋';v.主角.任务.采药={状态:'进行中'};
+ c.ensure(v,all);out.free=!v.主角.任务[zero]&&!c.prompt(v,all);
+ for(const mode of ['前传开启','终焉纪元IF线']){
+   const alt=ST.clone(v);alt.世界[mode]=true;alt.世界.历史任务开启=true;c.ensure(alt,all);
+   out[mode]=!alt.主角.任务[zero]&&!c.prompt(alt,all);
+ }
+ let journey=ST.clone(v);journey.世界.历史任务开启=true;c.ensure(journey,all);
+ out.sequence=true;
+ for(const chapter of all){
+   const draft=ST.clone(journey);
+   if(!draft.主角.任务[chapter.key]||c.state(journey,all).current?.key!==chapter.key){out.sequence=false;break;}
+   draft.主角.任务[chapter.key].状态='已完成';
+   draft.主角.任务['当前主线·第二十三章']={状态:'进行中'};
+   c.settle(journey,draft,all);journey=draft;
+ }
+ out.sequence=out.sequence&&c.state(journey,all).done.length===23&&!journey.主角.任务['当前主线·第二十三章'];
+ const legacy=ST.clone(v);legacy.主角.任务[one]={状态:'已完成'};c.ensure(legacy,all);
+ out.legacy=legacy.主角.任务[two]?.内容===all[2].title&&!legacy.主角.任务[zero];
+ await s.createChat('章节检查');await s.setChatVariables(v);TAVERN.paint();
+ APP.switchView('settings');document.getElementById('set-mainline').click();
+ await new Promise(r=>setTimeout(r,150));
+ out.start=tasks()[zero]?.状态==='进行中'&&!!tasks().采药;
+ const prev=ST.sendStream,api=ST.clone(s.state.settings.api),agent=s.state.settings.agent;
+ Object.assign(s.state.settings.api,{apiKey:'mock',model:'mock'});s.state.settings.agent={enabled:false,compaction:'off',memory:'off',ledgerEnabled:false};
+ let prompt='';
+ ST.sendStream=async(r,a)=>{
+   prompt=a.messages.map(m=>m.content).join('\n');
+   const ops=[{op:'replace',path:'/主角/任务/'+zero+'/状态',value:'已完成'},{op:'insert',path:'/主角/任务/'+two,value:{状态:'已完成'}}];
+   a.onChunk('<maintext>试炼完成。</maintext><UpdateVariable><JSONPatch>'+JSON.stringify(ops)+'</JSONPatch></UpdateVariable>');return {};
+ };
+ await s.sendGameMessage('完成试炼');
+ out.prompt=prompt.includes(all[0].title)&&!prompt.includes(all[1].title);
+ out.step=tasks()[zero]?.状态==='已完成'&&tasks()[one]?.内容===all[1].title&&!tasks()[two]&&!!tasks().采药;
+ APP.switchView('mainline');out.view=document.querySelector('#chapter-track').textContent.includes(all[1].title);
+ await s.regenerateLast();out.retry=tasks()[one]?.状态==='进行中'&&!tasks()[two];
+ const paused=ST.clone(vars());paused.世界.历史任务开启=false;
+ const changed=ST.clone(paused);changed.主角.任务={};c.settle(paused,changed,all);
+ out.pause=!c.prompt(changed,all)&&changed.主角.任务[one]?.状态==='进行中';
+ const last=ST.clone(v);last.主角.任务[all.at(-1).key]={状态:'已完成'};c.ensure(last,all);
+ out.end=c.state(last,all).finished&&!c.state(last,all).current&&!last.主角.任务[zero];
+ await s.rollbackTo(s.activeChat().messages.find(m=>m.role==='user').id);
+ out.back=tasks()[zero]?.状态==='进行中'&&!tasks()[one];
+ ST.sendStream=prev;s.state.settings.api=api;s.state.settings.agent=agent;
+ await s.createChat('章节检查结束');APP.switchView('tavern');return out;
+});
+for(const [key,label] of Object.entries({sequence:'全程逐章推进且禁止虚构续章',legacy:'旧档断章自动续接',count:'23章目录',free:'自由模式无章节',前传开启:'前传隔离正传任务',终焉纪元IF线:'终焉隔离正传任务',start:'设置开启序章',prompt:'只注入当前章节',step:'单回合防跳章并保留支线',view:'主线页同步下一章',retry:'重生成不越章',pause:'暂停保留记录',end:'终章不循环',back:'回档恢复当前章'}))check(label,chapters[key]===true);
 const nav=await p.evaluate(()=>{
  let results=[]; for(const b of document.querySelectorAll('.rail-btn[data-view]')){b.click();results.push([b.dataset.view,document.querySelector('.view.is-active')?.dataset.view]);}
  APP.switchView('tavern');return results.filter(([a,b])=>a!==b)

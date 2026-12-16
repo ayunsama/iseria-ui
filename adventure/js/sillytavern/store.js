@@ -692,6 +692,9 @@
       /* ---------- Agent 模式：先检索世界书，再决定注入什么 ---------- */
       var activeIds = new Set(state.settings.activeLorebookIds || []);
       var activeLorebooks = state.lorebooks.filter(function (l) { return activeIds.has(l.id); }).map(function (book) { return ST.cardBookForTurn(book, withUser.variables); });
+      const chapterList = activeLorebooks.find(b => b.chapters)?.chapters;
+      // 旧档可能刚完成一章，模型写下一章的状态前先补齐任务，仅改动回合草稿。
+      if (chapterList) ST.chapters.ensure(withUser.variables, chapterList);
       var agent = null, agentInjection = null, agentTailInjection = null, injectedEntries = [];
 
       try {
@@ -912,6 +915,7 @@
           }
         }
       }
+      ST.chapters.settle(chat.variables, applied.nextVariables, chapterList);
       /* ---- 规则引擎：经验结算 / 自动升级 / 职业成长 / 资源钳制 ----
          卡内由「产业结算脚本·自动记账」+「自动升级脚本」在 VARIABLE_UPDATE_ENDED 上执行，
          网页端此前没有这段，导致等级 / HP上限 / 属性点 / 技能点全部冻结。这里补上同一段结算。 */

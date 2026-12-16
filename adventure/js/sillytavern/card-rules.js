@@ -661,6 +661,7 @@
     const name = String(vars?.英灵?.名称 || "");
     const dlc = world.扩展 || {};
     const entries = book.entries.filter(e => {
+      if (ST.chapters.managed(e)) return false;
       const k = e.comment || '';
       if (/^(角色\/前传|\[DLC\]前传)/.test(k)) return pre;
       if (k.startsWith('[DLC]魔王胜利')) return alt;
@@ -670,7 +671,7 @@
       if (k.startsWith('英灵/')) return name && (k.includes(name) || name.includes(k.slice(3)));
       return true;
     }).map(e => /^(英灵\/|\[DLC\])/.test(e.comment) ? {...e, disable:false} : e);
-    return {...book, entries};
+    return {...book, entries, chapters:ST.chapters.catalog(book)};
   };
   ST.cardContext = function (books, vars, input, messages, render) {
     const book = books.find(b => b.description === 'ayunsama/iseria-card@de9e3f3');
@@ -680,6 +681,8 @@
     if (hero.名称 && hero.状态 !== '沉睡' && hero.残响之力 > 90) want.push('[英灵二阶段·残响满溢觉醒]');
     const known = messages.filter(m => m.role === 'system').map(m => m.content).join('\n');
     const parts = [];
+    const chapter = ST.chapters.prompt(vars,book.chapters);
+    if (chapter) parts.push(chapter);
     for (const e of book.entries) {
       if (e.disable || !(want.includes(e.comment) || e.comment.startsWith('[纪元触发器]') ||
         (e.comment.startsWith('英灵/') && hero.名称 && e.comment.includes(hero.名称)))) continue;
