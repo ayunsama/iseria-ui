@@ -670,6 +670,21 @@
   };
 
   /* ---------------- 主入口：每回合变量落库前跑一遍 ---------------- */
+  // 面板操作只处理一次职业成长。经验、休息、产业和家族按剧情回合结算。
+  ST.spendJobPoint = function (vars, name) {
+    var actor = vars.主角;
+    var bs = actor && actor.基础状态;
+    var job = bs && bs.职业信息 && bs.职业信息[name];
+    if (!job || !(Number(bs.待分配职业等级) >= 1)) return null;
+    var next = ST.clone(vars), log = [];
+    var draft = next.主角;
+    draft.基础状态.职业信息[name].等级 = safeParseInt(job.等级, 0) + 1;
+    if (processActor(draft, actor, "主角", log) !== 1) return null;
+    ensureFaithPool(draft, log);
+    clampVitals(draft, log);
+    return next;
+  };
+
   ST.runTurnRules = function (prevVars, nextVars) {
     var log = [];
     var vars = nextVars;

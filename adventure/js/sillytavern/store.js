@@ -157,13 +157,28 @@
          初始值严格取自世界书 [316] initvar —— 不注入任何演示数值（角色未开局时全为空/0） */
       return ST.initialStatData();
     }
-    async function updateActiveChat(patch) {
+    // 只允许基于当前会话版本提交。持久化成功以后再发布新状态。
+    var saving = false;
+    async function updateActiveChat(patch, expected) {
+      if (busy()) return false;
       var chat = activeChat();
-      if (!chat) return;
-      var next = Object.assign({}, chat, patch, { updatedAt: Date.now() });
-      await ST.saveChat(next);
-      state.chats = state.chats.map(function (c) { return c.id === next.id ? next : c; });
-      notify();
+      if (!chat || (expected && chat !== expected)) {
+        showToast("旅途已更新，请重新打开面板", "warn");
+        return false;
+      }
+      saving = true;
+      try {
+        var next = Object.assign({}, chat, patch, { updatedAt: Date.now() });
+        await ST.saveChat(next);
+        state.chats = state.chats.map(function (c) { return c === chat ? next : c; });
+        notify();
+        return true;
+      } catch (err) {
+        showToast("保存失败，请检查本机存储后重试", "danger");
+        return false;
+      } finally {
+        saving = false;
+      }
     }
     function selectChat(id) {
       if (!state.chats.some(function(c){ return c.id===id; }) || busy()) return;
@@ -178,7 +193,11 @@
       if (state.activeChatId === id) activate(state.chats[0] ? state.chats[0].id : null);
       notify();
     }
-    async function setChatVariables(vars) { await updateActiveChat({ variables: vars }); }
+    function setChatVariables(vars, expected, creation) {
+      var patch = { variables: ST.clone(vars) };
+      if (creation) { patch.customOpening = true; patch.openingSent = false; }
+      return updateActiveChat(patch, expected);
+    }
 
     async function editMessage(id, content) {
       var chat = activeChat(); if (!chat) return;
@@ -349,6 +368,7 @@
     }
     var streamController = null;
     function busy() {
+      if (saving) { showToast("正在保存，请稍候", "warn"); return true; }
       if (!state.isSending) return false;
       showToast("请先停止生成或等待当前回合结束", "warn");
       return true;
@@ -960,7 +980,7 @@
           var latest = state.chats.filter(function (c) { return c.id === chat.id; })[0];
           // 已回退或被重生成替换的楼层不能再写入书记官结果。
           if (!latest || !latest.messages.some(function(m){ return m.id===chat.messages[chat.messages.length-1].id; })) return;
-          if (state.isSending && latest===activeChat()) return;
+          if ((saving || state.isSending) && latest===activeChat()) return;
           /* 编剧账：与人物账同一次书记官调用产出，一并落库 */
           var sp = (res.delta && res.delta.screenplay) ? ST.mergeScreenplay((latest.ledgers || ledgers || {}).screenplay, res.delta.screenplay, turn) : null;
           var nextLedgers = Object.assign({}, latest.ledgers || ledgers, { characters: merged });
@@ -1038,8 +1058,8 @@
         variablesAfter: ST.clone(vars),
         apiUsed: "opening"
       };
-      await updateActiveChat({ messages:[msg], variables:vars, openingSent:false, customOpening:false,
-        agentState:null, ledgers:null, compaction:null, memoryKey:ST.uuid() });
+      if (!await updateActiveChat({ messages:[msg], variables:vars, openingSent:false, customOpening:false,
+        agentState:null, ledgers:null, compaction:null, memoryKey:ST.uuid() }, chat)) return;
       showToast("已进入开场白「" + opening.name + "」，命运自此落笔", "success");
     }
 

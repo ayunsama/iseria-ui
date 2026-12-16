@@ -21,6 +21,19 @@
     function keyOf(store, rec) { return rec[KEYPATH[store]]; }
     return {
       kind: "memory",
+      async snapshot() {
+        var result = {};
+        STORES.forEach(function (s) { result[s] = ST.clone(Object.values(mem[s])); });
+        return result;
+      },
+      async replace(data) {
+        var draft = {};
+        STORES.forEach(function (s) {
+          draft[s] = Object.create(null);
+          data[s].forEach(function (r) { draft[s][keyOf(s, r)] = ST.clone(r); });
+        });
+        mem = draft;
+      },
       async get(store, key) { return mem[store][key] || undefined; },
       async put(store, rec) { mem[store][keyOf(store, rec)] = ST.clone(rec); },
       async del(store, key) { delete mem[store][key]; },
@@ -33,19 +46,49 @@
 
   /* ---------------- IndexedDB 后端 ---------------- */
   function createIdbBackend(db) {
+    // 请求成功后事务仍可能被取消，例如容量不足。只在事务完成后报告成功。
+    function transaction(names, mode, work) {
+      return new Promise(function (resolve, reject) {
+        var t = db.transaction(names, mode), result;
+        t.oncomplete = function () { resolve(result); };
+        t.onabort = function () { reject(t.error || new Error("数据库操作已取消")); };
+        try { result = work(t); }
+        catch (error) { t.abort(); reject(error); }
+      });
+    }
+    function write(name, work) {
+      return transaction(name, "readwrite", function (t) { work(t.objectStore(name)); });
+    }
     function tx(store, mode) { return db.transaction(store, mode).objectStore(store); }
     function req(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
     return {
       kind: "indexeddb",
+      snapshot: function () {
+        return transaction(STORES, "readonly", function (t) {
+          var result = {};
+          STORES.forEach(function (s) {
+            var r = t.objectStore(s).getAll();
+            r.onsuccess = function () { result[s] = r.result; };
+          });
+          return result;
+        });
+      },
+      replace: function (data) {
+        return transaction(STORES, "readwrite", function (t) {
+          STORES.forEach(function (s) {
+            var table = t.objectStore(s);
+            table.clear();
+            data[s].forEach(function (r) { table.add(r); });
+          });
+        });
+      },
       get: function (store, key) { return req(tx(store, "readonly").get(key)); },
-      put: function (store, rec) { return req(tx(store, "readwrite").put(rec)); },
-      del: function (store, key) { return req(tx(store, "readwrite").delete(key)); },
+      put: function (store, rec) { return write(store, function (os) { os.put(rec); }); },
+      del: function (store, key) { return write(store, function (os) { os.delete(key); }); },
       all: function (store) { return req(tx(store, "readonly").getAll()); },
-      clear: function (store) { return req(tx(store, "readwrite").clear()); },
+      clear: function (store) { return write(store, function (os) { os.clear(); }); },
       bulkPut: function (store, recs) {
-        var os = tx(store, "readwrite");
-        (recs || []).forEach(function (r) { os.put(r); });
-        return new Promise(function (res, rej) { os.transaction.oncomplete = function () { res(); }; os.transaction.onerror = function () { rej(os.transaction.error); }; });
+        return write(store, function (os) { (recs || []).forEach(function (r) { os.put(r); }); });
       },
       count: function (store) { return req(tx(store, "readonly").count()); }
     };
@@ -136,27 +179,31 @@
 
   ST.clearAllData = async function () {
     ensure();
-    for (var i = 0; i < STORES.length; i++) await backend.clear(STORES[i]);
+    await backend.replace({ chats: [], presets: [], lorebooks: [], settings: [], memories: [] });
   };
 
   ST.exportAllData = async function () {
     ensure();
-    return {
-      version: DB_VERSION,
-      exportedAt: Date.now(),
-      lorebooks: await backend.all("lorebooks"),
-      presets: await backend.all("presets"),
-      settings: await backend.all("settings"),
-      chats: await backend.all("chats")
-    };
+    return Object.assign({ version: DB_VERSION, exportedAt: Date.now() }, await backend.snapshot());
   };
 
   ST.importAllData = async function (backup) {
     ensure();
-    if (!backup || typeof backup !== "object") throw new Error("备份格式无效");
-    for (var i = 0; i < STORES.length; i++) {
-      var s = STORES[i];
-      if (Array.isArray(backup[s])) { await backend.clear(s); await backend.bulkPut(s, backup[s]); }
-    }
+    if (!backup || typeof backup !== "object" || backup.version > DB_VERSION)
+      throw new Error("备份格式或版本不支持");
+    // 旧版没有 memories，恢复时不能沿用另一份存档的记忆。
+    var data = Object.assign({ memories: [] }, backup);
+    STORES.forEach(function (s) {
+      var keys = new Set();
+      if (!Array.isArray(data[s])) throw new Error("备份缺少数据表 " + s);
+      data[s].forEach(function (row) {
+        var id = row && row[KEYPATH[s]];
+        if (id == null || id === "" || keys.has(id)) throw new Error(s + " 记录标识缺失或重复");
+        keys.add(id);
+        if (s === "chats" && (!Array.isArray(row.messages) || !row.variables || !row.variables.主角))
+          throw new Error("会话数据不完整");
+      });
+    });
+    await backend.replace(data);
   };
 })(window.ST);

@@ -88,29 +88,24 @@
   /* ---------------- 存档快照 ---------------- */
 
   /** 上传前剥离密钥：settings 里 api/secondary 的 apiKey 绝不上云 */
-  function stripKeys(backup) {
-    if (backup == null) return backup;
-    var out = JSON.parse(JSON.stringify(backup));
-    if (out && Array.isArray(out.settings)) {
-      out.settings.forEach(function (row) {
-        var s = row && row.value;
-        if (!s || typeof s !== "object") return;
-        ["api", "secondary"].forEach(function (k) {
-          if (s[k] && typeof s[k] === "object") {
-            if ("apiKey" in s[k]) s[k].apiKey = "";
-          }
-        });
-        if (s.agent && typeof s.agent === "object") delete s.agent.debug;
-      });
-    }
+  function portableSettings(row) {
+    var src = row.value || row, out = { key: "settings" };
+    ["activePresetId", "activeLorebookIds", "userName", "characterName", "theme",
+     "language", "uiMode", "customTags", "formatPromptTemplate", "worldEjsMode",
+     "thinkingDisplay", "narrative"].forEach(function (k) {
+      if (src[k] !== undefined) out[k] = src[k];
+    });
     return out;
   }
-
-  ST.cloudBuildPayload = function () {
-    var backup = ST.exportAllData();
+  function stripKeys(backup) {
+    return Object.assign({}, backup, { settings: backup.settings.map(portableSettings) });
+  }
+  ST.cloudBuildPayload = async function () {
+    var backup = await ST.exportAllData();
+    if (!backup.chats.length) throw new Error("没有可上传的会话");
     return { version: 2, kind: "iseria-cloud-save", exportedAt: Date.now(), data: stripKeys(backup) };
   };
-  ST.cloudStripKeys = stripKeys;   /* 测试钩子：密钥剥离是安全关键路径 */
+  ST.cloudStripKeys = stripKeys;
 
   /** 上传：有行则 update，无则 insert（客户端永不传 owner_id，DEFAULT auth.uid() + RLS 兜底） */
   ST.cloudUploadSave = async function (slot) {
@@ -118,7 +113,7 @@
     var session = await ST.cloudGetSession();
     if (!session) throw new Error("尚未登录：请先使用 WorkBuddy 账号登录。");
     var user = await ST.cloudGetUser();
-    var payload = ST.cloudBuildPayload();
+    var payload = await ST.cloudBuildPayload();
     var table = c().database.from("cloud_saves");
     var sel = await table.select("id").eq("slot", slot).maybeSingle();
     if (sel.error) throw new Error(sel.error.message || "查询云端存档失败");
@@ -144,22 +139,11 @@
     var payload = sel.data.payload;
     if (!payload || payload.kind !== "iseria-cloud-save" || !payload.data) throw new Error("云端存档格式无法识别。");
     var backup = payload.data;
-    /* 密钥回填：云端快照不含 apiKey，覆盖 settings 时保留本机密钥 */
-    try {
-      var local = await ST.exportAllData();
-      var localSettings = Array.isArray(local.settings) ? local.settings[0] : null;
-      if (localSettings && localSettings.value && Array.isArray(backup.settings) && backup.settings[0]) {
-        var ls = localSettings.value, cs = backup.settings[0].value;
-        ["api", "secondary"].forEach(function (k) {
-          if (ls[k] && cs[k]) {
-            if ("apiKey" in ls[k]) cs[k].apiKey = ls[k].apiKey;
-            if ("baseUrl" in ls[k] && ls[k].baseUrl) cs[k].baseUrl = ls[k].baseUrl;
-            if ("model" in ls[k] && ls[k].model) cs[k].model = ls[k].model;
-          }
-        });
-      }
-    } catch (e) { /* 回填失败不阻断恢复：云端本就没有密钥可泄露 */ }
-    await ST.importAllData(backup);
+    if (!Array.isArray(backup.chats) || !backup.chats.length || !Array.isArray(backup.settings))
+      throw new Error("云端快照没有完整会话，已保留本机存档");
+    var local = await ST.getSettings();
+    var settings = Object.assign({}, local || {}, portableSettings(backup.settings[0] || {}));
+    await ST.importAllData(Object.assign({}, backup, { settings: [settings] }));
     return { exportedAt: payload.exportedAt, updatedAt: sel.data.updated_at };
   };
 

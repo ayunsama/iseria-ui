@@ -86,19 +86,8 @@
   function jobSpPool() {
     var p = D.HERO_PC;
     var cls = p.cls || "";
-    if (!cls) return { get: function () { return 0; }, add: function () {}, sub: function () { return false; } };
-    var info = (p.jobInfo && p.jobInfo[cls]) || null;
-    if (!info) { p.jobInfo = p.jobInfo || {}; info = p.jobInfo[cls] = { 等级: p.jobLevel || 1, 技能点: 0 }; }
-    return {
-      get: function () { return Number(info.技能点) || 0; },
-      add: function (n) { info.技能点 = (Number(info.技能点) || 0) + n; syncHeroToVars(); },
-      sub: function (n) {
-        if ((Number(info.技能点) || 0) < n) return false;
-        info.技能点 = (Number(info.技能点) || 0) - n;
-        syncHeroToVars();
-        return true;
-      }
-    };
+    var info = p.jobInfo && p.jobInfo[cls];
+    return { get: function () { return Number(info && info.技能点) || 0; } };
   }
 
   /* 当前职业在创建器里的初始技能点合计（等级 × 每级点数 + 种族任选加成） */
@@ -526,8 +515,8 @@
           var fid = "F" + (Object.keys(flows).length + 1) + "_" + Math.floor(Date.now() / 1000) % 100000;
           flows[fid] = { 时间: String(next.世界.日期 || ""), 类型: "充入公账", 金额: amt, 物品: "家族公账", 数量: 1, 余额: next.主角.资产与能力.货币, 说明: "从随身金盾划入公账" };
           next.世界.追踪记录 = flows;
-          Promise.resolve(st.setChatVariables(next)).then(function () {
-            applyGameVariables(next);
+          st.setChatVariables(next, chat).then(function (ok) {
+            if (!ok) return;
             closeModal();
             toast({ type: "success", title: "已充入公账", msg: "公账 +" + amt + "，随身 -" + amt + "。" });
           });
@@ -779,10 +768,10 @@
         : Object.assign({},item,{物品名:name});
     });
     assets.装备栏=next;
-    try { await ST.store.setChatVariables(vars); saveSnapshot(); return true; }
-    catch(e) {
+    if (await ST.store.setChatVariables(vars, chat)) { saveSnapshot(); return true; }
+    else {
       if (ST.store.activeChat()===chat) applyGameVariables(chat.variables);
-      ST.store.showToast("装备保存失败，请重试","danger");
+      return false;
     }
   }
   function showItem(it) {
@@ -875,8 +864,11 @@
     /* 已习得 = p.skills ∪ 创建器点选的 starterSkills（旧存档只有后者） */
     var _ownedMap = {};
     Object.keys(p.skills || {}).forEach(function (k) { _ownedMap[k] = p.skills[k] || {}; });
+    var current = ST.store.activeChat();
+    var assets = current && (current.variables.主角 || {}).资产与能力;
+    var removed = (assets && assets._删除技艺) || {};
     (p.starterSkills || []).forEach(function (sk) {
-      if (sk && sk.名称 && !_ownedMap[sk.名称]) _ownedMap[sk.名称] = { 等级: sk.等级 || 1, 描述: sk.说明 || "" };
+      if (sk && sk.名称 && !removed[sk.名称] && !_ownedMap[sk.名称]) _ownedMap[sk.名称] = { 等级: sk.等级 || 1, 描述: sk.说明 || "" };
     });
     var owned = Object.keys(_ownedMap);
     $("#points-value").textContent = started ? (jobSpPool().get()) : "—";
@@ -985,11 +977,6 @@
     try { chat = st && st.activeChat ? st.activeChat() : null; } catch (e) { chat = null; }
     return chat;
   }
-  function commitSkillVars(chat, next) {
-    var st = window.TAVERN && window.TAVERN.store;
-    if (!st || !chat) return Promise.resolve();
-    return Promise.resolve(st.setChatVariables(next)).then(function () { applyGameVariables(next); });
-  }
   function openSkillEdit(name, _unused) {
     var chat = skillVarsChat();
     if (!chat) { toast({ type: "warn", title: "尚未开局", msg: "技能改写在开局后才有存档可写。" }); return; }
@@ -1021,7 +1008,8 @@
           next.主角.资产与能力.角色技能[nm] = { 等级: lv, 说明: desc, 描述: desc, 来源: "玩家手动" };
           /* 重新加回来的名字要摘掉墓碑，否则永远显示不出来 */
           if (next.主角.资产与能力._删除技艺) delete next.主角.资产与能力._删除技艺[nm];
-          commitSkillVars(chat, next).then(function () {
+          ST.store.setChatVariables(next, chat).then(function (ok) {
+            if (!ok) return;
             closeModal();
             renderSkills(); renderCharacter();
             toast({ type: "success", title: name ? "已修改技艺" : "已新增技艺", msg: nm + " Lv." + lv });
@@ -1039,14 +1027,13 @@
       next.主角 = next.主角 || {};
       next.主角.资产与能力 = next.主角.资产与能力 || {};
       var ac = next.主角.资产与能力;
-      /* 三处一起删，少一处都会「删了又回来」：
-         ① 变量里的角色技能  ② 墓碑表（挡住创建器点选的那些）
-         ③ 内存里的 p.skills（否则本回合界面不会变） */
+      /* 删除标记同时阻止旧创建器的初始技能回填。 */
       if (ac.角色技能) delete ac.角色技能[name];
       ac._删除技艺 = ac._删除技艺 || {};
       ac._删除技艺[name] = 1;
-      if (D.HERO_PC.skills) delete D.HERO_PC.skills[name];
-      commitSkillVars(chat, next).then(function () {
+
+      ST.store.setChatVariables(next, chat).then(function (ok) {
+        if (!ok) return;
         renderSkills(); renderCharacter();
         toast({ type: "info", title: "已删除", msg: name });
       });
@@ -1054,6 +1041,9 @@
   }
 
   function showSkill(prof, tier, n, isOwned) {
+    var chat = ST.store.activeChat();
+    var cls = D.HERO_PC.cls;
+    var required = Number((String(tier.level).match(/\d+/) || [1])[0]);
     openModal({
       eyebrow: prof.tree + " · " + tier.level,
       title: n.name,
@@ -1067,20 +1057,29 @@
       onMount: function (root) {
         var b = $("#skill-learn", root);
         if (!b) return;
-        b.addEventListener("click", function () {
-          var pool = jobSpPool();
-          if (pool.get() < n.cost) {
-            toast({ type: "warn", title: "技能点不足", msg: "需要 " + n.cost + " 点，当前职业技能点仅有 " + pool.get() + " 点。" });
-            return;
+        b.addEventListener("click", async function () {
+          if (!chat || b.disabled) return;
+          var vars = ST.clone(chat.variables);
+          var job = vars.主角.基础状态.职业信息[cls];
+          if (!job || !(Number(job.等级) >= required)) {
+            ST.store.showToast("需要职业等级 " + required, "warn"); return;
           }
-          if (!pool.sub(n.cost)) return;
-          /* 习得写入主角实际技艺表（与创建器 / 引擎同一数据源）；变量树由 syncHeroToVars 同步 */
-          D.HERO_PC.skills = D.HERO_PC.skills || {};
-          D.HERO_PC.skills[n.name] = { 等级: 1, 描述: n.desc };
+          var cost = Number(n.cost);
+          if (!(cost >= 0 && Number(job.技能点) >= cost)) {
+            ST.store.showToast("职业技能点不足", "warn"); return;
+          }
+          var ac = vars.主角.资产与能力;
+          var skills = ac.角色技能 || (ac.角色技能 = {});
+          if (skills[n.name] && !(ac._删除技艺 || {})[n.name]) return;
+          job.技能点 -= cost;
+          skills[n.name] = { 等级: 1, 描述: n.desc, 来源: "技能树" };
+          if (ac._删除技艺) delete ac._删除技艺[n.name];
+          b.disabled = true;
+          if (!await ST.store.setChatVariables(vars, chat)) { b.disabled = false; return; }
           closeModal();
           renderSkills();
           renderCharacter();
-          toast({ type: "success", title: "习得成功", msg: n.name + "（剩余职业技能点 " + pool.get() + " 点）" });
+          toast({ type: "success", title: "习得成功", msg: n.name + "（剩余职业技能点 " + job.技能点 + " 点）" });
         });
       }
     });
@@ -1362,25 +1361,8 @@
   }
 
   /* 变量树落库 + 回灌：信仰之池的三种恢复与施法共用同一条写回路径 */
-  function commitFaithVars(vars) {
-    var STx = window.ST, st = STx && STx.store;
-    var chat = null;
-    try { chat = st && st.activeChat ? st.activeChat() : null; } catch (e) { chat = null; }
-    if (!chat) return null;
-    try {
-      if (STx.saveChat) {
-        var pr = STx.saveChat(Object.assign({}, chat, { variables: vars, updatedAt: Date.now() }));
-        if (pr && pr.catch) pr.catch(function () { });
-      }
-      if (st.state && st.state.chats) {
-        st.state.chats = st.state.chats.map(function (c) { return c.id === chat.id ? Object.assign({}, c, { variables: vars }) : c; });
-      }
-    } catch (e) { /* 落库失败不影响界面 */ }
-    applyGameVariables(vars);
-    return chat;
-  }
   /* 施法：向神明祈求 → 扣信仰之池（不扣 MP）→ 落库。池不足则不施放。 */
-  function faithCast(name) {
+  async function faithCast(name) {
     var p = D.HERO_PC;
     var d = (p.divines || {})[name];
     if (!hasFaith()) {
@@ -1406,7 +1388,7 @@
       toast({ type: "warn", title: "尚未开局", msg: "施法只在正式开局后的存档里结算。" });
       return;
     }
-    var vars = chat.variables || {};
+    var vars = STx.clone(chat.variables || {});
     var pcv = vars.主角 || (vars.主角 = {});
     var bs = pcv.基础状态 || (pcv.基础状态 = {});
     /* 先把界面池值同步进变量，避免两处不一致导致扣错 */
@@ -1416,7 +1398,7 @@
       toast({ type: "warn", title: "信仰之池不足", msg: "「" + name + "」需信仰 " + cost + "。" });
       return;
     }
-    commitFaithVars(vars);
+    if (!await st.setChatVariables(vars, chat)) return;
     renderDivine();
     var after = (vars.主角.基础状态.信仰之池 || {}).当前;
     toast({ type: "arcane", title: "祈求 · " + name, msg: "信仰之池 " + view.当前 + " → " + after + " / " + view.最大 + "（消耗 " + cost + "）。" });
@@ -1426,7 +1408,7 @@
      不再即时改池（那是「点一下就满」，没有意义）：写 /世界/恢复/类型，下一回合
      rules-engine 的 settleRest 读走、按次数上限结算、然后清空标记。
      效果不会丢，但玩家得真的在剧情里歇下来。 */
-  function queueRest(kind, note) {
+  async function queueRest(kind, note) {
     var STx = window.ST, st = STx && STx.store;
     var chat = null;
     try { chat = st && st.activeChat ? st.activeChat() : null; } catch (e) { chat = null; }
@@ -1445,7 +1427,7 @@
     vars.世界.恢复 = Object.assign({ 类型: "", 说明: "", 计日: "", 短休次数: 0, 祈祷次数: 0, 长休次数: 0 }, vars.世界.恢复 || {});
     vars.世界.恢复.类型 = kind === "long" ? "长休" : (kind === "short" ? "短休" : "祈祷");
     vars.世界.恢复.说明 = String(note || "玩家在神术栏请求");
-    commitFaithVars(vars);
+    if (!await st.setChatVariables(vars, chat)) return;
     renderDivine();
     toast({
       type: "info", title: "已献上" + label,
@@ -3196,19 +3178,24 @@
       var f = file.files && file.files[0];
       if (!f) return;
       if (f.size > 8 * 1024 * 1024) { toast({ type: "warn", title: "图片过大", msg: "请选择 8MB 以内的图片。" }); return; }
+      var chat = ST.store.activeChat();
+      if (!chat) return;
       var reader = new FileReader();
       reader.onload = function () {
         var img = new Image();
-        img.onload = function () {
+        img.onload = async function () {
           var size = 256;
           var scale = Math.min(1, size / Math.max(img.width, img.height));
           var cv = document.createElement("canvas");
           cv.width = Math.max(1, Math.round(img.width * scale));
           cv.height = Math.max(1, Math.round(img.height * scale));
           cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-          D.HERO_PC.avatar = cv.toDataURL("image/jpeg", 0.86);
+          var avatar = cv.toDataURL("image/jpeg", 0.86);
+          var vars = ST.clone(chat.variables);
+          vars.主角.基础信息.头像 = "[已设置]";
+          if (!await ST.store.setChatVariables(vars, chat)) return;
+          D.HERO_PC.avatar = avatar;
           saveSnapshot();
-          syncHeroToVars();
           renderCharacter();
           toast({ type: "success", title: "头像已更换", msg: "已保存到本机存档与变量树。" });
         };
@@ -4057,11 +4044,12 @@
         await store.createChat((draft.name||"旅人")+" · 新旅途");
         S.hall=draft; S.dlc=dlc;
       }
-      createHero();
+      await createHero();
     } catch(e) { toast({type:"danger",title:"创建失败",msg:e.message}); }
     finally { creating=false; }
   }
-  function createHero() {
+  async function createHero() {
+    var previous = ST.clone(D.HERO_PC), wasStarted = S.started;
     var H = D.HALL;
     var race = H.races.filter(function (x) { return x.id === S.hall.race; })[0];
     var cls = H.classes.filter(function (x) { return x.id === S.hall.cls; })[0];
@@ -4281,7 +4269,11 @@
     if (PROF_TREE_MAP[S.hall.cls]) S.prof = PROF_TREE_MAP[S.hall.cls];
     /* 开局三联：①档案写进叙事变量树（模型从第一句起就知道你是谁）
                 ②本机存档落盘（刷新不回档） */
-    syncHeroToVars(true);
+    if (!await syncHeroToVars(true)) {
+      D.HERO_PC = previous;
+      S.started = wasStarted;
+      return;
+    }
     saveSnapshot();
     renderCharacter(); renderHud(); renderSettings && renderSettings(); renderSkills();
     renderInventory(); renderHeroes(); renderCombat();
@@ -5152,33 +5144,20 @@
     var chat = null;
     try { chat = st.activeChat(); } catch (e) { return false; }
     if (!chat) return false;
-    var base = chat.variables || (ST.initialStatData ? ST.initialStatData() : {});
-    var patch=heroToVarsPatch();
-    var next;
-    if (isCreation) {
-      next=ST.deepMerge(ST.initialStatData(),patch);
-    } else {
-      // 购买技能和分配属性不应重建主角，更不能把信仰之池回满。
-      next=ST.clone(base);
-      var actor=next.主角;
-      actor.基础属性=Object.assign({},actor.基础属性,patch.主角.基础属性);
-      actor.基础状态.职业信息=ST.deepMerge(actor.基础状态.职业信息||{},patch.主角.基础状态.职业信息);
-      actor.资产与能力.角色技能=ST.deepMerge(actor.资产与能力.角色技能||{},patch.主角.资产与能力.角色技能);
+    var patch = heroToVarsPatch();
+    var next = isCreation ? ST.deepMerge(ST.initialStatData(), patch) : ST.clone(chat.variables);
+    if (!isCreation) {
+      next.主角.基础信息.头像 = patch.主角.基础信息.头像;
+      Object.assign(next.主角.基础属性, patch.主角.基础属性);
+      var assets = next.主角.资产与能力;
+      assets.角色技能 = ST.deepMerge(assets.角色技能 || {}, patch.主角.资产与能力.角色技能);
+      Object.keys(assets._删除技艺 || {}).forEach(function (key) {
+        if (assets._删除技艺[key]) delete assets.角色技能[key];
+      });
+      var status = next.主角.基础状态;
+      status.职业信息 = ST.deepMerge(status.职业信息 || {}, patch.主角.基础状态.职业信息);
     }
-    var saved = Object.assign({},chat,{variables:next,updatedAt:Date.now()});
-    if (isCreation) { saved.customOpening=true; saved.openingSent=false; }
-    try {
-      if (ST.saveChat) {
-        var p = ST.saveChat(saved);
-        if (p && p.catch) p.catch(function () { st.showToast("保存角色失败，请检查本地存储。", "danger"); });
-      }
-      if (st.state && st.state.chats) {
-        st.state.chats = st.state.chats.map(function (c) {
-          return c.id === chat.id ? saved : c;
-        });
-      }
-    } catch (e) { /* store 未就绪：界面照常，下一回合还会再写 */ }
-    return true;
+    return st.setChatVariables(next, chat, isCreation);
   }
 
   /* 分配属性点：原来那个按钮只会给智力 +1 且只改内存（刷新即回滚、模型也不知道）。
@@ -5214,80 +5193,32 @@
   }
 
   /** 把 n 点写进指定属性：同时改内存状态、变量树与存档 */
-  function allocateAttr(key, n) {
-    var STx = window.ST, st = STx && STx.store;
-    var p = D.HERO_PC;
-    n = Math.max(1, Math.min(Number(n) || 1, p.freePoints || 0));
-    if (!n) return;
-    var cap = D.ATTR_CAP;
-    if ((p.attrs[key] || 0) + n > cap) n = Math.max(0, cap - (p.attrs[key] || 0));
-    if (!n) { toast({ type: "warn", title: "已达封顶", msg: key + " 不能超过 " + cap + "。" }); return; }
-    var chat = null;
-    try { chat = st && st.activeChat ? st.activeChat() : null; } catch (e) { chat = null; }
-    if (chat) {
-      var vars = chat.variables || {};
-      var pcv = vars.主角 || (vars.主角 = {});
-      var ba = pcv.基础属性 || (pcv.基础属性 = {});
-      ba[key] = (Number(ba[key]) || 0) + n;
-      ba.未分配点数 = Math.max(0, (Number(ba.未分配点数) || 0) - n);
-      try {
-        if (STx.saveChat) {
-          var pr = STx.saveChat(Object.assign({}, chat, { variables: vars, updatedAt: Date.now() }));
-          if (pr && pr.catch) pr.catch(function () { });
-        }
-        if (st.state && st.state.chats) {
-          st.state.chats = st.state.chats.map(function (c) { return c.id === chat.id ? Object.assign({}, c, { variables: vars }) : c; });
-        }
-      } catch (e) { /* 落库失败：内存已改，下一回合仍会双写 */ }
-      applyGameVariables(vars);
-    } else {
-      p.attrs[key] = (p.attrs[key] || 0) + n;
-      p.freePoints = Math.max(0, (p.freePoints || 0) - n);
-    }
-    renderCharacter(); renderHud();
-    toast({ type: "success", title: "属性已提升", msg: key + " +" + n + " → " + D.HERO_PC.attrs[key] + "，剩余 " + D.HERO_PC.freePoints + " 点。" });
+  async function allocateAttr(key, n) {
+    var st = ST.store, chat = st.activeChat();
+    if (!chat || D.ATTR_KEYS.indexOf(key) < 0) return;
+    var vars = ST.clone(chat.variables);
+    var ba = vars.主角.基础属性;
+    var value = Number(ba[key]) || 0;
+    n = Math.floor(Math.min(Number(n), Number(ba.未分配点数), D.ATTR_CAP - value));
+    if (!(n > 0)) return st.showToast("没有可用点数或属性已封顶", "warn");
+    ba[key] = value + n;
+    ba.未分配点数 -= n;
+    if (!await st.setChatVariables(vars, chat)) return;
+    toast({type:"success", title:"属性已提升", msg:key + " +" + n + "，剩余 " + ba.未分配点数 + " 点"});
   }
 
   /* 手动消耗「待分配职业等级」提升主职业（卡内由升级脚本按钮提供，网页端此前没有入口，
      模型忘了写职业等级时玩家就永远长不了 HP / MP / SP 与技能点） */
-  function spendJobLevel() {
-    var ST = window.ST, st = ST && ST.store;
-    if (!st || !st.activeChat) return;
-    var chat = null;
-    try { chat = st.activeChat(); } catch (e) { return; }
+  async function spendJobLevel() {
+    var st = ST.store, chat = st.activeChat();
     if (!chat) return;
-    var p = D.HERO_PC;
-    var main = p.cls || "";
-    var vars = chat.variables || {};
-    var pc = vars.主角 || (vars.主角 = {});
-    var bs = pc.基础状态 || (pc.基础状态 = {});
-    var jobs = bs.职业信息 || (bs.职业信息 = {});
-    var pending = Number(bs.待分配职业等级) || 0;
-    if (pending <= 0) { toast({ type: "warn", title: "无可用的职业等级", msg: "先靠经验升级拿到「待分配职业等级」。" }); return; }
-    var name = (jobs[main] ? main : Object.keys(jobs)[0]) || main;
-    if (!name) { toast({ type: "warn", title: "没有职业", msg: "尚未选定主职业。" }); return; }
-    jobs[name] = jobs[name] || { 等级: 0, 技能点: 0 };
-    var prev = ST.clone ? ST.clone(vars) : JSON.parse(JSON.stringify(vars));
-    jobs[name].等级 = (Number(jobs[name].等级) || 0) + 1;
-    /* 待分配职业等级由规则引擎在 processActor 里扣，这里不能先扣一次，否则会双倍扣减 */
-    var ruled = ST.runTurnRules ? ST.runTurnRules(prev, vars) : { vars: vars, log: [] };
-    var next = ruled.vars;
-    try {
-      if (ST.saveChat) {
-        var pr = ST.saveChat(Object.assign({}, chat, { variables: next, updatedAt: Date.now() }));
-        if (pr && pr.catch) pr.catch(function () { });
-      }
-      if (st.state && st.state.chats) {
-        st.state.chats = st.state.chats.map(function (c) { return c.id === chat.id ? Object.assign({}, c, { variables: next }) : c; });
-      }
-    } catch (e) { /* 落库失败不影响界面 */ }
-    applyGameVariables(next);
-    renderCharacter(); renderHud();
-    var hp = D.HERO_PC.vitals.hp;
-    toast({
-      type: "success", title: "职业等级提升",
-      msg: "「" + name + "」→ Lv" + jobs[name].等级 + "，HP 上限 " + hp[1] + "，剩余待分配 " + bs.待分配职业等级
-    });
+    var name = D.HERO_PC.cls;
+    var next = ST.spendJobPoint(chat.variables, name);
+    if (!next) return st.showToast("没有可分配的职业等级", "warn");
+    if (!await st.setChatVariables(next, chat)) return;
+    var bs = next.主角.基础状态;
+    toast({type:"success", title:"职业等级提升", msg:name + " → Lv." +
+      bs.职业信息[name].等级 + "，剩余待分配 " + bs.待分配职业等级});
   }
 
   function boot() {

@@ -1355,7 +1355,7 @@
     var vars = Object.assign({}, chat.variables || {});
     vars.世界 = Object.assign({}, vars.世界 || {});
     vars.世界.叙述者 = Object.assign({}, vars.世界.叙述者 || {}, { 临时: "", 来源: "" });
-    await store.setChatVariables(vars);
+    if (!await store.setChatVariables(vars, chat)) return;
     paintNarratorName();
     UI.toast({ type: "info", title: "已结束临时叙述", msg: "下一回合回到设置里选的那位叙述者。" });
     UI.closeModal();
@@ -1545,10 +1545,11 @@
   function openVariables() {
     var chat = store.activeChat();
     if (!chat) return;
-    var rows = Object.keys(chat.variables || {}).map(function (k) {
+    var keys = Object.keys(chat.variables || {});
+    var rows = keys.map(function (k) {
       var v = chat.variables[k];
       var isObj = v && typeof v === "object";
-      return '<div class="tv-var-row"><input class="tv-var-k" value="' + esc(k) + '" />' +
+      return '<div class="tv-var-row"><input class="tv-var-k" ' + (isObj ? "readonly " : "") + 'value="' + esc(k) + '" />' +
         '<input class="tv-var-v" value="' + esc(isObj ? JSON.stringify(v) : v) + '" ' + (isObj ? 'readonly title="嵌套对象（由 AI 深合并维护）"' : "") + " /></div>";
     }).join("");
     var body = '<p class="hint">这里的变量由每回合结算自动更新，并注入叙事引擎的提示词；也可以手动增改。</p>' +
@@ -1563,16 +1564,23 @@
           list.insertAdjacentHTML("beforeend", '<div class="tv-var-row"><input class="tv-var-k" placeholder="名称" /><input class="tv-var-v" placeholder="值" /></div>');
         });
         document.getElementById("var-save").addEventListener("click", async function () {
-          var next = {};
-          root.querySelectorAll(".tv-var-row").forEach(function (row) {
-            var k = row.querySelector(".tv-var-k").value.trim();
-            var raw = row.querySelector(".tv-var-v").value;
-            if (!k) return;
-            if (row.querySelector(".tv-var-v").readOnly) { next[k] = chat.variables[k]; return; }
-            var num = Number(raw);
-            next[k] = raw !== "" && !Number.isNaN(num) ? num : raw;
-          });
-          await store.setChatVariables(next);
+          var next = Object.create(null);
+          var rows = root.querySelectorAll(".tv-var-row");
+          for (var i=0; i<rows.length; i++) {
+            var key = rows[i].querySelector(".tv-var-k").value.trim();
+            var input = rows[i].querySelector(".tv-var-v");
+            var raw = input.value;
+            if (!key) continue;
+            if (Object.prototype.hasOwnProperty.call(next, key)) {
+              store.showToast("变量名重复，请修改：" + key, "warn"); return;
+            }
+            var original = chat.variables[keys[i]];
+            if (i < keys.length && (input.readOnly || raw === input.defaultValue)) next[key] = original;
+            else if (typeof original === "boolean" && /^(true|false)$/.test(raw)) next[key] = raw === "true";
+            else if (typeof original !== "string" && raw.trim() && Number.isFinite(Number(raw))) next[key] = Number(raw);
+            else next[key] = raw;
+          }
+          if (!await store.setChatVariables(next, chat)) return;
           lastVarsKey = "";
           paint();
           UI.closeModal();
