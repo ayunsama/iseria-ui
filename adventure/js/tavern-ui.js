@@ -301,7 +301,7 @@
         var pKey = (last && last.id ? last.id : "") + "|" + pTags.join(",") + "|" + pTags.length;
         if (pKey !== lastPanelKey) {
           lastPanelKey = pKey;
-          el.panels.innerHTML = ST.renderPanels ? ST.renderPanels(last.parsed) : "";
+          el.panels.innerHTML = last && last.parsed && ST.renderPanels ? ST.renderPanels(last.parsed) : "";
         }
       }
     }

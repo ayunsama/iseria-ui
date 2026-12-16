@@ -501,20 +501,9 @@
         '<button class="btn btn-gold" id="fund-ok" type="button">充入</button>',
       onMount: function () {
         document.getElementById("fund-ok").addEventListener("click", function () {
-          var amt = Math.floor(Number((document.getElementById("fund-amt") || {}).value) || 0);
-          if (!(amt > 0)) { toast({ type: "warn", title: "金额无效" }); return; }
-          if (amt > money) { toast({ type: "warn", title: "钱不够", msg: "随身只有 " + money + "。" }); return; }
-          var next = D.__clone ? D.__clone(vars) : JSON.parse(JSON.stringify(vars));
-          next.家族 = Object.assign({}, next.家族 || {});
-          next.家族.公账 = (Number(next.家族.公账) || 0) + amt;
-          next.主角 = Object.assign({}, next.主角 || {});
-          next.主角.资产与能力 = Object.assign({}, next.主角.资产与能力 || {});
-          next.主角.资产与能力.货币 = money - amt;
-          next.世界 = Object.assign({}, next.世界 || {});
-          var flows = Object.assign({}, next.世界.追踪记录 || {});
-          var fid = "F" + (Object.keys(flows).length + 1) + "_" + Math.floor(Date.now() / 1000) % 100000;
-          flows[fid] = { 时间: String(next.世界.日期 || ""), 类型: "充入公账", 金额: amt, 物品: "家族公账", 数量: 1, 余额: next.主角.资产与能力.货币, 说明: "从随身金盾划入公账" };
-          next.世界.追踪记录 = flows;
+          var amt = Number(document.getElementById("fund-amt").value);
+          var next = ST.depositFund(vars, amt);
+          if (!next) { toast({type:"warn", title:"请输入不超过随身余额的正整数"}); return; }
           st.setChatVariables(next, chat).then(function (ok) {
             if (!ok) return;
             closeModal();
@@ -534,11 +523,6 @@
     var fam = p.family || { note: "", members: {} };
     var members = fam.members || {};
     var names = Object.keys(members);
-    if (!names.length) {
-      return '<div class="card c-6"><div class="card-title">' + icon("i-crest") + "家族</div>" +
-        '<p class="hint">还没有家族记录。剧情里成亲、认亲、收养、生育之后，成员会出现在这里；' +
-        "子辈会按月结算培养进度，由书记官分配属性点并写下成长记录。</p></div>";
-    }
     var rows = names.map(function (n) {
       var m = members[n] || {};
       var dead = /已故|失踪/.test(String(m.存亡 || ""));
@@ -581,7 +565,7 @@
       '<button class="btn btn-ghost btn-sm" data-fund-add type="button">充入公账</button>' +
       "</div>" +
       (fam.note ? '<p class="hint" style="margin-top:0">' + esc(fam.note) + "</p>" : "") +
-      '<div class="fam-list">' + rows + "</div></div>";
+      (rows ? '<div class="fam-list">' + rows + '</div>' : '<p class="hint">暂无家族成员，公账可以先存入资金。</p>') + "</div>";
   }
 
   function estateCardHTML() {
@@ -611,7 +595,7 @@
       ? '<div class="estate-sub">最近流水</div><div class="estate-flow">' + flows.slice(-8).reverse().map(function (f) {
           return '<div class="estate-flow-row"><span>' + esc(f.时间) + "</span><em>" + esc(f.类型) + "</em>" +
             '<b class="' + (f.金额 >= 0 ? "pos" : "neg") + '">' + (f.金额 >= 0 ? "+" : "") + f.金额 + "</b>" +
-            "<i>余额 " + f.余额 + "</i></div>";
+            "<i>随身 " + f.余额 + (f.公账余额 != null ? " · 公账 " + f.公账余额 : "") + "</i></div>";
         }).join("") + "</div>"
       : "";
     return '<div class="card c-6"><div class="card-title">' + icon("i-coin") + "产业 · 经济" +
@@ -4587,6 +4571,9 @@
       p.faithPool = [fpv.当前, fpv.最大];
       /* 家族 / 产业：源码根容器（/家族、/产业）。成员与产业都按原 schema 读，
          界面只做展示，收益结算在 rules-engine（AI 不许手写收益）。 */
+      p.family = null;
+      p.estates = {};
+      p.cashflow = [];
       if (vars.家族 && typeof vars.家族 === "object") {
         p.family = {
           note: String(vars.家族.谱系说明 || ""),
@@ -4602,7 +4589,7 @@
           return {
             时间: String(f.时间 || ""), 类型: String(f.类型 || ""),
             金额: Number(f.金额) || 0, 物品: String(f.物品 || ""),
-            余额: Number(f.余额) || 0, 说明: String(f.说明 || "")
+            公账余额: f.公账余额 == null ? null : Number(f.公账余额) || 0, 余额: Number(f.余额) || 0, 说明: String(f.说明 || "")
           };
         }).filter(function (f) { return f.时间 || f.类型 || f.金额; });
         p.cashflow = _flows.slice(-12);

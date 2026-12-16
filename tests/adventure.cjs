@@ -204,6 +204,66 @@ await p.reload();await p.waitForFunction(()=>ST.store.state.initialized);
 check('刷新后保留契约与神术',await p.evaluate(()=>APP.D.HERO_PC.spiritBond===62&&!!APP.D.HERO_PC.divines.治愈之光));
 await p.evaluate(async()=>{await ST.store.createChat('后续检查');APP.switchView('tavern')});
 
+const econ=await p.evaluate(async()=>{
+ const date=m=>'圣光历1497年'+m+'月', out={}, s=ST.store;
+ function seed(){
+  const v=ST.initialStatData();
+  v.主角.基础信息.姓名='云';v.主角.资产与能力.货币=100;
+  v.世界.日期=date(1);v.世界.追踪记录={F1:{类型:'原流水',金额:1}};
+  v.家族={公账:0,成员:{}};
+  v.产业={农庄:{上次结算:date(1),每期收益:11,结算周期:'每季度'}};
+  return v;
+ }
+ function advance(v,m){
+  const next=ST.clone(v);next.世界.日期=date(m);
+  return ST.runTurnRules(v,next).vars;
+ }
+ const purse=v=>v.主角.资产与能力.货币, sum=v=>purse(v)+v.家族.公账;
+ let v=advance(seed(),5);
+ out.history=v.世界.追踪记录.F1?.类型==='原流水';
+ out.anchor=v.产业.农庄.上次结算===date(4);
+ v=advance(v,7);out.quarter=sum(v)===122;
+ out.same=sum(advance(v,7))===sum(v);
+ out.invalid=sum(advance(seed(),13))===100;
+ v=seed();v.产业.农庄.结算周期='每月';v.产业.农庄.每期收益=2;
+ const fast=advance(v,6), slow=[2,3,4,5,6].reduce(advance,v);
+ out.split=fast.家族.公账===slow.家族.公账&&purse(fast)===purse(slow);
+ const plan=x=>x.家族.成员.小云.培养计划;
+ v=seed();v.产业={};v.家族.公账=5;
+ v.家族.成员.小云={世代:'子辈',培养计划:{每期投入:10,成长进度:0,上次结算:date(1)}};
+ const trained=advance(v,2);
+ out.fund=trained.家族.公账===0&&purse(trained)===95;
+ out.training=Object.values(trained.世界.追踪记录).some(f=>f.类型==='家族培养'&&f.金额===-10);
+ const mixed=seed();mixed.主角.资产与能力.货币=0;mixed.家族.成员=ST.clone(v.家族.成员);
+ const jump=advance(mixed,5),step=[2,3,4,5].reduce(advance,mixed);
+ out.order=sum(jump)===0&&purse(jump)===purse(step)&&sum(jump)===sum(step)&&plan(jump).成长进度===plan(step).成长进度;
+ plan(v).每期投入=-10;
+ v.世界.日期=date(2);out.negative=ST.settleFamily(v,[]).paid===0;
+ const forged=ST.clone(trained);plan(forged).成长进度=97;plan(forged).上次结算=date(12);
+ out.managed=plan(ST.runTurnRules(trained,forged).vars).成长进度===plan(trained).成长进度;
+ const ui=seed();ui.家族.公账=4;await s.setChatVariables(ui);TAVERN.paint();APP.renderCharacter();
+ const open=document.querySelector('[data-fund-add]');out.visible=!!open;
+ if(open){
+  open.click();document.querySelector('#fund-amt').value='35';document.querySelector('#fund-ok').click();
+  await new Promise(r=>setTimeout(r,150));
+  const current=s.activeChat().variables;
+  out.transfer=sum(current)===104&&purse(current)===65&&current.家族.公账===39;
+  out.flow=Object.values(current.世界.追踪记录).at(-1).金额===-35;
+ }
+ await s.createChat('跨季度重试');
+ const priorSend=ST.sendStream, priorApi=ST.clone(s.state.settings.api), priorAgent=s.state.settings.agent;
+ Object.assign(s.state.settings.api,{apiKey:'mock',model:'mock'});s.state.settings.agent={enabled:false,compaction:'off',memory:'off',ledgerEnabled:false};
+ await s.setChatVariables(seed());
+ ST.sendStream=async(router,a)=>{a.onChunk('<maintext>春去夏来。</maintext><UpdateVariable><JSONPatch>[{"op":"replace","path":"/世界/日期","value":"圣光历1497年4月1日"}]</JSONPatch></UpdateVariable>');return {}};
+ await s.sendGameMessage('时光推进');const balance=()=>sum(s.activeChat().variables);const first=balance();await s.regenerateLast();
+ out.retry=first===111&&balance()===111;
+ const user=s.activeChat().messages.find(m=>m.role==='user');if(user)await s.rollbackTo(user.id);
+ out.back=user&&balance()===100&&s.activeChat().variables.产业.农庄.上次结算===date(1);
+ ST.sendStream=priorSend;s.state.settings.api=priorApi;s.state.settings.agent=priorAgent;
+ await s.createChat('经济检查结束');APP.switchView('tavern');return out;
+});
+for(const [key,label] of Object.entries({order:'跳月时按月先入账再培养',retry:'跨季度重生成只入账一次',back:'回退恢复余额和周期',history:'旧流水不被覆盖',anchor:'季度保留余月',quarter:'跨季补算',same:'同月不重复',invalid:'忽略非法月份',split:'逐月与跨月分账一致',fund:'培养优先公账',training:'培养支出有流水',negative:'负投入不产生负支付',managed:'保护培养进度',visible:'无成员也能查看公账',transfer:'转账守恒',flow:'转账流水方向正确'}))check(label,econ[key]);
+
 const nav=await p.evaluate(()=>{
  let results=[]; for(const b of document.querySelectorAll('.rail-btn[data-view]')){b.click();results.push([b.dataset.view,document.querySelector('.view.is-active')?.dataset.view]);}
  APP.switchView('tavern');return results.filter(([a,b])=>a!==b)

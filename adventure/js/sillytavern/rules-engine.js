@@ -406,61 +406,75 @@
      AI 绝对禁止手写收益，所以这段必须由脚本做，否则产业只是一个好看的列表。 */
   function parseLoreDate(v) {
     var m = /圣光历\s*(\d+)\s*年\s*(\d+)\s*月/.exec(String(v == null ? "" : v));
-    return m ? { y: safeParseInt(m[1], 0), m: safeParseInt(m[2], 1) } : null;
+    if (!m || !Number.isSafeInteger(Number(m[1]) * 12 + 12) || +m[2] < 1 || +m[2] > 12) return null;
+    return {y:Number(m[1]), m:Number(m[2])};
   }
   function monthIndex(d) { return d.y * 12 + (d.m - 1); }
   function fmtLoreDate(d) { return "圣光历" + d.y + "年" + d.m + "月"; }
-  var FLOW_SEQ = 0;
+  function fromMonth(index) { return {y:Math.floor(index / 12), m:index % 12 + 1}; }
   function pushCashflow(world, entry) {
     if (!world.追踪记录 || typeof world.追踪记录 !== "object") world.追踪记录 = {};
     var f = world.追踪记录;
-    var id = "F" + (++FLOW_SEQ);
+    var seq = 1;
+    Object.keys(f).forEach(function (key) {
+      if (/^F[0-9]+$/.test(key) && Number.isSafeInteger(+key.slice(1) + 1))
+        seq = Math.max(seq, +key.slice(1) + 1);
+    });
+    var id = "F" + seq;
+    while (Object.prototype.hasOwnProperty.call(f, id)) id += "_";
     f[id] = entry;
     var keys = Object.keys(f);
     /* 只留最近 60 条：流水是给人看的账，不是无限日志 */
     if (keys.length > 60) keys.slice(0, keys.length - 60).forEach(function (k) { delete f[k]; });
   }
-  /** 结算所有产业：返回 { income, periods }，并就地改写 vars */
-  function settleEstates(vars, log) {
-    var out = { income: 0, count: 0 };
-    if (!vars || typeof vars !== "object") return out;
-    var world = vars.世界 || (vars.世界 = {});
-    var estates = vars.产业;
-    if (!estates || typeof estates !== "object") return out;
-    var now = parseLoreDate(world.日期);
-    if (!now) return out;                       /* 没有可解析的日期就不结算，绝不瞎算 */
-    var pc = vars.主角 || (vars.主角 = {});
-    var ac = pc.资产与能力 || (pc.资产与能力 = {});
-    Object.keys(estates).forEach(function (name) {
-      var e = estates[name];
+  // 所有资金流都记录两边的实际变化，金额表示净收支，内部划拨显示钱包流出。
+  function post(vars, walletDelta, fundDelta, entry) {
+    var ac = vars.主角.资产与能力, family = vars.家族;
+    var wallet = num(ac.货币, 0) + walletDelta;
+    var fund = num(family && family.公账, 0) + fundDelta;
+    if (![wallet, fund, walletDelta, fundDelta].every(Number.isFinite) || fund < 0)
+      throw new Error("无效的经济结算金额");
+    ac.货币 = wallet;
+    if (fundDelta) family.公账 = fund;
+    pushCashflow(vars.世界, Object.assign({}, entry, {
+      金额: entry.类型 === "充入公账" ? walletDelta : walletDelta + fundDelta,
+      钱包变动:walletDelta, 公账变动:fundDelta, 余额:wallet, 公账余额:fund
+    }));
+  }
+  ST.depositFund = function (vars, amount) {
+    if (!Number.isSafeInteger(amount) || amount <= 0 ||
+        amount > num(vars.主角.资产与能力.货币, 0)) return null;
+    var next = ST.clone(vars);
+    next.家族 = next.家族 || {成员:{}};
+    next.世界 = next.世界 || {};
+    post(next, -amount, amount, {类型:"充入公账", 物品:"家族公账", 数量:1,
+      时间:String(next.世界.日期 || ""), 说明:"随身金盾转入公账"});
+    return next;
+  };
+
+  function settleEstates(vars, log, at) {
+    var out = {income:0, count:0};
+    var now = at || parseLoreDate(vars && vars.世界 && vars.世界.日期);
+    if (!now) return out;
+    Object.entries(vars.产业 || {}).forEach(function (pair) {
+      var name = pair[0], e = pair[1];
       if (!e || typeof e !== "object") return;
       var cycle = /季/.test(String(e.结算周期 || "")) ? 3 : 1;
       var last = parseLoreDate(e.上次结算);
-      if (!last) { e.上次结算 = fmtLoreDate(now); return; }   /* 首次结算从购置次期起算 */
+      if (!last) { e.上次结算 = fmtLoreDate(now); return; }
       var periods = Math.floor((monthIndex(now) - monthIndex(last)) / cycle);
       if (periods <= 0) return;
-      if (String(e.状态 || "运营中") !== "运营中") { e.上次结算 = fmtLoreDate(now); return; }
-      var income = num(e.每期收益, 0) * periods;
-      e.上次结算 = fmtLoreDate(now);
+      var due = fromMonth(monthIndex(last) + periods * cycle);
+      e.上次结算 = fmtLoreDate(due);
+      if ((e.状态 || "运营中") !== "运营中") return;
+      var rate = num(e.每期收益, 0), income = rate * periods;
       if (!income) return;
-      /* 产业收益的一部分划入家族公账（用户口径：公账的钱来自产业收益或自身金盾）。
-         源码没有这个比例，FUND_RATE 属新增；公账不存在时全额进钱包。 */
-      var hasFund = !!(vars.家族 && typeof vars.家族 === "object");
-      var toFund = (hasFund && income > 0) ? Math.round(income * FUND_RATE) : 0;
-      if (toFund > 0) vars.家族.公账 = num(vars.家族.公账, 0) + toFund;
-      ac.货币 = num(ac.货币, 0) + income - toFund;
-      pushCashflow(world, {
-        时间: fmtLoreDate(now),
-        类型: income >= 0 ? "产业收益" : "产业支出",
-        金额: income,
-        物品: name,
-        数量: 1,
-        余额: ac.货币,
-        说明: "结算 " + periods + " 期（" + (e.类型 || "产业") + "）" + (toFund > 0 ? "，其中 " + toFund + " 划入家族公账" : "")
-      });
+      var share = vars.家族 && vars.家族.公账 != null && rate > 0 ? Math.round(rate * FUND_RATE) * periods : 0;
+      post(vars, income - share, share, {时间:e.上次结算, 类型:income > 0 ? "产业收益" : "产业支出",
+        物品:name, 数量:periods, 说明:"结算 " + periods + " 期，划入公账 " + share});
       out.income += income;
       out.count += periods;
-      log.push("产业结算：" + name + (income >= 0 ? " +" : " ") + income + "（" + periods + " 期）");
+      if (log) log.push("产业结算：" + name + " " + income);
     });
     return out;
   }
@@ -516,11 +530,12 @@
     ATTR_KEYS.forEach(function (k) { used += Math.max(0, num(a[k], base) - base); });
     return used;
   }
-  function settleFamily(vars, log) {
+  function settleFamily(vars, log, at) {
+    log = log || [];
     var out = { raised: 0, paid: 0, fromFund: 0, fromPurse: 0 };
     if (!vars || typeof vars !== "object") return out;
     var world = vars.世界 || (vars.世界 = {});
-    var now = parseLoreDate(world.日期);
+    var now = at || parseLoreDate(world.日期);
     if (!now) return out;
     var fam = vars.家族;
     var members = (fam && fam.成员) || null;
@@ -530,7 +545,11 @@
       var m = members[name];
       if (!m || typeof m !== "object") return;
       if (String(m.世代 || "") !== "子辈") return;              /* 只培养子辈 */
-      if (/已故|失踪|已独立/.test(String(m.存亡 || ""))) return;
+      if (/已故|失踪|已独立/.test(String(m.存亡 || ""))) {
+        var old = parseLoreDate(m.培养计划 && m.培养计划.上次结算);
+        if (old && monthIndex(old) < monthIndex(now)) m.培养计划.上次结算 = fmtLoreDate(now);
+        return;
+      }
       var age = ageYearsOf(m.出生年月日, now);
       if (age != null) m.年龄 = age;
       var plan = m.培养计划 || (m.培养计划 = {});
@@ -544,7 +563,7 @@
       if (!last) { plan.上次结算 = fmtLoreDate(now); return; }   /* 首次只立锚 */
       var periods = Math.floor((monthIndex(now) - monthIndex(last)));
       if (periods <= 0) return;
-      var perInvest = num(plan.每期投入, 0);
+      var perInvest = Math.max(0, num(plan.每期投入, 0));
       var want = perInvest * periods;
       /* 付款顺序：家族公账 → 主角钱包（公账是本项目新增字段，没有就跳过） */
       var fund = vars.家族 && typeof vars.家族 === "object" ? num(vars.家族.公账, 0) : 0;
@@ -552,13 +571,17 @@
       var fromFund = Math.min(want, Math.max(0, fund));
       var fromPurse = Math.min(want - fromFund, Math.max(0, money));
       var pay = fromFund + fromPurse;
-      if (fromFund > 0) { vars.家族.公账 = fund - fromFund; out.fromFund += fromFund; }
-      if (fromPurse > 0) { ac.货币 = money - fromPurse; out.fromPurse += fromPurse; }
+      if (pay > 0) post(vars, -fromPurse, -fromFund, {时间:fmtLoreDate(now),
+        类型:"家族培养", 物品:name, 数量:periods, 说明:name + " 培养支出"});
+      out.fromFund += fromFund;
+      out.fromPurse += fromPurse;
       out.paid += pay;
       /* 钱不够就按实际付得起的比例折算进度，别让人白养 */
       var ratio = want > 0 ? pay / want : 1;
       var gain = Math.round(gainFromInvest(perInvest) * periods * (perInvest > 0 ? ratio : 1));
-      plan.成长进度 = Math.min(100, num(plan.成长进度, 0) + gain);
+      var before = Math.max(0, Math.min(100, num(plan.成长进度, 0)));
+      gain = Math.min(100 - before, gain);
+      plan.成长进度 = before + gain;
       plan.上次结算 = fmtLoreDate(now);
       out.raised += gain;
       if (gain) log.push("培养结算：" + name + " 进度 +" + gain + "（" + periods + " 期，投入 " + pay + "）");
@@ -566,6 +589,48 @@
     return out;
   }
   ST.settleFamily = settleFamily;
+
+  // 经济按月推进，每月先入账再支付培养费，避免未来收益补贴过去的开销。
+  function settleEconomy(prev, vars, log) {
+    var end = parseLoreDate((vars.世界 || {}).日期);
+    var start = end && monthIndex(end);
+    var old = prev || {};
+    function anchor(record, prior, cycle) {
+      if (prior) record.上次结算 = prior.上次结算 || "";
+      if (!end) return;
+      var last = parseLoreDate(record.上次结算);
+      if (!last) record.上次结算 = fmtLoreDate(end);
+      else start = Math.min(start, monthIndex(last) + cycle);
+    }
+    Object.entries(vars.产业 || {}).forEach(function (pair) {
+      var e = pair[1];
+      if (e && typeof e === "object") anchor(e, (old.产业 || {})[pair[0]], /季/.test(e.结算周期) ? 3 : 1);
+    });
+    var family = vars.家族 || {}, previous = old.家族 || {};
+    Object.entries(family.成员 || {}).forEach(function (pair) {
+      var m = pair[1], prior = (previous.成员 || {})[pair[0]];
+      if (!m || m.世代 !== "子辈") return;
+      var plan = m.培养计划 || (m.培养计划 = {});
+      if (prior) {
+        var before = prior.培养计划 || {};
+        plan.成长进度 = num(before.成长进度, 0);
+        if (prior.资质 != null) m.资质 = ST.clone(prior.资质);
+        if (prior.出生年月日) m.出生年月日 = prior.出生年月日;
+      }
+      anchor(plan, prior && before, 1);
+    });
+    if (!end) return;
+    var finalMonth = monthIndex(end);
+    if (finalMonth - start > 12000) throw new Error("经济结算跨度超过千年，请核对日期");
+    var entries = [];
+    for (var i=start; i<=finalMonth; i++) {
+      var at = fromMonth(i);
+      settleEstates(vars, entries, at);
+      settleFamily(vars, entries, at);
+      if (entries.length > 60) entries = entries.slice(-60);
+    }
+    log.push.apply(log, entries);
+  }
   ST.attrPoolOf = attrPoolOf;
   ST.gainFromInvest = gainFromInvest;
   ST.usedPool = usedPool;
@@ -714,8 +779,6 @@
         processActor(vars.主角, prevVars && prevVars.主角, "主角", log);
         ensureFaithPool(vars.主角, log);
         try { settleRest(vars, log); } catch (e) { log.push("休息结算异常：" + ((e && e.message) || e)); }
-        try { settleEstates(vars, log); } catch (e) { log.push("产业结算异常：" + ((e && e.message) || e)); }
-        try { settleFamily(vars, log); } catch (e) { log.push("家族培养结算异常：" + ((e && e.message) || e)); }
         clampVitals(vars.主角, log);
         /* 等阶：主角强制按等级校准 */
         vars.主角.等阶 = getRankByLevel(safeParseInt((vars.主角.基础状态 || {}).总等级, 1));
@@ -735,6 +798,8 @@
       log.push("规则引擎异常：" + String((e && e.message) || e));
       if (typeof console !== "undefined") console.error("[RULES]", e);
     }
+    // 仅提交完整的经济结果。异常交给回合保存层处理，不能提交半笔收支。
+    if (vars.主角 && vars.主角.资产与能力) settleEconomy(prevVars, vars, log);
     return { vars: vars, log: log, levelUps: levelUps };
   };
 
