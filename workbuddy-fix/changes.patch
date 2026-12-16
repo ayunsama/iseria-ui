@@ -1,0 +1,1318 @@
+diff --git a/baseline/js/app.js b/site/js/app.js
+index 1ca1644..b84da11 100644
+--- a/baseline/js/app.js
++++ b/site/js/app.js
+@@ -78,6 +78,9 @@
+     }
+   };
+ 
++  var blankPC = JSON.stringify(D.HERO_PC);
++  var blankHall = JSON.stringify(S.hall);
++
+   /* 职业技能点池：唯一来源是 jobInfo[职业].技能点（与变量树 基础状态.职业信息 同源）。
+      创建器点选扣它、技能树习得扣它、规则引擎升级加它 —— 三处读写同一字段，不另立池子。 */
+   function jobSpPool() {
+@@ -329,16 +332,7 @@
+     }).join("");
+     var apt = p.aptitude || { name: "", eff: 100, desc: "" };
+     var equipCells = D.EQUIP_SLOTS.map(function (slot) {
+-      /* 装备栏回填：物品栏里确实穿戴着的装备，槽位空了就自动归位（老存档 / 引擎写入的「装备位」物品） */
+-      p.equipped = p.equipped || {};
+-      if (!p.equipped[slot]) {
+-        var cand = Object.keys(p.inventory || {}).filter(function (nm) {
+-          var en = p.inventory[nm] || {};
+-          var sl = en.slot || normalizeEquipSlot(en.装备位 || "");
+-          return sl === slot && (en.数量 || en.qty || 1) > 0 && !Object.keys(p.equipped).some(function (k) { return p.equipped[k] === nm; });
+-        })[0];
+-        if (cand) p.equipped[slot] = cand;
+-      }
++      /* 只展示明确穿戴的装备，渲染时不改变槽位。 */
+       var name = p.equipped && p.equipped[slot];
+       /* 先查行囊（玩家实际装备都在物品栏里），再退回静态物品表 */
+       var it = null;
+@@ -714,16 +708,7 @@
+     $("#inv-equip").innerHTML =
+       '<div class="panel-head"><h2 class="panel-title">' + icon("i-shield") + "装备栏</h2></div>" +
+       D.EQUIP_SLOTS.map(function (slot) {
+-        /* 装备栏回填：物品栏里确实穿戴着的装备，槽位空了就自动归位（老存档 / 引擎写入的「装备位」物品） */
+-      p.equipped = p.equipped || {};
+-      if (!p.equipped[slot]) {
+-        var cand = Object.keys(p.inventory || {}).filter(function (nm) {
+-          var en = p.inventory[nm] || {};
+-          var sl = en.slot || normalizeEquipSlot(en.装备位 || "");
+-          return sl === slot && (en.数量 || en.qty || 1) > 0 && !Object.keys(p.equipped).some(function (k) { return p.equipped[k] === nm; });
+-        })[0];
+-        if (cand) p.equipped[slot] = cand;
+-      }
++        /* 只展示明确穿戴的装备，渲染时不改变槽位。 */
+       var name = p.equipped && p.equipped[slot];
+         var eq = name ? findInvItem(name) : null;
+         return '<div class="equip-slot' + (eq ? " is-on" : "") + '"><span class="equip-ico">' + icon(eq ? eq.icon : "i-plus") + "</span>" +
+@@ -779,6 +764,27 @@
+     }
+     renderEquipCatalog();
+   }
++  async function persistEquipment() {
++    var chat=ST.store.activeChat();
++    if (!chat) return;
++    var vars=ST.clone(chat.variables);
++    var assets=vars.主角.资产与能力;
++    var previous=assets.装备栏||{};
++    var next={};
++    Object.keys(D.HERO_PC.equipped).forEach(function(slot){
++      var name=D.HERO_PC.equipped[slot];
++      if (!name) return;
++      var item=(assets.物品栏||{})[name]||{};
++      next[slot]=previous[slot] && previous[slot].物品名===name ? previous[slot]
++        : Object.assign({},item,{物品名:name});
++    });
++    assets.装备栏=next;
++    try { await ST.store.setChatVariables(vars); saveSnapshot(); return true; }
++    catch(e) {
++      if (ST.store.activeChat()===chat) applyGameVariables(chat.variables);
++      ST.store.showToast("装备保存失败，请重试","danger");
++    }
++  }
+   function showItem(it) {
+     var c = D.RARITY[it.rarity] || "#d9b45a";
+     var stats = it.stats ? Object.keys(it.stats).map(function (k) {
+@@ -815,28 +821,38 @@
+         (it._catalog ? "" :
+           (it.slot && isEquipped
+             ? '<button class="btn btn-ember" id="item-unequip" type="button">卸下</button>'
+-            : '<button class="btn btn-gold" id="item-use" type="button">' + (it.slot ? "装备" : "使用") + "</button>")),
++            : '<button class="btn btn-gold" id="item-use" type="button">' + (it.slot ? "装备" : "写入行动") + "</button>")),
+       onMount: function (root) {
+         var un = $("#item-unequip", root);
+-        if (un) un.addEventListener("click", function () {
++        if (un) un.addEventListener("click", async function () {
++          if (ST.store.state.isSending) return ST.store.showToast("请在本回合完成后更换装备","warn");
+           if (D.HERO_PC.equipped) delete D.HERO_PC.equipped[it.slot];
+-          saveSnapshot();
+-          syncHeroToVars();
++          this.disabled=true;
++          if (!await persistEquipment()) { this.disabled=false; return; }
+           closeModal();
+           renderInventory(); renderCharacter();
+           toast({ type: "success", title: "已卸下", msg: it.name + " ← " + it.slot });
+         });
+         var btn = $("#item-use", root);
+-        if (btn && it.slot && !isEquipped) btn.addEventListener("click", function () {
++        if (btn && it.slot && !isEquipped) btn.addEventListener("click", async function () {
++          if (ST.store.state.isSending) return ST.store.showToast("请在本回合完成后更换装备","warn");
+           D.HERO_PC.equipped = D.HERO_PC.equipped || {};
+           D.HERO_PC.equipped[it.slot] = it.name;
++          this.disabled=true;
++          if (!await persistEquipment()) { this.disabled=false; return; }
+           closeModal();
+           renderInventory(); renderCharacter();
+           toast({ type: "success", title: "已装备", msg: it.name + " → " + it.slot });
+         });
+         else if (btn) btn.addEventListener("click", function () {
+           closeModal();
+-          toast({ type: "success", title: "已使用", msg: it.name });
++          switchView("tavern");
++          var input=$("#tv-input");
++          if (input) {
++            input.value+=(input.value.trim()?"，":"")+"使用「"+it.name+"」";
++            input.focus();
++          }
++          toast({ type:"info",title:"已加入行动",msg:"发送后由本回合结算物品效果。" });
+         });
+       }
+     });
+@@ -2478,7 +2494,7 @@
+   var FACTION_BADGE = {
+     "阿尔比恩王国": "albion", "奥尔德南帝国": "empire", "卡兰蒂亚合众城邦": "kallantia",
+     "艾瑟尔邦联": "aether", "乌尔坎": "ulkan", "希尔凡蒂尔": "silvantir",
+-    "涅瑞廷": "nereitin", "多尔海姆": "dornheim", "乌尔加特汗国": "urgat", "尼弗海姆": "niflheim",
++    "涅瑞廷": "nereitin",
+     "圣光神教会": "church", "时钟塔": "clocktower", "魔女会": "witches"
+   };
+   function renderCodex() {
+@@ -3228,6 +3244,7 @@
+         out[name] = { type: "杂项", rarity: "普通", qty: 1, icon: "i-branch", 数量: 1, 品阶: "普通" };
+         return;
+       }
++      if (e.数量 != null && Number(e.数量)<=0) return;
+       var cat = e.物品大类 || "一般物品";
+       var slot = normalizeEquipSlot(e.装备位);
+       var special = e.特别机制;
+@@ -4023,7 +4040,28 @@
+     var spMax = Math.max(0, 4 + Math.max(str, dex) + (lv - 1) * (2 + Math.max(str, dex)));
+     p.vitals = { hp: [hpMax, hpMax], mp: [mpMax, mpMax], sp: [spMax, spMax] };
+   }
+-  function startGame() {
++  var creating=false;
++  async function startGame() {
++    if (creating) return;
++    if (window.MP && window.MP.isInRoom()) return ST.store.showToast("请先退出联机房间再创建角色","warn");
++    var store=window.ST && ST.store;
++    if (!store || !store.state.initialized || store.state.isSending) {
++      toast({type:"warn",title:"请等待当前操作完成"}); return;
++    }
++    creating=true;
++    try {
++      var old=store.activeChat();
++      if (!old || old.messages.length || old.customOpening) {
++        var draft=ST.clone(S.hall);
++        var dlc=ST.clone(S.dlc);
++        await store.createChat((draft.name||"旅人")+" · 新旅途");
++        S.hall=draft; S.dlc=dlc;
++      }
++      createHero();
++    } catch(e) { toast({type:"danger",title:"创建失败",msg:e.message}); }
++    finally { creating=false; }
++  }
++  function createHero() {
+     var H = D.HALL;
+     var race = H.races.filter(function (x) { return x.id === S.hall.race; })[0];
+     var cls = H.classes.filter(function (x) { return x.id === S.hall.cls; })[0];
+@@ -4243,7 +4281,7 @@
+     if (PROF_TREE_MAP[S.hall.cls]) S.prof = PROF_TREE_MAP[S.hall.cls];
+     /* 开局三联：①档案写进叙事变量树（模型从第一句起就知道你是谁）
+                 ②本机存档落盘（刷新不回档） */
+-    syncHeroToVars();
++    syncHeroToVars(true);
+     saveSnapshot();
+     renderCharacter(); renderHud(); renderSettings && renderSettings(); renderSkills();
+     renderInventory(); renderHeroes(); renderCombat();
+@@ -4263,7 +4301,11 @@
+     switchView("tavern");
+     /* 踏上旅途 → 自动发一条后台指令：模型按人设与变量生成开场白，并整理玩家可能留下的
+        非结构化输入（例如在自定义技艺里写「帮我把技能补全一遍」）。 */
+-    setTimeout(function () { sendOpeningTurn(); }, 500);
++    if (window.TAVERN) window.TAVERN.paint();
++    var openingChat=window.ST.store.activeChat();
++    setTimeout(function () {
++      if (openingChat===window.ST.store.activeChat() && !window.ST.store.state.isSending) sendOpeningTurn();
++    }, 500);
+   }
+ 
+   /* 首发开场：把创建器的原始输入一并交给模型整理成结构化变量 */
+@@ -4275,14 +4317,14 @@
+     try { chat = st.activeChat(); } catch (e) { return; }
+     if (!chat) return;
+     /* 只在一局的开头跑一次 */
+-    if (chat.openingSent) return;
++    if (chat.openingSent || st.state.isSending) return;
+     if ((chat.messages || []).some(function (m) { return m.role === "assistant"; })) return;
+     var api = (st.state.settings && st.state.settings.api) || {};
+     if (!String(api.apiKey || "").trim()) {
+-      toast({ type: "warn", title: "尚未配置接口", msg: "配置 API Key 后点「踏上旅途」才会生成开场白。" });
++      toast({ type: "warn", title: "尚未配置接口", msg: "配置接口后，在叙事页点「生成角色开场」。" });
+       return;
+     }
+-    chat.openingSent = true;
++
+     var p = D.HERO_PC;
+     var rawSkillText = String(S.hall.starterSkills || "").trim();
+     var lines = [
+@@ -4485,10 +4527,17 @@
+       !!(Object.keys(pc.任务 || {}).length) ||
+       !!hero.名称 ||
+       !!world.当前位置;
+-    if (progressed) S.started = true;
++    if (progressed || bi.姓名) S.started = true;
+     var live = S.started;
+ 
+     if (live) {
++      if (bi.姓名 != null) { p.name=String(bi.姓名); p.sig=p.name.slice(0,1); }
++      if (bi.性别 != null) p.gender=String(bi.性别);
++      if (bi.年龄 != null) p.age=Number(bi.年龄)||0;
++      if (bi.种族 != null) p.race=String(bi.种族);
++      if (bi.背景 != null) p.backstory=String(bi.背景);
++      if (bi.魔力回路) p.circuit={grade:bi.魔力回路.品阶||"",desc:bi.魔力回路.描述||""};
++      if (bi.加护 != null) p.blessing.name=bi.加护;
+       /* 资质 / 六维 / 未分配点数 / 装备栏（Schema 直通） */
+       if (bi.资质 && typeof bi.资质 === "object" && bi.资质.等级) {
+         p.aptitude = { name: bi.资质.等级, eff: bi.资质.经验获取效率 == null ? 100 : bi.资质.经验获取效率, desc: bi.资质.描述 || "" };
+@@ -4508,25 +4557,12 @@
+         });
+         p.equipped = eqMap;
+       }
+-      /* 物品栏：变量树为真源（开场白预设 / 引擎发放 / 战利品都走这里）。
+-         但「空物品栏」不是事实，是还没写 —— 空的时候保留本机档案里的行囊。 */
+       if (ac.物品栏 && typeof ac.物品栏 === "object") {
+-        var invNext = normalizeSchemaInventory(ac.物品栏);
+-        if (Object.keys(invNext).length || !Object.keys(p.inventory || {}).length) {
+-          p.inventory = invNext;
+-          if (!Object.keys(p.equipped || {}).length) {
+-            var autoEq = {};
+-            Object.keys(p.inventory).forEach(function (nm) {
+-              var it = p.inventory[nm];
+-              if (it.slot && it.slot !== "无" && !autoEq[it.slot]) autoEq[it.slot] = nm;
+-            });
+-            if (Object.keys(autoEq).length) p.equipped = autoEq;
+-          }
+-        }
++        p.inventory=normalizeSchemaInventory(ac.物品栏);
+       }
+       /* 任务：主角.任务 { 名称: { 状态, 来源/类型, 描述 } } —— 只显示变量里真实存在的任务。
+          世界书规则：已完成/已交付的任务清出上下文；界面保留但标成「已完成」，不再算在办。 */
+-      if (pc.任务 && typeof pc.任务 === "object" && Object.keys(pc.任务).length) {
++      if (pc.任务 && typeof pc.任务 === "object") {
+         var qlist = [];
+         Object.keys(pc.任务).forEach(function (nm) {
+           var q = pc.任务[nm];
+@@ -4563,8 +4599,8 @@
+ 
+       /* 奥义 / 权能：只在世界书真的写入后才生效（玩家是否已获得传承由引擎判定）；
+          变量树里这一段为空时保留已有传承，不让空壳把奥义页清空 */
+-      if (ac.奥义 && typeof ac.奥义 === "object" && Object.keys(ac.奥义).length) p.ults = ac.奥义;
+-      if (ac.权能 && typeof ac.权能 === "object" && Object.keys(ac.权能).length) p.authority = Object.keys(ac.权能)[0];
++      if (ac.奥义 && typeof ac.奥义 === "object") p.ults = ST.clone(ac.奥义);
++      if (ac.权能 && typeof ac.权能 === "object") p.authority = Object.keys(ac.权能)[0] || null;
+       if (v.HP != null) p.vitals.hp[0] = v.HP;
+       if (v.HP上限 != null) p.vitals.hp[1] = v.HP上限;
+       if (v.MP != null) p.vitals.mp[0] = v.MP;
+@@ -4608,7 +4644,7 @@
+       /* 神术栏：变量为真源。空对象 = 尚未习得，界面显示空态（不预置术式）。
+          空的时候不覆盖本机已达成的习得（与物品栏同策略，避免空壳把创建器点选冲掉）。 */
+       var _dvNext = normalizeDivineBar(ac.神术栏);
+-      if (Object.keys(_dvNext).length || !Object.keys(p.divines || {}).length) p.divines = _dvNext;
++      if (ac.神术栏 != null) p.divines = _dvNext;
+       /* 角色技能：变量为真源，并按「重建」处理（见 ST.mergeSkillMap）。
+          以前只增不减，玩家删掉一条下一帧就被灌回来 —— 这是「删除没效果」的根因。 */
+       p.skills = (window.ST && ST.mergeSkillMap) ? ST.mergeSkillMap(ac, p.skills) : (p.skills || {});
+@@ -4624,6 +4660,7 @@
+       if (v.铜盾 != null) p.money.copper = v.铜盾;
+       if (v.残响之力 != null) p.resonance = v.残响之力;
+       if (v.契约度 != null) p.spiritBond = v.契约度;
++      if (hero.名称==="") {p.spiritName="";p.spiritBond=0;p.resonance=0;}
+       if (v.英灵) {
+         /* 卡内「不缔结英灵」的写法（无 / 未契约）一律视作无英灵，不得当成名字写进档案 */
+         var rawSpirit = String(v.英灵).trim();
+@@ -4642,7 +4679,9 @@
+       if (mainJob && typeof mainJob.等级 === "number" && mainJob.等级 > 0) p.jobLevel = mainJob.等级;
+       /* 整棵职业信息同步给界面：角色页职业卡片渲染的是 jobInfo，
+          此前只更了 jobLevel 单值，导致脚本/AI 升级后卡片永远停在创建时的 "Lv.6"。 */
++      if (bs.职业信息 && !Object.keys(jobsObj).length) {p.jobInfo={};p.cls="";p.jobLevel=0;}
+       if (Object.keys(jobsObj).length) {
++        if (!jobsObj[p.cls]) p.cls=Object.keys(jobsObj)[0];
+         var cleanJobs = {};
+         Object.keys(jobsObj).forEach(function (jn) {
+           var jd = jobsObj[jn];
+@@ -4684,6 +4723,10 @@
+     renderCharacter();
+     renderSkills();
+     renderCombat();
++    renderInventory();
++    renderHeroes();
++    if (S.view==="party") renderParty();
++    if (S.view==="mainline") renderMainline();
+     /* 信仰页由变量驱动（信仰 / 信仰之池 / 神术栏），每回合落库后跟着刷新 */
+     if (typeof renderDivine === "function") renderDivine();
+   }
+@@ -4870,6 +4913,34 @@
+        · chat.variables = 叙事真源（供 LLM 读写；开局时由 heroToVarsPatch 灌入同一份事实） */
+   var SAVE_KEY = "iseria.runtime.v2";
+   var saveTimer = null, lastSavedRaw = "";
++  var runtimeChat = null, savesDisabled=false, drafts=Object.create(null);
++  function runtimeKey() { return SAVE_KEY + ":" + runtimeChat; }
++  function enterChat(id) {
++    if (!id || id===runtimeChat) return;
++    if (runtimeChat) {
++      saveSnapshot();
++      var input=$("#tv-input");
++      if (input) {
++        drafts[runtimeChat]=input.value;
++        input.value=drafts[id]||"";
++      }
++    }
++    var first=!runtimeChat;
++    runtimeChat=id;
++    lastSavedRaw="";
++    D.HERO_PC=JSON.parse(blankPC);
++    S.hall=JSON.parse(blankHall);
++    S.started=false; S.prof=""; S.mainlineOn=false; S.ifLine=false;
++    S.dlc={sheep:false,yan:false,ifend:false};
++    S.notifs=[]; S.invFilter="全部"; S.tension=0; LEGEND_BONDS=[];
++    combatEnemy=null; combatLog=[]; combatEngaged=false; demonEngaged=false; demonPhase=1;
++    var view=S.view, theme=S.theme;
++    restoreSnapshot(first && ST.store.state.chats.length===1);
++    S.theme=theme;
++    if (!first) S.view=view;
++    if (first && $("#view-"+S.view)) switchView(S.view);
++    renderNotifCenter();
++  }
+ 
+   function deepAssign(target, src) {
+     if (!src || typeof src !== "object") return target;
+@@ -4887,8 +4958,9 @@
+   }
+ 
+   function saveSnapshot() {
++    if (!runtimeChat || savesDisabled) return;
+     var snap = {
+-      v: 2, at: Date.now(),
++      v: 2,
+       hall: S.hall,
+       flags: {
+         started: S.started, ifLine: S.ifLine, dlc: S.dlc, theme: S.theme,
+@@ -4903,7 +4975,7 @@
+     try {
+       var raw = JSON.stringify(snap);
+       if (raw === lastSavedRaw) return;          // 没变化不写，避免每帧都碰磁盘
+-      window.localStorage.setItem(SAVE_KEY, raw);
++      window.localStorage.setItem(runtimeKey(), raw);
+       lastSavedRaw = raw;
+     } catch (e) { /* 隐私模式 / 配额满：静默降级，不阻塞游戏 */ }
+   }
+@@ -4912,12 +4984,17 @@
+     saveTimer = setTimeout(function () { saveTimer = null; saveSnapshot(); }, 400);
+   }
+   function clearSave() {
+-    try { window.localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
++    savesDisabled=true;
++    clearTimeout(saveTimer);
++    try {
++      Object.keys(localStorage).filter(function(k){return k===SAVE_KEY || k.indexOf(SAVE_KEY+":")===0 || k==="iseria.activeChat.v1";})
++        .forEach(function(k){localStorage.removeItem(k);});
++    } catch (e) {}
+     lastSavedRaw = "";
+   }
+-  function restoreSnapshot() {
++  function restoreSnapshot(allowLegacy) {
+     var raw = null;
+-    try { raw = window.localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
++    try { raw = localStorage.getItem(runtimeKey()) || (allowLegacy ? localStorage.getItem(SAVE_KEY):null); } catch (e) { return false; }
+     if (!raw) return false;
+     var snap = null;
+     try { snap = JSON.parse(raw); } catch (e) { return false; }
+@@ -5068,7 +5145,7 @@
+     };
+     return patch;
+   }
+-  function syncHeroToVars() {
++  function syncHeroToVars(isCreation) {
+     var ST = window.ST;
+     var st = ST && ST.store;
+     if (!ST || !st || !st.activeChat) return false;
+@@ -5076,15 +5153,28 @@
+     try { chat = st.activeChat(); } catch (e) { return false; }
+     if (!chat) return false;
+     var base = chat.variables || (ST.initialStatData ? ST.initialStatData() : {});
+-    var next = ST.deepMerge ? ST.deepMerge(base, heroToVarsPatch()) : Object.assign({}, base, heroToVarsPatch());
++    var patch=heroToVarsPatch();
++    var next;
++    if (isCreation) {
++      next=ST.deepMerge(ST.initialStatData(),patch);
++    } else {
++      // 购买技能和分配属性不应重建主角，更不能把信仰之池回满。
++      next=ST.clone(base);
++      var actor=next.主角;
++      actor.基础属性=Object.assign({},actor.基础属性,patch.主角.基础属性);
++      actor.基础状态.职业信息=ST.deepMerge(actor.基础状态.职业信息||{},patch.主角.基础状态.职业信息);
++      actor.资产与能力.角色技能=ST.deepMerge(actor.资产与能力.角色技能||{},patch.主角.资产与能力.角色技能);
++    }
++    var saved = Object.assign({},chat,{variables:next,updatedAt:Date.now()});
++    if (isCreation) { saved.customOpening=true; saved.openingSent=false; }
+     try {
+       if (ST.saveChat) {
+-        var p = ST.saveChat(Object.assign({}, chat, { variables: next, updatedAt: Date.now() }));
+-        if (p && p.catch) p.catch(function () { /* 落库失败不影响界面 */ });
++        var p = ST.saveChat(saved);
++        if (p && p.catch) p.catch(function () { st.showToast("保存角色失败，请检查本地存储。", "danger"); });
+       }
+       if (st.state && st.state.chats) {
+         st.state.chats = st.state.chats.map(function (c) {
+-          return c.id === chat.id ? Object.assign({}, c, { variables: next }) : c;
++          return c.id === chat.id ? saved : c;
+         });
+       }
+     } catch (e) { /* store 未就绪：界面照常，下一回合还会再写 */ }
+@@ -5204,7 +5294,12 @@
+     initMotes();
+     initCursor();
+     initRipple();
+-    var resumed = restoreSnapshot();
++    var resumed = false;
++    try {
++      var bootId=localStorage.getItem("iseria.activeChat.v1");
++      var prefs=JSON.parse(localStorage.getItem(SAVE_KEY+":"+bootId)||localStorage.getItem(SAVE_KEY)||"null");
++      if (prefs && prefs.flags) { S.theme=prefs.flags.theme || S.theme; resumed=!!prefs.flags.started; }
++    }catch(_){}
+     document.body.classList.toggle("theme-parchment", S.theme === "parchment");
+     setTension(S.tension);
+     renderCharacter();
+@@ -5240,8 +5335,8 @@
+   /* 暴露给酒馆层（tavern-ui.js）复用 */
+   window.APP = {
+     toast: toast, openModal: openModal, closeModal: closeModal, confirmBox: confirmBox,
+-    switchView: switchView, applyGameVariables: applyGameVariables,
+-    openHall: openHall, closeHall: closeHall, renderHall: renderHall,
++    switchView: switchView, enterChat: enterChat, applyGameVariables: applyGameVariables,
++    sendOpeningTurn: sendOpeningTurn, openHall: openHall, closeHall: closeHall, renderHall: renderHall,
+     icon: icon, esc: esc, fmt: fmt, D: D, S: S,
+     renderSkills: renderSkills, renderHud: renderHud, renderCharacter: renderCharacter, renderDivine: renderDivine,
+     renderHeroes: renderHeroes,
+diff --git a/baseline/js/multiplayer.js b/site/js/multiplayer.js
+index c624142..42a7209 100644
+--- a/baseline/js/multiplayer.js
++++ b/site/js/multiplayer.js
+@@ -512,10 +512,13 @@
+     if (ST.store.state.isSending) throw new Error("主模型还在生成，等这一回合结束。");
+     if (!allReady(S.members)) throw new Error("还有成员没就绪。");
+ 
++    if (S.busy) throw new Error("队长正在推进，请稍候。");
+     S.busy = "推进中";
+     emit();
+-    await setRoom({ phase: "resolving", version: Number(S.room.version || 0) + 1 });
++    var resolving = false;
+     try {
++      await setRoom({ phase: "resolving", version: Number(S.room.version || 0) + 1 });
++      resolving = true;
+       await ensureAIActions();
+       var entries = S.members.map(function (m) {
+         return { name: displayOf(m), role: m.role, action: m.action };
+@@ -525,7 +528,8 @@
+         .map(function (m) { return sheetLine(m.sheet); }).filter(Boolean).join("\n");
+       if (sheetBlock) text += "\n\n【队伍面板】\n" + sheetBlock;
+ 
+-      await ST.store.sendGameMessage(text, { kind: "mp" });
++      var committed = await ST.store.sendGameMessage(text, { kind: "mp" });
++      if (!committed) throw new Error("本回合未生成，已保留队伍行动。");
+       var chat = ST.store.activeChat();
+       await setRoom({
+         state: { chat: chat },
+@@ -537,7 +541,7 @@
+       await autoCloudSave();
+     } catch (e) {
+       S.err = String(e.message || e);
+-      try { await setRoom({ phase: "acting" }); } catch (e2) { }
++      if (resolving) { try { await setRoom({ phase: "acting" }); } catch (e2) { } }
+       throw e;
+     } finally {
+       S.busy = "";
+diff --git a/baseline/js/sillytavern/api-router.js b/site/js/sillytavern/api-router.js
+index 6147e64..4cc3e25 100644
+--- a/baseline/js/sillytavern/api-router.js
++++ b/site/js/sillytavern/api-router.js
+@@ -20,9 +20,14 @@
+       }
+       return { baseUrl: settings.baseUrl, apiKey: settings.apiKey, model: settings.model };
+     }
+-    async function callOnce(target, body) {
++    async function callOnce(target, body, signal) {
+       var ep = endpointFor(target);
+       var ctrl = new AbortController();
++      function cancel() { ctrl.abort(); }
++      if (signal) {
++        if (signal.aborted) cancel();
++        else signal.addEventListener("abort", cancel, { once: true });
++      }
+       var timer = setTimeout(function () { ctrl.abort(); }, settings.timeout || 60000);
+       try {
+         return await fetchImpl(String(ep.baseUrl || "").replace(/\/$/, "") + "/chat/completions", {
+@@ -33,24 +38,26 @@
+         });
+       } finally {
+         clearTimeout(timer);
++        if (signal) signal.removeEventListener("abort", cancel);
+       }
+     }
+-    async function call(task, payload) {
++    async function call(task, payload, signal) {
+       var target = targetFor(task);
+       if (target === "secondary") {
+         try {
+-          var res = await callOnce("secondary", payload);
++          var res = await callOnce("secondary", payload, signal);
+           if (!res.ok) throw new Error("secondary HTTP " + res.status);
+           return { targetUsed: "secondary", response: res };
+         } catch (e) {
+-          var r2 = await callOnce("primary", payload);
++          if (signal && signal.aborted) throw e;
++          var r2 = await callOnce("primary", payload, signal);
+           return { targetUsed: "primary", response: r2 };
+         }
+       }
+-      var r = await callOnce("primary", payload);
++      var r = await callOnce("primary", payload, signal);
+       return { targetUsed: "primary", response: r };
+     }
+-    return { targetFor: targetFor, call: call };
++    return { targetFor: targetFor, call: call, timeout: settings.timeout || 60000 };
+   };
+ 
+   /** SSE 流式：逐 delta 回调 onChunk */
+@@ -59,7 +66,7 @@
+     /* 采样参数（temperature / top_p / presence_penalty / max_tokens）由「叙事偏好」给出，
+        卡里是 1.01 / 0.5 / 60000，网页默认按端点能接受的值发。 */
+     var payload = Object.assign({}, args.sampling || {}, { messages: messages, stream: true });
+-    var callRes = await router.call(task, payload);
++    var callRes = await router.call(task, payload, signal);
+     if (onTarget) onTarget(callRes.targetUsed);
+     var response = callRes.response;
+     if (!response.ok) {
+@@ -67,37 +74,54 @@
+       try { errText = (await response.text()).slice(0, 300); } catch (e) { /* ignore */ }
+       throw new Error("HTTP " + response.status + (errText ? " · " + errText : ""));
+     }
++    var full = "";
++    function accept(json) {
++      if (json.error) throw new Error(json.error.message || "接口返回错误");
++      var choice = (json.choices || [])[0] || {};
++      var delta = (choice.delta || choice.message || {}).content || choice.text;
++      if (typeof delta === "string" && delta) { full += delta; onChunk(delta); }
++    }
+     if (!response.body) {
+-      // 非流式兜底
+-      var data = await response.json();
+-      var content = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
+-      if (content) onChunk(content);
+-      return { full: content };
++      accept(await response.json());
++      return { full: full };
+     }
+     var reader = response.body.getReader();
+     var decoder = new TextDecoder();
+-    var buf = "";
+-    var full = "";
+-    for (;;) {
+-      if (signal && signal.aborted) { try { await reader.cancel(); } catch (e) {} throw new Error("aborted"); }
+-      var step = await reader.read();
+-      if (step.done) break;
+-      buf += decoder.decode(step.value, { stream: true });
+-      var parts = buf.split("\n\n");
+-      buf = parts.pop() || "";
+-      for (var i = 0; i < parts.length; i++) {
+-        var lines = parts[i].split("\n").filter(function (l) { return l.indexOf("data: ") === 0; });
+-        for (var j = 0; j < lines.length; j++) {
+-          var payload = lines[j].slice(6).trim();
+-          if (payload === "[DONE]") return { full: full };
+-          try {
+-            var json = JSON.parse(payload);
+-            var delta = (json.choices && json.choices[0] && json.choices[0].delta && json.choices[0].delta.content) || "";
+-            if (delta) { full += delta; onChunk(delta); }
+-          } catch (e) { /* 跳过坏行 */ }
++    var buf = "", jsonBody = "", timedOut = false;
++    var isJson = /application\/(?:[\w.+-]+\+)?json\b/i.test(response.headers && response.headers.get("content-type") || "");
++    function cancel() { reader.cancel().catch(function () {}); }
++    function consume(line) {
++      var str = line.trim();
++      if (!str || str[0] === ":") return false;
++      if (str[0] === "{" || isJson) { isJson = true; jsonBody += line + "\n"; return false; }
++      if (!/^data:/.test(str)) return false;
++      var data = str.slice(5).trim();
++      if (data === "[DONE]") return true;
++      if (data) accept(JSON.parse(data));
++      return false;
++    }
++    if (signal) signal.addEventListener("abort", cancel, { once: true });
++    try {
++      for (;;) {
++        if (signal && signal.aborted) throw new Error("已停止");
++        var timer = setTimeout(function () { timedOut = true; cancel(); }, router.timeout || 60000);
++        var step;
++        try { step = await reader.read(); } finally { clearTimeout(timer); }
++        if (timedOut) throw new Error("等待接口数据超时");
++        if (signal && signal.aborted) throw new Error("已停止");
++        buf += step.done ? decoder.decode() : decoder.decode(step.value, {stream:true});
++        var lines = buf.split(/\r\n|\n|\r/);
++        buf = step.done ? "" : lines.pop();
++        for (var i=0; i<lines.length; i++) {
++          if (consume(lines[i])) return {full:full};
+         }
++        if (step.done) break;
+       }
++      if (jsonBody) accept(JSON.parse(jsonBody));
++      return { full: full };
++    } finally {
++      if (signal) signal.removeEventListener("abort", cancel);
++      cancel();
+     }
+-    return { full: full };
+   };
+ })(window.ST);
+diff --git a/baseline/js/sillytavern/store.js b/site/js/sillytavern/store.js
+index de206d7..1f203e1 100644
+--- a/baseline/js/sillytavern/store.js
++++ b/site/js/sillytavern/store.js
+@@ -38,6 +38,14 @@
+ 
+     function subscribe(cb) { listeners.add(cb); return function () { listeners.delete(cb); }; }
+ 
++    var lastChatKey = "iseria.activeChat.v1";
++    function activate(id) {
++      state.activeChatId = id;
++      try {
++        if (id) localStorage.setItem(lastChatKey, id);
++        else localStorage.removeItem(lastChatKey);
++      } catch (_) {}
++    }
+     function activeChat() { return state.chats.filter(function (c) { return c.id === state.activeChatId; })[0] || null; }
+     function activePreset() {
+       if (!state.settings) return state.presets[0] || null;
+@@ -111,7 +119,10 @@
+       if (!state.chats.length) {
+         await createChat(state.settings.characterName + " · 序章");
+       } else {
+-        state.activeChatId = state.chats[0].id;
++        var chosen;
++        try { chosen = localStorage.getItem(lastChatKey); } catch (_) {}
++        var newest = state.chats.slice().sort(function(a,b){ return b.updatedAt-a.updatedAt; })[0];
++        activate(state.chats.some(function(c){return c.id===chosen;}) ? chosen : newest.id);
+       }
+       await seedBuiltinAssets();
+       state.initialized = true;
+@@ -120,6 +131,7 @@
+ 
+     /* ---------------- 会话 ---------------- */
+     async function createChat(name, options) {
++      if (busy()) return;
+       options = options || {};
+       var s = state.settings || ST.DEFAULT_SETTINGS;
+       var chat = {
+@@ -136,7 +148,7 @@
+       };
+       await ST.saveChat(chat);
+       state.chats = state.chats.concat([chat]);
+-      state.activeChatId = chat.id;
++      activate(chat.id);
+       notify();
+       return chat.id;
+     }
+@@ -153,11 +165,17 @@
+       state.chats = state.chats.map(function (c) { return c.id === next.id ? next : c; });
+       notify();
+     }
+-    function selectChat(id) { state.activeChatId = id; notify(); }
++    function selectChat(id) {
++      if (!state.chats.some(function(c){ return c.id===id; }) || busy()) return;
++      activate(id);
++      resetStream();
++      notify();
++    }
+     async function removeChat(id) {
++      if (busy()) return;
+       await ST.deleteChat(id);
+       state.chats = state.chats.filter(function (c) { return c.id !== id; });
+-      if (state.activeChatId === id) state.activeChatId = state.chats[0] ? state.chats[0].id : null;
++      if (state.activeChatId === id) activate(state.chats[0] ? state.chats[0].id : null);
+       notify();
+     }
+     async function setChatVariables(vars) { await updateActiveChat({ variables: vars }); }
+@@ -170,31 +188,51 @@
+       var chat = activeChat(); if (!chat) return;
+       await updateActiveChat({ messages: chat.messages.filter(function (m) { return m.id !== id; }) });
+     }
++    // 用户楼层取发送前的独立快照。旧存档向前找最近一次结算，不能沿用未来数值。
++    function checkpoint(chat, idx) {
++      var target=chat.messages[idx];
++      var vars=target && target.variablesAfter;
++      for(var k=idx-1; !vars && k>=0; --k) vars=chat.messages[k].variablesAfter;
++      if(!vars) return null;
++      var nextUser=chat.messages.slice(idx+1).find(function(m){return m.role==="user";});
++      var meta=target.role==="user" ? target : nextUser;
++      var ledgers=meta ? meta.ledgersBefore : chat.ledgers;
++      var compaction=chat.compaction && chat.compaction.coveredCount<=idx+1 ? chat.compaction : null;
++      return {messages:chat.messages.slice(0,idx+1),variables:ST.clone(vars),
++        ledgers:ST.clone(ledgers||null),compaction:ST.clone(compaction),agentState:null,
++        memoryKey:idx>=chat.messages.length-2 && compaction ? (chat.memoryKey||chat.id) : ST.uuid()};
++    }
+     async function rollbackTo(messageId) {
++      if (busy()) return;
+       var chat = activeChat(); if (!chat) return;
+       var idx = chat.messages.findIndex(function (m) { return m.id === messageId; });
+       if (idx < 0) return;
+-      var truncated = chat.messages.slice(0, idx + 1);
+-      var target = truncated[truncated.length - 1];
+-      var vars = (target && target.variablesAfter) ? target.variablesAfter : chat.variables;
+-      await updateActiveChat({ messages: truncated, variables: vars });
++      var patch=checkpoint(chat,idx);
++      if (!patch) { showToast("旧楼层没有可恢复的快照，已保留当前进度","warn"); return; }
++      await updateActiveChat(patch);
+     }
+     async function jumpToFloor(messageId) { await rollbackTo(messageId); }
+     async function branchFromMessage(messageId, name) {
++      if (busy()) return;
+       var chat = activeChat(); if (!chat) return null;
+       var idx = chat.messages.findIndex(function (m) { return m.id === messageId; });
+       if (idx < 0) return null;
+       var s = state.settings || ST.DEFAULT_SETTINGS;
+       var count = state.chats.filter(function (c) { return c.characterName === s.characterName; }).length;
++      var patch=checkpoint(chat,idx);
++      if (!patch) { showToast("该楼层没有可用快照","warn"); return null; }
+       var branch = ST.branchChat(chat, idx, {
+         name: name || (s.characterName + " - 分支 " + (count + 1)),
+         presetId: s.activePresetId || (state.presets[0] && state.presets[0].id) || null,
+         lorebookIds: s.activeLorebookIds || [],
+-        variables: chat.messages[idx].variablesAfter || chat.variables
++        variables: patch.variables
+       });
++      branch.ledgers=patch.ledgers;
++      branch.compaction=patch.compaction;
++      branch.messages=ST.clone(branch.messages);
+       await ST.saveChat(branch);
+       state.chats = state.chats.concat([branch]);
+-      state.activeChatId = branch.id;
++      activate(branch.id);
+       notify();
+       showToast("已创建分支「" + branch.name + "」", "success");
+       return branch.id;
+@@ -309,7 +347,17 @@
+       notify();
+       return { parsed: parsed, content: content };
+     }
+-    function abortStream() { abortFlag = true; }
++    var streamController = null;
++    function busy() {
++      if (!state.isSending) return false;
++      showToast("请先停止生成或等待当前回合结束", "warn");
++      return true;
++    }
++    function abortStream() {
++      if (!streamController) return;
++      abortFlag = true;
++      streamController.abort();
++    }
+ 
+     function isDemo() {
+       var s = state.settings;
+@@ -439,7 +487,26 @@
+       }
+     }
+ 
++    // 生成期间只修改工作副本。一次提交完整的输入、正文、变量，失败时保留原楼层。
+     async function sendGameMessage(userText, opts) {
++      if (busy() || !String(userText || "").trim()) return false;
++      state.isSending=true;
++      abortFlag=false;
++      streamController=new AbortController();
++      try {
++        return !!(await generateTurn(userText,opts,streamController.signal));
++      } catch(e) {
++        showToast(abortFlag ? "已停止，原进度已保留" : "生成失败，原进度已保留：" + (e.message || e), abortFlag?"info":"danger");
++        return false;
++      } finally {
++        state.isSending=false;
++        streamController=null;
++        parser=null;
++        resetStream();
++        notify();
++      }
++    }
++    async function generateTurn(userText, opts, signal) {
+       opts = opts || {};
+       var chat = activeChat();
+       if (!chat || !state.settings) return;
+@@ -452,14 +519,37 @@
+         return;
+       }
+ 
+-      var userMsg = { id: ST.uuid(), role: "user", content: userText, timestamp: Date.now() };
+-      if (opts.kind) userMsg.kind = opts.kind;   /* opening 等后台指令：历史楼层可标注，正文不展示 */
+-      var withUser = Object.assign({}, chat, { messages: chat.messages.concat([userMsg]), updatedAt: Date.now() });
+-      await ST.saveChat(withUser);
+-      state.chats = state.chats.map(function (c) { return c.id === withUser.id ? withUser : c; });
+-
+-      state.isSending = true;
+-      abortFlag = false;
++      var origin = chat;
++      if (opts.retryIndex != null) {
++        var rewind = checkpoint(chat,opts.retryIndex);
++        if (!rewind) throw new Error("此旧存档缺少回合前快照");
++        rewind.messages.pop();
++        chat = Object.assign({}, chat, rewind);
++      }
++      var userMsg = {id:ST.uuid(),role:"user",content:userText,timestamp:Date.now(),
++        variablesAfter:ST.clone(chat.variables),ledgersBefore:ST.clone(chat.ledgers||null)};
++      if (opts.kind) userMsg.kind=opts.kind;
++      var withUser = Object.assign({},chat,{messages:chat.messages.concat([userMsg]),
++        variables:ST.clone(chat.variables),compaction:ST.clone(chat.compaction),updatedAt:Date.now()});
++      function checkTurn() {
++        if (signal.aborted) throw new Error("已停止");
++        if (activeChat() !== origin) throw new Error("当前进度已改变，请重新发送");
++      }
++      // 辅助模型的旧实现不接收信号。停止后立即释放界面并丢弃迟到的结果。
++      function waitForTask(task) {
++        return new Promise(function(resolve,reject) {
++          function stop() { reject(new Error("已停止")); }
++          signal.addEventListener("abort",stop,{once:true});
++          if (signal.aborted) stop();
++          Promise.resolve(task).then(function(value) {
++            signal.removeEventListener("abort",stop);
++            resolve(value);
++          },function(e) {
++            signal.removeEventListener("abort",stop);
++            reject(e);
++          });
++        });
++      }
+       resetStream();
+       parser = new ST.StreamTagParser(ST.mergeTags ? ST.mergeTags(state.settings.customTags) : (state.settings.customTags || ST.DEFAULT_TAGS), ST.DEFAULT_OPAQUE_TAGS, ST.DEFAULT_CONTAINER_TAGS);
+       state.streamState = Object.assign({}, state.streamState, { isStreaming: true });
+@@ -505,33 +595,30 @@
+           var compactor = ST.createCompactor({ config: compactionCfg, apiSettings: state.settings.api });
+           var decision = compactor.decide(withUser);
+           if (decision.compact) {
+-            var cres = await compactor.compact(withUser);
++            var cres = await waitForTask(compactor.compact(withUser));
+             if (cres.ok) {
+               ST.applyVolume(withUser, cres.volume, decision.toIndexExclusive);
+               /* 原文离开上下文的那一刻，同时进入记忆库 */
+               if (memory) {
+                 try {
+-                  var ires = await memory.indexMessages(withUser, decision.fromIndex, decision.toIndexExclusive);
++                  var ires = await waitForTask(memory.indexMessages(Object.assign({},withUser,{id:withUser.memoryKey||withUser.id}), decision.fromIndex, decision.toIndexExclusive));
+                   if (compactionCfg.debug && ires.ok) console.log("[MEMORY] 入库 " + ires.added + " 块，累计 " + ires.total);
+                 } catch (mixErr) { console.warn("[MEMORY] 入库失败（不影响压缩）：", mixErr); }
+               }
+-              await ST.saveChat(withUser);                       // 立刻持久化：避免下一轮重复摘要
+-              state.chats = state.chats.map(function (c) { return c.id === withUser.id ? withUser : c; });
+-              notify();
++
+               if (compactionCfg.debug) console.log("[COMPACT] 卷" + cres.volume.index + " 覆盖第 " + cres.volume.fromTurn + "~" + cres.volume.toTurn + " 回合");
+             } else {
+               console.warn("[COMPACT] 压缩未完成，原文保留：", cres.reason);
+             }
+           }
+           /* 分层合并：12 卷 → 1 章，12 章 → 1 纪元（把线性增长压成对数） */
++          checkTurn();
+           var mplan = compactor.mergePlan(withUser);
+           if (mplan) {
+-            var mres = await compactor.merge(withUser);
++            var mres = await waitForTask(compactor.merge(withUser));
+             if (mres.ok) {
+               ST.applyMerge(withUser, mres.plan, mres.merged);
+-              await ST.saveChat(withUser);
+-              state.chats = state.chats.map(function (c) { return c.id === withUser.id ? withUser : c; });
+-              notify();
++
+               if (compactionCfg.debug) console.log("[COMPACT] 合并 → " + mres.level + mres.merged.index);
+             } else {
+               console.warn("[COMPACT] 合并未完成，保持原样：", mres.reason);
+@@ -541,6 +628,7 @@
+           console.warn("[COMPACT] 异常，跳过（原文保留）：", cmpErr);
+         }
+       }
++      checkTurn();
+       var coveredCount = (withUser.compaction && withUser.compaction.coveredCount) || 0;
+       var visibleHistory = withUser.messages.slice(coveredCount);
+       var chronicleVolumes = typeof ST.compactionVolumesOf === "function" ? ST.compactionVolumesOf(withUser) : [];
+@@ -554,12 +642,13 @@
+             if (visibleHistory[hi].role === "assistant") { lastNarr = String(visibleHistory[hi].content || ""); break; }
+           }
+           var query = (userText + " " + lastNarr.slice(0, 300)).trim();
+-          var hits = await memory.search(withUser, query);
++          var hits = await waitForTask(memory.search(Object.assign({},withUser,{id:withUser.memoryKey||withUser.id}), query));
+           memoryContext = ST.renderMemoryHits(hits, memoryCfg);
+           if (compactionCfg.debug && hits.length) console.log("[MEMORY] 命中 " + hits.length + " 条，注入 " + memoryContext.length + " 字符");
+         } catch (msErr) { console.warn("[MEMORY] 检索失败（不影响主流程）：", msErr); }
+       }
+ 
++      checkTurn();
+       /* ---------- Agent 模式：先检索世界书，再决定注入什么 ---------- */
+       var activeIds = new Set(state.settings.activeLorebookIds || []);
+       var activeLorebooks = state.lorebooks.filter(function (l) { return activeIds.has(l.id); });
+@@ -574,7 +663,7 @@
+           var turnNo = (withUser.messages.filter(function (m) { return m.role === "assistant"; }).length) + 1;
+           var combatTurn = /(战斗|攻击|敌人|出手|挥剑|拔剑|射|袭击|伏击)/.test(String(userText || ""));
+           var everyS = Math.max(1, Number(agentCfg.searchEveryTurns) || 3);
+-          var searchDue = turnNo === 1 || combatTurn || (turnNo - 1) % everyS === 0;
++          var searchDue = !withUser.agentState || turnNo === 1 || combatTurn || (turnNo - 1) % everyS === 0;
+           if (!searchDue && withUser.agentState && withUser.agentState.lastHead !== undefined) {
+             agentInjection = withUser.agentState.lastHead;
+             agentTailInjection = withUser.agentState.lastTail || null;
+@@ -582,14 +671,14 @@
+           }
+           if (searchDue) {
+           try {
+-            var prep = await agent.prepareWorldInfo({
++            var prep = await waitForTask(agent.prepareWorldInfo({
+               userInput: userText,
+               history: visibleHistory,
+               variables: withUser.variables,
+               lorebooks: activeLorebooks,
+               chat: withUser,
+               turn: turnNo
+-            });
++            }));
+             /* agent 可能通过 apply_patch 改了玩家的资产（技能/装备/物品/任务/货币）。
+                它改的是草稿副本，这里才正式采纳，并让本轮提示词就看到新值。 */
+             if (prep && prep.variables) {
+@@ -623,6 +712,7 @@
+           }
+         }
+ 
++        checkTurn();
+         var asm = ST.assemblePrompt({
+           userInput: userText,
+           history: visibleHistory,
+@@ -663,22 +753,20 @@
+           })(),
+           narratorBefore: ST.COT_PROMPT_ID || null
+         });
++          checkTurn();
+           var router = ST.createApiRouter(state.settings.api);
+           await ST.sendStream(router, {
+             task: "story",
+             messages: asm.messages,
+             sampling: samplingParams(state.settings),
+-            onChunk: function (delta) { if (!abortFlag) feedChunk(delta); }
++            signal: signal, onChunk: function (delta) { if (!signal.aborted) feedChunk(delta); }
+           });
+-      } catch (e) {
+-        state.isSending = false;
+-        resetStream();
+-        notify();
+-        showToast("生成失败：" + ((e && e.message) || e), "danger");
+-        return;
+-      }
+-
++      } catch (e) { checkTurn(); throw e; }
++      checkTurn();
+       var fin = finishStream();
++      if (!String(fin.content || "").trim()) throw new Error("模型未返回内容");
++      if (!String(fin.parsed.maintext || "").trim() && !Object.keys(fin.parsed.panels || {}).length)
++        throw new Error("模型没有返回正文，请重试");
+ 
+       /* ---------- Agent 审查：规则符合性 + 剧情逻辑；不通过则末尾追加修正指令重生成 ---------- */
+       if (agentMode && agent && agentCfg.review) {
+@@ -690,17 +778,18 @@
+           review = { ok: true, violations: [], fix: "", skipped: "非审查回合（每 " + everyR + " 回合审一次，战斗必审）" };
+         }
+         try {
+-          if (reviewDue) review = await agent.reviewOutput({
++          if (reviewDue) review = await waitForTask(agent.reviewOutput({
+             userInput: userText,
+             history: visibleHistory,
+             output: fin.content,
+             injectedEntries: injectedEntries,
+             variables: withUser.variables,
+             lorebooks: activeLorebooks
+-          });
++          }));
+         } catch (reviewErr) {
+           console.warn("[AGENT] 审查失败，跳过：", reviewErr);
+         }
++        checkTurn();
+         if (review && review.ok === false && review.violations && review.violations.length && agentCfg.reviewRetry) {
+           var correction = agent.buildCorrection(review, {});
+           if (agentCfg.debug) console.log("[AGENT] 审查不通过，重生成：", review.violations);
+@@ -710,10 +799,11 @@
+           notify();
+           try {
+             /* 关键：前缀原样复用（缓存继续命中），修正指令只追加在最后一条 */
++            checkTurn();
+             await ST.sendStream(router, {
+               task: "story",
+               messages: asm.messages.concat([{ role: "user", content: correction }]),
+-              onChunk: function (delta) { if (!abortFlag) feedChunk(delta); }
++              signal: signal, onChunk: function (delta) { if (!signal.aborted) feedChunk(delta); }
+             });
+             var fin2 = finishStream();
+             /* 只有「格式完整」的重生成才采用。
+@@ -736,6 +826,7 @@
+         }
+         fin.agentReview = fin.agentReview || review;
+       }
++      checkTurn();
+       fin.agentInjected = injectedEntries.map(function (e) { return e.id; });
+       fin.agentMode = agentMode;
+       var applied = ST.applyParsedToChat(withUser.variables || {}, fin.parsed);
+@@ -805,14 +896,16 @@
+         variables: applied.nextVariables,
+         updatedAt: Date.now()
+       });
++      if (opts.kind === "opening") finalChat.openingSent=true;
++      checkTurn();
++      streamController=null;
+       await ST.saveChat(finalChat);
+       state.chats = state.chats.map(function (c) { return c.id === finalChat.id ? finalChat : c; });
+-      state.isSending = false;
+-      parser = null;
+-      notify();
++
+       if (fin.parsed.maintext) showToast("本回合已生成", "success");
+       /* ---- 账本（方案C）：世界/物品/剧情流水为纯函数同步抽取；人物书记官异步后台 ---- */
+       updateLedgers(finalChat, withUser.variables || {}, applied.nextVariables, fin.parsed, userMsg.content);
++      return true;
+     }
+ 
+     /* 人物账极简摘要注入（默认关）：只在开关打开且有账时给主模型一行式在场人物状态 */
+@@ -844,7 +937,7 @@
+         ledgers.items = (ledgers.items || []).concat(ST.extractItemLedger(prevVars, nextVars, turn)).slice(-400);
+         ledgers.plot = (ledgers.plot || []).concat(ST.extractPlotLedger(prevVars, nextVars, turn)).slice(-200);
+         chat.ledgers = ledgers;
+-        ST.saveChat(Object.assign({}, chat));
++        ST.saveChat(Object.assign({}, chat)).catch(function(){showToast("账本写入失败","warn");});
+         if (console && console.debug) console.debug("[LEDGER] T" + turn + " world " + ledgers.world.length + " 条 · items " + ledgers.items.length + " 条 · plot " + ledgers.plot.length + " 条");
+         /* 人物书记官：异步，不阻塞下一回合输入；完成后按 id 重取最新会话只 merge ledgers，避免整对象覆盖竞态 */
+         if (keeperOff || ledgerBusy || !ST.createLedgerKeeper) return;
+@@ -865,7 +958,9 @@
+           var merged = ST.mergeCharacterLedger(ledgers.characters, res.delta, turn, ag.maxChars);
+           /* 重取最新（期间用户可能已发新回合），只写 ledgers 字段 */
+           var latest = state.chats.filter(function (c) { return c.id === chat.id; })[0];
+-          if (!latest) return;
++          // 已回退或被重生成替换的楼层不能再写入书记官结果。
++          if (!latest || !latest.messages.some(function(m){ return m.id===chat.messages[chat.messages.length-1].id; })) return;
++          if (state.isSending && latest===activeChat()) return;
+           /* 编剧账：与人物账同一次书记官调用产出，一并落库 */
+           var sp = (res.delta && res.delta.screenplay) ? ST.mergeScreenplay((latest.ledgers || ledgers || {}).screenplay, res.delta.screenplay, turn) : null;
+           var nextLedgers = Object.assign({}, latest.ledgers || ledgers, { characters: merged });
+@@ -874,7 +969,7 @@
+           /* 家族培养：书记官只负责「分点 + 写记录/描述」，点数上限由脚本封顶 */
+           if (res.delta && Array.isArray(res.delta.cultivation) && ST.applyCultivation) {
+             try {
+-              var vnext = Object.assign({}, latest.variables || {});
++              var vnext = ST.clone(latest.variables || {});
+               var cult = ST.applyCultivation(vnext, res.delta.cultivation, ((vnext.世界 || {}).日期) || "");
+               if (cult.granted > 0) {
+                 patched.variables = vnext;
+@@ -883,8 +978,9 @@
+               if (cult.notes && cult.notes.length && console && console.debug) console.debug("[CULT] " + cult.notes.join("；"));
+             } catch (e) { if (console && console.warn) console.warn("[CULT] 培养分配失败", e); }
+           }
+-          ST.saveChat(patched);
++          ST.saveChat(patched).catch(function(){showToast("账本写入失败","warn");});
+           state.chats = state.chats.map(function (c) { return c.id === patched.id ? patched : c; });
++          notify();
+           if (console && console.debug) console.debug("[LEDGER] 人物账更新：" + Object.keys(merged).length + " 人" + (sp ? "；编剧账已更新" : ""));
+         }).catch(function () { ledgerBusy = false; });
+       } catch (e) {
+@@ -895,6 +991,7 @@
+ 
+     /* 以开场白开局：重置消息，把卡内「第一条消息」作为首条 assistant 消息压入 */
+     async function startWithOpening(id) {
++      if (busy()) return;
+       var chat = activeChat();
+       if (!chat || !state.settings) return;
+       var opening = (window.ISERIA && window.ISERIA.OPENINGS || []).filter(function (o) { return o.id === id; })[0];
+@@ -904,7 +1001,7 @@
+         ? window.APP.renderOpeningHTML(opening.text, userName)
+         : String(opening.text).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }).replace(/\n/g, "<br>");
+       /* 开场白 initvar：平铺键照旧保留（兼容读取），同时按映射写入 Schema 树（双轨一致） */
+-      var vars = ST.applyVarsPatch(chat.variables || ST.initialStatData(), { merge: opening.vars || {} });
++      var vars = ST.applyVarsPatch(chat.messages.length ? ST.initialStatData() : ST.clone(chat.variables || ST.initialStatData()), { merge: opening.vars || {} });
+       vars = ST.applyVarsPatch(vars, { merge: ST.flatToStatData(opening.vars || {}) });
+       /* 开场白行囊：切换开场白 = 切换这套初始物品；未配置就是空行囊（不沿用上一套） */
+       (function () {
+@@ -938,10 +1035,11 @@
+         content: opening.text,
+         timestamp: Date.now(),
+         parsed: { maintext: opening.text, maintextHtml: html, options: opening.options || [] },
+-        variablesAfter: vars,
++        variablesAfter: ST.clone(vars),
+         apiUsed: "opening"
+       };
+-      await updateActiveChat({ messages: [msg], variables: vars });
++      await updateActiveChat({ messages:[msg], variables:vars, openingSent:false, customOpening:false,
++        agentState:null, ledgers:null, compaction:null, memoryKey:ST.uuid() });
+       showToast("已进入开场白「" + opening.name + "」，命运自此落笔", "success");
+     }
+ 
+@@ -953,10 +1051,8 @@
+         if (chat.messages[i].role === "user") { lastUserIdx = i; break; }
+       }
+       if (lastUserIdx < 0) { showToast("没有可重 roll 的用户输入", "warn"); return; }
+-      var truncated = chat.messages.slice(0, lastUserIdx);
+-      var text = chat.messages[lastUserIdx].content;
+-      await updateActiveChat({ messages: truncated });
+-      await sendGameMessage(text);
++      var user = chat.messages[lastUserIdx];
++      return sendGameMessage(user.content, {kind:user.kind,retryIndex:lastUserIdx});
+     }
+ 
+     function openModal(k) { state.ui = Object.assign({}, state.ui, { [k]: true }); notify(); }
+diff --git a/baseline/js/tavern-ui.js b/site/js/tavern-ui.js
+index dc5827f..248ed43 100644
+--- a/baseline/js/tavern-ui.js
++++ b/site/js/tavern-ui.js
+@@ -76,10 +76,13 @@
+     document.getElementById("tv-combat").addEventListener("click", function () {
+       if (UI.switchView) UI.switchView("combat");
+     });
+-    document.getElementById("tv-regen").addEventListener("click", function () { store.regenerateLast(); });
++    document.getElementById("tv-regen").addEventListener("click", function () {
++      if (window.MP && window.MP.isInRoom()) return store.showToast("联机中不能单独重生成回合","warn");
++      store.regenerateLast();
++    });
+     document.getElementById("tv-stop").addEventListener("click", function () { store.abortStream(); });
+     document.getElementById("tv-send").addEventListener("click", submitInput);
+-    el.input.addEventListener("keydown", function (e) { if (e.key === "Enter") submitInput(); });
++    el.input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitInput(); } });
+   }
+ 
+   function submitInput() {
+@@ -88,17 +91,23 @@
+     if (store.state.isSending) { UI.toast({ type: "warn", title: "正在生成", msg: "请等待本回合结束或点击「停止」。" }); return; }
+     /* 联机房间内：输入框内容是「我这一回合的行动」，先交到房间排队；
+        主模型只在队长点「推进」后跑一次，不会因为你按下回车就推进剧情。 */
++    var chatId=store.state.activeChatId;
++    function restoreDraft() {
++      if (!el.input.value && chatId===store.state.activeChatId) el.input.value=text;
++    }
+     if (window.MP && window.MP.isInRoom()) {
+       el.input.value = "";
+       window.MP.submitAction(text).then(function () {
+         UI.toast({ type: "success", title: "已提交行动", msg: "等所有人就绪后由队长推进。", timeout: 3500 });
+       }).catch(function (e) {
++        restoreDraft();
+         UI.toast({ type: "warn", title: "联机", msg: String((e && e.message) || e), timeout: 6000 });
+       });
+       return;
+     }
++    if (store.isDemo()) { store.showToast("请先在设置中配置接口", "warn"); return; }
+     el.input.value = "";
+-    store.sendGameMessage(text);
++    store.sendGameMessage(text).then(function (ok) { if (!ok) restoreDraft(); }, restoreDraft);
+   }
+ 
+   /* ---------------- 渲染 ---------------- */
+@@ -146,6 +155,7 @@
+   function paint() {
+     var s = store.state;
+     var chat = store.activeChat();
++    if (chat) UI.enterChat(chat.id);
+     var streaming = s.streamState.isStreaming;
+     var last = lastAssistant(chat);
+     if (s.initialized) checkStorageOnce();
+@@ -191,7 +201,8 @@
+     }
+     // 停止按钮
+     var stopBtn = document.getElementById("tv-stop");
+-    if (stopBtn) stopBtn.hidden = !streaming;
++    if (stopBtn) stopBtn.hidden = !s.isSending;
++    document.getElementById("tv-regen").disabled = s.isSending;
+ 
+     // 思考折叠
+     var mode = (s.settings && s.settings.thinkingDisplay) || "fold";
+@@ -207,7 +218,17 @@
+     var needOpening = !streaming && !!chat && chat.messages.length === 0;
+     if (el.openings) {
+       el.openings.hidden = !needOpening;
+-      if (needOpening) renderOpeningGrid(el.openings, false);
++      if (needOpening) {
++        renderOpeningGrid(el.openings, false);
++        if (chat.customOpening) {
++          var retry=document.createElement("button");
++          retry.className="btn btn-gold";
++          retry.textContent="生成角色开场";
++          retry.id="tv-retry-opening";
++          retry.onclick=UI.sendOpeningTurn;
++          el.openings.prepend(retry);
++        }
++      }
+     }
+     if (el.maintext) el.maintext.hidden = needOpening;
+     paintNarratorName();
+@@ -274,7 +295,7 @@
+     /* 只在流式结束后渲染：面板是回合产物，边流边拼会闪。
+        数据取自消息落库时保存的 parsed.panels，所以回看历史消息照样有卡。 */
+     if (el.panels) {
+-      if (needOpening || streaming) el.panels.innerHTML = "";
++      if (needOpening || streaming) { el.panels.innerHTML = ""; lastPanelKey = ""; }
+       else {
+         var pTags = (last && last.parsed && last.parsed.panelOrder) || [];
+         var pKey = (last && last.id ? last.id : "") + "|" + pTags.join(",") + "|" + pTags.length;
+@@ -293,7 +314,7 @@
+ 
+     // <vars> → 游戏界面
+     if (chat) {
+-      var key = JSON.stringify(chat.variables || {});
++      var key = chat.id + "|" + JSON.stringify(chat.variables || {});
+       if (key !== lastVarsKey) {
+         lastVarsKey = key;
+         UI.applyGameVariables(chat.variables || {});
+@@ -631,10 +652,11 @@
+           confirmAct("从云端恢复存档", "将用云端快照覆盖本机的全部会话、预设、世界书与设置（本机 API 密钥保留）。此操作不可撤销。", async function () {
+             try {
+               cloudStatus("正在恢复…", "ok");
++              if (store.state.isSending) return store.showToast("请先停止生成","warn");
+               var r = await ST.cloudDownloadSave("main");
+               cloudStatus("恢复完成（云端快照时间：" + new Date(r.updatedAt || r.exportedAt).toLocaleString() + "）—— 正在刷新界面…", "ok");
+               lastVarsKey = "";
+-              await store.loadAll && store.loadAll();
++              await store.loadAll();
+               setTimeout(function () { location.reload(); }, 800);
+             } catch (e) { cloudStatus("恢复失败：" + (e && e.message || e), "err"); }
+           });
+@@ -662,8 +684,18 @@
+         document.getElementById("set-import").addEventListener("click", async function () {
+           var data = await ST.importJsonFile();
+           if (!data) return;
+-          try { await ST.importAllData(data); await store.loadAll(); UI.toast({ type: "success", title: "已导入", msg: "数据已恢复。" }); }
+-          catch (e) { UI.toast({ type: "danger", title: "导入失败", msg: String(e.message || e) }); }
++          if (!["settings","chats","presets","lorebooks"].every(function(key){return Array.isArray(data[key]);})) {
++            UI.toast({type:"warn",title:"请选择由「导出全部数据」生成的完整备份"}); return;
++          }
++          confirmAct("导入备份？","会覆盖本机的会话、设置、世界书和预设。需要保留现有旅途时，请取消并先导出全部数据。",async function(){
++            if (store.state.isSending) return store.showToast("请先停止生成","warn");
++            try {
++              await ST.importAllData(data);
++              lastVarsKey=""; lastPanelKey="";
++              await store.loadAll();
++              UI.toast({ type:"success", title:"已导入", msg:"数据已恢复。" });
++            } catch(e) { UI.toast({type:"danger",title:"导入失败",msg:String(e.message||e)}); }
++          });
+         });
+         /* 叙事偏好 → settings.narrative */
+         function collectNarrative() {
+@@ -787,6 +819,7 @@
+         // 清空存档并重新开始
+         document.getElementById("set-reset").addEventListener("click", function () {
+           confirmAct("清空存档", "将删除本机的全部会话、变量、世界书与预设，并重新装载角色卡自带的世界书/预设。此操作不可撤销。", async function () {
++            if (store.state.isSending) return store.showToast("请先停止生成","warn");
+             await ST.clearAllData();
+             /* 本机存档（角色档案 / 创建草稿）也要一起清，否则刷新后旧角色又回来了 */
+             if (UI.clearSave) UI.clearSave();
+@@ -832,11 +865,15 @@
+     Array.prototype.forEach.call(host.querySelectorAll(".op-card"), function (btn) {
+       btn.addEventListener("click", function () {
+         var id = btn.getAttribute("data-opening");
+-        if (hasMsgs) {
+-          confirmAct("以新的开场白重新开始？", "当前旅途的记录将被清空，并从所选开场白重新开局。此操作不可撤销。", function () {
+-            store.startWithOpening(id);
++        if (store.state.isSending) return store.showToast("请先停止生成","warn");
++        if (hasMsgs || store.activeChat().customOpening) {
++          if (window.MP && window.MP.isInRoom()) return store.showToast("请先退出联机房间再新开旅途","warn");
++          confirmAct("用这段序章开启新旅途？", "原旅途会保留在历史中。", async function () {
++            var created=await store.createChat(null);
++            if (created && store.state.activeChatId===created) await store.startWithOpening(id);
+           });
+         } else {
++          UI.closeModal();
+           store.startWithOpening(id);
+         }
+       });
+@@ -1547,8 +1584,16 @@
+ 
+   /* ---------------- 弹层：历史楼层 ---------------- */
+   function openHistory() {
++    if (store.state.isSending) return store.showToast("请先停止生成再切换会话", "warn");
++    if (window.MP && window.MP.isInRoom()) return store.showToast("请先退出联机房间再切换会话","warn");
+     var chat = store.activeChat();
+     if (!chat) return;
++    var chooser = '<label style="display:block">切换旅途<select class="input" data-chat-select style="width:100%;display:block;margin:.6rem 0;padding:.5rem">' +
++      store.state.chats.slice().sort(function(a,b) { return b.updatedAt-a.updatedAt; }).map(function(c) {
++        var hero = ((c.variables || {}).主角 || {}).基础信息 || {};
++        var label = [c.name || '未命名', hero.姓名, c.messages.length+' 楼', new Date(c.updatedAt).toLocaleString()].filter(Boolean).join(' · ');
++        return '<option value="'+esc(c.id)+'"'+(chat.id===c.id?' selected':'')+'>'+esc(label)+'</option>';
++      }).join('') + '</select></label>';
+     var items = chat.messages.map(function (m, i) {
+       var summary = m.role === "assistant"
+         ? ST.stripThoughts(((m.parsed && m.parsed.maintext) || m.content) || "").replace(/\s+/g, " ").trim().slice(0, 58)
+@@ -1564,13 +1609,17 @@
+     }).join("");
+     UI.openModal({
+       wide: true, eyebrow: "楼层快照", title: "历史 · " + chat.name,
+-      body: '<p class="hint">跳转或删除后续楼层时，状态会回档到所选楼层。</p>' +
++      body: chooser + '<p class="hint">跳转或删除后续楼层会截断本会话。想保留原记录，请选择「从此分支」。</p>' +
+         '<ol class="tv-floor-list">' + (items || '<li class="tv-empty">还没有楼层。</li>') + "</ol>",
+       footer: '<button class="btn btn-ghost" data-close="1" type="button">关闭</button><button class="btn btn-gold" id="fh-new" type="button">新建会话</button>',
+       onMount: function (root) {
+-        root.querySelectorAll("[data-f-jump]").forEach(function (b) { b.onclick = function () { store.jumpToFloor(b.getAttribute("data-f-jump")); UI.closeModal(); paint(); }; });
++        root.querySelector("[data-chat-select]").onchange = function () {
++          store.selectChat(this.value);
++          UI.closeModal();
++        };
++        root.querySelectorAll("[data-f-jump]").forEach(function (b) { b.onclick = function () { var id=b.getAttribute("data-f-jump"); confirmAct("回到这一层？", "后续楼层会被删除。如果要保留，请取消并选择「从此分支」。", function(){ store.jumpToFloor(id); }); }; });
+         root.querySelectorAll("[data-f-branch]").forEach(function (b) { b.onclick = function () { store.branchFromMessage(b.getAttribute("data-f-branch")); UI.closeModal(); paint(); }; });
+-        root.querySelectorAll("[data-f-del]").forEach(function (b) { b.onclick = function () { store.rollbackTo(b.getAttribute("data-f-del")); UI.closeModal(); paint(); }; });
++        root.querySelectorAll("[data-f-del]").forEach(function (b) { b.onclick = function () { var id=b.getAttribute("data-f-del"); confirmAct("回到这一层？", "后续楼层会被删除。如果要保留，请取消并选择「从此分支」。", function(){ store.rollbackTo(id); }); }; });
+         document.getElementById("fh-new").addEventListener("click", async function () {
+           await store.createChat(null);
+           UI.closeModal(); lastVarsKey = ""; paint();
