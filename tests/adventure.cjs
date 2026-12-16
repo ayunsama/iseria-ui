@@ -20,7 +20,54 @@ await p.route('**/*',r=>{
  return r.fulfill({path:f});
 });
 await p.goto(local?require('url').pathToFileURL(dir).href:'https://test.local/');await p.waitForFunction(()=>window.ST?.store?.state.initialized);
-const assets=await p.evaluate(()=>ST.store.state.assets);check('载入世界书和预设',assets.worldbookEntries===340&&assets.preset,assets);
+const assets=await p.evaluate(()=>ST.store.state.assets);check('载入世界书和预设',assets.worldbookEntries===369&&assets.preset,assets);
+const card=await p.evaluate(async()=>{
+ const s=ST.store,out={},book=s.state.lorebooks[0];
+ const legacy=await (await fetch('data/iseria-worldbook.json')).json();
+ const old=ST.importLorebook(legacy),copy=ST.importLorebook(legacy);
+ out.migrate=ST.sameBuiltinBook(old,copy);copy.entries[0].content+='个人设定';out.custom=!ST.sameBuiltinBook(old,copy);
+ const v=ST.initialStatData();v.主角.基础信息.姓名='云';
+ v.主角.基础状态.职业信息={战士:{等级:1},云术师:{等级:1}};
+ const news={'城门失守':{方向:'加剧',影响度:'大',后果:{类型:'据点易手',目标:'王城',新值:'北军'}}};
+ v.世界.世界见闻={动态新闻:news};
+ ST.applyCardRules(v,1);ST.applyCardRules(v,1);
+ out.tension=v.$flags.紧张度.当前值===49&&v.$flags.紧张度大事记.length===1;
+ out.jobs=Object.values(v.主角.基础状态.职业信息).every(j=>j.职业特性?.length>=2);
+ news.城门失守.是否过期='是';ST.applyCardRules(v,2);
+ out.sticky=v.$flags.紧张度.当前值===35&&v.$flags.世界状态.势力控制.王城==='北军';
+ out.roster=APP.D.HEROES.length===17;
+ const pre=ST.initialStatData();pre.世界.前传开启=true;pre.世界.日期='圣光历880年1月1日';
+ pre.英灵={名称:'梅贝尔',残响之力:91,状态:'苏醒'};ST.applyCardRules(pre,1);
+ const scoped=ST.cardBookForTurn(book,pre);
+ out.pre=!pre.$flags.世界状态&&scoped.entries.some(e=>e.comment.startsWith('角色/前传'))&&!ST.cardBookForTurn(book,v).entries.some(e=>e.comment.startsWith('角色/前传'));
+ const ctx=()=>ST.assemblePrompt({preset:{settings:{}},userInput:'拔剑攻击',history:[],lorebooks:[scoped],extraVariables:pre,agentMode:true}).systemPrompt;
+ const prompt=ctx();
+ out.era=prompt.includes('前传历史剧本')&&prompt.includes('混沌箱庭');
+ out.intent=prompt.includes('战斗协议')&&prompt.includes('NPC角色/敌人输出规则');
+ pre.英灵.残响之力=90;out.echo=prompt.includes('残响满溢显化')&&!ctx().includes('残响满溢显化');
+ out.templates=book.entries.filter(e=>!e.disable).every(e=>!ST.EJS.apply(e.content,v,'render').error);
+ const bs=v.主角.基础状态;bs.HP={当前:40,最大:40};bs.MP={当前:8,最大:8};
+ const pool=ST.roundDice();pool.d20[0]=1;
+ const miss=ST.resolveRound(v,'<thinking>@cost(主角,MP=5)</thinking><maintext>@roll(灰狼,力量,10) @dmg(灰狼,主角,5)</maintext>',pool,[]);
+ out.miss=miss.text.includes('大失败')&&miss.next.主角.基础状态.HP.当前===40&&miss.next.主角.基础状态.MP.当前===8;
+ const api=ST.clone(s.state.settings.api),agent=s.state.settings.agent,send=ST.sendStream;
+ await s.createChat('卡片适配');await s.setChatVariables(v);
+ Object.assign(s.state.settings.api,{apiKey:'mock',model:'mock'});s.state.settings.agent={enabled:false,compaction:'off',memory:'off',ledgerEnabled:false};
+ ST.sendStream=async(r,a)=>{
+  out.pool=a.messages.some(m=>m.content.includes('回合骰值表·后台'));
+  a.onChunk('<content>前文<enemy_data>[名称|灰狼]</enemy_data>中段<战斗结算>@cost(主角, MP=2) @dmg(灰狼,主角,5)</战斗结算>后文</content>');
+  a.onChunk('<检定结算>敏捷</检定结算><maintext>最后一段</maintext><UpdateVariable><JSONPatch>[{"op":"delta","path":"/主角/基础状态/MP/当前","value":-2}]</JSONPatch></UpdateVariable>');return {};
+ };
+ await s.sendGameMessage('战斗');TAVERN.paint();
+ const stats=s.activeChat().variables.主角.基础状态;
+ out.cost=stats.HP.当前===35&&stats.MP.当前===6;
+ const node=document.querySelector('#tv-maintext');
+ out.inline=/前文.*灰狼.*中段.*战斗结算.*后文.*最后一段/s.test(node.textContent)&&node.querySelectorAll('.gp').length===3&&!node.textContent.includes('@cost');
+ await s.regenerateLast();out.retry=s.activeChat().variables.主角.基础状态.HP.当前===35;
+ ST.sendStream=send;s.state.settings.api=api;s.state.settings.agent=agent;await s.createChat('重置卡片测试');
+ return out;
+});
+for(const [key,label] of Object.entries({migrate:'匹配旧版内置书',custom:'保留个人世界书',tension:'新闻只结算一次',jobs:'职业特性初始化',sticky:'新闻过期保留据点归属',roster:'十七位英灵',pre:'前传隔离',era:'前传时钟与混沌英灵',intent:'首轮战斗补齐协议',echo:'残响觉醒阈值',templates:'启用的模板均可渲染',miss:'未命中不扣血且忽略思考区',pool:'共享骰池',cost:'脚本与补丁只扣一次',inline:'跨段战报原位显示',retry:'战斗重生成不重复扣血'}))check(label,card[key]===true);
 const growth=await p.evaluate(async()=>{
  const s=ST.store,get=()=>s.activeChat(),v=ST.initialStatData(),a=v.主角;
  a.基础信息.姓名='回归旅人';a.基础状态.总等级=2;
@@ -190,6 +237,10 @@ for(const [k,n] of Object.entries({bond:'契约度回读',card:'图鉴跟随存�
 
 const hall=await p.evaluate(async()=>{
  const s=ST.store;
+ APP.switchView('settings');
+ document.querySelector('#dlc-ifend').click();
+ document.querySelector('#dlc-prequel').click();
+ document.querySelector('#dlc-underground').click();
  Object.assign(APP.S.hall,{name:'晓光',cls:'cleric',clsCustom:'',faith:'索利昂',hero:'rain',starterPicks:['旧职业遗留'],totalLevel:1,jobLevel:1,race:''});
  APP.openHall();
  const pick=document.querySelector('[data-kind="pick-skill"][data-id="治愈之光"]');
@@ -201,6 +252,8 @@ const hall=await p.evaluate(async()=>{
 });
 for(const [key,label] of Object.entries({spell:'创建神术正确归栏',stale:'转职丢弃旧候选',points:'创建扣点一致',hero:'初始契约度入库'}))check(label,hall[key]);
 await p.reload();await p.waitForFunction(()=>ST.store.state.initialized);
+check('前传创建与刷新后纪元互斥',await p.evaluate(()=>{const v=ST.store.activeChat().variables;return v.世界.前传开启&&!v.终焉纪元IF线&&v.世界.日期==='圣光历880年1月1日'}));
+check('地下国度随旅途保留',await p.evaluate(()=>{const s=ST.store;return ST.cardBookForTurn(s.state.lorebooks[0],s.activeChat().variables).entries.some(e=>e.comment==='[DLC]地下国度/总纲'&&!e.disable)}));
 check('刷新后保留契约与神术',await p.evaluate(()=>APP.D.HERO_PC.spiritBond===62&&!!APP.D.HERO_PC.divines.治愈之光));
 await p.evaluate(async()=>{await ST.store.createChat('后续检查');APP.switchView('tavern')});
 

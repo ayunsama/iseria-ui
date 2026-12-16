@@ -239,6 +239,13 @@
       var rawText = display.maintextRolled || display.maintext || "";
       /* 外语台词 <语|精灵语>…</语>：预设正则原本把它换成内联 HTML 条，
          那套注入会破主题，这里改成抽成占位符后由本站样式渲染。 */
+      const storyPanels = [];
+      if (!streaming && !display.maintextHtml) {
+        rawText = ST.replaceStoryPanels(rawText, (tag, body) => {
+          storyPanels.push(ST.renderPanelBlock(tag, body));
+          return "\n@@STORY" + (storyPanels.length - 1) + "@@\n";
+        });
+      }
       var langLines = [];
       var preLang = String(rawText).replace(/<语\s*\|\s*([^>|：\n]+)>([\s\S]*?)<\/语>/g, function (m, lang, body) {
         langLines.push({ lang: String(lang || "").trim(), body: String(body || "").trim() });
@@ -279,6 +286,7 @@
           return '<span class="tv-lang"><i>' + esc(L.lang) + "</i><em>" + esc(L.body) + "</em></span>";
         });
       }
+      if (storyPanels.length) outHtml = outHtml.replace(/@@STORY(\d+)@@/g, (m,i) => storyPanels[i] || "");
       el.maintext.innerHTML = outHtml + (streaming ? '<span class="caret"></span>' : "");
     }
     // 选项

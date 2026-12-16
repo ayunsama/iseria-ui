@@ -114,12 +114,35 @@
   /* 吞掉：防截断声明 / 元剧场（用户决定不保留）/ 原卡状态栏变量块 / 时空条（已并入 COT 首行） */
   ST.DROP_TAGS = ["disclaimer", "元剧场", "status_current_variables", "time_bar"];
 
+  ST.replaceStoryPanels = function (text, visit) {
+    const tags = ST.PANEL_TAGS.concat("战斗结算").join("|");
+    return String(text).replace(new RegExp("<(" + tags + ")>([\\s\\S]*?)</\\1>", "g"),
+      (all, tag, raw) => visit(tag, raw));
+  };
+
   ST.aggregateEvents = function (events) {
     var parsed = { thinking: "", maintext: "", options: [], sum: "", varsRaw: "", varsCommands: { merge: {} }, unknown: {}, panels: {}, panelOrder: [] };
+    // 保留多段正文间的结算顺序。正文外的首尾面板沿用独立区域。
+    const bodies = events.filter(e => e.type === "tag-close" && e.tag === "maintext");
+    const lastBody = bodies[bodies.length - 1];
+    let inside = false;
+    function remember(tag, raw) {
+      parsed.unknown[tag] = [parsed.unknown[tag], raw].filter(Boolean).join("\n");
+    }
     events.forEach(function (ev) {
       if (ev.type === "tag-close") {
+        if (ev.tag === "maintext") {
+          inside = ev !== lastBody;
+          parsed.maintext += (parsed.maintext ? "\n" : "") + ev.full;
+          ST.replaceStoryPanels(ev.full, (tag, raw) => remember(tag, raw));
+          return;
+        }
+        if (inside && (ev.tag === "战斗结算" || ST.PANEL_TAGS.includes(ev.tag))) {
+          parsed.maintext += "\n<" + ev.tag + ">" + ev.full + "</" + ev.tag + ">";
+          remember(ev.tag, ev.full);
+          return;
+        }
         if (ev.tag === "thinking" || ev.tag === "think" || ev.tag === "思维链") parsed.thinking = ev.full;
-        else if (ev.tag === "maintext") parsed.maintext = ev.full;
         else if (ev.tag === "sum") parsed.sum = ev.full;
         else if (ev.tag === "vars") { parsed.varsRaw = ev.full; parsed.varsCommands = ST.parseVarsBlock(ev.full); }
         else if (ev.tag === "option") { /* option-line 单独累积 */ }

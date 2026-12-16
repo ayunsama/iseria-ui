@@ -168,6 +168,7 @@ window.ST = window.ST || {};
   /** 把 EJS 模板编译成 JS 函数体。
       额外提供酒馆助手的 `print()`（`<% print(x) %>` 是输出，不是日志）—— 本卡有 28 条在用。 */
   function compileEjs(src) {
+    src = src.replace(/<%_/g, "<%").replace(/_%>/g, "%>");
     var re = /<%([=\-]?)([\s\S]*?)%>/g;
     var body = "var __o=[];" +
       "var print=function(){for(var i=0;i<arguments.length;i++){var v=arguments[i];__o.push(v==null?'':String(v));}" +
@@ -209,9 +210,13 @@ window.ST = window.ST || {};
       }
     }
     try {
-      var args = ["getvar"].concat(EJS_GLOBALS);
+      const helpers = {get(obj, path, fallback) {
+        const value = String(path).split(".").reduce((cur,key) => cur?.[key],obj);
+        return value === undefined ? fallback : value;
+      }};
+      var args = ["getvar","_"].concat(EJS_GLOBALS);
       var fn = Function.apply(null, args.concat([compileEjs(src)]));
-      var vals = [getvar].concat(EJS_GLOBALS.map(function (k) { return globalThis[k]; }));
+      var vals = [getvar, helpers].concat(EJS_GLOBALS.map(function (k) { return globalThis[k]; }));
       var text = fn.apply(null, vals);
       return { text: String(text == null ? "" : text).replace(/\n{3,}/g, "\n\n").trim(), rendered: true, hasEjs: true };
     } catch (err) {

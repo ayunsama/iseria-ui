@@ -408,6 +408,11 @@
       assembled = assembled.concat(recentHistory);
     }
     if (volatileAcc) assembled.push({ role: "system", content: volatileAcc });
+    // 按当前动作补齐首轮协议，兼容代理缓存与普通检索，不重复注入。
+    if (ST.cardContext) {
+      const context = ST.cardContext(lorebooks, ejsVars, userInput, assembled, entryText);
+      if (context) assembled.push({ role: "system", content: context });
+    }
     assembled.push({ role: "user", content: userInput });
 
     var systemPrompt = assembled.filter(function (m) { return m.role === "system"; }).map(function (m) { return m.content; }).join("\n\n");

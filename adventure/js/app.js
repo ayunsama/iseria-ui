@@ -350,7 +350,9 @@
           var jc = D.HALL.classes.filter(function (c) { return c.name === String(jn).split("·")[0]; })[0];
           var jb = jc ? '<img class="kv-badge" src="assets/badges/' + jc.id + '.png" alt="" loading="lazy" onerror="this.remove();">' : "";
           return '<div class="kv"><span class="kv-k">' + jb + esc(jn) + '</span><span class="kv-v gold">Lv.' + (jd.等级 || 1) +
-            " · 技能点 " + (jd.技能点 || 0) + "</span></div>";
+            " · 技能点 " + (jd.技能点 || 0) + "</span></div>" +
+            (Array.isArray(jd.职业特性) ? jd.职业特性.filter(Boolean).map(t =>
+              '<details><summary>' + esc(t.名称) + ' · Lv.' + esc(t.等级 || 1) + '</summary><p>' + esc(t.描述) + '</p></details>').join("") : "");
         }).join("")
       : '<div class="kv"><span class="kv-k">职业</span><span class="kv-v"><span class="kv-empty">尚未选择</span></span></div>';
 
@@ -1071,10 +1073,10 @@
   }
   /* 四传奇在终焉纪元（IF 线）里命格已觉醒：改用觉醒立绘；其余英灵始终是残响形态 */
   function heroArtOf(h) {
-    return (S.dlc.ifend && h.awaken) ? h.awaken : h.img;
+    return (heroAwakened(h) && h.awaken) ? h.awaken : h.img;
   }
   function heroAwakened(h) {
-    return !!(S.dlc.ifend && h.awaken);
+    return !!(S.dlc.ifend && h.awaken) || (D.HERO_PC.spiritName === h.name && D.HERO_PC.spiritStatus !== "沉睡" && D.HERO_PC.resonance > 90);
   }
   function renderHeroes() {
     // 图鉴模板仅提供立绘和基础资料，所有进度从当前角色读取。
@@ -1838,11 +1840,15 @@
     $("#epoch-body").innerHTML =
       '<div class="epoch-clock-face"><div class="epoch-year">' + esc(year ? year[1] : "1497") + '</div>' +
       '<div class="epoch-sub">' + esc(p.date ? String(p.date) : "圣光历 · 动荡前夜") + "</div></div>" +
-      '<div class="kv"><span class="kv-k">距上次魔王讨伐</span><span class="kv-v gold">约 300 年</span></div>' +
+      '<div class="kv"><span class="kv-k">当前纪元</span><span class="kv-v gold">' + esc(p.era || "—") + '</span></div>' +
       '<div class="kv"><span class="kv-k">魔王降世进度</span><span class="kv-v gold">' +
       (demonPct == null ? "—（未开始）" : demonPct + "%") + "</span></div>" +
       (demonPct == null ? "" : '<div class="epoch-progress"><i style="width:' + demonPct + '%"></i></div>');
 
+    if (started && p.news?.length) {
+      $("#epoch-body").innerHTML += p.news.map(([title,n]) => '<details><summary>' + esc(title) +
+        '</summary><p>' + esc(n.内容 || "") + '</p></details>').join("");
+    }
     /* ---- 当前任务：只显示变量里真实存在的任务 ---- */
     var qs = Array.isArray(p.quests) ? p.quests : [];
     if (!started) {
@@ -1879,6 +1885,8 @@
   }
   function toggleIfLine() {
     S.ifLine = !S.ifLine;
+    S.dlc.ifend = S.ifLine;
+    if (S.ifLine) S.dlc.prequel = false;
     $("#if-line-label").textContent = "终焉纪元：" + (S.ifLine ? "开启" : "关闭");
     if (S.ifLine) {
       toast({ type: "danger", title: "终焉纪元已开启", msg: "纪元触发器放开闸门，主线世界动态输出将被停用。" });
@@ -2632,8 +2640,8 @@
 
       '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-lock") + "DLC 门控" +
       '<span class="pill" style="margin-left:auto">默认全部关闭</span></h2></div>' +
-      '<p class="hint" style="margin:0 0 10px">以下扩展世界默认不参与叙事，开启后才会载入对应的世界书条目、出身与职业。</p>' +
-      '<div class="dlc-strip">' + D.HALL.dlcs.map(function (d) {
+      '<p class="hint" style="margin:0 0 10px">在创建角色前选择扩展。新旅途会保存这些选择，已有旅途的纪元与日期保持不变。</p>' +
+      '<div class="dlc-strip">' + D.HALL.dlcs.filter(d => !["prequel","underground"].includes(d.id)).map(function (d) {
         return '<span class="dlc-thumb"><img src="assets/dlc/' + d.id + '.webp" alt="" loading="lazy" onerror="this.parentNode.remove();"><b>' + esc(d.name) + "</b></span>";
       }).join("") + "</div>" +
       D.HALL.dlcs.map(function (d) { return row("dlc-" + d.id, d.name, d.desc, !!S.dlc[d.id]); }).join("") +
@@ -2655,9 +2663,9 @@
       "</table></div>" +
 
       '<div class="panel"><div class="panel-head"><h2 class="panel-title">' + icon("i-info") + "关于</h2></div>" +
-      '<p style="font-size:13px;line-height:1.8">伊瑟利亚大陆 · 星辉魔典 —— 第五次魔王降世的前夜，与十二柱英灵缔结契约，在史诗的扉页写下你的传说。</p>' +
+      '<p style="font-size:13px;line-height:1.8">伊瑟利亚大陆 · 星辉魔典 —— 第五次魔王降世的前夜，与十七柱英灵缔结契约，在史诗的扉页写下你的传说。</p>' +
       '<div class="divider"></div>' +
-      '<div class="chip-row"><span class="pill gold">日式西幻</span><span class="pill arcane">十二柱英灵</span><span class="pill ok">' + (lbCount ? lbCount + " 条世界书" : "世界书待载入") + '</span><span class="pill">骰子判定</span></div>' +
+      '<div class="chip-row"><span class="pill gold">日式西幻</span><span class="pill arcane">十七柱英灵</span><span class="pill ok">' + (lbCount ? lbCount + " 条世界书" : "世界书待载入") + '</span><span class="pill">骰子判定</span></div>' +
       "</div>";
 
     bindSwitch("set-theme", function (on) { setTheme(on ? "parchment" : "dark"); });
@@ -2672,7 +2680,17 @@
       renderHall();
       toast({ type: "info", title: "大炎王朝", msg: on ? "已开启——极东龙之半岛与龙脉共治载入叙事。" : "已关闭。" });
     });
+    bindSwitch("dlc-underground", function (on) {
+      S.dlc.underground = on;
+      renderHall();
+    });
+    bindSwitch("dlc-prequel", function (on) {
+      S.dlc.prequel = on;
+      if (on && S.dlc.ifend) document.getElementById("dlc-ifend").click();
+      renderHall();
+    });
     bindSwitch("dlc-ifend", function (on) {
+      if (on && S.dlc.prequel) document.getElementById("dlc-prequel").click();
       S.dlc.ifend = on;
       if (on !== S.ifLine) toggleIfLine();
       renderHeroes(); renderHud(); renderHall();
@@ -4093,7 +4111,7 @@
     /* 顶栏世界状态：区域取出生地所属国度，地点取出生地本身；日期照搬世界书初始日期 */
     D.HERO_PC.regionLabel = land ? (land.group || "") : "";
     D.HERO_PC.loc = land ? land.name : "";
-    D.HERO_PC.dateLabel = "圣光历1497年1月1日 · 清晨";
+    D.HERO_PC.dateLabel = "圣光历" + (S.dlc.prequel ? 880 : S.dlc.ifend ? 1800 : 1497) + "年1月1日 · 清晨";
     S.started = true;
     /* ④魔力回路（主角.基础信息.魔力回路{品阶,描述}） */
     D.HERO_PC.circuit = circ ? { grade: circ.name, desc: circ.desc } : { grade: "", desc: "" };
@@ -4300,6 +4318,7 @@
     var lines = [
       "（后台·开局指令，玩家看不到这段字）",
       "请根据本局已定的角色档案与当前变量，直接输出本局开场：",
+      "本局纪元与日期为 " + (chat.variables.世界.前传开启 ? "圣光西征与城邦独立战" : chat.variables.终焉纪元IF线 ? "终焉纪元" : "主线") + " " + chat.variables.世界.日期,
       "1. <maintext>：开场正文。从出生地与背景故事自然切入，写出主角此刻的处境与第一个可交互对象；不要罗列属性数值、不要复述设定、不要写「醒来」八股。",
       "2. 整理玩家输入：若「玩家原文」里有非结构化描述（如「帮我把技能补全一遍」「我想要一套火系连招」），请按职业、职业等级与魔力回路，把它们整理成结构化角色技能，写入 <UpdateVariable> 的 /主角/资产与能力/角色技能（每项含 等级 / 来源 / 说明，技能名与效果必须符合职业与等级上限，不得超模）。",
       "3. <option> 给出 3 个开场选择。",
@@ -4546,7 +4565,10 @@
         };
       }
       /* 纪元触发器：日期与魔王降世进度（$flags.魔王降世进度），没有就留空显示「未知」 */
-      if (world.日期) p.date = String(world.日期);
+      p.date = String(world.日期 || "");
+      p.era = world.前传开启 ? "前传 · 圣光西征与城邦独立战" : vars.终焉纪元IF线 ? "终焉纪元" : "主线";
+      p.news = Object.entries(world.世界见闻?.动态新闻 || {}).filter(([,n]) => n && n.是否过期 !== "是").slice(-6);
+      p.demonProgress = null;
       var dp = (flags.魔王降世进度 != null ? flags.魔王降世进度 : world.魔王降世进度);
       if (dp && typeof dp === "object") dp = dp.当前值 != null ? dp.当前值 : dp.进度;
       if (typeof dp === "number") p.demonProgress = dp;
@@ -4614,6 +4636,7 @@
       var rawSpirit = String(typeof vars.英灵 === "string" ? vars.英灵 : hero.名称 || "").trim();
       if (/^(无|未契约|未缔结|独身|独身上路|空|none|null)$/i.test(rawSpirit)) rawSpirit = "";
       var bound = rawSpirit && heroByFuzzy(rawSpirit);
+      p.spiritStatus = hero.状态;
       p.spiritName = bound ? bound.name : rawSpirit;
       // 旧档没有嵌套契约度时兼容平铺值，再按创建器的初始契约度回填。
       var bond = hero.契约度 ?? vars.契约度 ?? (bound && bound.bond);
@@ -4636,7 +4659,7 @@
           if (!jd || typeof jd !== "object") return;
           var lv = Number(jd.等级);
           if (!isFinite(lv) || lv <= 0) return;
-          cleanJobs[jn] = { 等级: lv, 技能点: Number(jd.技能点) || 0 };
+          cleanJobs[jn] = Object.assign({}, jd, { 等级: lv, 技能点: Number(jd.技能点) || 0 });
         });
         if (Object.keys(cleanJobs).length) p.jobInfo = cleanJobs;
       }
@@ -4879,7 +4902,7 @@
     D.HERO_PC=JSON.parse(blankPC);
     S.hall=JSON.parse(blankHall);
     S.started=false; S.prof=""; S.mainlineOn=false; S.ifLine=false;
-    S.dlc={sheep:false,yan:false,ifend:false};
+    S.dlc={sheep:false,yan:false,ifend:false,prequel:false,underground:false};
     S.notifs=[]; S.invFilter="全部"; S.tension=0; LEGEND_BONDS=[];
     resetCombat();
     var view=S.view, theme=S.theme;
@@ -5091,6 +5114,14 @@
     if (!chat) return false;
     var patch = heroToVarsPatch();
     var next = isCreation ? ST.deepMerge(ST.initialStatData(), patch) : ST.clone(chat.variables);
+    if (isCreation) {
+      next.世界.扩展 = ST.clone(S.dlc);
+      if (S.dlc.underground) next.世界.地下国度 = {开启:true};
+      if (S.dlc.ifend) next.$flags.紧张度.当前值 = 100;
+      next.世界.前传开启 = !!S.dlc.prequel;
+      next.终焉纪元IF线 = !!S.dlc.ifend;
+      ST.applyCardRules(next, 0);
+    }
     if (!isCreation) {
       next.主角.基础信息.头像 = patch.主角.基础信息.头像;
       Object.assign(next.主角.基础属性, patch.主角.基础属性);

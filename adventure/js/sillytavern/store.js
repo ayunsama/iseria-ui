@@ -64,10 +64,23 @@
     /* ---------------- 载入角色卡自带资产（真实世界书 / 专属预设） ---------------- */
     async function seedBuiltinAssets() {
       state.assets = { worldbook: false, preset: false, worldbookEntries: 0 };
-      // 世界书：仅在库里没有世界书时自动装载（清空存档后会重新装载）
+      // 仅替换未编辑的旧内置书。ID 不变，原开关与其他自定义书不受影响。
+      const legacy = state.lorebooks.find(b => b.name === '伊瑟利亚3.7' && b.entries.length === 340);
+      if (legacy) {
+        try {
+          const previous = ST.importLorebook(await (await fetch('data/iseria-worldbook.json')).json());
+          if (ST.sameBuiltinBook(legacy, previous)) {
+            const updated = ST.importLorebook(await (await fetch('data/card39.json')).json());
+            if (updated.entries.length !== 369) throw new Error('3.9 世界书不完整');
+            const next = Object.assign({}, legacy, updated, {updatedAt: Date.now()});
+            await ST.saveLorebook(next);
+            state.lorebooks = state.lorebooks.map(b => b === legacy ? next : b);
+          }
+        } catch (error) { console.warn('保留原世界书', error); }
+      }
       if (!state.lorebooks.length) {
         try {
-          var res = await fetch("data/iseria-worldbook.json");
+          var res = await fetch("data/card39.json");
           if (res.ok) {
             var raw = await res.json();
             var book = ST.importLorebook(raw);
@@ -311,21 +324,28 @@
 
     /* ---------------- v3 游戏模式 ---------------- */
     var parser = null;
-    var eventBuf = [];
+    var eventBuf = [], streamRaw = "";
     var abortFlag = false;
 
     function resetStream() {
       eventBuf = [];
+      streamRaw = "";
       state.streamState = { thinking: "", maintext: "", options: [], sum: "", varsRaw: "", raw: "", isStreaming: false };
     }
     function feedChunk(chunk) {
       if (!parser) return;
+      streamRaw += chunk;
       var events = parser.feed(chunk);
       eventBuf = eventBuf.concat(events);
       state.streamState = Object.assign(ST.applyStreamEvents(state.streamState, events), { isStreaming: true });
       notify();
     }
-    function finishStream() {
+    function finishStream(chat, dice) {
+      const round = dice ? ST.resolveRound(chat.variables, streamRaw, dice, chat.messages) : null;
+      if (round && round.text !== streamRaw) {
+        parser = new ST.StreamTagParser(ST.mergeTags(state.settings.customTags), ST.DEFAULT_OPAQUE_TAGS, ST.DEFAULT_CONTAINER_TAGS);
+        eventBuf = parser.feed(round.text);
+      }
       var tail = parser ? parser.finish() : [];
       eventBuf = eventBuf.concat(tail);
       state.streamState = Object.assign(ST.applyStreamEvents(state.streamState, tail), { isStreaming: false });
@@ -364,7 +384,7 @@
         }
       }
       notify();
-      return { parsed: parsed, content: content };
+      return { parsed: parsed, content: content, round: round };
     }
     var streamController = null;
     function busy() {
@@ -671,7 +691,7 @@
       checkTurn();
       /* ---------- Agent 模式：先检索世界书，再决定注入什么 ---------- */
       var activeIds = new Set(state.settings.activeLorebookIds || []);
-      var activeLorebooks = state.lorebooks.filter(function (l) { return activeIds.has(l.id); });
+      var activeLorebooks = state.lorebooks.filter(function (l) { return activeIds.has(l.id); }).map(function (book) { return ST.cardBookForTurn(book, withUser.variables); });
       var agent = null, agentInjection = null, agentTailInjection = null, injectedEntries = [];
 
       try {
@@ -774,6 +794,8 @@
           narratorBefore: ST.COT_PROMPT_ID || null
         });
           checkTurn();
+          var dice = activeLorebooks.some(b => b.description === "ayunsama/iseria-card@de9e3f3") ? ST.roundDice() : null;
+          if (dice) asm.messages.splice(-1, 0, {role:"system",content:ST.diceInstructions(dice) + "\n正文统一包在 <maintext> 中。脚本宏已处理的数值禁止再写入变量补丁。"});
           var router = ST.createApiRouter(state.settings.api);
           await ST.sendStream(router, {
             task: "story",
@@ -783,7 +805,7 @@
           });
       } catch (e) { checkTurn(); throw e; }
       checkTurn();
-      var fin = finishStream();
+      var fin = finishStream(withUser, dice);
       if (!String(fin.content || "").trim()) throw new Error("模型未返回内容");
       if (!String(fin.parsed.maintext || "").trim() &&
           !String((fin.parsed.unknown || {})["战斗结算"] || "").trim() &&
@@ -827,7 +849,7 @@
               messages: asm.messages.concat([{ role: "user", content: correction }]),
               signal: signal, onChunk: function (delta) { if (!signal.aborted) feedChunk(delta); }
             });
-            var fin2 = finishStream();
+            var fin2 = finishStream(withUser, dice);
             /* 只有「格式完整」的重生成才采用。
                实测坑：重生成若丢掉 <maintext> 标签，模型的自述/规划文本会变成裸文本混进正文，
                parsed.maintext 只剩一小段碎片 —— 审查一拦，玩家反而拿到比首次更差的结果。
@@ -866,6 +888,10 @@
           applied = { nextVariables: patchResult.root, snapshot: ST.clone(patchResult.root), rejected: patchResult.rejected };
         }
       }
+      if (fin.round?.next) {
+        ST.mergeRound(withUser.variables, fin.round.next, applied.nextVariables);
+        applied.snapshot = ST.clone(applied.nextVariables);
+      }
       /* ---- 休息结算：叙事里出现短休 / 长休 / 祈祷 → 由脚本回信仰之池 ----
          模型只负责叙述，数值一律脚本给（提示词第 9 条），避免它自己编恢复量。
          顺序放在 runTurnRules 之前，钳制规则随后再兜一次上限。 */
@@ -890,7 +916,7 @@
          卡内由「产业结算脚本·自动记账」+「自动升级脚本」在 VARIABLE_UPDATE_ENDED 上执行，
          网页端此前没有这段，导致等级 / HP上限 / 属性点 / 技能点全部冻结。这里补上同一段结算。 */
       if (ST.runTurnRules) {
-        var ruled = ST.runTurnRules(withUser.variables || {}, applied.nextVariables);
+        var ruled = ST.runTurnRules(withUser.variables || {}, applied.nextVariables, withUser.messages.length);
         applied = {
           nextVariables: ruled.vars,
           snapshot: ST.clone(ruled.vars),

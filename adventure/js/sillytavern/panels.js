@@ -423,6 +423,8 @@
     /* 空块（模型只写了标签没写内容）不生成空卡片 */
     if (!raw || !String(raw).trim()) return "";
     try {
+      if (tag === "战斗结算") return '<details class="gp gp-fold" open><summary>战斗结算</summary><div class="gp-fold-body">' +
+        esc(raw.trim()).replace(/\n/g, "<br>") + "</div></details>";
       if (UNIT_META[tag]) return renderUnit(tag, raw);
       if (tag === "检定结算") return renderCheck(raw);
       if (tag === "生产结算") return renderCraft(raw);

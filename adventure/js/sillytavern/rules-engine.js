@@ -766,7 +766,7 @@
     return next;
   };
 
-  ST.runTurnRules = function (prevVars, nextVars) {
+  ST.runTurnRules = function (prevVars, nextVars, floor) {
     var log = [];
     var vars = nextVars;
     if (!vars || typeof vars !== "object") return { vars: nextVars, log: log, levelUps: 0 };
@@ -800,6 +800,7 @@
     }
     // 仅提交完整的经济结果。异常交给回合保存层处理，不能提交半笔收支。
     if (vars.主角 && vars.主角.资产与能力) settleEconomy(prevVars, vars, log);
+    if (ST.applyCardRules) ST.applyCardRules(vars, floor || 0);
     return { vars: vars, log: log, levelUps: levelUps };
   };
 
