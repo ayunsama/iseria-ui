@@ -1,0 +1,48 @@
+name: Import verified Iseria static frontend
+on:
+  push:
+    branches: [import/iseria-static-1216]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch and verify public files
+        run: |
+          set -eu
+          git show b0bc1de3cb02797f0201c270946b2720a55bf119:workbuddy-fix/Iseria-Web-WorkBuddy-Patch.zip > /tmp/fix.zip
+          cp site.sha256 /tmp/site.sha256
+          git switch --detach e232a9b84704fe1b1ae1f7d78f9cbf6ea7b42fbc
+          mkdir adventure
+          cd adventure
+          unzip -q /tmp/fix.zip 'js/*'
+          python3 - <<'PY'
+          import concurrent.futures, pathlib, urllib.request, urllib.parse, hashlib, time
+          def get(row):
+              digest, name = row.split('  ',1)
+              file = pathlib.Path(name)
+              if not file.exists():
+                  file.parent.mkdir(exist_ok=True, parents=True)
+                  for i in range(4):
+                      try:
+                          with urllib.request.urlopen('https://iseria-adventure.app.workbuddy.host/'+urllib.parse.quote(name),timeout=45) as r:
+                              data=r.read()
+                          assert hashlib.sha256(data).hexdigest()==digest, name
+                          file.write_bytes(data)
+                          break
+                      except Exception:
+                          if i==3: raise
+                          time.sleep(3)
+          with concurrent.futures.ThreadPoolExecutor(6) as pool:
+              list(pool.map(get,pathlib.Path('/tmp/site.sha256').read_text().splitlines()))
+          PY
+          sha256sum -c /tmp/site.sha256
+          git add -f .
+          test "$(git write-tree)" = c59ef0aad7d1b1a08a15e3b834570bac7fba1561
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Import tested Iseria adventure frontend under adventure/"
+          git push origin HEAD:refs/heads/import/adventure-verified-1216
