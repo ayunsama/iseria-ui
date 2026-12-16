@@ -61,6 +61,90 @@ const growth=await p.evaluate(async()=>{
 });
 for(const [key,label] of Object.entries({typed:'变量保留类型和前导零',skill:'技能与扣点同时落库',gate:'职业等级门槛',rest:'手动升级不提前休息',level:'职业升一级仅扣一点',rollback:'存储失败不消耗属性点',stale:'过期面板不覆盖新数据',busy:'生成期间不写入角色修改'}))check(label,growth[key]);
 
+const combat = await p.evaluate(async()=>{
+  const s=ST.store, result={}, active=()=>s.activeChat();
+  const savedAPI=ST.clone(s.state.settings.api), savedAgent=s.state.settings.agent;
+  const send=ST.sendStream;
+  const parse=hp=>ST.enemyFromData('[名称|灰狼]\n[HP|'+hp+']');
+  result.missing=parse('未知|50').hp===null;
+  result.slash=parse('12/50').hp===12&&parse('12/50').hpMax===50;
+  result.bounds=parse('-5|50').hp===0&&parse('80|50').hp===50;
+  let vars=ST.initialStatData(), pc=vars.主角;
+  pc.基础信息.姓名='云';pc.基础状态.HP={当前:30,最大:30};
+  pc.资产与能力.角色技能={'试炼术':{等级:1}};
+  await s.setChatVariables(vars);
+  Object.assign(s.state.settings.api,{apiKey:'mock',model:'mock'});
+  s.state.settings.agent={enabled:false,compaction:'off',memory:'off',ledgerEnabled:false};
+  let reply='';
+  ST.sendStream=async(router,a)=>{a.onChunk(reply);return {}};
+  const turn=async(text,retry=false)=>{
+    reply='<maintext>剧情</maintext>'+text;
+    if(retry)await s.regenerateLast();else await s.sendGameMessage('继续');
+    TAVERN.paint();
+  };
+  const battle=(hp,damage)=>'<战斗结算>遭遇战：灰狼\n先攻：灰狼=14 | 云=12</战斗结算><enemy_data>[名称|灰狼]\n[HP|'+hp+'|50]</enemy_data><enemy_data>[名称|白狼]\n[HP|7|10]</enemy_data><UpdateVariable><JSONPatch>[{"op":"delta","path":"/主角/基础状态/HP/当前","value":'+damage+'}]</JSONPatch></UpdateVariable>';
+  const lines=()=>document.querySelectorAll('#battle-log .settle').length;
+  const hp=()=>active().variables.主角.基础状态.HP.当前;
+  const label=()=>document.querySelector('.enemy-hp-lbl')?.textContent||'';
+  const round=()=>document.querySelector('#combat-order .order-round')?.textContent||'';
+  await turn(battle(45,-6));
+  result.damage=hp()===24&&APP.D.HERO_PC.vitals.hp[0]===24;
+  result.multi=document.querySelector('#combat-order').textContent.includes('白狼');
+  const first=active().messages.at(-1).id;
+  await turn(battle(33,-3));await turn(battle(25,-2),true);
+  result.reroll=lines()===2&&round().includes('2')&&hp()===22&&label().includes('25 / 50');
+  await s.rollbackTo(first);TAVERN.paint();
+  result.rewind=lines()===1&&round().includes('1')&&label().includes('45 / 50')&&hp()===24;
+  const input=document.querySelector('#tv-input');
+  input.value='先观察';document.querySelector('#act-0').click();
+  result.action=input.value.includes('试炼术')&&input.value.includes('先观察')&&hp()===24&&document.querySelectorAll('#battle-log .dmg').length===0;
+  input.value='';APP.switchView('combat');document.querySelector('#btn-combat-end').click();
+  document.querySelector('#confirm-ok')?.click();
+  result.end=input.value.includes('结束战斗')&&hp()===24;input.value='';
+  await turn(battle(0,-40));result.zero=hp()===0&&!!active().variables.主角.基础状态.自身状态.昏迷&&label().includes('0 / 50');
+  await turn('<UpdateVariable><JSONPatch>[{"op":"delta","path":"/主角/基础状态/HP/当前","value":5}]</JSONPatch></UpdateVariable>');
+  result.recover=hp()===5&&!active().variables.主角.基础状态.自身状态.昏迷;
+  result.clear=!lines()&&!label();
+  await turn('<enemy_data>[名称|奥姆尼斯]\n[HP|87|150]</enemy_data><战斗结算>魔王 阶段二</战斗结算>');
+  result.boss=label().includes('87 / 150');
+  const id=active().id;
+  await s.createChat('空白');TAVERN.paint();s.selectChat(id);TAVERN.paint();
+  result.resume=label().includes('87 / 150')&&lines()===1&&round().includes('1');
+  const actor=ST.initialStatData().主角;
+  actor.基础状态.HP={当前:'7',最大:-1};ST.RULES.clampVitals(actor,[]);
+  result.invalid=actor.基础状态.HP.最大===0&&actor.基础状态.HP.当前===0;
+  s.state.settings.api=savedAPI;s.state.settings.agent=savedAgent;ST.sendStream=send;
+  await s.createChat('后续检查');APP.switchView('tavern');
+  return result;
+});
+for(const [key,name] of Object.entries({missing:'未知血量不判零',slash:'斜线血量',bounds:'敌方血量边界',damage:'真实回合扣血',multi:'多名敌方登场',reroll:'重生成替换战报',rewind:'战斗回档',action:'技能保留草稿不虚报伤害',end:'结束请求不虚发奖励',zero:'零血与昏迷',recover:'治疗恢复',clear:'普通剧情清除战场',boss:'魔王实际血量',resume:'切换旅途恢复战场',invalid:'负上限归零'}))check(name,combat[key]);
+
+const extra=await p.evaluate(async()=>{
+ const s=ST.store,click=q=>document.querySelector(q).click();
+ APP.switchView('combat');click('#btn-demon-preview');
+ click('.phase-pip[data-phase="2"]');
+ const preview=document.querySelector('#act-0').disabled;
+ click('#btn-combat-end');
+ const exit=!!document.querySelector('#btn-demon-preview')&&!document.querySelector('#confirm-ok');
+ Object.assign(s.state.settings.api,{apiKey:'mock',model:'mock'});
+ s.state.settings.agent={enabled:false,compaction:'off',memory:'off',ledgerEnabled:false};
+ let reply='<战斗结算>魔王 阶段一</战斗结算><战斗结算>风暴将至</战斗结算>';
+ ST.sendStream=async(router,a)=>{a.onChunk(reply);return {}};
+ const sent=await s.sendGameMessage('观察');TAVERN.paint();
+ const log=document.querySelector('#battle-log').textContent;
+ const missing=!!document.querySelector('.enemy-hp-lbl')?.textContent.includes('未提供');
+ const blocked=!!document.querySelector('.phase-pip')?.disabled;
+ reply='<maintext>继续</maintext><战斗结算>敌人：虚影</战斗结算><enemy_data>[名称｜虚影]\n[HP｜5／25]</enemy_data>';
+ await s.sendGameMessage('再观察');TAVERN.paint();
+ const changed=document.querySelector('.enemy-hp-lbl')?.textContent.includes('5 / 25');
+ APP.saveNow();
+ return {preview,exit,combined:sent&&log.includes('魔王')&&log.includes('风暴将至'),missing,blocked,changed};
+});
+for(const [k,label] of Object.entries({preview:'预览禁用实战行动',exit:'退出预览不结算',combined:'纯战报多段合并',missing:'魔王未知血量不显示预设满血',blocked:'实战阶段不能被预览改写',changed:'全角敌情与转场'}))check(label,extra[k]);
+await p.reload();await p.waitForFunction(()=>ST.store.state.initialized);
+check('刷新不追加战报并恢复轮次',await p.evaluate(()=>document.querySelectorAll('#battle-log .settle').length===2&&document.querySelector('#combat-order .order-round')?.textContent.includes('2')&&document.querySelector('.enemy-hp-lbl')?.textContent.includes('5 / 25')));
+await p.evaluate(async()=>{await ST.store.createChat('后续检查');APP.switchView('tavern')});
+
 const nav=await p.evaluate(()=>{
  let results=[]; for(const b of document.querySelectorAll('.rail-btn[data-view]')){b.click();results.push([b.dataset.view,document.querySelector('.view.is-active')?.dataset.view]);}
  APP.switchView('tavern');return results.filter(([a,b])=>a!==b)

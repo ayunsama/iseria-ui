@@ -321,16 +321,14 @@
       }
     }
 
-    // <战斗结算> / <enemy_data> → 战斗界面（事件界面，非常驻视图；按消息 id 去重）
-    // 结算块给「这一轮发生了什么」，敌情块给「对手是谁、还剩多少血」——两块一起送，
-    // 免得模型只写了敌情没写结算时，战斗页拿不到对手的血条。
-    var unk = (last && last.parsed && last.parsed.unknown) || {};
-    var combatTag = unk["战斗结算"];
-    var enemyTag = unk["enemy_data"];
-    if ((combatTag || enemyTag) && last.id !== lastCombatMsgId) {
-      lastCombatMsgId = last.id;
-      if (UI.showCombatTag) UI.showCombatTag(combatTag || "", enemyTag || "");
-      if (UI.switchView) UI.switchView("combat");
+    // 战场来自已保存的回复。重生成、回退、分支和切换会话都使用同一条重建路径。
+    var battleKey = chat ? chat.id + "|" + (last ? last.id : "") : "";
+    if (battleKey !== lastCombatMsgId) {
+      lastCombatMsgId = battleKey;
+      var frames = ST.combatFrames(chat ? chat.messages : []);
+      UI.restoreCombat(frames);
+      if (frames.length) UI.switchView("combat");
+      else if (UI.S.view === "combat") UI.switchView("tavern");
     }
 
     // <奥义演出> → 全屏奥义演出（按消息 id 去重）

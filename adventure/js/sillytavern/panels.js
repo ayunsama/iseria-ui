@@ -41,7 +41,7 @@
       /* [键|值|值] 或 [键] —— 后者当小标题 */
       var m = /^\[([^\[\]]+)\]$/.exec(line);
       if (m) {
-        var parts = m[1].split("|");
+        var parts = m[1].split(/[|｜]/);
         var key = String(parts[0] || "").trim();
         var vals = parts.slice(1).map(function (x) { return String(x).trim(); });
         if (!vals.length) { groups.push({ at: rows.length, title: key }); return; }
@@ -77,7 +77,7 @@
       }
       var m = /^\[([^\[\]]+)\]$/.exec(line);
       if (m) {
-        var parts = m[1].split("|");
+        var parts = m[1].split(/[|｜]/);
         var key = String(parts[0] || "").trim();
         var vals = parts.slice(1).map(function (x) { return String(x).trim(); });
         if (!vals.length) { groups.push({ at: rows.length, title: key }); return; }
@@ -176,6 +176,22 @@
   /* 头部徽章：这些键不进正文表格 */
   var BADGE_KEYS = ["等阶", "等级", "个体等阶", "个体等级", "种类", "种族", "性别", "年龄", "数量", "剩余数量", "体型", "元素属性", "职业", "身份"];
   /* 资源条：这些键画百分比 */
+  // 缺失数值不能当作 0。支持 [HP|12|50] 和 [HP|12/50]。
+  function resourcePair(values) {
+    var parts = String(values[0] || "").split(/[/／]/);
+    function numeric(raw) {
+      var token = String(raw == null ? "" : raw).trim().replace(/[,，]/g, "");
+      if (!/^-?\d+(?:\.\d+)?(?:\s*(?:HP|MP|SP|点))?$/i.test(token)) return null;
+      var n = parseFloat(token);
+      return Number.isFinite(n) ? n : null;
+    }
+    var current = numeric(parts[0]);
+    var max = numeric(parts.length > 1 ? parts[1] : values[1]);
+    if (!(max > 0)) max = null;
+    if (current !== null) current = Math.max(0, max ? Math.min(max, current) : current);
+    return {current:current, max:max};
+  }
+
   var BAR_KEYS = ["HP", "MP", "SP", "平均生命值"];
   /* 多值字段用列表展示更清楚 */
   var LIST_KEYS = ["攻击", "集群攻击", "能力", "机制", "奥义", "权能", "战利品", "战术", "属性", "词条", "特殊机制", "情境效果"];
@@ -205,7 +221,9 @@
       var r = pick(p, [k]);
       if (!r) return;
       used[k] = 1;
-      var cur = r.vals[0], max = r.vals[1];
+      var pair = resourcePair(r.vals);
+      var cur = pair.current, max = pair.max;
+      if (cur === null) { cur = r.vals.join("/") || "未知"; max = null; }
       if (max == null) { bars += '<div class="gp-vit"><span>' + esc(k) + "</span><b>" + esc(cur) + "</b></div>"; return; }
       var pct = clampPct(cur, max);
       bars += '<div class="gp-vit"><span>' + esc(k) + "</span>" +
@@ -520,10 +538,10 @@
     if (nameRow && nameRow.vals.length && !isPlaceholderName(nameRow.vals[0])) out.name = nameRow.vals[0];
     var hpRow = row("HP");
     if (hpRow) {
-      var cur = Number(String(hpRow.vals[0] || "").replace(/[^\d.-]/g, ""));
-      var max = Number(String(hpRow.vals[1] || "").replace(/[^\d.-]/g, ""));
-      if (isFinite(cur)) out.hp = cur;
-      if (isFinite(max) && max > 0) out.hpMax = max;
+      var pair = resourcePair(hpRow.vals);
+      out.hp = pair.current;
+      out.hpMax = pair.max;
+      out.hpReported = true;
     }
     var t = row("等阶"); if (t && t.vals.length) out.tier = t.vals[0];
     var lv = row("等级"); if (lv && lv.vals.length) out.level = lv.vals[0];
@@ -538,6 +556,21 @@
     var fm = row("形态");
     if (fm && fm.vals.length) out.form = fm.vals[0];
     return out;
+  };
+
+  // 只读取当前连续战斗楼层，按时间正序回放；不重复执行变量或骰子结算。
+  ST.combatFrames = function (messages) {
+    var frames = [];
+    for (var i = messages.length - 1; i >= 0; i--) {
+      var m = messages[i];
+      if (m.role !== "assistant") continue;
+      var p = m.parsed || {}, tags = p.unknown || {}, panels = p.panels || {};
+      var enemies = panels.enemy_data || (tags.enemy_data ? [tags.enemy_data] : []);
+      var text = String(tags["战斗结算"] || "").trim();
+      if (!text && !enemies.length) break;
+      frames.push({text:text, enemies:enemies.map(ST.enemyFromData)});
+    }
+    return frames.reverse();
   };
 
   ST.PANELS = {

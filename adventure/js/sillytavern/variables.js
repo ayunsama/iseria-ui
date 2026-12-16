@@ -130,6 +130,9 @@
             if (s) parsed.options.push(s);
           });
         }
+        else if (ev.tag === "战斗结算") {
+          parsed.unknown[ev.tag] = [parsed.unknown[ev.tag], ev.full].filter(Boolean).join("\n");
+        }
         else if (ST.DROP_TAGS.indexOf(ev.tag) >= 0) { /* 吞掉，不落任何字段 */ }
         else if (ST.PANEL_TAGS.indexOf(ev.tag) >= 0) {
           (parsed.panels[ev.tag] = parsed.panels[ev.tag] || []).push(ev.full);

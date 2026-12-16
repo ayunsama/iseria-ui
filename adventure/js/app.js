@@ -1918,12 +1918,19 @@
   var combatText = "";
   /* 本轮序号：每来一条新的战斗结算就 +1（同一回合重复渲染不会连加） */
   var combatRound = 1;
-  var combatSettleSeq = 0;
+  var otherEnemies = [], demonPreview = false, demonHealth = null;
   /* 魔王专属遭遇：三阶段立绘 + 专属对话框（由 <战斗结算> 标签识别，或玩家在战斗页预览） */
   var demonEngaged = false;
   var demonPhase = 1;
-  function demonPhaseRec() { return D.DEMON.phases[demonPhase - 1] || D.DEMON.phases[0]; }
+  function demonPhaseRec() {
+    var phase = D.DEMON.phases[demonPhase - 1] || D.DEMON.phases[0];
+    if (demonPreview) return phase;
+    return Object.assign({}, phase, demonHealth || {hp:null, hpMax:null});
+  }
   function showDemon(phase) {
+    if (combatEngaged && !demonPreview) return;
+    resetCombat();
+    demonPreview = true;
     demonPhase = clamp(Number(phase) || 1, 1, D.DEMON.phases.length);
     demonEngaged = true;
     combatEngaged = true;
@@ -1981,15 +1988,19 @@
     });
     if (demonEngaged) {
       var d = demonPhaseRec();
-      list.push({ name: D.DEMON.name, sub: "阶段 " + d.phase + " · " + d.form, side: "foe", hp: [d.hp, d.hpMax] });
+      list.push({ name: D.DEMON.name, sub: "阶段 " + d.phase + " · " + d.form, side: "foe", hp: d.hpMax > 0 && Number.isFinite(d.hp) ? [d.hp, d.hpMax] : null });
     } else if (combatEnemy) {
       list.push({
         name: combatEnemy.name,
         sub: [combatEnemy.tier, combatEnemy.level ? "Lv." + combatEnemy.level : ""].filter(Boolean).join(" · "),
         side: "foe",
-        hp: (typeof combatEnemy.hpMax === "number" && combatEnemy.hpMax > 0) ? [combatEnemy.hp, combatEnemy.hpMax] : null
+        hp: (Number.isFinite(combatEnemy.hp) && combatEnemy.hpMax > 0) ? [combatEnemy.hp, combatEnemy.hpMax] : null
       });
     }
+    otherEnemies.forEach(function (enemy) {
+      list.push({name:enemy.name, side:"foe", sub:enemy.tier,
+        hp:Number.isFinite(enemy.hp) && enemy.hpMax > 0 ? [enemy.hp, enemy.hpMax] : null});
+    });
     return list;
   }
   /** 给每个单位配上先攻值并排序；没有先攻值的一律殿后、保持出场顺序 */
@@ -2024,18 +2035,19 @@
     var ord = initiativeOrder(combatRoster());
     var head = head0 + '<span class="order-round">第 ' + combatRound + " 轮</span></div>";
     if (!ord.units.length) return head + '<div class="order-empty">本回合未记录任何参战单位。</div>';
+    var first = ord.units.findIndex(function (u) { return !(u.hp && u.hp[1] > 0 && u.hp[0] <= 0); });
     var rows = ord.units.map(function (u, i) {
       var down = !!(u.hp && u.hp[1] > 0 && u.hp[0] <= 0);
       var pct = (u.hp && u.hp[1] > 0)
         ? Math.max(0, Math.min(100, Math.round((u.hp[0] / u.hp[1]) * 100))) : 0;
       var cls = "init-row" + (u.side === "foe" ? " is-foe" : " is-ally") +
-        (i === 0 && !down ? " is-turn" : "") + (down ? " is-down" : "");
+        (i === first && !down ? " is-turn" : "") + (down ? " is-down" : "");
       return '<div class="' + cls + '" title="' + esc([u.name, u.sub, u.hp ? u.hp[0] + "/" + u.hp[1] + " HP" : "",
         u.init == null ? "先攻未结算" : "先攻 " + u.init].filter(Boolean).join(" · ")) + '">' +
         '<span class="init-no">' + (down ? "✕" : (i + 1)) + "</span>" +
         '<div class="init-main">' +
         '<div class="init-name">' + esc(u.name) +
-        (i === 0 && !down ? '<em class="init-tag is-turn">行动中</em>' : "") +
+        (i === first && !down ? '<em class="init-tag is-turn">行动中</em>' : "") +
         (u.side === "foe" ? '<em class="init-tag">敌</em>' : "") +
         (down ? '<em class="init-tag is-down">倒地</em>' : "") + "</div>" +
         (u.sub ? '<div class="init-sub">' + esc(u.sub) + "</div>" : "") +
@@ -2127,6 +2139,9 @@
     /* 敌方：魔王遭遇（含三阶段预览）优先；否则按 <战斗结算> 标签；都没有则空态 */
     if (demonEngaged) {
       var dph = demonPhaseRec();
+      var bossHp = dph.hpMax && Number.isFinite(dph.hp)
+        ? fmt(dph.hp) + " / " + fmt(dph.hpMax) + " HP"
+        : (Number.isFinite(dph.hp) ? fmt(dph.hp) + " HP" : "HP 未提供");
       var dpct = dph.hpMax ? Math.round((dph.hp / dph.hpMax) * 100) : 0;
       var dpips = D.DEMON.phases.map(function (x) {
         return '<button class="phase-pip' + (x.phase === dph.phase ? " on" : "") + '" data-phase="' + x.phase +
@@ -2139,8 +2154,8 @@
         '<div class="enemy-name">' + esc(D.DEMON.name) + "</div>" +
         '<div class="enemy-form">阶段 ' + dph.phase + " · " + esc(dph.form) + " · " + esc(D.DEMON.tier) + " 等阶 · Lv." + dph.level + "</div>" +
         '<div class="enemy-hp"><i style="width:' + dpct + '%"></i></div>' +
-        '<div class="enemy-hp-lbl">' + fmt(dph.hp) + " / " + fmt(dph.hpMax) + " HP · 防御 " + dph.defense +
-        (dph.mpMax ? " · MP " + fmt(dph.mp) + " / " + fmt(dph.mpMax) : " · 无 MP（魔力与肉体融为一体）") + "</div>" +
+        '<div class="enemy-hp-lbl">' + bossHp +
+        (demonPreview ? " · 预览 · 防御 " + dph.defense + (dph.mpMax ? " · MP " + fmt(dph.mp) + " / " + fmt(dph.mpMax) : "") : "") + "</div>" +
         /* 魔王专属对话框 */
         '<div class="demon-bubble"><span class="demon-av">' + esc(D.DEMON.sig) + "</span>" +
         '<div class="demon-body"><div class="demon-name">' + esc(D.DEMON.name) +
@@ -2150,11 +2165,12 @@
         '<p class="hint" style="margin-top:10px">外观：' + esc(dph.look) + "</p>" +
         '<p class="hint">' + esc(dph.note) + "</p>";
       $$("#enemy-panel .phase-pip").forEach(function (b) {
+        if (!demonPreview) { b.disabled = true; return; }
         b.addEventListener("click", function () { showDemon(+b.getAttribute("data-phase")); });
       });
     } else if (combatEngaged && combatEnemy) {
       var e = combatEnemy;
-      var hasHp = typeof e.hpMax === "number" && e.hpMax > 0;
+      var hasHp = Number.isFinite(e.hp) && e.hpMax > 0;
       var epct = hasHp ? Math.round((e.hp / e.hpMax) * 100) : 0;
       var pips = "";
       for (var i = 1; i <= (e.phaseTotal || 3); i++) pips += '<span class="' + (i <= (e.phase || 1) ? "on" : "") + '"></span>';
@@ -2188,6 +2204,8 @@
       if (bpv) bpv.addEventListener("click", function () { showDemon(1); });
     }
 
+    $("#btn-combat-end").disabled = !combatEngaged;
+    $("#btn-combat-end").querySelector("span").textContent = demonPreview ? "退出预览" : "结束战斗";
     $("#combat-order").innerHTML = initiativeHTML();
 
     $("#battle-log").innerHTML = "<div class=\"panel-head\"><h2 class=\"panel-title\">" + icon("i-scroll") + "战斗日志</h2></div>" +
@@ -2208,9 +2226,9 @@
       [ult ? "奥义 · " + ult.name : "奥义 · 尚未领悟", ult ? "需演出" : "未领悟", "i-flame", "—"]
     ]);
     $("#action-bar").innerHTML = actions.map(function (a, i) {
-      var off = a[0].indexOf("奥义") === 0 && !ult;
-      return '<button class="action-btn' + (off ? " is-off" : "") + '" id="act-' + i + '" type="button"' + (off ? ' aria-disabled="true"' : "") + ">" + icon(a[2]) +
-        '<span><span>' + a[0] + "</span></span><span class=\"cost\">" + a[3] + "</span></button>";
+      var off = !combatEngaged || demonPreview || (a[2] === "i-flame" && !ult);
+      return '<button class="action-btn' + (off ? " is-off" : "") + '" id="act-' + i + '" type="button"' + (off ? ' aria-disabled="true" disabled' : "") + ">" + icon(a[2]) +
+        '<span><span>' + esc(a[0]) + "</span></span><span class=\"cost\">" + a[3] + "</span></button>";
     }).join("");
     $$(".action-btn").forEach(function (b, i) {
       b.addEventListener("click", function () { doAction(actions[i]); });
@@ -2242,27 +2260,26 @@
       }).join("") + "</div>" : "") +
       "</div>";
   }
+  function prepareAction(text) {
+    if (!combatEngaged || demonPreview || ST.store.state.isSending)
+      return ST.store.showToast("当前无法提交战斗行动", "warn");
+    var input = $("#tv-input");
+    if (!input) return;
+    switchView("tavern");
+    var draft = input.value.trimEnd();
+    if (!draft.endsWith(text)) input.value = draft + (draft ? "，" : "") + text;
+    input.focus();
+    ST.store.showToast("已加入行动，发送后结算", "info");
+  }
   function doAction(a) {
-    var dmg = 0;
-    var me = pcName();
-    if (a[0] === "防御姿态") { combatLog.push({ who: me, text: "采取防御姿态，本回合受到伤害减半。", cls: "" }); }
-    else if (a[0] === "使用物品") { combatLog.push({ who: me, text: "取用行囊中的物品（具体效果由叙事引擎结算）。", cls: "heal" }); }
-    else if (a[0].indexOf("奥义") === 0) {
-      var u = pickUlt();
-      if (!u) {
-        toast({ type: "warn", title: "尚未领悟奥义", msg: "奥义来自所缔结英灵的残响或你自身在世界书中获得的传承——目前两者皆无。" });
-        return;
-      }
-      showUltimate(u);
+    if (a[2] === "i-drop") return switchView("inventory");
+    if (a[2] === "i-shield") return prepareAction("采取防御姿态");
+    if (a[2] === "i-flame") {
+      var ult = pickUlt();
+      if (ult) prepareAction("发动奥义「" + ult.name + "」");
       return;
     }
-    else { dmg = 3 + Math.floor(Math.random() * 8); combatLog.push({ who: me, text: "施展<b>" + esc(a[0]) + "</b>，造成 <span class=\"num\">" + dmg + "</span> 点伤害。", cls: "dmg" }); }
-    if (combatEngaged && combatEnemy) {
-      combatLog.push({ who: combatEnemy.name, text: "反击造成 <span class=\"num\">6</span> 点伤害。", cls: "dmg" });
-    }
-    renderCombat();
-    $("#battle-log").scrollTop = $("#battle-log").scrollHeight;
-    toast({ type: "success", title: a[0], msg: "已执行战斗动作（原型演示）。", timeout: 2200 });
+    prepareAction("施展「" + a[0] + "」");
   }
   /* ---------------- 奥义演出（移植自卡内「大招演出」界面） ---------------- */
   var ULT_BG_BASE = "https://cdn.jsdelivr.net/gh/ayunsama/iseria-avatars@main/ults/";
@@ -2399,67 +2416,74 @@
   /* <战斗结算> 标签到达：原文作为战斗日志条目灌入战斗界面（tavern-ui 调用） */
   /* <战斗结算> 标签到达：原文作为战斗日志条目灌入战斗界面（tavern-ui 调用）。
      敌情只从标签原文里「读出来」，读不到的字段一律留空 —— 绝不代引擎编造数值。 */
-  function showCombatTag(text, enemyData) {
-    var t = stripThoughts(String(text || "")).trim();
-    /* 结构化敌情优先：<enemy_data> 里有名称/HP/等阶，比从结算正文里抠名字可靠得多。
-       两块都缺时才算「无敌情」，界面退回「战斗中」空态。 */
-    var ed = (ST.enemyFromData && enemyData) ? ST.enemyFromData(enemyData) : null;
-    if (!t && !(ed && ed.name)) return;
+  function resetCombat() {
+    combatEnemy = null;
+    otherEnemies = [];
+    combatLog = [];
+    combatText = "";
+    combatRound = 1;
+    demonHealth = null;
+    combatEngaged = demonPreview = demonEngaged = false;
+    demonPhase = 1;
+  }
+  function applyCombatFrame(frame) {
+    var t = stripThoughts(frame.text).trim();
+    var enemies = frame.enemies.filter(function (e) { return e.name; });
+    var ed = enemies[0] || frame.enemies[0];
+    if (!t && !ed) return;
     combatEngaged = true;
-    /* 魔王遭遇：从标签原文识别（不编造）—— 命中「奥姆尼斯 / 魔王」即切到魔王立绘，
-       并尝试读出台阶（阶段 N / 镜像之影 / 奥术虚影 / 绝望相）；未命中的新遭遇则退回通用敌情。 */
-    var isDemon = /奥姆尼斯|渊核/.test(t) || /魔王/.test(t);
-    if (isDemon) {
+    var boss = /奥姆尼斯|渊核|魔王/.test((ed && ed.name) || t);
+    var explicit = t.match(/^(?:敌人|敌情|遭遇战|对手)[:：]\s*([^\n|｜]{1,24})$/m);
+    if (enemies.length) otherEnemies = enemies.slice(1);
+    else if (explicit || (boss && !demonEngaged)) otherEnemies = [];
+    if (boss || (demonEngaged && !enemies.length && !explicit)) {
+      var phase = demonPhaseFromText(t + " " + ((ed && ed.form) || ""));
+      if (phase !== demonPhase) demonHealth = null;
+      demonPhase = phase;
       demonEngaged = true;
-      demonPhase = demonPhaseFromText(t);
       combatEnemy = null;
+      if (ed && Number.isFinite(ed.hp)) {
+        var max = ed.hpMax || demonPhaseRec().hpMax;
+        demonHealth = {hp:max ? Math.min(ed.hp, max) : ed.hp, hpMax:max};
+      } else if (ed && ed.hpReported) {
+        demonHealth = null;
+      }
     } else {
       demonEngaged = false;
-    }
-    if (!demonEngaged) {
-      /* 名字与血条只从标签里读，读不到就留空（界面退回「战斗中」空态 / 显示以结算文本为准）。
-         解析规则统一放在 ST.enemyFromData / ST.combatEnemyName，方便单测覆盖。
-         同名敌人要就地刷新 HP —— 早先只在 combatEnemy 为空时建卡，
-         于是第二回合的掉血永远进不来，血条纹丝不动。 */
-      var name = (ed && ed.name) || (combatEnemy && combatEnemy.name) ||
-        (ST.combatEnemyName ? ST.combatEnemyName(t) : "");
+      demonHealth = null;
+      demonPhase = 1;
+      var name = (ed && ed.name) || (explicit && explicit[1].trim()) ||
+        (combatEnemy && combatEnemy.name) || ST.combatEnemyName(t);
       if (name) {
-        var same = !!(combatEnemy && combatEnemy.name === name);
-        var prev = same ? combatEnemy : {};
-        var pickOr = function (v, k) { return v != null && v !== "" ? v : (same ? prev[k] : ""); };
-        combatEnemy = {
-          name: name,
-          /* form 是「形态」（二阶段/拟态之类），等阶不往这里塞 —— 会被渲染成「形态：普通」 */
-          form: pickOr(ed && ed.form, "form"),
-          hp: pickOr(ed && ed.hp, "hp"),
-          hpMax: pickOr(ed && ed.hpMax, "hpMax"),
-          tier: pickOr(ed && ed.tier, "tier"),
-          level: pickOr(ed && ed.level, "level"),
-          att: pickOr(ed && ed.att, "att"),
-          def: pickOr(ed && ed.def, "def"),
-          init: pickOr(ed && ed.init, "init"),
-          count: pickOr(ed && ed.count, "count"),
-          phase: same ? (prev.phase || 1) : 1, phaseTotal: 3
-        };
+        var same = combatEnemy && combatEnemy.name === name;
+        var next = same ? combatEnemy : {name:name, phase:1, phaseTotal:3};
+        if (ed) {
+          ["form","tier","level","att","def","init","count"].forEach(function (key) {
+            if (ed[key]) next[key] = ed[key];
+          });
+          if (ed.hpMax) next.hpMax = ed.hpMax;
+          if (ed.hpReported) next.hp = ed.hp;
+          if (next.hpMax && Number.isFinite(next.hp)) next.hp = Math.min(next.hp, next.hpMax);
+        }
+        combatEnemy = next;
       }
     }
-    /* 先攻轨道的数据源就是这段结算原文，存下来给 ST.parseInitiative 解析 */
     if (t) {
       combatText = t;
-      combatSettleSeq += 1;
-      combatRound = combatSettleSeq;
+      combatLog.push({who:"战斗结算", text:esc(t).replace(/\n/g,"<br>"), cls:"settle"});
+      combatRound = combatLog.length;
     }
-    /* 只有敌情块、没有结算块时不要往日志里塞一条空行 */
-    if (t) {
-      combatLog.push({
-        who: "战斗结算",
-        text: esc(t).replace(/\n/g, "<br>"),
-        cls: "settle"
-      });
-    }
+  }
+  function restoreCombat(frames) {
+    resetCombat();
+    frames.forEach(applyCombatFrame);
     renderCombat();
     var log = $("#battle-log");
     if (log) log.scrollTop = log.scrollHeight;
+  }
+  function showCombatTag(text, enemyData) {
+    applyCombatFrame({text:text || "", enemies:enemyData ? [ST.enemyFromData(enemyData)] : []});
+    renderCombat();
   }
   /* 从战斗结算原文读出魔王阶段（读不到就沿用当前阶段，不猜） */
   function demonPhaseFromText(t) {
@@ -4180,8 +4204,7 @@
     D.HERO_PC.resonance = 0;
     D.HERO_PC.ults = {};
     /* 重新开局：战斗界面回到空态（旧敌情/日志不得残留） */
-    combatEngaged = false; combatEnemy = null; combatLog = [];
-    demonEngaged = false; demonPhase = 1;
+    resetCombat();
     /* 初始行囊（原版装备点数系统）：点数购置 + 自定义装备 + 传奇装备，全部结构化写入物品栏。
        行囊默认空 —— 没买、没写、没定制，就是空无一物。 */
     D.HERO_PC.equipped = {};
@@ -4409,15 +4432,13 @@
     $("#btn-combat-back").addEventListener("click", function () { switchView("tavern"); });
     $("#btn-ult-show").addEventListener("click", function () { showUltimate(pickUlt()); });
     $("#btn-combat-end").addEventListener("click", function () {
+      if (demonPreview) { restoreCombat([]); return; }
+      if (!combatEngaged) return;
       confirmBox({
-        eyebrow: "战斗结算",
-        title: "结束战斗",
-        msg: "结束当前战斗并进入结算？未击败的魔王将保留其阶段与形态。",
-        ok: "结束战斗",
-        onOk: function () {
-          toast({ type: "success", title: "战斗已结束", msg: "获得经验 120，掉落「中阶魔兽核」×1（原型演示）。" });
-          switchView("tavern");
-        }
+        eyebrow: "战斗结算", title: "结束战斗",
+        msg: "把结束战斗的请求写入行动？发送后由剧情判定结果、经验与掉落。",
+        ok: "写入行动",
+        onOk: function () { prepareAction("尝试结束战斗，按实际战况结算"); }
       });
     });
     // 紧张度 / 骰子（右栏常驻面板）
@@ -4436,17 +4457,6 @@
     });
     // 主线
     $("#btn-if-line").addEventListener("click", toggleIfLine);
-    // 战斗
-    $("#btn-ult-show").addEventListener("click", function () { showUltimate(pickUlt()); });
-    $("#btn-combat-end").addEventListener("click", function () {
-      confirmBox({
-        eyebrow: "战斗结算",
-        title: "结束战斗",
-        msg: "结束当前战斗并进入结算？未击败的魔王将保留其阶段与形态。",
-        ok: "结束战斗",
-        onOk: function () { toast({ type: "success", title: "战斗已结束", msg: "获得经验 120，掉落「中阶魔兽核」×1（原型演示）。" }); }
-      });
-    });
     // 创建大厅
     $("#btn-hall-close").addEventListener("click", closeHall);
     $("#btn-hall-random").addEventListener("click", randomHall);
@@ -4925,7 +4935,7 @@
     S.started=false; S.prof=""; S.mainlineOn=false; S.ifLine=false;
     S.dlc={sheep:false,yan:false,ifend:false};
     S.notifs=[]; S.invFilter="全部"; S.tension=0; LEGEND_BONDS=[];
-    combatEnemy=null; combatLog=[]; combatEngaged=false; demonEngaged=false; demonPhase=1;
+    resetCombat();
     var view=S.view, theme=S.theme;
     restoreSnapshot(first && ST.store.state.chats.length===1);
     S.theme=theme;
@@ -4958,11 +4968,7 @@
         started: S.started, ifLine: S.ifLine, dlc: S.dlc, theme: S.theme,
         prof: S.prof, mainlineOn: S.mainlineOn, view: S.view, tension: S.tension
       },
-      pc: D.HERO_PC,
-      combat: {
-        engaged: combatEngaged, enemy: combatEnemy, log: combatLog,
-        demonEngaged: demonEngaged, demonPhase: demonPhase
-      }
+      pc: D.HERO_PC
     };
     try {
       var raw = JSON.stringify(snap);
@@ -5003,13 +5009,6 @@
     if (typeof f.tension === "number") S.tension = f.tension;
     if (f.view) S.view = f.view;
     if (snap.pc && typeof snap.pc === "object") deepAssign(D.HERO_PC, snap.pc);
-
-    var c = snap.combat || {};
-    if (c.enemy) combatEnemy = c.enemy;
-    if (Array.isArray(c.log)) combatLog = c.log;
-    combatEngaged = !!c.engaged;
-    demonEngaged = !!c.demonEngaged;
-    demonPhase = Number(c.demonPhase) || 1;
 
     lastSavedRaw = raw;   // 避免刚恢复就被当成「有变化」再写一遍
     return true;
@@ -5271,7 +5270,7 @@
     icon: icon, esc: esc, fmt: fmt, D: D, S: S,
     renderSkills: renderSkills, renderHud: renderHud, renderCharacter: renderCharacter, renderDivine: renderDivine,
     renderHeroes: renderHeroes,
-    showCombatTag: showCombatTag, showDemon: showDemon, showUltimate: showUltimate, closeUlt: closeUlt, pickUlt: pickUlt,
+    restoreCombat: restoreCombat, showCombatTag: showCombatTag, showDemon: showDemon, showUltimate: showUltimate, closeUlt: closeUlt, pickUlt: pickUlt,
     renderOpeningHTML: renderOpeningHTML,
     renderNotifCenter: renderNotifCenter, pushNotif: pushNotif,
     /* 本机存档：清空存档时要一起清；开局时把档案灌进变量树 */

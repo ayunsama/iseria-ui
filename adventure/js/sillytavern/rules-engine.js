@@ -332,7 +332,8 @@
       if (divine) max = num((b.MP || {}).最大, 0);
       if (max > 0 && cur > max) cur = max;
     }
-    return { 当前: cur, 最大: max };
+    max = Math.max(0, max);
+    return { 当前: Math.max(0, Math.min(cur, max)), 最大: max };
   }
   function ensureFaithPool(actor, log) {
     var b = actor && actor.基础状态;
@@ -565,17 +566,18 @@
       var k = pair[0], cn = pair[1];
       var v = b[k];
       if (!v || typeof v !== "object") return;
-      var max = num(v.最大, 0);
+      var max = Math.max(0, num(v.最大, 0));
       var cur = num(v.当前, 0);
-      if (cur < 0) { v.当前 = 0; log.push(cn + " 当前值为负，钳制为 0"); }
-      else if (max > 0 && cur > max) { v.当前 = max; log.push(cn + " 当前值超过上限，钳制为 " + max); }
-      else if (max === 0 && cur !== 0) { v.当前 = 0; log.push(cn + " 上限为 0（无此资源），当前值钳制为 0"); }
+      v.最大 = max;
+      v.当前 = Math.max(0, Math.min(max, cur));
+      if (cur !== v.当前) log.push(cn + " 当前值调整为 " + v.当前);
     });
     /* 信仰之池：只对神术系生效（池上限>0 才钳制，非神术系保持 0/0） */
     b.信仰之池 = b.信仰之池 && typeof b.信仰之池 === "object" ? b.信仰之池 : { 当前: 0, 最大: 0 };
     var fp = faithPool(actor);
     b.信仰之池.最大 = fp.最大;
     var fcur = num(b.信仰之池.当前, 0);
+    b.信仰之池.当前 = fcur;
     if (fcur < 0) { b.信仰之池.当前 = 0; log.push("信仰之池 当前值为负，钳制为 0"); }
     else if (fp.最大 > 0 && fcur > fp.最大) { b.信仰之池.当前 = fp.最大; log.push("信仰之池超过上限，钳制为 " + fp.最大); }
     else if (fp.最大 === 0 && fcur !== 0) { b.信仰之池.当前 = 0; log.push("信仰之池上限为 0，当前值钳制为 0"); }

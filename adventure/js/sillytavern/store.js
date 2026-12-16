@@ -785,7 +785,9 @@
       checkTurn();
       var fin = finishStream();
       if (!String(fin.content || "").trim()) throw new Error("模型未返回内容");
-      if (!String(fin.parsed.maintext || "").trim() && !Object.keys(fin.parsed.panels || {}).length)
+      if (!String(fin.parsed.maintext || "").trim() &&
+          !String((fin.parsed.unknown || {})["战斗结算"] || "").trim() &&
+          !Object.keys(fin.parsed.panels || {}).length)
         throw new Error("模型没有返回正文，请重试");
 
       /* ---------- Agent 审查：规则符合性 + 剧情逻辑；不通过则末尾追加修正指令重生成 ---------- */
